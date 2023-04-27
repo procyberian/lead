@@ -175,9 +175,16 @@ herd follow dbus-system
 @cindex service graph
 @cindex graph of services
 Each service may depend on other services.  Services and their
-dependencies form a @dfn{graph}, which you can view, for instance with
-the help of @uref{https://github.com/jrfonseca/xdot.py, xdot}, by
+dependencies form a @dfn{graph}, which you can view in text form by
 running:
+
+@example
+herd graph
+@end example
+
+@noindent
+... or graphically, for instance with the help of
+@uref{https://github.com/jrfonseca/xdot.py, xdot}:
 
 @example
 herd graph | xdot -

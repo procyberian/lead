@@ -48,7 +48,7 @@
   #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 match)
-  #:autoload   (ice-9 vlist) (vlist-null vhash-consq vhash-assq)
+  #:autoload   (ice-9 vlist) (vlist-null vhash-consq vhash-assq vhash-foldq*)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-71)
@@ -931,7 +931,52 @@ fontcolor = ~a, style = ~a];~%"
               services)
     (format #t "}~%"))
 
-  (emit-graphviz services))
+  (define (emit-text services)
+    (define unicode?
+      (string=? (port-encoding (current-output-port)) "UTF-8"))
+
+    (define lookup-dependents
+      (let ((back-edges
+             (fold (lambda (service edges)
+                     (fold (lambda (dependency edges)
+                             (vhash-consq (lookup-service dependency)
+                                          service edges))
+                           edges
+                           (live-service-requirement service)))
+                   vlist-null
+                   services)))
+        (lambda (service)
+          (vhash-foldq* cons '() service back-edges))))
+
+    (format #t "root~%")
+    (let loop ((services (delq (lookup-service 'root)
+                               (filter (lambda (service)
+                                         (null? (live-service-requirement service)))
+                                       services)))
+               (indent   0)
+               (visited  vlist-null))
+      (match services
+        ((head . tail)
+         (if (vhash-assq head visited)
+             (loop tail indent visited)
+             (let ((dependents (lookup-dependents head)))
+               (format #t "~a ~a ~a~%"
+                       (make-string indent #\space)
+                       (if unicode?
+                           (if (null? tail) "└─" "├─")
+                           (if (null? tail) "`-" "+-"))
+                       (live-service-canonical-name head))
+               (loop tail
+                     indent
+                     (loop dependents
+                           (+ indent 3)
+                           (vhash-consq head #t visited))))))
+        (()
+         visited))))
+
+  (if (isatty? (current-output-port))
+      (emit-text services)
+      (emit-graphviz services)))
 
 (define root-service?
   ;; XXX: This procedure is written in a surprising way to work around a

@@ -380,6 +380,11 @@ denoting what the service provides."
                    (spawn-service-controller service))
         (slot-ref service 'control))))
 
+(define current-service
+  ;; Service currently operating.  This parameter is used to communicate the
+  ;; service handle to its 'start' and 'stop' methods and to its actions.
+  (make-parameter #f))
+
 (define (spawn-service-controller service)
   "Return a channel over which @var{service} may be controlled."
   ;; The service controller may eventually call 'monitor-service-process',
@@ -394,7 +399,8 @@ denoting what the service provides."
        ;; wrong output port, it could crash and stop responding just because a
        ;; 'local-output' call raised an exception.
        (parameterize ((current-output-port (%current-service-output-port))
-                      (current-error-port (%current-service-output-port)))
+                      (current-error-port (%current-service-output-port))
+                      (current-service service))
          (service-controller service channel))))
     channel))
 
@@ -877,7 +883,8 @@ while starting ~a: ~s")
                         (parameterize ((current-output-port
                                         (%current-service-output-port))
                                        (current-error-port
-                                        (%current-service-output-port)))
+                                        (%current-service-output-port))
+                                       (current-service service))
                           (apply (service-start service) args)))
                       (lambda (key . args)
                         (put-message notification #f)
@@ -927,9 +934,10 @@ in a list."
              (catch #t
                (lambda ()
                  (define stopped?
-                   (not (apply (service-stop service)
-                               (service-running-value service)
-                               args)))
+                   (parameterize ((current-service service))
+                     (not (apply (service-stop service)
+                                 (service-running-value service)
+                                 args))))
                  (put-message notification stopped?))
                (lambda (key . args)
                  ;; Special case: 'root' may quit.
@@ -1003,7 +1011,8 @@ the action."
         ;; single value.  Deal with it gracefully.
         (call-with-values
             (lambda ()
-              (apply proc (service-running-value service) args))
+              (parameterize ((current-service service))
+                (apply proc (service-running-value service) args)))
           (case-lambda
             (() *unspecified*)
             ((first . rest) first))))

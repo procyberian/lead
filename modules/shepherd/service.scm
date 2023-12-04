@@ -70,6 +70,7 @@
             service-startup-failures
             service-status-changes
             service-replacement
+            service-recent-messages
             service-action-list
             lookup-service-action
             service-defines-action?
@@ -782,6 +783,10 @@ channel and wait for its reply."
   ;; Return the replacement of @var{service}, #f if there is none.
   (service-control-message 'replacement))
 
+(define service-recent-messages
+  ;; Return the list of recent messages logged for @var{service}.
+  (service-control-message 'recent-messages))
+
 (define (enable-service service)
   "Enable @var{service}."
   (put-message (service-control service) 'enable))
@@ -1106,7 +1111,8 @@ clients."
             (one-shot? ,(one-shot-service? service))
             (transient? ,(transient-service? service))
             (respawn-limit ,(service-respawn-limit service))
-            (respawn-delay ,(service-respawn-delay service))))
+            (respawn-delay ,(service-respawn-delay service))
+            (recent-messages ,(service-recent-messages service))))
 
 
 ;;;

@@ -81,7 +81,8 @@ root_service_sexp="
       (one-shot? #f)
       (transient? #f)
       (respawn-limit (5 . 7))
-      (respawn-delay 0.1))"
+      (respawn-delay 0.1)
+      (recent-messages ()))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
 # property to make it easier to compare them.
@@ -121,7 +122,8 @@ $define_reset_timestamps
                (startup-failures ())
                (status running)
                (one-shot? #f) (transient? #f)
-               (respawn-limit (5 . 7)) (respawn-delay 1))
+               (respawn-limit (5 . 7)) (respawn-delay 1)
+	       (recent-messages ()))
              (service (version 0)
                (provides (bar)) (requires (foo))
                (respawn? #f) (docstring \"Bar!\")
@@ -131,7 +133,8 @@ $define_reset_timestamps
                (startup-failures ())
                (status stopped)
                (one-shot? #f) (transient? #f)
-               (respawn-limit (5 . 7)) (respawn-delay 1)))))))
+               (respawn-limit (5 . 7)) (respawn-delay 1)
+               (recent-messages ())))))))
 "
 
 # The 'start' command should return the service sexp on success.
@@ -159,7 +162,8 @@ $define_reset_timestamps
                (startup-failures ())
                (status running)
                (one-shot? #f) (transient? #f)
-               (respawn-limit (5 . 7)) (respawn-delay 1))))))
+               (respawn-limit (5 . 7)) (respawn-delay 1)
+	       (recent-messages ()))))))
 "
 
 # Make sure we get an 'error' sexp when querying a nonexistent service.

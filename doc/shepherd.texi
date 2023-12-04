@@ -1021,6 +1021,13 @@ The replacement is the service that will replace @var{service} when it
 is eventually stopped.
 @end deffn
 
+@deffn {Procedure} service-recent-messages @var{service}
+Return a list of messages recently logged by @var{service}---typically
+lines written by a daemon on standard output.  Each element of the list
+is a timestamp/string pair where the timestamp is the number of seconds
+since January 1st, 1970 (an integer).
+@end deffn
+
 @xref{Service Internals}, if you're curious about the nitty-gritty
 details!
 

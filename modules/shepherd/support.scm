@@ -36,6 +36,7 @@
             ring-buffer-limit
             ring-buffer-insert
             ring-buffer->list
+            at-most
 
             buffering
             catch-system-error

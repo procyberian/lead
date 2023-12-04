@@ -86,6 +86,12 @@ do
     grep -E '^2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} '"$message" "$service_log"
 done
 
+$herd status test-file-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTING'
+$herd status test-file-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTED'
+
+
 # Return the file descriptor corresponding to the given file.
 find_file_descriptor ()
 {
@@ -112,5 +118,10 @@ for message in "STARTING" "STARTED" "café" "latin1 garbage: .* alors"
 do
     grep -E '^2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} .*'"$message" "$log"
 done
+
+$herd status test-builtin-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTING'
+$herd status test-builtin-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTED'
 
 $herd stop root

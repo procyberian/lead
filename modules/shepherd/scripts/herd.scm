@@ -38,7 +38,8 @@
 (define-record-type <live-service>
   (live-service provision requirement one-shot? transient? respawn?
                 enabled? status running
-                status-changes last-respawns startup-failures)
+                status-changes last-respawns startup-failures
+                recent-messages)
   live-service?
   (provision        live-service-provision)       ;list of symbols
   (requirement      live-service-requirement)     ;list of symbols
@@ -51,7 +52,8 @@
   (running          live-service-running-value)    ;#f | object
   (status-changes   live-service-status-changes)   ;symbol/integer pairs
   (last-respawns    live-service-last-respawns)    ;list of integers
-  (startup-failures live-service-startup-failures)) ;list of integers
+  (startup-failures live-service-startup-failures) ;list of integers
+  (recent-messages  live-service-recent-messages)) ;list of strings
 
 (define (live-service-canonical-name service)
   "Return the 'canonical name' of @var{service}."
@@ -97,6 +99,7 @@ into a @code{live-service} record."
     (('service ('version 0 _ ...) properties ...)
      (alist-let* properties (provides requires status running respawn? enabled?
                              status-changes last-respawns startup-failures
+                             recent-messages
                              one-shot? transient?)
        (live-service provides requires one-shot?
                      transient? respawn?
@@ -106,7 +109,8 @@ into a @code{live-service} record."
                      running
                      (or status-changes '())
                      (or last-respawns '())
-                     (or startup-failures '()))))))
+                     (or startup-failures '())
+                     (or recent-messages '()))))))
 
 (define (highlight-if-long-transient-status service)
   "Return a procedure to highlight @var{service} if it's been stuck in a
@@ -216,7 +220,13 @@ transient status for too long."
   ;; relative date string like "2 hours ago".
   (format #f (l10n "~a (~a)") absolute relative))
 
-(define (display-service-status service)
+(define %default-log-history-size
+  ;; Number of log lines displayed by default.
+  10)
+
+(define* (display-service-status service
+                                 #:key
+                                 (log-history-size %default-log-history-size))
   "Display the status of SERVICE, an sexp."
   (format #t (highlight (l10n "Status of ~a:~%"))
           (live-service-canonical-name service))
@@ -285,7 +295,20 @@ transient status for too long."
       ((time _ ...)
        (format #t (highlight/error (l10n "  Failed to start at ~a.~%"))
                (time->string time)))
-      (_ #t))))
+      (_ #t)))
+
+  (match (live-service-recent-messages service)
+    (() #t)
+    (messages
+     (newline)
+     (format #t (highlight (l10n "Recent messages:~%")))
+     (for-each (match-lambda
+                 ((time . line)
+                  (format #t "  ~a~a~%"
+                          (strftime default-logfile-date-format
+                                    (localtime time))
+                          line)))
+               (at-most log-history-size messages)))))
 
 (define (display-event-log services)
   "Display status changes of @var{services} as a chronologically-sorted log."

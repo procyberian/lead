@@ -1715,6 +1715,9 @@ start."
                                 #:validate-pid? #t)
             (#f
              ;; Send SIGTERM to the whole process group.
+             (local-output (l10n "PID file '~a' did not show up; \
+terminating process ~a.")
+                           pid-file pid)
              (catch-system-error (kill (- pid) SIGTERM))
              #f)
             ((? integer? pid)

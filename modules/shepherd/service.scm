@@ -2267,7 +2267,7 @@ returned in unspecified."
   (let ((reply (make-channel)))
     (put-message (current-registry-channel)
                  `(service-name-count ,reply))
-    (get-message* reply 5 'no-reply)))
+    (get-message reply)))
 
 (define find-service
   (let ((reply (make-channel)))

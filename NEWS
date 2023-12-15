@@ -27,6 +27,14 @@ Until now, user code could call (@ (guile) sleep), the core Guile binding for
 caused ‘shepherd’ to actually sleep for that time, instead of performing other
 on-going tasks.  ‘sleep’ is now replaced by (@ (fibers) sleep) to avoid that.
 
+** Ensure termination of services that failed to produce a PID file
+
+When a service started with the #:pid-file argument of
+‘make-forkexec-constructor’ or similar would fail to produce its PID file, the
+process that was spawned would be sent SIGTERM.  Now, it is additionally sent
+SIGKILL after ‘default-process-termination-grace-period’ has expired, as is
+the case when using ‘make-kill-destructor’.
+
 ** Do not accidentally wait for Linux kernel thread completion
    (<https://issues.guix.gnu.org/67132>)
 

@@ -1718,7 +1718,7 @@ start."
              (local-output (l10n "PID file '~a' did not show up; \
 terminating process ~a.")
                            pid-file pid)
-             (catch-system-error (kill (- pid) SIGTERM))
+             (terminate-process (- pid) SIGTERM)
              #f)
             ((? integer? pid)
              pid))

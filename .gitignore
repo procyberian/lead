@@ -4,6 +4,7 @@
 .dirstamp
 /INSTALL
 /aclocal.m4
+/m4/*
 /autom4te.cache
 /build-aux/*
 /config.cache
@@ -39,16 +40,14 @@
 /shepherd.vr
 /shepherd.vrs
 /test-suite.log
-/tests/*.log
-/tests/*.trs
+/tests/**/*.log
+/tests/**/*.trs
 /texinfo.tex
 Makefile
 Makefile.in
-/tests/respawn-throttling.log
-/tests/respawn-throttling.trs
-/tests/pid-file.log
 /po/ChangeLog
 /po/Makefile.in.in
+/po/Makevars.template
 /po/POTFILES
 /po/Rules-quot
 /po/boldquot.sed

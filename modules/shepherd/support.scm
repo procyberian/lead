@@ -89,12 +89,23 @@
      (write args)
      (newline))))
 
-;; Assert that expression EXPR does not evaluate to `#f'.
-(define-syntax-rule (assert EXPR)
-  (and (not EXPR)
-       (begin
-	 (local-output (l10n "Assertion ~a failed.") 'EXPR)
-	 (throw 'assertion-failed))))
+(define-syntax assert
+  (lambda (s)
+    "Assert that expression @var{exp} does not evaluate to @code{#f}."
+    (syntax-case s ()
+      ((_ exp)
+       (let ((location (and=> (syntax-source #'exp)
+                              (lambda (properties)
+                                (let ((file (assq-ref properties 'filename))
+                                      (line (assq-ref properties 'line)))
+                                  (if (and file line)
+                                      (string-append file ":"
+                                                     (number->string line))
+                                      "<unknown-location>"))))))
+         #`(unless exp
+             (local-output (l10n "~a: Assertion ~s failed.")
+                           #,location 'exp)
+             (throw 'assertion-failed)))))))
 
 (define-syntax-rule (let-loop loop ((variable value) ...)
                               body ...)

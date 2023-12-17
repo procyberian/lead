@@ -1871,8 +1871,8 @@ retrying to bind it in one second.")
        (listen sock backlog)
 
        (when (= AF_UNIX (sockaddr:fam address))
-         (chown sock owner group)
-         (chmod sock #o666))
+         (chown (sockaddr:path address) owner group)
+         (chmod (sockaddr:path address) #o666))
 
        sock))))
 

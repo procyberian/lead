@@ -382,6 +382,10 @@ denoting what the service provides."
 
 (define (spawn-service-controller service)
   "Return a channel over which @var{service} may be controlled."
+  ;; The service controller may eventually call 'monitor-service-process',
+  ;; which expects a running process monitor.
+  (assert (current-process-monitor))
+
   (let ((channel (make-channel)))
     (spawn-fiber
      (lambda ()
@@ -2491,6 +2495,7 @@ while waiting for @var{program} to terminate."
 
 (define (monitor-service-process service pid)
   "Monitor process @var{pid} and notify @var{service} when it terminates."
+  (assert (current-process-monitor))
   (let ((reply (make-channel)))
     (put-message (current-process-monitor)
                  `(await ,pid ,reply))

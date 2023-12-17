@@ -13,6 +13,14 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 0.10.3
 
+** Fix a bug that could lead shepherd to hang after loading replacements
+   (<https://issues.guix.gnu.org/67839>)
+
+After loading replacements with ‘herd load’ or ‘guix system reconfigure’,
+shepherd could eventually hang.  Specifically, the replaced service would no
+longer respond to messages, so it would be impossible to start it, to stop it,
+or to unload it.  This is now fixed.
+
 ** New #:respawn-delay parameter to ‘service’
    (<https://issues.guix.gnu.org/64665>)
 

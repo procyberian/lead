@@ -308,7 +308,7 @@ transient status for too long."
                           (strftime default-logfile-date-format
                                     (localtime time))
                           line)))
-               (at-most log-history-size messages)))))
+               (reverse (at-most log-history-size messages))))))
 
 (define (display-event-log services)
   "Display status changes of @var{services} as a chronologically-sorted log."

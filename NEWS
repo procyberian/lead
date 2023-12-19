@@ -30,6 +30,10 @@ root) with permissions 755.  This is now fixed, with ownership set according
 to #:socket-owner and #:socket-group of the endpoint, and permissions on the
 socket set to 666.
 
+Likewise, #:socket-directory-permissions was previously ignored when the
+socket’s directory already existed prior to creating the endpoint, potentially
+leading to unexpectedly wide access to the socket.  This is now fixed.
+
 ** New #:respawn-delay parameter to ‘service’
    (<https://issues.guix.gnu.org/64665>)
 

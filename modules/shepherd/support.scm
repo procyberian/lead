@@ -225,7 +225,8 @@ output port, and PROC's result is returned."
         (catch-system-error (delete-file template))))))
 
 (define* (mkdir-p dir #:optional mode)  ;copied from Guix
-  "Create directory DIR and all its ancestors."
+  "Create directory DIR and all its ancestors.  Ensure DIR itself has the
+given MODE."
   (define absolute?
     (string-prefix? "/" dir))
 
@@ -254,7 +255,9 @@ output port, and PROC's result is returned."
                        (and st (eq? 'directory (stat:type st)))))
                  (loop tail path)
                  (apply throw args))))))
-      (() #t))))
+      (()
+       (when mode
+         (chmod dir mode))))))
 
 (define-syntax-rule (with-directory-excursion dir body ...) ;copied from Guix
   "Run BODY with DIR as the process's current directory."

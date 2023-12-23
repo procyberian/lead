@@ -269,6 +269,16 @@ already ~a threads running, disabling 'signalfd' support")
 
            (next-command))))))
 
+(define (capture-dynamic-state proc)
+  (let ((dynamic-state (current-dynamic-state)))
+    ;; (pk 'capturing ((@@ (shepherd service) current-process-monitor)))
+    (lambda args
+      (with-dynamic-state dynamic-state
+                          (lambda ()
+                            ;; (pk 'captured
+                            ;;     ((@@ (shepherd-service) current-process-monitor)))
+                            (apply proc args))))))
+
 (define-syntax replace-core-bindings!
   (syntax-rules (<>)
     "Replace the given core bindings in the current process, restoring them upon
@@ -456,6 +466,14 @@ fork in the child process."
                ;; Register and start the 'root' service.
                (register-services (list root-service))
                (start-service root-service)
+
+               ;; Install the SIGCHLD handler on systems that don't support
+               ;; signalfd(2).  Capture the current dynamic state so that
+               ;; 'current-process-monitor' has the right value when the
+               ;; handler is invoked.
+               (unless signal-port
+                 (sigaction SIGCHLD (capture-dynamic-state handle-SIGCHLD)
+                            SA_NOCLDSTOP))
 
                ;; Replace the default 'system*' binding with one that
                ;; cooperates instead of blocking on 'waitpid'.  Replace

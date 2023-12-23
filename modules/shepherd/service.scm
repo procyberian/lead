@@ -181,9 +181,6 @@
 
 (define sleep (@ (fibers) sleep))
 
-;; Keep track of lazy initialization of SIGCHLD handler
-(define %sigchld-handler-installed? #f)
-
 ;; Type of service actions.
 (define-record-type <action>
   (make-action name proc doc)
@@ -1599,11 +1596,6 @@ false."
 return its PID.  When @var{listen-pid-variable?} is true, augment
 @var{environment-variables} with a definition of the @env{LISTEN_PID}
 environment variable used for systemd-style \"socket activation\"."
-  ;; Install the SIGCHLD handler if this is the first fork+exec-command call.
-  (unless %sigchld-handler-installed?
-    (sigaction SIGCHLD handle-SIGCHLD SA_NOCLDSTOP)
-    (set! %sigchld-handler-installed? #t))
-
   ;; Child processes inherit signal handlers until they exec.  If one of
   ;; %PRECIOUS-SIGNALS is received by the child before it execs, the installed
   ;; handler, which stops shepherd, is called.  To avoid this, block signals
@@ -1925,12 +1917,6 @@ thrown an previously-opened sockets are closed."
                                            (default-environment-variables))
                                           (resource-limits '()))
   (lambda ()
-    ;; XXX: This is partly copied from 'make-forkexec-constructor'.
-    ;; Install the SIGCHLD handler if this is the first fork+exec-command call.
-    (unless %sigchld-handler-installed?
-      (sigaction SIGCHLD handle-SIGCHLD SA_NOCLDSTOP)
-      (set! %sigchld-handler-installed? #t))
-
     (with-blocked-signals %precious-signals
       (let ((pid (primitive-fork)))
         (if (zero? pid)

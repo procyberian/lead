@@ -40,7 +40,8 @@ cat > "$conf"<<EOF
 	 #:stop  (lambda _
 		   (call-with-output-file "$stamp"
 		     (lambda (port)
-		       (display "stopped" port))))
+		       (display "stopped" port)))
+                   #f)
 	 #:respawn? #f)))
 (start-service (lookup-service 'test))
 EOF

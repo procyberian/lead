@@ -450,12 +450,6 @@ fork in the child process."
           (false-if-exception
            (dynamic-link (string-append %pkglibdir "/crash-handler"))))
 
-        ;; Install signal handlers for everything but SIGCHLD, which is taken
-        ;; care of in (shepherd services).
-        (for-each (lambda (signal)
-                    (sigaction signal (signal-handler signal)))
-                  (delete SIGCHLD %precious-signals))
-
         ;; Run Fibers in such a way that it does not create any POSIX thread,
         ;; because POSIX threads and 'fork' cannot be used together.
         (run-fibers
@@ -467,11 +461,16 @@ fork in the child process."
                (register-services (list root-service))
                (start-service root-service)
 
-               ;; Install the SIGCHLD handler on systems that don't support
+               ;; Install signal handlers on systems that don't support
                ;; signalfd(2).  Capture the current dynamic state so that
-               ;; 'current-process-monitor' has the right value when the
-               ;; handler is invoked.
+               ;; 'current-process-monitor' & co. have the right value when
+               ;; the handler is invoked.
                (unless signal-port
+                 (for-each (lambda (signal)
+                             (sigaction signal
+                               (capture-dynamic-state (signal-handler signal))))
+                           (delete SIGCHLD %precious-signals))
+
                  (sigaction SIGCHLD (capture-dynamic-state handle-SIGCHLD)
                             SA_NOCLDSTOP))
 

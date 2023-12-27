@@ -189,7 +189,7 @@ The difference compared to 'pipe' is that is the optional FLAGS argument."
                     (out (bytevector-sint-ref bv (sizeof int)
                                               (native-endianness)
                                               (sizeof int))))
-                (cons (fdopen in "r") (fdopen out "w")))
+                (cons (fdopen in "r0") (fdopen out "w0")))
               (throw 'system-error "pipe2" "~A"
                      (list (strerror err))
                      (list err))))))))

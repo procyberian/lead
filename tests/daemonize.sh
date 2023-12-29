@@ -19,6 +19,17 @@
 shepherd --version
 herd --version
 
+case "$(guile -c '(display (version))'):${SHEPHERD_DISABLE_SIGNALFD:-0}:$(uname)" in
+    *:0:Linux)
+	# Assuming 'signalfd' support: all is good.
+	;;
+    3.0.[0-9]:*)
+	echo "This test is known to fail with Guile <= 3.0.9 \
+and without 'signalfd' support." >&2
+	echo "See <https://issues.guix.gnu.org/68087>." >&2
+	exit 77;;
+esac
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"

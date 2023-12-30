@@ -23,11 +23,17 @@ socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
 pid="t-pid-$$"
-service_socket="t-service-socket-$$"
+service_socket_dir="t-service-socket-$$"
+service_socket="$service_socket_dir/socket"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $service_socket $socket $conf $log;
+# Create the socket directory with permissions other than those specified in
+# the endpoint.
+mkdir -p "$service_socket_dir"
+chmod 755 "$service_socket_dir"
+
+trap "cat $log || true; rm -r $service_socket_dir $socket $conf $log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -56,7 +62,8 @@ cat > "$conf" <<EOF
               (close-port sock)))))))))
 
 (define %endpoints
-  (list (endpoint (make-socket-address AF_UNIX "$service_socket"))))
+  (list (endpoint (make-socket-address AF_UNIX "$service_socket")
+                  #:socket-directory-permissions #o700)))
 
 (register-services
  (list (service
@@ -80,6 +87,11 @@ while ! test -f "$pid" ; do sleep 0.3 ; done
 
 shepherd_pid="`cat $pid`"
 
+file_permissions ()
+{
+    guile -c "(display (number->string (stat:perms (stat \"$1\")) 8))"
+}
+
 converse_with_echo_server ()
 {
     guile -c "(use-modules (ice-9 match) (ice-9 rdelim))
@@ -96,6 +108,9 @@ converse_with_echo_server ()
 $herd start test-systemd-unix
 $herd status test-systemd-unix | grep running
 test $($herd status | grep '\+' | wc -l) -eq 2
+
+test "$(file_permissions "$service_socket_dir")" = "700"
+test "$(file_permissions "$service_socket")" = "666"
 
 for i in $(seq 1 3)
 do

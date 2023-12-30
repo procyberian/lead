@@ -21,6 +21,19 @@ shepherd could eventually hang.  Specifically, the replaced service would no
 longer respond to messages, so it would be impossible to start it, to stop it,
 or to unload it.  This is now fixed.
 
+** Fix ownership and permissions on Unix-domain sockets
+   (<https://issues.guix.gnu.org/67867>)
+
+When using an AF_UNIX endpoint with systemd- and inetd-style services, the
+socket file itself would remain owned by root (when shepherd is running as
+root) with permissions 755.  This is now fixed, with ownership set according
+to #:socket-owner and #:socket-group of the endpoint, and permissions on the
+socket set to 666.
+
+Likewise, #:socket-directory-permissions was previously ignored when the
+socket’s directory already existed prior to creating the endpoint, potentially
+leading to unexpectedly wide access to the socket.  This is now fixed.
+
 ** New #:respawn-delay parameter to ‘service’
    (<https://issues.guix.gnu.org/64665>)
 

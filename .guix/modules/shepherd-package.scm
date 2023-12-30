@@ -74,22 +74,30 @@
     (build-system gnu-build-system)
     (arguments
      (list #:configure-flags #~'("--localstatedir=/var")
+           #:modules '((guix build gnu-build-system)
+                       ((guix build guile-build-system)
+                        #:select (target-guile-effective-version))
+                       (guix build utils))
+           #:imported-modules `((guix build guile-build-system)
+                                ,@%gnu-build-system-modules)
            #:phases
            #~(modify-phases %standard-phases
                (add-before 'configure 'set-fibers-directory
-                 (lambda* (#:key target #:allow-other-keys)
+                 (lambda* (#:key inputs target #:allow-other-keys)
                    (when target
                      ;; When cross-compiling, refer to the target
                      ;; Fibers, not the native one.
-                     (substitute* '("herd.in" "shepherd.in")
-                       (("%FIBERS_SOURCE_DIRECTORY%")
-                        #$(file-append
-                           (this-package-input "guile-fibers")
-                           "/share/guile/site/3.0"))
-                       (("%FIBERS_OBJECT_DIRECTORY%")
-                        #$(file-append
-                           (this-package-input "guile-fibers")
-                           "/lib/guile/3.0/site-ccache"))))))
+                     (let ((fibers
+                            (search-input-file
+                             inputs
+                             (string-append "/share/guile/site/"
+                                            (target-guile-effective-version)
+                                            "/fibers.scm"))))
+                       (substitute* '("herd.in" "shepherd.in")
+                         (("%FIBERS_SOURCE_DIRECTORY%")
+                          (dirname fibers))
+                         (("%FIBERS_OBJECT_DIRECTORY%")
+                          (dirname fibers)))))))
                (add-after 'check 'check-without-signalfd
                  (lambda* (#:key target tests? #:allow-other-keys)
                    ;; On Linux, test without 'signalfd' support.

@@ -23,7 +23,7 @@ case "$(guile -c '(display (version))'):${SHEPHERD_DISABLE_SIGNALFD:-0}:$(uname)
     *:0:Linux)
 	# Assuming 'signalfd' support: all is good.
 	;;
-    3.0.[0-9]:*)
+    3.0.[0-9]:* | 2.*)
 	echo "This test is known to fail with Guile <= 3.0.9 \
 and without 'signalfd' support." >&2
 	echo "See <https://issues.guix.gnu.org/68087>." >&2

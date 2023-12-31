@@ -168,7 +168,10 @@ transient status for too long."
 
 (define (display-detailed-status services)
   "Display the detailed status of SERVICES."
-  (for-each display-service-status services))
+  (for-each (lambda (service)
+              (display-service-status service
+                                      #:show-recent-messages? #f))
+            services))
 
 (define (time->string time)
   "Return a string representing TIME in a concise, human-readable way."
@@ -226,8 +229,11 @@ transient status for too long."
 
 (define* (display-service-status service
                                  #:key
+                                 (show-recent-messages? #t)
                                  (log-history-size %default-log-history-size))
-  "Display the status of SERVICE, an sexp."
+  "Display the status of @var{service}, an sexp.  When
+@var{show-recent-messages?} is true, display messages recently logged by
+@var{service}."
   (format #t (highlight (l10n "Status of ~a:~%"))
           (live-service-canonical-name service))
 
@@ -297,18 +303,19 @@ transient status for too long."
                (time->string time)))
       (_ #t)))
 
-  (match (live-service-recent-messages service)
-    (() #t)
-    (messages
-     (newline)
-     (format #t (highlight (l10n "Recent messages:~%")))
-     (for-each (match-lambda
-                 ((time . line)
-                  (format #t "  ~a~a~%"
-                          (strftime default-logfile-date-format
-                                    (localtime time))
-                          line)))
-               (reverse (at-most log-history-size messages))))))
+  (when show-recent-messages?
+    (match (live-service-recent-messages service)
+      (() #t)
+      (messages
+       (newline)
+       (format #t (highlight (l10n "Recent messages:~%")))
+       (for-each (match-lambda
+                   ((time . line)
+                    (format #t "  ~a~a~%"
+                            (strftime default-logfile-date-format
+                                      (localtime time))
+                            line)))
+                 (reverse (at-most log-history-size messages)))))))
 
 (define (display-event-log services)
   "Display status changes of @var{services} as a chronologically-sorted log."

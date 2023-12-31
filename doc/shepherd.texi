@@ -1065,8 +1065,8 @@ unless they are @code{#f} and supplementary groups to
 @var{supplementary-groups} unless they are @code{'()}, and executes
 @var{command} (a list of strings.)  When
 @var{create-session?} is true, the child process creates a new session with
-@code{setsid} and becomes its leader.  The result of the procedure will be
-the PID of the child process.
+@code{setsid} and becomes its leader.  The result of the procedure will be the
+@code{<process>} record representing the child process.
 
 @quotation Note
 This will not work as expected if the process ``daemonizes'' (forks); in

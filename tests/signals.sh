@@ -40,8 +40,8 @@ cat > "$conf"<<EOF
          ;; the signal handler needs to send a message to
          ;; the process monitor and/or service registry.
 	 #:start (make-forkexec-constructor '("sleep" "100"))
-	 #:stop  (lambda (pid)
-                   (kill pid SIGKILL)
+	 #:stop  (lambda (process)
+                   (kill (process-id process) SIGKILL)
 		   (call-with-output-file "$stamp"
 		     (lambda (port)
 		       (display "stopped" port)))

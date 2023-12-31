@@ -59,8 +59,9 @@ cat > "$conf" <<EOF
 	 #:start (make-forkexec-constructor
 		   (list "$SHELL" "-cex"
 			 "[ ! -f $PWD/$stamp ] ; touch $PWD/$stamp ; sleep 60"))
-	 #:stop  (lambda (pid)
-		   (and (zero? (system* "$(type -P kill)" (number->string pid)))
+	 #:stop  (lambda (process)
+		   (and (zero? (system* "$(type -P kill)"
+                                        (number->string (process-id process))))
 			(begin
 			  (delete-file "$stamp")
 			  #f)))

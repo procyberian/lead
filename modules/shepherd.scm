@@ -518,22 +518,6 @@ fork in the child process."
          #:parallelism 1                          ;don't create POSIX threads
          #:hz 0)))))       ;disable preemption, which would require POSIX threads
 
-(define (process-connection sock)
-  "Process client connection SOCK, reading and processing commands."
-  (catch 'system-error
-    (lambda ()
-      (match (read-command sock)
-        ((? shepherd-command? command)
-         (process-command command sock))
-        (#f                                    ;failed to read a valid command
-         #f))
-
-      ;; Currently we assume one command per connection.
-      (false-if-exception (close sock)))
-    (lambda args
-      ;; Maybe we got EPIPE while writing to SOCK, or something like that.
-      (false-if-exception (close sock)))))
-
 (define* (quit-exception-handler key #:optional value)
   "Handle the 'quit' exception, rebooting if we're running as root."
   ;; Note: The 'quit' exception does not necessarily have an associated value:
@@ -635,6 +619,22 @@ while evaluating @var{command}."
        quit-exception-handler))
     (_
      (local-output (l10n "Invalid command.")))))
+
+(define (process-connection sock)
+  "Process client connection SOCK, reading and processing commands."
+  (catch 'system-error
+    (lambda ()
+      (match (read-command sock)
+        ((? shepherd-command? command)
+         (process-command command sock))
+        (#f                                    ;failed to read a valid command
+         #f))
+
+      ;; Currently we assume one command per connection.
+      (false-if-exception (close sock)))
+    (lambda args
+      ;; Maybe we got EPIPE while writing to SOCK, or something like that.
+      (false-if-exception (close sock)))))
 
 (define (process-textual-commands port)
   "Process textual commands from PORT.  'Textual' means that they're as you

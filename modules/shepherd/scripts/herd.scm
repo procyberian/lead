@@ -227,6 +227,23 @@ transient status for too long."
   ;; Number of log lines displayed by default.
   10)
 
+(define (shell-quoted-command command)
+  "Return a string corresponding to @var{command}, a list of strings, with the
+relevant bits quoted according to POSIX shell rules."
+  (define to-quote
+    (char-set-union (char-set #\\ #\" #\' #\( #\) #\? #\!)
+                    char-set:whitespace))
+
+  (define (needs-quotation? str)
+    (string-any to-quote str))
+
+  (string-join
+   (map (lambda (str)
+          (if (needs-quotation? str)
+              (object->string str)
+              str))
+        command)))
+
 (define* (display-service-status service
                                  #:key
                                  (show-recent-messages? #t)
@@ -252,11 +269,19 @@ transient status for too long."
             (format #t (l10n "  It is started and transient.~%"))
             (format #t (l10n "  It is started.~%")))))
 
-     ;; TRANSLATORS: The "~s" bit is most of the time a placeholder
-     ;; for the PID (an integer) of the running process, and
-     ;; occasionally for another Scheme object.
-     (format #t (l10n "  Running value is ~s.~%")
-             (live-service-running-value service)))
+     (match (live-service-running-value service)
+       (('process ('version 0 _ ...)
+                  ('id pid) ('command command) _ ...)
+        ;; TRANSLATORS: "PID" is short for "process identifier" (Unix jargon).
+        ;; The string here looks like "PID 123 running: /bin/ntpd -x -y".
+        (format #t (l10n "  PID ~a running: ~a~%")
+                (highlight (number->string pid))
+                (shell-quoted-command command)))
+       (_
+        ;; TRANSLATORS: The "~s" bit is most of the time a placeholder for a
+        ;; Scheme value associated with the service.
+        (format #t (l10n "  Running value is ~s.~%")
+                (live-service-running-value service)))))
     ('stopped
      (if (live-service-one-shot? service)
          (format #t (l10n "  It is stopped (one-shot).~%"))

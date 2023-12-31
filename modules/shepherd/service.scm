@@ -207,8 +207,10 @@
              (const '()))))
 
 (define-record-type-serializer (process->sexp (process <process>))
-  ;; TODO: Serialize the whole structure so clients can display more info.
-  (process-id process))
+  ;; Serialize all of PROCESS so clients can display more info.
+  `(process (version 0)
+            (id ,(process-id process))
+            (command ,(process-command process))))
 
 ;; Type of service actions.
 (define-record-type <action>

@@ -154,8 +154,8 @@ test $(cat "$fd_count") -eq 4
 $herd start forkexec-ctor
 $herd status forkexec-ctor
 
-pid="$($herd status forkexec-ctor | grep "Running value" \
-  | sed -e's/^.* \([0-9]\+\)\.$/\1/g')"
+pid="$($herd status forkexec-ctor | grep "PID [0-9]\+ running" \
+  | sed -e's/^.* \([0-9]\+\) running.*$/\1/g')"
 kill -0 "$pid"
 
 ls -l "/proc/$pid/fd"

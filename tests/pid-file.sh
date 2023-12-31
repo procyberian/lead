@@ -151,8 +151,8 @@ $herd start test-works
 $herd status test-works | grep running
 test -f "$service_pid"
 kill -0 "`cat $service_pid`"
-known_pid="`$herd status test-works | grep Running \
-   | sed -es'/.*Running value.* \([0-9]\+\)\.$/\1/g'`"
+known_pid="`$herd status test-works | grep PID \
+   | sed -es'/.*PID \([0-9]\+\) running.*$/\1/g'`"
 test `cat $service_pid` -eq $known_pid
 
 $herd stop test-works

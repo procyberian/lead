@@ -140,11 +140,19 @@ test "`cat $PWD/$service2_started`" = "started
 started"
 
 
-
 # test if nofiles was set properly
 test -f "$service_nofiles"
 nofiles_value="`cat $service_nofiles`"
-test 1567 -eq $nofiles_value
+case $(uname) in
+    GNU)
+	# On GNU/Hurd, rlimits are maintained in libc and are not inherited
+	# across 'fork'.
+	echo "rlimit not inherited: $nofiles_value; skipping" >&2
+	;;
+    *)
+	test 1567 -eq $nofiles_value
+	;;
+esac
 
 # Try to trigger potential race conditions, when killing a process, between
 # the fork and execv calls.

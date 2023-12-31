@@ -224,6 +224,10 @@ modules/shepherd/config.scm: modules/shepherd/config.scm.in Makefile
 	$(MKDIR_P) "`dirname $@`"
 	$(SED) $(instantiate) < $< >$@
 
+GUILE_WARNINGS =					\
+  -Wformat -Wunbound-variable -Warity-mismatch		\
+  -Wmacro-use-before-definition -Wuse-before-definition
+
 AM_V_GUILEC = $(AM_V_GUILEC_$(V))
 AM_V_GUILEC_ = $(AM_V_GUILEC_$(AM_DEFAULT_VERBOSITY))
 AM_V_GUILEC_0 = @echo "  GUILEC  " $@;
@@ -240,7 +244,7 @@ AM_V_GUILEC_0 = @echo "  GUILEC  " $@;
 	$(GUILD) compile --target="$(host)"		\
 	  -L "$(top_builddir)/modules"			\
 	  -L "$(top_srcdir)/modules"			\
-	  -Wformat -Wunbound-variable -Warity-mismatch	\
+	  $(GUILE_WARNINGS)				\
 	  -o "$@" "$<" >&$$out
 
 SUFFIXES = .go

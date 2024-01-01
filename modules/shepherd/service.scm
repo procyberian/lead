@@ -1857,7 +1857,11 @@ retrying to bind it in one second.")
          (chown (dirname (sockaddr:path address)) owner group)
          (catch-system-error (delete-file (sockaddr:path address))))
 
-       (setsockopt sock SOL_SOCKET SO_REUSEADDR 1)
+       ;; SO_REUSEADDR appears to be undefined for AF_UNIX sockets; on
+       ;; GNU/Hurd, attempting to set it raises ENOPROTOOPT.
+       (unless (= AF_UNIX (sockaddr:fam address))
+         (setsockopt sock SOL_SOCKET SO_REUSEADDR 1))
+
        (bind/retry-if-in-use sock address
                              #:max-attempts bind-attempts)
        (listen sock backlog)

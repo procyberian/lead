@@ -2088,6 +2088,14 @@ rejecting connection from ~:[~a~;~*local process~].")
                   (socket-address->string server-address)
                   (= AF_UNIX (sockaddr:fam client-address))
                   (socket-address->string client-address))
+
+                 ;; On the Hurd, the file descriptor returned by 'accept4'
+                 ;; inherits O_NONBLOCK from SOCK.  Clear it so the server
+                 ;; gets a blocking socket (it doesn't hurt on Linux).
+                 (fcntl connection F_SETFL
+                        (logand (fcntl connection F_GETFL)
+                                (lognot O_NONBLOCK)))
+
                  (spawn-child-service connection
                                       server-address client-address)))))
         (loop))))

@@ -2767,7 +2767,14 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
                                    (not (process-exists? running)))
                           (local-output (l10n "PID ~a (~a) is dead!")
                                         running (service-canonical-name service))
-                            (respawn-service service))))))
+
+                          ;; Tell the process monitor, which in turn will
+                          ;; forward it to the service.  The status is
+                          ;; unknown, since we could not call 'waitpid' on it,
+                          ;; so provide an arbitrary value.  Terrible.
+                          (put-message (current-process-monitor)
+                                       `(handle-process-termination
+                                         ,running ,(ash 77 8))))))))
 
 (define %post-daemonize-hook
   ;; Hook invoked after the 'daemonize' action in the child process.

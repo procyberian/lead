@@ -3,7 +3,7 @@
 #+STARTUP: content hidestars
 
 Copyright © 2002, 2003 Wolfgang Jährling
-Copyright © 2013-2014, 2016, 2018-2020, 2022-2023 Ludovic Courtès <ludo@gnu.org>
+Copyright © 2013-2014, 2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 
   Copying and distribution of this file, with or without modification,
   are permitted in any medium without royalty provided the copyright
@@ -63,6 +63,12 @@ In cases a PID file contained a bogus PID or one that’s only valid in a
 separate PID namespace, shepherd could end up waiting for the termination of
 what’s actually a Linux kernel thread, such as PID 2 (“kthreadd”).  This
 situation is now recognized and avoided.
+
+** Fix portability issues to GNU/Hurd
+
+Previous versions in the 0.10.x and 0.9.x series did not work on GNU/Hurd.
+This is now fixed, although some features are still implemented in a
+suboptimal way.
 
 ** Fix cross-compilation to non-Linux operating systems
 

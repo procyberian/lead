@@ -508,7 +508,7 @@ fork in the child process."
                            (spawn-command command)))
                 (system spawn-shell-command)
                 (primitive-load primitive-load*)
-                (sleep (@ (fibers) sleep)))
+                ((@ (guile) sleep) (@ (fibers) sleep)))
 
                (run-daemon #:socket-file socket-file
                            #:config-file (or config-file (default-config-file))

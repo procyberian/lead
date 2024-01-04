@@ -1254,7 +1254,8 @@ background:~{ ~a~}."
                "The following services could not be started in the \
 background:~{ ~a~}."
                (length failures))
-         (map service-canonical-name failures))))))
+         (delete-duplicates
+          (map service-canonical-name failures)))))))
 
   ;; 'spawn-fiber' returns zero values, which can confuse callees; return one.
   *unspecified*)

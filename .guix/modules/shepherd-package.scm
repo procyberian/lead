@@ -1,5 +1,5 @@
 ;;; shepherd-package.scm -- Build the Shepherd with GNU Guix.
-;;; Copyright © 2023 Ludovic Courtès <ludo@gnu.org>
+;;; Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
 ;;;
 ;;; This file is part of the GNU Shepherd.
 ;;;
@@ -47,6 +47,7 @@
   #:use-module (gnu packages gettext)
   #:use-module (gnu packages guile)
   #:use-module (gnu packages guile-xyz)
+  #:use-module (gnu packages libevent)
   #:use-module (gnu packages man)
   #:use-module (gnu packages pkg-config)
   #:use-module (gnu packages texinfo))
@@ -65,6 +66,18 @@
 (define development-packages
   ;; Packages needed when building from Git.
   '("autoconf" "automake" "gettext-minimal" "texinfo" "help2man"))
+
+(define-public guile-fibers-on-libevent
+  ;; Fibers running on the libevent backend.
+  (package/inherit guile-fibers-1.3
+    (name "guile-fibers-on-libevent")
+    (arguments
+     (substitute-keyword-arguments (package-arguments guile-fibers-1.3)
+       ((#:configure-flags flags #~'())
+        ;; Disable native epoll support to force use of the libevent backend.
+        #~(cons "ac_cv_func_epoll_wait=no" #$flags))))
+    (inputs (modify-inputs (package-inputs guile-fibers-1.3)
+              (prepend libevent)))))
 
 (define-public shepherd
   (package
@@ -123,6 +136,15 @@ typical init systems.  It provides dependency-handling through a convenient
 interface and is based on GNU Guile.")
     (license license:gpl3+)
     (home-page "https://www.gnu.org/software/shepherd/")))
+
+(define-public shepherd/libevent
+  (package
+    (inherit shepherd)
+    (name "shepherd-libevent")
+    (native-inputs (modify-inputs (package-native-inputs shepherd)
+                     (replace "guile-fibers" guile-fibers-on-libevent)))
+    (inputs (modify-inputs (package-inputs shepherd)
+              (replace "guile-fibers" guile-fibers-on-libevent)))))
 
 (define source-tarball
   ;; Tarball make from the Git checkout.

@@ -47,9 +47,13 @@ TARGET."
    (append-map (lambda (system)
                  (map (lambda (package)
                         (package->manifest-entry* package system))
-                      (list shepherd
-                            shepherd-from-tarball
-                            guile2.2-shepherd)))
+                      (append
+                       (list shepherd
+                             shepherd-from-tarball
+                             guile2.2-shepherd)
+                       (if (string-suffix? "-linux" system)
+                           (list shepherd/libevent)
+                           '()))))
                '("x86_64-linux"
                  "i686-linux"
                  "i586-gnu"

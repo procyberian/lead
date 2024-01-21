@@ -18,6 +18,12 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 Previously, since version 0.10.0, ‘herd unload root all’ would unregister all
 services without first stopping them, leaving the system in a bogus state.
 
+** ‘shepherd’ no longer bails out when reboot(2) returns ENOSYS
+
+In runc environments (among others), reboot(RB_DISABLE_CAD) returns ENOSYS,
+which would lead shepherd to fail to start.  This would prevent the use of
+shepherd in some containerized environments such as those of GitLab-CI.
+
 * Changes in 0.10.3
 
 ** Fix a bug that could lead shepherd to hang after loading replacements

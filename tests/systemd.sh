@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test transient services.
-# Copyright © 2022-2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2022-2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -108,6 +108,9 @@ converse_with_echo_server ()
 $herd start test-systemd-unix
 $herd status test-systemd-unix | grep running
 test $($herd status | grep '\+' | wc -l) -eq 2
+
+$herd status test-systemd-unix | grep "Systemd-style"
+$herd status test-systemd-unix | grep "$service_socket"
 
 test "$(file_permissions "$service_socket_dir")" = "700"
 test "$(file_permissions "$service_socket")" = "666"

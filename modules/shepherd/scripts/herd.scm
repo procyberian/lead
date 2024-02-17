@@ -295,6 +295,21 @@ relevant bits quoted according to POSIX shell rules."
                     (format #t "    - ~a~%"
                             (socket-address->string address)))
                   addresses))
+       (('systemd-service ('version 0)
+                          ('endpoints (('endpoint ('version 0)
+                                                  ('name names)
+                                                  ('address addresses)
+                                                  _ ...) ...))
+                          _ ...)
+        ;; TRANSLATORS: "Systemd" should be kept untranslated.
+        (format #t (l10n "  Systemd-style service listening on ~a endpoint:~%"
+                         "  Systemd-style service listening on ~a endpoints:~%"
+                         (length names))
+                (length names))
+        (for-each (lambda (name address)
+                    (format #t "    - ~a (~s)~%"
+                            (socket-address->string address) name))
+                  names addresses))
        (_
         ;; TRANSLATORS: The "~s" bit is most of the time a placeholder for a
         ;; Scheme value associated with the service.

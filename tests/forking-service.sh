@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test detecting a forked process' termination
-# Copyright © 2016, 2020, 2022, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2016, 2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
 # This file is part of the GNU Shepherd.
@@ -43,6 +43,18 @@ function cleanup
     rm -f $service2_pid
 }
 
+function within_seconds
+{
+    seconds=$1
+    while [ $seconds -gt 0 ]
+    do
+	"$SHELL" -c "$2" && break
+	sleep 1
+	seconds="$(expr $seconds - 1)"
+    done
+    [ $seconds -gt 0 ] || "$SHELL" -c "$2"
+}
+
 trap cleanup EXIT
 
 cat > "$conf"<<EOF
@@ -73,6 +85,7 @@ cat > "$conf"<<EOF
 	 #:start (make-forkexec-constructor %command2
 					    #:pid-file "$PWD/$service2_pid")
 	 #:stop  (make-kill-destructor)
+         #:respawn-delay 0
 	 #:respawn? #t)))
 
 (define %command3
@@ -119,8 +132,7 @@ service_pid_value="`cat $service_pid`"
 kill "$service_pid_value"
 while kill -0 "$service_pid_value"; do sleep 0.3; done
 # shepherd should notice that the service has stopped within one second
-sleep 1
-$herd status test | grep stopped
+within_seconds 3 "$herd status test | grep stopped"
 
 
 
@@ -133,18 +145,25 @@ test "`cat $PWD/$service2_started`" = "started"
 rm -f "$service2_pid"
 kill $service2_pid_value
 while kill -0 "$service2_pid_value"; do sleep 0.3; done
-# shepherd should notice that the service has stopped, and restart it, within one second
-sleep 1;
-$herd status test2 | grep running
+# shepherd should notice that the service has stopped, and restart it, within seconds
+within_seconds 5 "$herd status test2 | grep 'Last respawned'"
 test "`cat $PWD/$service2_started`" = "started
 started"
-
 
 
 # test if nofiles was set properly
 test -f "$service_nofiles"
 nofiles_value="`cat $service_nofiles`"
-test 1567 -eq $nofiles_value
+case $(uname) in
+    GNU)
+	# On GNU/Hurd, rlimits are maintained in libc and are not inherited
+	# across 'fork'.
+	echo "rlimit not inherited: $nofiles_value; skipping" >&2
+	;;
+    *)
+	test 1567 -eq $nofiles_value
+	;;
+esac
 
 # Try to trigger potential race conditions, when killing a process, between
 # the fork and execv calls.
@@ -163,5 +182,16 @@ kill -0 "$child_pid" && false
 grep ignoring "$log"
 grep SIGKILL "$log"
 $herd status test3 | grep stopped
+
+# Start 'test'.  Make sure 'unload all' terminates it.
+rm -f "$service_pid"
+$herd enable test
+$herd start test
+child_pid="$(cat "$service_pid")"
+kill -0 "$child_pid"
+$herd unload root all
+$herd status test && false
+kill -0 "$child_pid" && false
+test $($herd status | wc -l) = 2
 
 $herd status

@@ -246,6 +246,9 @@ $herd stop test-inetd-unix
 grep "is in use" "$log"
 $herd status
 
-# At this point, shepherd should have INITIAL_FD_COUNT - 1 file descriptors
-# opened.
-test $(file_descriptor_count) -lt $initial_fd_count
+if test -d "/proc/$$/fd"	# GNU/Hurd lacks /proc/*/fd.
+then
+    # At this point, shepherd should have INITIAL_FD_COUNT - 1 file
+    # descriptors opened.
+    test $(file_descriptor_count) -lt $initial_fd_count
+fi

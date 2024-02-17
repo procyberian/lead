@@ -136,12 +136,18 @@ do
 done
 $herd stop test-with-respawn
 
-# What happens when we cause the process monitor to throw an exception while
-# trying to fork?  The process monitor fiber should remain alive.
-$herd eval root "(setrlimit 'nproc 1 1)"
-$herd start test && false
-$herd status test
-$herd status test | grep "stopped"
+if guile -c "(setrlimit 'nproc 1 1) (primitive-fork) #t"
+then
+    # On GNU/Hurd, 'fork' does not honor RLIMIT_NPROC.
+    echo "RLIMIT_NPROC is not honored; skipping" >&2
+else
+    # What happens when we cause the process monitor to throw an exception while
+    # trying to fork?  The process monitor fiber should remain alive.
+    $herd eval root "(setrlimit 'nproc 1 1)"
+    $herd start test && false
+    $herd status test
+    $herd status test | grep "stopped"
+fi
 
 $herd stop root
 

@@ -3,13 +3,26 @@
 #+STARTUP: content hidestars
 
 Copyright © 2002, 2003 Wolfgang Jährling
-Copyright © 2013-2014, 2016, 2018-2020, 2022-2023 Ludovic Courtès <ludo@gnu.org>
+Copyright © 2013-2014, 2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 
   Copying and distribution of this file, with or without modification,
   are permitted in any medium without royalty provided the copyright
   notice and this notice are preserved.
 
 Please send Shepherd bug reports to bug-guix@gnu.org.
+
+* Changes in 0.10.4
+
+** ‘herd unload root all’ stops services before unregistering them
+
+Previously, since version 0.10.0, ‘herd unload root all’ would unregister all
+services without first stopping them, leaving the system in a bogus state.
+
+** ‘shepherd’ no longer bails out when reboot(2) returns ENOSYS
+
+In runc environments (among others), reboot(RB_DISABLE_CAD) returns ENOSYS,
+which would lead shepherd to fail to start.  This would prevent the use of
+shepherd in some containerized environments such as those of GitLab-CI.
 
 * Changes in 0.10.3
 
@@ -64,11 +77,25 @@ separate PID namespace, shepherd could end up waiting for the termination of
 what’s actually a Linux kernel thread, such as PID 2 (“kthreadd”).  This
 situation is now recognized and avoided.
 
+** Fix portability issues to GNU/Hurd
+
+Previous versions in the 0.10.x and 0.9.x series did not work on GNU/Hurd.
+This is now fixed, although some features are still implemented in a
+suboptimal way.
+
 ** Fix cross-compilation to non-Linux operating systems
 
 Since 0.10.2, when cross-compiling to systems such as GNU/Hurd, the value of
 ‘SFD_CLOEXEC’ and ‘SFD_NONBLOCK’ in (shepherd system) would be left undefined,
 leading to a type error when starting shepherd.  This is now fixed.
+
+** Updated translations: de, ro, sr, sv, uk
+
+This release is fully translated to German, Romanian, Swedish, and Ukrainian;
+partial translations are available for a dozen of languages.  To help make the
+Shepherd speak your language, check out the Translation Project:
+
+  https://translationproject.org/domain/shepherd.html
 
 * Changes in 0.10.2
 

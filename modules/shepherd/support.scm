@@ -22,6 +22,7 @@
 
 (define-module (shepherd support)
   #:use-module (shepherd config)
+  #:use-module (shepherd system)                 ;for 'O_CLOEXEC' on Guile 2.2
   #:autoload   (shepherd colors) (color-output? color colorize-string)
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
@@ -322,7 +323,7 @@ given MODE."
 (define* (display-version #:optional (program-name (program-name)))
   (local-output "~a (~a) ~a" program-name package-name Version)
   ;; TRANSLATORS: '~a' is a placeholder for the copyright year.
-  (local-output (l10n "Copyright (C) ~a the Shepherd authors") 2023)
+  (local-output (l10n "Copyright (C) ~a the Shepherd authors") 2024)
   (local-output (l10n "\
 License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
 This is free software: you are free to change and redistribute it.
@@ -494,17 +495,28 @@ which has essential bindings pulled in."
     (module-use! m (resolve-interface '(shepherd service)))
     m))
 
+(cond-expand
+ (guile-3 #t)
+ (else
+  ;; This is missing in Guile 2.2.
+  (define (call-with-port port proc)
+    (call-with-values
+        (lambda () (proc port))
+      (lambda vals
+        (close-port port)
+        (apply values vals))))))
+
 (define (primitive-load* file)
   ;; Like 'primitive-load', but in Scheme, so that it does not introduce a
   ;; continuation barrier that would prevent code in FILE from suspending.
-  (call-with-input-file file
+  (call-with-port (open file (logior O_CLOEXEC O_RDONLY))
     (lambda (port)
       (let loop ((result *unspecified*))
-       (match (read port)
-         ((? eof-object?)
-          result)
-         (exp
-          (loop (primitive-eval exp))))))))
+        (match (read port)
+          ((? eof-object?)
+           result)
+          (exp
+           (loop (primitive-eval exp))))))))
 
 (define (load-in-user-module file)
   "Load FILE in a fresh user module that has essential bindings pulled in."

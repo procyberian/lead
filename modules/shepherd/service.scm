@@ -1223,11 +1223,6 @@ requests arriving on @var{channel}."
                  (length lst))
            (map service-canonical-name lst))
           (loop registered))))
-      (('unregister-all)                          ;no reply
-       (let ((root (cdr (vhash-assq 'root registered))))
-         (loop (fold (cut vhash-consq <> root <>)
-                     vlist-null
-                     (service-provision root)))))
       (('lookup name reply)
        ;; Look up NAME and return it, or #f, to REPLY.
        (put-message reply
@@ -1341,7 +1336,8 @@ background:~{ ~a~}."
                "The following services could not be started in the \
 background:~{ ~a~}."
                (length failures))
-         (map service-canonical-name failures))))))
+         (delete-duplicates
+          (map service-canonical-name failures)))))))
 
   ;; 'spawn-fiber' returns zero values, which can confuse callees; return one.
   *unspecified*)
@@ -2086,7 +2082,11 @@ retrying to bind it in one second.")
          (chown (dirname (sockaddr:path address)) owner group)
          (catch-system-error (delete-file (sockaddr:path address))))
 
-       (setsockopt sock SOL_SOCKET SO_REUSEADDR 1)
+       ;; SO_REUSEADDR appears to be undefined for AF_UNIX sockets; on
+       ;; GNU/Hurd, attempting to set it raises ENOPROTOOPT.
+       (unless (= AF_UNIX (sockaddr:fam address))
+         (setsockopt sock SOL_SOCKET SO_REUSEADDR 1))
+
        (bind/retry-if-in-use sock address
                              #:max-attempts bind-attempts)
        (listen sock backlog)
@@ -2312,6 +2312,14 @@ rejecting connection from ~:[~a~;~*local process~].")
                   (socket-address->string server-address)
                   (= AF_UNIX (sockaddr:fam client-address))
                   (socket-address->string client-address))
+
+                 ;; On the Hurd, the file descriptor returned by 'accept4'
+                 ;; inherits O_NONBLOCK from SOCK.  Clear it so the server
+                 ;; gets a blocking socket (it doesn't hurt on Linux).
+                 (fcntl connection F_SETFL
+                        (logand (fcntl connection F_GETFL)
+                                (lognot O_NONBLOCK)))
+
                  (spawn-child-service connection
                                       server-address client-address)))))
         (loop))))
@@ -2869,9 +2877,8 @@ name, or if it is the only service providing the service that is
 requested to be removed."
   (let ((name (string->symbol service-name)))
     (cond ((eq? name 'all)
-           ;; Special 'remove all' case.
-           (put-message (current-registry-channel) `(unregister-all))
-           #t)
+           ;; Stop and then unload every service.
+           (unregister-services (delq root-service (service-list))))
           (else
            ;; Removing only one service.
            (match (lookup-service name)
@@ -3012,7 +3019,14 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
                                    (not (process-exists? (process-id running))))
                           (local-output (l10n "PID ~a (~a) is dead!")
                                         running (service-canonical-name service))
-                          (respawn-service service))))))
+
+                          ;; Tell the process monitor, which in turn will
+                          ;; forward it to the service.  The status is
+                          ;; unknown, since we could not call 'waitpid' on it,
+                          ;; so provide an arbitrary value.  Terrible.
+                          (put-message (current-process-monitor)
+                                       `(handle-process-termination
+                                         ,running ,(ash 77 8))))))))
 
 (define %post-daemonize-hook
   ;; Hook invoked after the 'daemonize' action in the child process.

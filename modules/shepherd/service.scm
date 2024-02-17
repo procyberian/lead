@@ -2160,7 +2160,7 @@ thrown an previously-opened sockets are closed."
                             #:resource-limits resource-limits))
             (begin
               (close-port connection)
-              pid))))))
+              (process pid command)))))))
 
 (define (socket-address->string address)
   "Return a human-readable representation of ADDRESS, an object as returned by

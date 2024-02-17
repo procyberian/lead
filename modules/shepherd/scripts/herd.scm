@@ -1,5 +1,5 @@
 ;; herd.scm -- The program to herd the Shepherd.
-;; Copyright (C) 2013-2014, 2016, 2018-2019, 2021-2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2019, 2021-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;;
 ;; This file is part of the GNU Shepherd.
@@ -39,7 +39,7 @@
   (live-service provision requirement one-shot? transient? respawn?
                 enabled? status running
                 status-changes last-respawns startup-failures
-                recent-messages)
+                recent-messages log-file)
   live-service?
   (provision        live-service-provision)       ;list of symbols
   (requirement      live-service-requirement)     ;list of symbols
@@ -53,7 +53,8 @@
   (status-changes   live-service-status-changes)   ;symbol/integer pairs
   (last-respawns    live-service-last-respawns)    ;list of integers
   (startup-failures live-service-startup-failures) ;list of integers
-  (recent-messages  live-service-recent-messages)) ;list of strings
+  (recent-messages  live-service-recent-messages)  ;list of strings
+  (log-file         live-service-log-file))        ;#f | string
 
 (define (live-service-canonical-name service)
   "Return the 'canonical name' of @var{service}."
@@ -99,7 +100,7 @@ into a @code{live-service} record."
     (('service ('version 0 _ ...) properties ...)
      (alist-let* properties (provides requires status running respawn? enabled?
                              status-changes last-respawns startup-failures
-                             recent-messages
+                             recent-messages log-file
                              one-shot? transient?)
        (live-service provides requires one-shot?
                      transient? respawn?
@@ -110,7 +111,8 @@ into a @code{live-service} record."
                      (or status-changes '())
                      (or last-respawns '())
                      (or startup-failures '())
-                     (or recent-messages '()))))))
+                     (or recent-messages '())
+                     log-file)))))
 
 (define (highlight-if-long-transient-status service)
   "Return a procedure to highlight @var{service} if it's been stuck in a
@@ -327,6 +329,9 @@ relevant bits quoted according to POSIX shell rules."
        (format #t (highlight/error (l10n "  Failed to start at ~a.~%"))
                (time->string time)))
       (_ #t)))
+  (when (live-service-log-file service)
+    (format #t (l10n "  Log file: ~a.~%")
+            (live-service-log-file service)))
 
   (when show-recent-messages?
     (match (live-service-recent-messages service)

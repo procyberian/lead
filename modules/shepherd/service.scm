@@ -1998,6 +1998,17 @@ waiting for the shell to terminate."
   (permissions endpoint-socket-directory-permissions)  ;integer
   (bind-attempts endpoint-bind-attempts))              ;integer
 
+(define (endpoint->sexp endpoint)
+  `(endpoint (version 0)
+             (name ,(endpoint-name endpoint))
+             (address ,(endpoint-address endpoint))
+             (style ,(endpoint-style endpoint))
+             (backlog ,(endpoint-backlog endpoint))
+             (owner ,(endpoint-socket-owner endpoint))
+             (group ,(endpoint-socket-group endpoint))
+             (permissions ,(endpoint-socket-directory-permissions endpoint))
+             (bind-attempts ,(endpoint-bind-attempts endpoint))))
+
 (define default-bind-attempts
   ;; Default number of 'bind' attempts upon EADDRINUSE.
   (make-parameter 5))
@@ -2122,6 +2133,20 @@ thrown an previously-opened sockets are closed."
 ;;;
 ;;; Inetd-style services.
 ;;;
+
+;; Representation of an inetd-style service.
+(define-record-type <inetd-service>
+  (inetd-service endpoints sockets)
+  inetd-service?
+  (endpoints   inetd-service-endpoints)
+  (sockets     inetd-service-sockets))
+
+(define-record-type-serializer (inetd-service->sexp (service <inetd-service>))
+  `(inetd-service (version 0)
+                  (endpoints
+                   ,(map endpoint->sexp (inetd-service-endpoints service)))
+                  (sockets
+                   ,(map fileno (inetd-service-sockets service)))))
 
 (define* (make-inetd-forkexec-constructor command connection
                                           #:key
@@ -2307,12 +2332,12 @@ rejecting connection from ~:[~a~;~*local process~].")
                    (accept-clients (endpoint-address endpoint)
                                    socket)))
                 endpoints sockets)
-      sockets)))
+      (inetd-service endpoints sockets))))
 
 (define (make-inetd-destructor)
   "Return a procedure that terminates an inetd service."
-  (lambda (sockets)
-    (for-each close-port sockets)
+  (lambda (service)
+    (for-each close-port (inetd-service-sockets service))
     #f))
 
 

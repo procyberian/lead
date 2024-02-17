@@ -120,6 +120,9 @@ converse_with_echo_server ()
       (match (read-line sock) (\"done\" #t))"
 }
 
+$herd status test-inetd | grep "Inetd-style service"
+$herd status test-inetd | grep "127\.0\.0\.1:$PORT"
+
 # Initiate a conversation and make sure it creates a transient service with
 # correct process information.
 guile -c "

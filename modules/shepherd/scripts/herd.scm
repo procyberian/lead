@@ -279,6 +279,22 @@ relevant bits quoted according to POSIX shell rules."
         (format #t (l10n "  PID ~a running: ~a~%")
                 (highlight (number->string pid))
                 (shell-quoted-command command)))
+       (('inetd-service ('version 0)
+                        ('endpoints (('endpoint ('version 0)
+                                                ('name names)
+                                                ('address addresses)
+                                                _ ...) ...))
+                        _ ...)
+        ;; TRANSLATORS: "Inetd" refers to a type of service and should be kept
+        ;; as-is.
+        (format #t (l10n "  Inetd-style service listening on ~a endpoint:~%"
+                         "  Inetd-style service listening on ~a endpoints:~%"
+                         (length names))
+                (length names))
+        (for-each (lambda (address)
+                    (format #t "    - ~a~%"
+                            (socket-address->string address)))
+                  addresses))
        (_
         ;; TRANSLATORS: The "~s" bit is most of the time a placeholder for a
         ;; Scheme value associated with the service.

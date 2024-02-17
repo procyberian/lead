@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test status sexps.
-# Copyright © 2016, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2016, 2023, 2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -82,7 +82,8 @@ root_service_sexp="
       (transient? #f)
       (respawn-limit (5 . 7))
       (respawn-delay 0.1)
-      (recent-messages ()))"
+      (recent-messages ())
+      (log-file #f))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
 # property to make it easier to compare them.
@@ -123,7 +124,8 @@ $define_reset_timestamps
                (status running)
                (one-shot? #f) (transient? #f)
                (respawn-limit (5 . 7)) (respawn-delay 1)
-	       (recent-messages ()))
+	       (recent-messages ())
+	       (log-file #f))
              (service (version 0)
                (provides (bar)) (requires (foo))
                (respawn? #f) (docstring \"Bar!\")
@@ -134,7 +136,8 @@ $define_reset_timestamps
                (status stopped)
                (one-shot? #f) (transient? #f)
                (respawn-limit (5 . 7)) (respawn-delay 1)
-               (recent-messages ())))))))
+               (recent-messages ())
+	       (log-file #f)))))))
 "
 
 # The 'start' command should return the service sexp on success.
@@ -163,7 +166,8 @@ $define_reset_timestamps
                (status running)
                (one-shot? #f) (transient? #f)
                (respawn-limit (5 . 7)) (respawn-delay 1)
-	       (recent-messages ()))))))
+	       (recent-messages ())
+	       (log-file #f))))))
 "
 
 # Make sure we get an 'error' sexp when querying a nonexistent service.

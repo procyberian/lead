@@ -1,5 +1,5 @@
 ;; service.scm -- Representation of services.
-;; Copyright (C) 2013-2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Järling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2014 Alex Sassmannshausen <alex.sassmannshausen@gmail.com>
 ;; Copyright (C) 2016 Alex Kost <alezost@gmail.com>
@@ -71,6 +71,7 @@
             service-status-changes
             service-replacement
             service-recent-messages
+            service-log-file
             service-action-list
             lookup-service-action
             service-defines-action?
@@ -706,6 +707,12 @@ denoting what the service provides."
            (put-message logger `(recent-messages ,reply))
            (put-message reply '()))
        (loop))
+      (('log-file reply)
+       ;; Likewise, forward to LOGGER if it exists.
+       (if logger
+           (put-message logger `(file ,reply))
+           (put-message reply #f))
+       (loop))
 
       ('terminate                                 ;no reply
        (if (eq? status 'stopped)
@@ -822,6 +829,10 @@ channel and wait for its reply."
 (define service-recent-messages
   ;; Return the list of recent messages logged for @var{service}.
   (service-control-message 'recent-messages))
+
+(define service-log-file
+  ;; Return file where @var{service} logs messages, #f if there is none.
+  (service-control-message 'log-file))
 
 (define (enable-service service)
   "Enable @var{service}."
@@ -1148,7 +1159,8 @@ clients."
             (transient? ,(transient-service? service))
             (respawn-limit ,(service-respawn-limit service))
             (respawn-delay ,(service-respawn-delay service))
-            (recent-messages ,(service-recent-messages service))))
+            (recent-messages ,(service-recent-messages service))
+            (log-file ,(service-log-file service))))
 
 
 ;;;
@@ -1523,6 +1535,9 @@ not exist."
               (('recent-messages reply)
                (put-message reply (ring-buffer->list messages))
                (loop messages service))
+              (('file reply)
+               (put-message reply file)
+               (loop messages service))
               (line
                (let* ((now (current-time))
                       (prefix (strftime default-logfile-date-format
@@ -1602,6 +1617,9 @@ to @var{history-size} lines in memory."
            (loop pid messages #f)))
         (('recent-messages reply)
          (put-message reply (ring-buffer->list messages))
+         (loop pid messages service))
+        (('file reply)
+         (put-message reply #f)                   ;not logged to a file
          (loop pid messages service))
         (line
          (let* ((pid (or pid

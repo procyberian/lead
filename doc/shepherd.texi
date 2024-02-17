@@ -1028,6 +1028,12 @@ is a timestamp/string pair where the timestamp is the number of seconds
 since January 1st, 1970 (an integer).
 @end deffn
 
+@deffn {Procedure} service-log-file @var{service}
+Return the file where messages by @var{service} are logged, or @code{#f}
+if there is no such file, for instance because @var{service}'s output is
+logged by some mechanism not under shepherd's control.
+@end deffn
+
 @xref{Service Internals}, if you're curious about the nitty-gritty
 details!
 

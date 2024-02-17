@@ -2162,21 +2162,6 @@ thrown an previously-opened sockets are closed."
               (close-port connection)
               (process pid command)))))))
 
-(define (socket-address->string address)
-  "Return a human-readable representation of ADDRESS, an object as returned by
-'make-socket-address'."
-  (let ((family (sockaddr:fam address)))
-    (cond ((= AF_INET family)
-           (string-append (inet-ntop AF_INET (sockaddr:addr address))
-                          ":" (number->string (sockaddr:port address))))
-          ((= AF_INET6 family)
-           (string-append "[" (inet-ntop AF_INET6 (sockaddr:addr address)) "]"
-                          ":" (number->string (sockaddr:port address))))
-          ((= AF_UNIX family)
-           (sockaddr:path address))
-          (else
-           (object->string address)))))
-
 (define (inetd-variables server client)
   "Return environment variables that inetd would defined for a connection of
 @var{client} to @var{server} (info \"(inetutils) Inetd Environment\")."

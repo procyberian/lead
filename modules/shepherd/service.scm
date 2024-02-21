@@ -69,6 +69,7 @@
             service-respawn-times
             service-startup-failures
             service-status-changes
+            service-process-exit-statuses
             service-replacement
             service-recent-messages
             service-log-file
@@ -444,6 +445,10 @@ denoting what the service provides."
   ;; Maximum number of service startup failures that are recorded.
   10)
 
+(define %max-recorded-exit-statuses
+  ;; Maximum number of service process exit statuses that are recorded.
+  10)
+
 (define (service-controller service channel)
   "Encapsulate @var{service} state and serve requests arriving on
 @var{channel}."
@@ -467,6 +472,8 @@ denoting what the service provides."
                   (failures                    ;list of timestamps
                    (ring-buffer %max-recorded-startup-failures))
                   (respawns '())               ;list of timestamps
+                  (exit-statuses
+                   (ring-buffer %max-recorded-exit-statuses))
                   (replacement #f)
                   (logger #f))                 ;channel of the logger
     (define (update-status-changes status)
@@ -491,6 +498,9 @@ denoting what the service provides."
        (loop))
       (('status-changes reply)
        (put-message reply changes)
+       (loop))
+      (('exit-statuses reply)
+       (put-message reply exit-statuses)
        (loop))
 
       ('enable                                    ;no reply
@@ -674,7 +684,15 @@ denoting what the service provides."
                   (put-message logger 'terminate))))
              (loop (status 'stopped)
                    (changes (update-status-changes 'stopped))
+                   (exit-statuses
+                    (ring-buffer-insert (cons exit-status (current-time))
+                                        exit-statuses))
                    (value #f) (condition #f) (logger #f)))))
+
+      (('record-process-exit-status pid status)
+       (loop (exit-statuses
+              (ring-buffer-insert (cons status (current-time))
+                                  exit-statuses))))
 
       ('record-respawn-time                       ;no reply
        (loop (respawns (cons (current-time) respawns))))
@@ -817,6 +835,12 @@ channel and wait for its reply."
   ;; changes for @var{service}.
   (compose ring-buffer->list
            (service-control-message 'status-changes)))
+
+(define service-process-exit-statuses
+  ;; Return the list of last exit statuses of @var{service}'s main process
+  ;; (most recent first).
+  (compose ring-buffer->list
+           (service-control-message 'exit-statuses)))
 
 (define service-enabled?
   ;; Return true if @var{service} is enabled, false otherwise.
@@ -1159,6 +1183,7 @@ clients."
             (transient? ,(transient-service? service))
             (respawn-limit ,(service-respawn-limit service))
             (respawn-delay ,(service-respawn-delay service))
+            (exit-statuses ,(service-process-exit-statuses service))
             (recent-messages ,(service-recent-messages service))
             (log-file ,(service-log-file service))))
 
@@ -1947,13 +1972,15 @@ process is still running after @var{grace-period} seconds, send it
     ;; the process group ID is the PID of the process that "daemonized".  If
     ;; this procedure is called, between the process fork and exec, the PGID
     ;; will still be zero (the Shepherd PGID). In that case, use the PID.
-    (let ((pgid (getpgid pid)))
-      (if (= (getpgid 0) pgid)
-          (terminate-process pid signal           ;don't kill ourself
-                             #:grace-period grace-period)
-          (terminate-process (- pgid) signal
-                             #:grace-period grace-period)))
-    #f))
+    (let* ((pgid (getpgid pid))
+           (status (if (= (getpgid 0) pgid)
+                       (terminate-process pid signal ;don't kill ourself
+                                          #:grace-period grace-period)
+                       (terminate-process (- pgid) signal
+                                          #:grace-period grace-period))))
+      (put-message (service-control (current-service))
+                   `(record-process-exit-status ,pid ,status))
+      #f)))
 
 (define (spawn-shell-command command)
   "Spawn @var{command} (a string) using the shell.

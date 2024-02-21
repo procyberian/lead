@@ -82,6 +82,7 @@ root_service_sexp="
       (transient? #f)
       (respawn-limit (5 . 7))
       (respawn-delay 0.1)
+      (exit-statuses ())
       (recent-messages ())
       (log-file #f))"
 
@@ -124,6 +125,7 @@ $define_reset_timestamps
                (status running)
                (one-shot? #f) (transient? #f)
                (respawn-limit (5 . 7)) (respawn-delay 1)
+               (exit-statuses ())
 	       (recent-messages ())
 	       (log-file #f))
              (service (version 0)
@@ -136,6 +138,7 @@ $define_reset_timestamps
                (status stopped)
                (one-shot? #f) (transient? #f)
                (respawn-limit (5 . 7)) (respawn-delay 1)
+               (exit-statuses ())
                (recent-messages ())
 	       (log-file #f)))))))
 "
@@ -166,6 +169,7 @@ $define_reset_timestamps
                (status running)
                (one-shot? #f) (transient? #f)
                (respawn-limit (5 . 7)) (respawn-delay 1)
+               (exit-statuses ())
 	       (recent-messages ())
 	       (log-file #f))))))
 "

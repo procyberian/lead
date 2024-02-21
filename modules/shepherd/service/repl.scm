@@ -1,5 +1,5 @@
 ;; repl.scm -- Read-eval-print loop.
-;; Copyright (C) 2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2023-2024 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -23,9 +23,9 @@
   #:use-module (fibers)
   #:use-module (fibers channels)
   #:use-module (fibers io-wakeup)
-  #:autoload   (system repl repl) (start-repl)
+  #:autoload   (system repl common) (make-repl repl-option-set!)
+  #:autoload   (system repl repl) (run-repl)
   #:use-module (ice-9 match)
-  #:use-module (oop goops)
   #:export (default-repl-socket-file
             repl-service))
 
@@ -73,6 +73,12 @@ socket.  Use @var{id} to create the service name."
     (module-set! module 'sleep (@ (fibers) sleep)) ;avoid that pitfall
     module))
 
+(define (start-repl-without-debugger)
+  "Start a REPL that doesn't enter the debugger when an exception is thrown."
+  (let ((repl (make-repl (current-language) #f)))
+    (repl-option-set! repl 'on-error 'backtrace)
+    (run-repl repl)))
+
 (define (run-client-repl service client)
   "Return a REPL on @var{client}, a socket.  When the REPL terminates or
 crashes, stop @var{service}."
@@ -86,7 +92,13 @@ crashes, stop @var{service}."
          (lambda ()
            (set-current-module user-module)
            (with-fluids ((*repl-stack* '()))
-             (start-repl))))))
+             ;; The default REPL behavior is to enter the debugger upon error.
+             ;; This is great but it's not always possible in a Fibers context
+             ;; because there might be continuation barriers such as C frames
+             ;; on the stack.  Thus, to be on the safe side, do not start the
+             ;; debugger upon error.  See
+             ;; <https://lists.gnu.org/archive/html/guix-devel/2024-01/msg00064.html>.
+             (start-repl-without-debugger))))))
     (lambda args
       (local-output (l10n "Uncaught REPL exception: ~s.") args)))
   (stop-service service))

@@ -24,6 +24,15 @@ In runc environments (among others), reboot(RB_DISABLE_CAD) returns ENOSYS,
 which would lead shepherd to fail to start.  This would prevent the use of
 shepherd in some containerized environments such as those of GitLab-CI.
 
+** REPL service no longer attempts to enter debugger upon error
+
+The REPL service would spawn a regular REPL that enters a debugger (or
+“recursive prompt”) by default.  While this is a great feature, it could
+easily render the shepherd REPL unusable because the continuation of the
+debugger prompt could not always be suspended—see the thread at
+https://lists.gnu.org/archive/html/guix-devel/2024-01/msg00064.html.  To avoid
+that, the REPL now simply displays a backtrace upon error.
+
 * Changes in 0.10.3
 
 ** Fix a bug that could lead shepherd to hang after loading replacements

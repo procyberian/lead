@@ -671,8 +671,8 @@ denoting what the service provides."
        ;; doesn't match VALUE (which happens with notifications of processes
        ;; terminated while stopping the service or shortly after).
        (if (or (memq status '(stopping stopped))
-               (and (process? value)
-                    (not (= (process-id value) pid))))
+               (not (process? value))
+               (not (= (process-id value) pid)))
            (loop)
            (begin
              (spawn-fiber

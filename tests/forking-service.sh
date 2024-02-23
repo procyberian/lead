@@ -182,6 +182,9 @@ kill -0 "$child_pid" && false
 grep ignoring "$log"
 grep SIGKILL "$log"
 $herd status test3 | grep stopped
+$herd status test3 | grep "signal 15"
+$herd status test4 | grep stopped
+$herd status test4 | grep "signal 9"
 
 # Start 'test'.  Make sure 'unload all' terminates it.
 rm -f "$service_pid"

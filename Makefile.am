@@ -279,7 +279,7 @@ TESTS =						\
   tests/services/monitoring.sh			\
   tests/services/repl.sh
 
-TEST_EXTENSIONS = .sh
+TEST_EXTENSIONS = .sh .scm
 EXTRA_DIST += $(TESTS)
 
 AM_TESTS_ENVIRONMENT =				\
@@ -298,6 +298,14 @@ SH_LOG_COMPILER = $(SHELL)
 endif
 
 AM_SH_LOG_FLAGS = -x -e
+
+SCM_LOG_DRIVER =					\
+  $(GUILE) --no-auto-compile -e main			\
+      -L "$(top_srcdir)/modules" -L "$(top_srcdir)"	\
+      -C "$(top_builddir)/modules"			\
+      "$(top_srcdir)/build-aux/test-driver.scm"
+
+AM_SCM_LOG_DRIVER_FLAGS = --brief=no
 
 # Make sure source files are installed first, so that the mtime of
 # installed compiled files is greater than that of installed source

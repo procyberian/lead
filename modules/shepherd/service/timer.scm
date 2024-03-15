@@ -1,0 +1,452 @@
+;; timer.scm -- Timer service.
+;; Copyright (C) 2024 Ludovic Courtès <ludo@gnu.org>
+;;
+;; This file is part of the GNU Shepherd.
+;;
+;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; under the terms of the GNU General Public License as published by
+;; the Free Software Foundation; either version 3 of the License, or (at
+;; your option) any later version.
+;;
+;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+;;
+;; You should have received a copy of the GNU General Public License
+;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+
+(define-module (shepherd service timer)
+  #:use-module (shepherd service)
+  #:use-module (shepherd support)
+  #:use-module (shepherd comm)
+  #:use-module ((fibers) #:hide (sleep))
+  #:use-module (fibers channels)
+  #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-9)
+  #:use-module (srfi srfi-9 gnu)
+  #:use-module (srfi srfi-19)
+  #:use-module (srfi srfi-71)
+  #:use-module (ice-9 match)
+  #:export (calendar-event
+            calendar-event?
+            calendar-event-months
+            calendar-event-days-of-month
+            calendar-event-days-of-week
+            calendar-event-hours
+            calendar-event-minutes
+            calendar-event-seconds
+
+            next-calendar-event
+
+            command
+            command?
+            command-arguments
+            command-user
+            command-group
+            command-directory
+            command-resource-limits
+            command-environment-variables
+
+            make-timer-constructor
+            make-timer-destructor))
+
+;;; Commentary:
+;;;
+;;; This module implements constructors and destructors for "timers"--services
+;;; that invoke commands periodically.
+;;;
+;;; Code:
+
+(define-record-type <calendar-event>
+  (%calendar-event seconds minutes hours days-of-month months days-of-week)
+  calendar-event?
+  (seconds       calendar-event-seconds)
+  (minutes       calendar-event-minutes)
+  (hours         calendar-event-hours)
+  (days-of-month calendar-event-days-of-month)
+  (months        calendar-event-months)
+  (days-of-week  calendar-event-days-of-week))
+
+(define any-minute (iota 60))
+(define any-hour (iota 24))
+(define any-day-of-month (iota 31 1))
+(define any-month (iota 12 1))
+
+(define* (calendar-event #:key
+                         (seconds '(0))
+                         (minutes any-minute)
+                         (hours any-hour)
+                         days-of-week
+                         (days-of-month
+                          (and (not days-of-week) any-day-of-month))
+                         (months any-month))
+  "Return a calendar event that obeys the given constraints."
+  (%calendar-event seconds minutes hours days-of-month months days-of-week))
+
+(define-syntax-rule (define-date-setter name getter)
+  (define (name date value)
+    (set-field date (getter) value)))
+
+(define-date-setter set-date-nanosecond date-nanosecond)
+(define-date-setter set-date-second date-second)
+(define-date-setter set-date-minute date-minute)
+(define-date-setter set-date-hour date-hour)
+(define-date-setter set-date-day date-day)
+(define-date-setter set-date-month date-month)
+(define-date-setter set-date-year date-year)
+
+(define (increment-year date)
+  (set-date-year date (+ 1 (date-year date))))
+
+(define (increment-month date)
+  (if (< (date-month date) 12)
+      (set-date-month date (+ (date-month date) 1))
+      (set-date-month (increment-year date) 1)))
+
+(define (increment-day date)
+  (if (< (date-day date)
+         (days-in-month (date-month date) (date-year date)))
+      (set-date-day date (+ (date-day date) 1))
+      (set-date-day (increment-month date) 1)))
+
+(define (increment-hour date)
+  (if (< (date-hour date) 23)
+      (set-date-hour date (+ (date-hour date) 1))
+      (set-date-hour (increment-day date) 0)))
+
+(define (increment-minute date)
+  (if (< (date-minute date) 59)
+      (set-date-minute date (+ (date-minute date) 1))
+      (set-date-minute (increment-hour date) 0)))
+
+(define (increment-second date)
+  (if (< (date-second date) 59)
+      (set-date-second date (+ (date-second date) 1))
+      (set-date-second (increment-minute date) 0)))
+
+(define (days-in-month month year)
+  "Return the number of days in @var{month} of @var{year}."
+  (let* ((next-day (make-date 0 0 0 0
+                              1 (modulo (+ 1 month) 12)
+                              (if (= 12 month) (+ 1 year) year)
+                              0))
+         (time (date->time-utc next-day))
+         (date (time-utc->date
+                (make-time time-utc 0
+                           (- (time-second time) 3600))
+                0)))
+    (date-day date)))
+
+(define (sooner current max)
+  "Return a two-argument procedure that returns true when its first argument
+is closer to @var{current} than its second argument.  The distance to
+@var{current} is computed modulo @var{max}."
+  (define (distance value)
+    (modulo (- value current) max))
+
+  (lambda (value1 value2)
+    (< (distance value1) (distance value2))))
+
+(define (fit-month date months)
+  (let loop ((candidates (sort months
+                               (sooner (date-month date) 12))))
+    (match candidates
+      ((first . rest)
+       (if (and (= first (date-month date))
+                (> (date-day date) 1))
+           (loop rest)
+           (let ((next (if (>= first (date-month date))
+                           date
+                           (increment-year date))))
+             (set-date-month next first)))))))
+
+(define (fit-day date days)
+  (let loop ((candidates (sort days
+                               (sooner (date-day date)
+                                       (days-in-month (date-month date)
+                                                      (date-year date))))))
+    (match candidates
+      ((first . rest)
+       (if (and (= first (date-day date))
+                (> (date-hour date) 0))
+           (loop rest)
+           (let ((next (if (>= first (date-day date))
+                           date
+                           (increment-month date))))
+             (set-date-day next first)))))))
+
+(define (fit-hour date hours)
+  (let loop ((candidates (sort hours
+                               (sooner (date-hour date) 24))))
+    (match candidates
+      ((first . rest)
+       (if (and (= first (date-hour date))
+                (> (date-minute date) 0))
+           (loop rest)
+           (let ((next (if (>= first (date-hour date))
+                           date
+                           (increment-day date))))
+             (set-date-hour next first)))))))
+
+(define (fit-minute date minutes)
+  (let loop ((candidates (sort minutes
+                               (sooner (date-minute date) 60))))
+    (match candidates
+      ((first . rest)
+       (if (and (= first (date-minute date))
+                (> (date-second date) 0))
+           (loop rest)
+           (let ((next (if (>= first (date-minute date))
+                           date
+                           (increment-hour date))))
+             (set-date-minute next first)))))))
+
+(define (fit-second date seconds)
+  (let loop ((candidates (sort seconds
+                               (sooner (date-second date) 60))))
+    (match candidates
+      ((first . rest)
+       (if (and (= first (date-second date))
+                (> (date-nanosecond date) 0))
+           (loop rest)
+           (let ((next (if (>= first (date-second date))
+                           date
+                           (increment-minute date))))
+             (set-date-second next first)))))))
+
+(define (week-days->month-days week-days month year)
+  "Given @var{week-days}, a list of week-days (between 0 and 6, where 0 is
+Sunday), return the corresponding list of days in @var{month} of @var{year}."
+  (let loop ((date (make-date 0 0 0 0 1 month year 0))
+             (days '()))
+    (if (= (date-month date) month)
+        (loop (increment-day date)
+              (if (memv (date-week-day date) week-days)
+                  (cons (date-day date) days)
+                  days))
+        (reverse days))))
+
+(define (next-calendar-event event date)
+  "Return the date following @var{date} that matches @var{event}, a calendar
+event record."
+  (define (month date)
+    (if (memv (date-month date) (calendar-event-months event))
+        date
+        (fit-month date (calendar-event-months event))))
+
+  (define (day date)
+    (let ((days (append
+                 (or (calendar-event-days-of-month event) '())
+                 (match (calendar-event-days-of-week event)
+                   (#f
+                    '())
+                   (days (week-days->month-days days
+                                                (date-month date)
+                                                (date-year date)))))))
+      (if (memv (date-day date) days)
+          date
+          (fit-day date days))))
+
+  (define (hour date)
+    (if (memv (date-hour date) (calendar-event-hours event))
+        date
+        (fit-hour date (calendar-event-hours event))))
+
+  (define (minute date)
+    (if (memv (date-minute date) (calendar-event-minutes event))
+        date
+        (fit-minute date (calendar-event-minutes event))))
+
+  (define (second date)
+    (if (memv (date-second date) (calendar-event-seconds event))
+        date
+        (fit-second date (calendar-event-seconds event))))
+
+  (define (nanosecond date)
+    ;; Clear nanoseconds and jump to the next second.
+    (increment-second (set-date-nanosecond date 0)))
+
+  ;; TODO: Adjust timezone.
+  (month (day (hour (minute (second (nanosecond date)))))))
+
+(define (seconds-to-wait event)
+  "Return the number of seconds to wait before the next occurrence of
+@var{event} (the result is always greater than zero)."
+  (define (next-second time)
+    (make-time time-utc
+               (time-nanosecond time) (+ 1 (time-second time))))
+
+  (let* ((now (next-second (current-time time-utc)))
+         (then (next-calendar-event event (time-utc->date now))))
+    (+ 1 (time-second (time-difference (date->time-utc then) now)))))
+
+
+;;;
+;;; Timer services.
+;;;
+
+;; Timer value returned by 'make-timer-constructor'.
+(define-record-type <timer>
+  (timer channel event action)
+  timer?
+  (channel timer-channel)                         ;channel
+  (event   timer-event)                           ;<calendar-event>
+  (action  timer-action))                         ;<command> | procedure
+
+;; Command to be executed by a timer.
+(define-record-type <command>
+  (%command arguments user group environment-variables directory
+            resource-limits)
+  command?
+  (arguments command-arguments)
+  (user      command-user)
+  (group     command-group)
+  (environment-variables command-environment-variables)
+  (directory command-directory)
+  (resource-limits command-resource-limits))
+
+(define* (command arguments #:key user group
+                  (environment-variables (default-environment-variables))
+                  (directory (default-service-directory))
+                  (resource-limits '()))
+  "Return a new command for @var{arguments}, a program name and argument
+list, to be executed as @var{user} and @var{group}, with the given
+@var{environment-variables}, in @var{directory}, and with the given
+@var{resource-limits}."
+  (%command arguments user group environment-variables directory
+            resource-limits))
+
+(define (calendar-event->sexp event)
+  `(calendar-event (version 0)
+                   (seconds ,(calendar-event-seconds event))
+                   (minutes ,(calendar-event-minutes event))
+                   (hours ,(calendar-event-hours event))
+                   (days-of-month ,(calendar-event-days-of-month event))
+                   (days-of-week ,(calendar-event-days-of-week event))
+                   (months ,(calendar-event-months event))))
+
+(define (command->sexp command)
+  `(command (version 0)
+            (arguments ,(command-arguments command))
+            (user ,(command-user command))
+            (group ,(command-group command))
+            (environment-variables ,(command-environment-variables command))
+            (directory ,(command-directory command))
+            (resource-limits ,(command-resource-limits command))))
+
+(define-record-type-serializer (serializer-timer (timer <timer>))
+  ;; Serialize TIMER to clients can inspect it.
+  `(timer (version 0)
+          (event ,(match (timer-event timer)
+                    ((? calendar-event? event)
+                     (calendar-event->sexp event))
+                    (_ #f)))
+          (action ,(match (timer-action timer)
+                     ((? command? command) (command->sexp command))
+                     (_ 'procedure)))
+          (processes ,(timer-processes timer))))
+
+(define (timer-processes timer)
+  "Return the list of PIDs of the currently running processes started by
+@var{timer}."
+  (let ((reply (make-channel)))
+    (put-message (timer-channel timer) `(processes ,reply))
+    (get-message reply)))
+
+(define sleep (@ (fibers) sleep))
+
+(define* (make-timer-constructor event action
+                                 #:key wait-for-termination?)
+  "Return a procedure for use as the @code{start} method of a service.  The
+procedure will perform @var{action} at every occurrence of @code{event}, a
+calendar event as returned by @code{calendar-event}.  @var{action} may be
+either a command (returned by @code{command}) or a thunk; in the latter case,
+the thunk must be suspendable or it could block the whole shepherd process.
+
+When @var{wait-for-termination?} is true, wait until @var{action} has finished
+before considering executing it again; otherwise, perform @var{action}
+strictly on every occurrence of @var{event}, at the risk of having multiple
+instances running concurrently."
+  (lambda ()
+    (let ((channel (make-channel))
+          (name (service-canonical-name (current-service))))
+      (spawn-fiber
+       (lambda ()
+         (let loop ((processes '())
+                    (termination #f))
+           (match (if (or termination
+                          (and (pair? processes) wait-for-termination?))
+                      (get-message channel)
+                      (get-message* channel (seconds-to-wait event)
+                                    'timeout))
+             (('terminate reply)
+              ;; Terminate this timer and its processes.  Send #t on REPLY
+              ;; when we're done.
+              (local-output
+               (l10n "Terminating timer '~a' with ~a process running."
+                     "Terminating timer '~a' with ~a processes running."
+                     (length processes))
+               name (length processes))
+              (for-each (lambda (pid)
+                          (terminate-process pid SIGHUP))
+                        processes)
+              ;; If there are processes left, keep going until they're gone.
+              (if (pair? processes)
+                  (loop processes reply)
+                  (put-message reply #t)))
+             (('process-terminated pid status)
+              ;; Process PID completed.
+              (local-output
+               (l10n "Process ~a of timer '~a' terminated with status ~a.")
+               pid name status)
+              (record-process-exit-status pid status)
+              (let ((processes (delv pid processes)))
+                (if (and termination (null? processes))
+                    (put-message termination #t)  ;done
+                    (loop processes termination))))
+             (('processes reply)
+              (put-message reply processes)
+              (loop processes termination))
+             ('timeout
+              ;; Time to perform ACTION.
+              (if (command? action)
+                  (let ((pid status (start-command
+                                     (command-arguments action)
+                                     #:user (command-user action)
+                                     #:group (command-group action)
+                                     #:environment-variables
+                                     (command-environment-variables action)
+                                     #:directory (command-directory action)
+                                     #:resource-limits
+                                     (command-resource-limits action))))
+                    (spawn-fiber
+                     (lambda ()
+                       (let ((status (get-message status)))
+                         (put-message channel
+                                      `(process-terminated ,pid ,status)))))
+
+                    (local-output (l10n "Timer '~a' spawned process ~a.")
+                                  name pid)
+                    (loop (cons pid processes) termination))
+                  (begin
+                    (catch #t
+                      action
+                      (lambda (key . args)
+                        (local-output
+                         (l10n "Exception caught while calling action of \
+timer '~a': ~s~%")
+                         name (cons key args))))
+                    (loop processes termination))))))))
+
+      (timer channel event action))))
+
+(define (make-timer-destructor)
+  "Return a procedure for the @code{stop} method of a service whose
+constructor was given by @code{make-timer-destructor}."
+  (lambda (timer)
+    (let ((reply (make-channel)))
+      (put-message (timer-channel timer) `(terminate ,reply))
+      ;; Wait until child processes have terminated.
+      (get-message reply))
+    #f))

@@ -1,6 +1,6 @@
 # Makefile.am -- How to build and install the Shepherd.
 # Copyright © 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
-# Copyright © 2013-2016, 2018-2020, 2022-2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2013-2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 # Copyright © 2023 Oleg Pykhalov <go.wigust@gmail.com>
 #
@@ -49,7 +49,8 @@ nodist_shepherdsub_DATA =			\
   modules/shepherd/system.scm
 dist_servicesub_DATA =				\
   modules/shepherd/service/monitoring.scm	\
-  modules/shepherd/service/repl.scm
+  modules/shepherd/service/repl.scm		\
+  modules/shepherd/service/timer.scm
 
 shepherdgosubdir = $(guileobjectdir)/shepherd
 servicegosubdir = $(guileobjectdir)/shepherd/service
@@ -277,7 +278,9 @@ TESTS =						\
   tests/daemonize.sh				\
   tests/eval-load.sh				\
   tests/services/monitoring.sh			\
-  tests/services/repl.sh
+  tests/services/repl.sh			\
+  tests/services/timer.sh			\
+  tests/services/timer-events.scm
 
 TEST_EXTENSIONS = .sh .scm
 EXTRA_DIST += $(TESTS)

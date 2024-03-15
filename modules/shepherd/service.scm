@@ -79,6 +79,7 @@
             with-service-registry
             lookup-service
             service-name-count
+            current-service
 
             action?
 
@@ -97,6 +98,8 @@
             start-command
             spawn-command
             spawn-shell-command
+            terminate-process
+            record-process-exit-status
             %precious-signals
             register-services
             unregister-services
@@ -105,6 +108,7 @@
             default-respawn-delay
             default-service-termination-handler
             default-environment-variables
+            default-service-directory
             make-forkexec-constructor
             make-kill-destructor
             default-process-termination-grace-period
@@ -1885,6 +1889,13 @@ environment variable used for systemd-style \"socket activation\"."
                                                  log-input))
                pid)))))))
 
+(define (record-process-exit-status pid status)
+  "Record in the current service, if any, the exit STATUS of process PID."
+  (when (current-service)
+    (put-message (service-control (current-service))
+                 `(record-process-exit-status ,pid ,status))
+    #t))
+
 (define* (make-forkexec-constructor command
                                     #:key
                                     (user #f)
@@ -1980,8 +1991,7 @@ process is still running after @var{grace-period} seconds, send it
                                           #:grace-period grace-period)
                        (terminate-process (- pgid) signal
                                           #:grace-period grace-period))))
-      (put-message (service-control (current-service))
-                   `(record-process-exit-status ,pid ,status))
+      (record-process-exit-status pid status)
       #f)))
 
 (define (spawn-shell-command command)

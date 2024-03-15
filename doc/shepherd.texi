@@ -652,6 +652,7 @@ These procedures may not be used in Guile processes other than
 * Interacting with Services::   Accessing service state.
 * Service De- and Constructors::  Commonly used ways of starting and
                                    stopping services.
+* Timers::                      Timed services.
 * The root Service::            The service that comes first.
 * Legacy GOOPS Interface::      Deprecated interface and how to migrate.
 * Service Examples::            Examples that show how services are used.
@@ -1141,6 +1142,7 @@ because in that case the @code{stop} method of the @code{<service>}
 arranges so that the service is not respawned.
 @end deffn
 
+@anchor{exec-command}
 The @code{make-forkexec-constructor} procedure builds upon the following
 procedures.
 
@@ -1401,6 +1403,94 @@ Similar to @code{make-system-constructor}, but returns @code{#f} if
 execution of the @var{command} was successful, @code{#t} if not.
 @end deffn
 
+@xref{Timers}, for other service constructors and destructors: those for
+timers.
+
+@node Timers
+@section Timers
+
+@cindex timers (timed services)
+@cindex timed services (timers)
+@cindex periodic services
+In addition to process, inetd-style, and systemd-style services
+discussed before, another type of service is available: @dfn{timers}.
+
+Timers, you guessed it, execute a command or call a procedure
+periodically.  They work like other services: they can be started,
+stopped, unloaded, and so on.  The constructor and destructor shown
+below let you define a timer; they are exported by @code{(shepherd
+service timer)}, so make sure to add a line like this to your
+configuration file if you'd like to use them:
+
+@lisp
+(use-modules (shepherd service timer))
+@end lisp
+
+@cindex calendar events, for timers
+@cindex timer periodicity
+Timers fire on calendar events: ``every Sunday at noon'', ``everyday at
+11AM and 8PM'', ``on the first of each month'', etc@.  If you ever used
+cron, mcron, or systemd timers, this is similar.  Calendar events are
+specified using the @code{calendar-event} procedure, which defines
+@emph{constraints} on each calendar component: months, days of week,
+hours, minutes, and so on.  Here are a few examples:
+
+@lisp
+;; Every Sunday and every Wednesday, at noon.
+(calendar-event #:hours '(12) #:minutes '(0)
+                #:days-of-week '(0 3))
+
+;; Everyday at 11AM and 8PM.
+(calendar-event #:hours '(11 20) #:minutes '(0))
+
+;; At 9:10AM on the first and fifteenth of each month.
+(calendar-event #:days-of-month '(1 15)
+                #:hours '(9) #:minutes '(10))
+@end lisp
+
+@deffn {Procedure} calendar-event [#:months any-month] @
+  [#:days-of-month any-day] [#:days-of-week #f] @
+  [#:hours any-hour] [#:minutes any-minute] @
+  [#:seconds '(0)]
+Return a calendar event that obeys the given constraints.
+@end deffn
+
+@deffn {Procedure} make-timer-constructor @var{event} @var{action} @
+  [#:wait-for-termination?]
+Return a procedure for use as the @code{start} method of a service.  The
+procedure will perform @var{action} at every occurrence of @code{event}, a
+calendar event as returned by @code{calendar-event}.  @var{action} may be
+either a command (returned by @code{command}) or a thunk; in the latter case,
+the thunk must be suspendable or it could block the whole shepherd process.
+
+When @var{wait-for-termination?} is true, wait until @var{action} has finished
+before considering executing it again; otherwise, perform @var{action}
+strictly on every occurrence of @var{event}, at the risk of having multiple
+instances running concurrently.
+@end deffn
+
+@deffn {Procedure} make-timer-destructor
+Return a procedure for the @code{stop} method of a service whose
+constructor was given by @code{make-timer-destructor}.
+@end deffn
+
+As we have seen above, @code{make-timer-destructor} can be passed a
+command to execute.  Those are specified using the @code{command}
+procedure below.
+
+@deffn {Procedure} command @var{line} @
+  [#:user #f] [#:group #f] @
+  [#:environment-variables (default-environment-variables)] @
+  [#:directory (default-service-directory)] @
+  [#:resource-limits '()]
+Return a new command for @var{line}, a program name and argument list, to be
+executed as @var{user} and @var{group}, with the given
+@var{environment-variables}, in @var{directory}, and with the given
+@var{resource-limits}.
+
+These arguments are the same as for @code{fork+exec-command} and related
+procedures (@pxref{exec-command, @code{fork+exec-command}}).
+@end deffn
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1643,6 +1733,30 @@ it and spawns @command{sshd -D -i} as a new @dfn{transient service},
 passing it the client connection.  The @code{#:max-connections}
 parameter instructs @command{shepherd} to accept at most 10 simultaneous
 client connections.
+
+@cindex timer, example
+Let's now look at @dfn{timers}---services that run periodically, on
+chosen calendar events.  If you ever used the systemd timers or the
+venerable cron, this is similar.  The example below defines a timer that
+fires everyday at noon and runs the @command{updatedb} command as root
+(@pxref{Invoking updatedb,,, find, Finding Files}):
+
+@lisp
+;; Import the module for 'make-timer-constructor' & co.
+(use-modules (shepherd service timer))
+
+(define updatedb
+  (service
+    '(updatedb)
+    #:start (make-timer-constructor
+              (calendar-event #:hours '(12) #:minutes (0))
+              (command '("/usr/bin/updatedb"
+                         "--prunepaths=/tmp")))
+    #:stop (make-timer-destructor)))
+
+(register-services (list updatedb))
+(start-in-the-background '(updatedb))
+@end lisp
 
 In these examples, we haven't discussed dependencies among
 services---the @code{#:requires} keyword of @code{<service>}---nor did

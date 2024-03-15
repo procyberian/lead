@@ -1,0 +1,88 @@
+# GNU Shepherd --- Test timed services.
+# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+#
+# This file is part of the GNU Shepherd.
+#
+# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or (at
+# your option) any later version.
+#
+# The GNU Shepherd is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+
+shepherd --version
+herd --version
+
+socket="t-socket-$$"
+conf="t-conf-$$"
+log="t-log-$$"
+pid="t-pid-$$"
+service_pid="t-service-pid-$$"
+
+herd="herd -s $socket"
+
+trap "cat $log || true; rm -f $socket $conf $log $service_pid;
+      test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
+
+cat > "$conf" <<EOF
+(use-modules (shepherd service timer))
+
+(define endless
+  "echo Started endless timer.; echo \$\$ > $PWD/$service_pid; sleep 500")
+
+(define timers
+  (list (service '(timer-with-command)
+		 #:start (make-timer-constructor
+			  (calendar-event #:seconds (iota 60))
+			  (command '("sh" "-c" "echo Hi from \$PWD.")))
+		 #:stop (make-timer-destructor))
+        (service '(timer-with-procedure)
+                 #:start (make-timer-constructor
+			  (calendar-event #:seconds (iota 60))
+                          (lambda () (display "Hello from procedure.\n")))
+                 #:stop (make-timer-destructor))
+        (service '(endless-timer)
+                 #:start (make-timer-constructor
+                          (calendar-event #:seconds (iota 60))
+                          (command (quasiquote ("sh" "-c" ,endless)))
+                          #:wait-for-termination? #t)
+                 #:stop (make-timer-destructor))))
+
+(register-services timers)
+EOF
+
+rm -f "$pid"
+shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+
+# Wait till it's ready.
+while ! test -f "$pid" ; do sleep 0.3 ; done
+
+shepherd_pid="`cat $pid`"
+
+$herd start timer-with-command
+sleep 2
+grep "Hi from " "$log"
+$herd status timer-with-command | grep "Hi from " # recent messages
+$herd stop timer-with-command
+
+$herd start timer-with-procedure
+sleep 2
+grep "Hello from procedure" "$log"
+
+rm -f "$service_pid"
+$herd start endless-timer
+sleep 2
+grep "Started endless timer" "$log"
+$herd status endless-timer | grep "Started endless timer" # recent messages
+kill -0 $(cat "$service_pid")
+$herd stop endless-timer
+kill -0 $(cat "$service_pid") && false
+grep "Process $(cat "$service_pid") of timer 'endless-timer' terminated" "$log"
+
+$herd stop root

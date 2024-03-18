@@ -714,7 +714,7 @@ denoting what the service provides."
        (when logger
          ;; Shouldn't happen.
          (local-output
-          (l10n "Adding controller to ~a, which already has one!")
+          (l10n "Adding logger to ~a, which already has one!")
           (service-canonical-name service))
          (put-message logger 'terminate))
        (loop (logger new-logger)))

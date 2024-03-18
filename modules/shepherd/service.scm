@@ -94,6 +94,7 @@
             respawn-service
             handle-SIGCHLD
             with-process-monitor
+            start-command
             spawn-command
             spawn-shell-command
             %precious-signals
@@ -2715,6 +2716,17 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
 context.  The process monitoring fiber is responsible for handling
 @code{SIGCHLD} and generally dealing with process creation and termination."
   (call-with-process-monitor (lambda () exp ...)))
+
+(define (start-command command . arguments)
+  "Start a process executing @var{command}, as per @code{fork+exec-command}, but
+immediately monitor its PID.  Return two values: its PID and a channel on
+which its completion status will be sent."
+  (let ((reply (make-channel)))
+    (put-message (current-process-monitor)
+                 `(spawn ,(cons command arguments) ,(current-service)
+                         ,reply))
+    (values (unboxed-errors (get-message reply))
+            reply)))
 
 (define (spawn-via-monitor arguments)
   (let ((reply (make-channel)))

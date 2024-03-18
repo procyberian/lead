@@ -712,9 +712,10 @@ denoting what the service provides."
        (loop))
       (('register-logger new-logger)              ;no reply
        (when logger
-         ;; Shouldn't happen.
+         ;; This happens when, for example, the 'start' procedure calls
+         ;; 'fork+exec-command' several times: each call creates a new logger.
          (local-output
-          (l10n "Adding logger to ~a, which already has one!")
+          (l10n "Registering new logger for ~a.")
           (service-canonical-name service))
          (put-message logger 'terminate))
        (loop (logger new-logger)))
@@ -2672,13 +2673,16 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
                          vlist-null
                          waiters)))
 
-      (('spawn arguments reply)
+      (('spawn arguments service reply)
        ;; Spawn the command as specified by ARGUMENTS; send the spawn result
        ;; (PID or exception) to REPLY; send its exit status to REPLY when it
        ;; terminates.  This operation is atomic: the WAITERS table is updated
        ;; before termination of PID can possibly be handled.
        (let ((result (boxed-errors
-                      (apply fork+exec-command arguments))))
+                      ;; Set 'current-service' so the logger for that process
+                      ;; can be attached to SERVICE.
+                      (parameterize ((current-service service))
+                        (apply fork+exec-command arguments)))))
          (put-message reply result)
          (match result
            (('exception . _)
@@ -2715,7 +2719,7 @@ context.  The process monitoring fiber is responsible for handling
 (define (spawn-via-monitor arguments)
   (let ((reply (make-channel)))
     (put-message (current-process-monitor)
-                 `(spawn ,arguments ,reply))
+                 `(spawn ,arguments ,(current-service) ,reply))
     (unboxed-errors (get-message reply))
     (get-message reply)))
 

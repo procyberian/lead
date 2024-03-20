@@ -1663,7 +1663,7 @@ load individual service definitions from
              ((ice-9 ftw) #:select (scandir)))
 
 ;; Send shepherd into the background
-(perform-service-action 'shepherd 'daemonize)
+(perform-service-action root-service 'daemonize)
 
 ;; Load all the files in the directory 'init.d' with a suffix '.scm'.
 (for-each

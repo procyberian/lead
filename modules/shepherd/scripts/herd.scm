@@ -23,6 +23,11 @@
   #:use-module (shepherd args)
   #:use-module (shepherd comm)
   #:use-module (shepherd colors)
+  #:autoload   (shepherd service timer) (sexp->command
+                                         command?
+                                         command-arguments
+                                         command-user)
+  #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 match)
   #:autoload   (ice-9 vlist) (vlist-null vhash-consq vhash-assq)
@@ -233,6 +238,10 @@ transient status for too long."
   ;; Number of log lines displayed by default.
   10)
 
+(define %default-timer-history-size
+  ;; Number of timer exit statuses showed by default.
+  5)
+
 (define (shell-quoted-command command)
   "Return a string corresponding to @var{command}, a list of strings, with the
 relevant bits quoted according to POSIX shell rules."
@@ -277,7 +286,9 @@ human-friendly way."
 (define* (display-service-status service
                                  #:key
                                  (show-recent-messages? #t)
-                                 (log-history-size %default-log-history-size))
+                                 (log-history-size %default-log-history-size)
+                                 (timer-history-size
+                                  %default-timer-history-size))
   "Display the status of @var{service}, an sexp.  When
 @var{show-recent-messages?} is true, display messages recently logged by
 @var{service}."
@@ -338,6 +349,26 @@ human-friendly way."
                     (format #t "    - ~a (~s)~%"
                             (socket-address->string address) name))
                   names addresses))
+       (('timer ('version 0)
+                ('event event) ('action action)
+                ('processes processes) _ ...)
+        (format #t (l10n "  Timed service.~%"))
+        (match (or (sexp->command action) action)
+          ((? command? command)
+           (if (command-user command)
+               (format #t (l10n "  Periodically running as ~s: ~a.~%")
+                       (command-user command)
+                       (shell-quoted-command (command-arguments command)))
+               (format #t (l10n "  Periodically running: ~a.~%")
+                       (shell-quoted-command (command-arguments command))))
+           (when (pair? processes)
+             (format #t (l10n "  Child process:~{ ~a~}~%"
+                              "  Child processes:~{ ~a~}~%"
+                              (length processes))
+                     processes)))
+          ('procedure
+           (format #t (l10n "  Periodically running Scheme code.~%")))
+          (_ #f)))
        (_
         ;; TRANSLATORS: The "~s" bit is most of the time a placeholder for a
         ;; Scheme value associated with the service.
@@ -399,6 +430,23 @@ human-friendly way."
             (live-service-log-file service)))
 
   (when show-recent-messages?
+    (match (live-service-running-value service)
+      (('timer . _)
+       (match (live-service-process-exit-statuses service)
+         (()
+          #t)
+         (statuses
+          (newline)
+          (format #t (highlight (l10n "Recent runs:~%")))
+          (for-each (match-lambda
+                      ((status . time)
+                       (format #t "  ~a"
+                               (strftime default-logfile-date-format
+                                         (localtime time)))
+                       (display-process-exit-status status)))
+                    (reverse (at-most timer-history-size statuses))))))
+      (_ #f))
+
     (match (live-service-recent-messages service)
       (() #t)
       (messages

@@ -47,6 +47,7 @@
             command-directory
             command-resource-limits
             command-environment-variables
+            sexp->command
 
             make-timer-constructor
             make-timer-destructor))
@@ -334,6 +335,23 @@ list, to be executed as @var{user} and @var{group}, with the given
             (environment-variables ,(command-environment-variables command))
             (directory ,(command-directory command))
             (resource-limits ,(command-resource-limits command))))
+
+(define (sexp->command sexp)
+  "Deserialize @var{sexp} into a command and return it.  Return #f if
+@var{sexp} was not recognized."
+  (match sexp
+    (('command ('version 0)
+               ('arguments arguments)
+               ('user user) ('group group)
+               ('environment-variables environment-variables)
+               ('directory directory)
+               ('resource-limits resource-limits)
+               _ ...)
+     (command arguments #:user user #:group group
+              #:environment-variables environment-variables
+              #:directory directory
+              #:resource-limits resource-limits))
+    (_ #f)))
 
 (define-record-type-serializer (serializer-timer (timer <timer>))
   ;; Serialize TIMER to clients can inspect it.

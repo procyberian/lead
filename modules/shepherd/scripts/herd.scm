@@ -26,7 +26,9 @@
   #:autoload   (shepherd service timer) (sexp->command
                                          command?
                                          command-arguments
-                                         command-user)
+                                         command-user
+                                         next-calendar-event
+                                         sexp->calendar-event)
   #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 match)
@@ -184,11 +186,8 @@ transient status for too long."
                                       #:show-recent-messages? #f))
             services))
 
-(define (time->string time)
+(define* (time->string time #:optional (now* (current-time time-utc)))
   "Return a string representing TIME in a concise, human-readable way."
-  (define now*
-    (current-time time-utc))
-
   (define now
     (time-second now*))
 
@@ -196,7 +195,25 @@ transient status for too long."
     (- now time))
 
   (define relative
-    (cond ((< elapsed 120)
+    (cond ((< elapsed (* -48 3600))
+           (let ((days (inexact->exact
+                        (round (/ elapsed (* -3600 24))))))
+             (format #f (l10n "in ~a day" "in ~a days" days)
+                     days)))
+          ((< elapsed -7200)
+           (let ((hours (inexact->exact
+                         (round (/ elapsed -3600)))))
+             (format #f (l10n "in ~a hour" "in ~a hours" hours)
+                     hours)))
+          ((< elapsed -120)
+           (let ((minutes (inexact->exact
+                           (round (/ elapsed -60)))))
+             (format #f (l10n "in ~a minute" "in ~a minutes" minutes)
+                     minutes)))
+          ((< elapsed 0)
+           (format #f (l10n "in ~a second" "in ~a seconds" (abs elapsed))
+                   (abs elapsed)))
+          ((< elapsed 120)
            (format #f (l10n "~a second ago" "~a seconds ago" elapsed)
                    elapsed))
           ((< elapsed 7200)
@@ -282,6 +299,19 @@ human-friendly way."
            (format #t (highlight/error
                        (l10n "Process stopped with signal ~a.~%"))
                    signal)))))
+
+(define* (display-timer-events event #:optional (count 5))
+  "Display the @var{count} upcoming timer alarms that match @var{event}, a
+calendar event."
+  (let loop ((n 0)
+             (date (current-date)))
+    (when (< n count)
+      (let ((next (next-calendar-event event date))
+            (now  (current-time time-utc)))
+        (format #t "  ~a~%"
+                (time->string (time-second (date->time-utc next))
+                              now))
+        (loop (+ n 1) next)))))
 
 (define* (display-service-status service
                                  #:key
@@ -458,7 +488,16 @@ human-friendly way."
                             (strftime default-logfile-date-format
                                       (localtime time))
                             line)))
-                 (reverse (at-most log-history-size messages)))))))
+                 (reverse (at-most log-history-size messages)))))
+
+    (match (live-service-running-value service)
+      (('timer ('version 0) ('event sexp) _ ...)
+       (let ((event (and=> sexp sexp->calendar-event)))
+         (when event
+           (newline)
+           (format #t (highlight (l10n "Upcoming timer alarms:~%")))
+           (display-timer-events event))))
+      (_ #t))))
 
 (define (display-event-log services)
   "Display status changes of @var{services} as a chronologically-sorted log."

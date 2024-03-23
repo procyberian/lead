@@ -36,6 +36,7 @@
             calendar-event-hours
             calendar-event-minutes
             calendar-event-seconds
+            sexp->calendar-event
 
             next-calendar-event
 
@@ -326,6 +327,21 @@ list, to be executed as @var{user} and @var{group}, with the given
                    (days-of-month ,(calendar-event-days-of-month event))
                    (days-of-week ,(calendar-event-days-of-week event))
                    (months ,(calendar-event-months event))))
+
+(define (sexp->calendar-event sexp)
+  "Return the calendar event deserialized from @var{sexp}.  Return #f if
+@var{sexp} is not recognized as a valid calendar event sexp."
+  (match sexp
+    (`(calendar-event (version 0)
+                      (seconds ,seconds)
+                      (minutes ,minutes)
+                      (hours ,hours)
+                      (days-of-month ,days-of-month)
+                      (days-of-week ,days-of-week)
+                      (months ,months))
+     (%calendar-event seconds minutes hours days-of-month months
+                      days-of-week))
+    (_ #f)))
 
 (define (command->sexp command)
   `(command (version 0)

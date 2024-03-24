@@ -81,7 +81,12 @@
             service-name-count
             current-service
 
+            action
             action?
+            action-name
+            action-procedure
+            action-documentation
+            actions
 
             enable-service
             disable-service
@@ -150,8 +155,6 @@
             missing-service-error?
             missing-service-name
 
-            actions
-
             &unknown-action-error
             unknown-action-error?
             unknown-action-name
@@ -183,7 +186,6 @@
             disable
             start
             stop
-            action
             action-list
             make-actions
             lookup-action
@@ -226,6 +228,12 @@
   (name action-name)
   (proc action-procedure)
   (doc  action-documentation))
+
+(define* (action name proc #:optional (doc "[No documentation.]"))
+  "Return a new action with the given @var{name}, a symbol, that executes
+@var{proc}, a one-argument procedure that is passed the service's running
+value.  Use @var{doc} as the documentation of that action."
+  (make-action name proc doc))
 
 ;; Conveniently create a list of <action> objects containing the actions for a
 ;; <service> object.
@@ -3009,16 +3017,6 @@ deprecated in favor of procedure '~a'"
 (define-deprecated-method (defines-action? (service <service>) action)
   service-defines-action?)
 
-(define-deprecated-method/rest (action (service <service>))
-  perform-service-action)
-(define-method (action (name <symbol>) the-action . args)
-  "Perform THE-ACTION on all the services named OBJ.  Return the list of
-results."
-  (match (lookup-service name)
-    (#f
-     (raise (condition (&missing-service-error (name name)))))
-    (service
-     (list (apply action service the-action args)))))
 (define-deprecated-method/rest (start (service <service>))
   start-service)
 (define-method (start (name <symbol>) . args)

@@ -853,8 +853,14 @@ format, such as @uref{https://github.com/jrfonseca/xdot.py, xdot}:
 herd graph | xdot -
 @end example
 
-Service actions are defined using the @code{actions} macro, as
-shown below.
+Service actions are defined using the @code{action} procedure or the
+@code{actions} (plural) macro, as shown below.
+
+@deffn {Procedure} action @var{name} @var{proc} [@var{doc}]
+Return a new action with the given @var{name}, a symbol, that executes
+@var{proc}, a one-argument procedure that is passed the service's running
+value.  Use @var{doc} as the documentation of that action.
+@end deffn
 
 @defmac actions (name proc) @dots{}
 Create a value for the @code{#:actions} parameter of @code{service}.

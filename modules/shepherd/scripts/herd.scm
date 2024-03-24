@@ -69,6 +69,12 @@
   "Return the 'canonical name' of @var{service}."
   (first (live-service-provision service)))
 
+(define (live-service-timer? service)
+  "Return true if @var{service}'s value is a timer."
+  (match (live-service-running-value service)
+    (('timer . _) #t)
+    (_ #f)))
+
 (define (live-service-failing? service)
   "Return true if @var{service} failed to start."
   (and (eq? 'stopped (live-service-status service))
@@ -158,10 +164,13 @@ transient status for too long."
          (stopped  (filter (live-service-status-predicate 'stopped) services))
          (starting (filter (live-service-status-predicate 'starting) services))
          (stopping (filter (live-service-status-predicate 'stopping) services))
+         (timers started   (partition live-service-timer? started))
          (one-shot stopped (partition live-service-one-shot? stopped))
          (failing stopped  (partition live-service-failing? stopped)))
     (display-services (highlight (l10n "Started:\n")) "+"
                       started)
+    (display-services (highlight (l10n "Running timers:\n")) "+"
+                      timers)
     (display-services (highlight (l10n "Starting:\n")) "^"
                       starting)
 

@@ -51,7 +51,10 @@
             sexp->command
 
             make-timer-constructor
-            make-timer-destructor))
+            make-timer-destructor
+
+            trigger-timer
+            timer-trigger-action))
 
 ;;; Commentary:
 ;;;
@@ -484,3 +487,13 @@ constructor was given by @code{make-timer-destructor}."
       ;; Wait until child processes have terminated.
       (get-message reply))
     #f))
+
+(define (trigger-timer timer)
+  "Trigger the action associated with @var{timer} as if it had reached its
+next calendar event."
+  (local-output (l10n "Triggering timer.~%"))
+  (put-message (timer-channel timer) 'timeout))
+
+(define timer-trigger-action
+  (action 'trigger trigger-timer
+          "Trigger the action associated with this timer."))

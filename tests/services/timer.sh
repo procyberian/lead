@@ -31,7 +31,7 @@ trap "cat $log || true; rm -f $socket $conf $log $service_pid;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service timer))
+(use-modules (shepherd service timer) (srfi srfi-19))
 
 (define endless
   "echo Started endless timer.; echo \$\$ > $PWD/$service_pid; sleep 500")
@@ -52,7 +52,18 @@ cat > "$conf" <<EOF
                           (calendar-event #:seconds (iota 60))
                           (command (quasiquote ("sh" "-c" ,endless)))
                           #:wait-for-termination? #t)
-                 #:stop (make-timer-destructor))))
+                 #:stop (make-timer-destructor))
+        (service '(never-timer)
+                 #:start (make-timer-constructor
+                          (calendar-event
+                            #:months
+                            (if (<= (date-month (current-date)) 6)
+                                '(12)
+                                '(1)))
+                          (command (quote ("sh" "-c" "echo Triggered from \$PWD."))
+                                   #:directory "$PWD"))
+                 #:stop (make-timer-destructor)
+                 #:actions (list timer-trigger-action))))
 
 (register-services timers)
 EOF
@@ -86,5 +97,10 @@ $herd status endless-timer | grep "Child process: $(cat "$service_pid")"
 $herd stop endless-timer
 kill -0 $(cat "$service_pid") && false
 grep "Process $(cat "$service_pid") of timer 'endless-timer' terminated" "$log"
+
+$herd start never-timer
+grep "Triggered from $PWD" "$log" && false
+$herd trigger never-timer
+until grep "Triggered from $PWD" "$log"; do sleep 0.3; done
 
 $herd stop root

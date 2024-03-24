@@ -1498,6 +1498,21 @@ These arguments are the same as for @code{fork+exec-command} and related
 procedures (@pxref{exec-command, @code{fork+exec-command}}).
 @end deffn
 
+Last, it's also possible to add a @code{trigger} action to timer
+services, such that one can trigger it with:
+
+@example
+herd trigger @var{service}
+@end example
+
+To do that, you would add the predefined @code{timer-trigger-action} to
+the service's @code{actions} field (@pxref{Defining Services}).
+
+@defvar timer-trigger-action
+This is the @code{trigger} service action.  When invoked, its effect is
+to invoke the action passed to @code{make-timer-constructor}.
+@end defvar
+
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 @node The root Service
@@ -1758,11 +1773,15 @@ fires everyday at noon and runs the @command{updatedb} command as root
               (calendar-event #:hours '(12) #:minutes (0))
               (command '("/usr/bin/updatedb"
                          "--prunepaths=/tmp")))
-    #:stop (make-timer-destructor)))
+    #:stop (make-timer-destructor)
+    #:actions (list timer-trigger-action)))
 
 (register-services (list updatedb))
 (start-in-the-background '(updatedb))
 @end lisp
+
+Thanks to the @code{#:actions} bit above, you can also run @code{herd
+trigger updatedb} to trigger that job.
 
 In these examples, we haven't discussed dependencies among
 services---the @code{#:requires} keyword of @code{<service>}---nor did

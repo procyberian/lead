@@ -394,12 +394,16 @@ list, to be executed as @var{user} and @var{group}, with the given
 (define sleep (@ (fibers) sleep))
 
 (define* (make-timer-constructor event action
-                                 #:key wait-for-termination?)
+                                 #:key log-file
+                                 wait-for-termination?)
   "Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} at every occurrence of @code{event}, a
 calendar event as returned by @code{calendar-event}.  @var{action} may be
 either a command (returned by @code{command}) or a thunk; in the latter case,
 the thunk must be suspendable or it could block the whole shepherd process.
+
+When @var{log-file} is true, log the output of @var{action} to that file
+rather than in the global shepherd log.
 
 When @var{wait-for-termination?} is true, wait until @var{action} has finished
 before considering executing it again; otherwise, perform @var{action}
@@ -450,6 +454,7 @@ instances running concurrently."
               (if (command? action)
                   (let ((pid status (start-command
                                      (command-arguments action)
+                                     #:log-file log-file
                                      #:user (command-user action)
                                      #:group (command-group action)
                                      #:environment-variables

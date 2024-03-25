@@ -1469,6 +1469,9 @@ calendar event as returned by @code{calendar-event}.  @var{action} may be
 either a command (returned by @code{command}) or a thunk; in the latter case,
 the thunk must be suspendable or it could block the whole shepherd process.
 
+When @var{log-file} is true, log the output of @var{action} to that file
+rather than in the global shepherd log.
+
 When @var{wait-for-termination?} is true, wait until @var{action} has finished
 before considering executing it again; otherwise, perform @var{action}
 strictly on every occurrence of @var{event}, at the risk of having multiple

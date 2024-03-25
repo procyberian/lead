@@ -24,10 +24,11 @@ conf="t-conf-$$"
 log="t-log-$$"
 pid="t-pid-$$"
 service_pid="t-service-pid-$$"
+service_log="t-service-log-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $log $service_pid;
+trap "cat $log || true; rm -f $socket $conf $log $service_pid $service_log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -40,7 +41,8 @@ cat > "$conf" <<EOF
   (list (service '(timer-with-command)
 		 #:start (make-timer-constructor
 			  (calendar-event #:seconds (iota 60))
-			  (command '("sh" "-c" "echo Hi from \$PWD.")))
+			  (command '("sh" "-c" "echo Hi from \$PWD."))
+                          #:log-file "$service_log")
 		 #:stop (make-timer-destructor))
         (service '(timer-with-procedure)
                  #:start (make-timer-constructor
@@ -78,7 +80,8 @@ shepherd_pid="`cat $pid`"
 
 $herd start timer-with-command
 sleep 2
-grep "Hi from " "$log"
+grep "Hi from " "$service_log"
+$herd status timer-with-command | grep "Log file: $service_log"
 $herd status timer-with-command | grep "Hi from " # recent messages
 $herd status timer-with-command | grep "exited successfully" # recent runs
 $herd stop timer-with-command

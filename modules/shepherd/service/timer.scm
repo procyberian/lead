@@ -284,8 +284,10 @@ event record."
                (time-nanosecond time) (+ 1 (time-second time))))
 
   (let* ((now (next-second (current-time time-utc)))
-         (then (next-calendar-event event (time-utc->date now))))
-    (+ 1 (time-second (time-difference (date->time-utc then) now)))))
+         (then (next-calendar-event event (time-utc->date now)))
+         (diff (time-difference (date->time-utc then) now)))
+    (+ 1 (time-second diff)
+         (if (>= (time-nanosecond diff) 5e8) 1 0))))
 
 
 ;;;

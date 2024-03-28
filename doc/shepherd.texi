@@ -1793,10 +1793,10 @@ client connections.
 @anchor{timer-example}
 @cindex timer, example
 Let's now look at @dfn{timers}---services that run periodically, on
-chosen calendar events.  If you ever used the systemd timers or the
-venerable cron, this is similar.  The example below defines a timer that
-fires everyday at noon and runs the @command{updatedb} command as root
-(@pxref{Invoking updatedb,,, find, Finding Files}):
+chosen calendar events (@pxref{Timers}).  If you ever used systemd
+timers or the venerable cron, this is similar.  The example below
+defines a timer that fires twice a day and runs the @command{updatedb}
+command as root (@pxref{Invoking updatedb,,, find, Finding Files}):
 
 @lisp
 ;; Import the module for 'make-timer-constructor' & co.
@@ -1806,7 +1806,8 @@ fires everyday at noon and runs the @command{updatedb} command as root
   (service
     '(updatedb)
     #:start (make-timer-constructor
-              (calendar-event #:hours '(12) #:minutes (0))
+              ;; Fire at midnight and noon everyday.
+              (calendar-event #:hours '(0 12) #:minutes (0))
               (command '("/usr/bin/updatedb"
                          "--prunepaths=/tmp")))
     #:stop (make-timer-destructor)

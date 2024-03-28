@@ -20,6 +20,8 @@
   #:use-module (shepherd service timer)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-19)
+  #:use-module (srfi srfi-34)
+  #:use-module (srfi srfi-35)
   #:use-module (srfi srfi-64))
 
 (test-begin "timer")
@@ -86,5 +88,65 @@
           (let ((date (next-calendar-event event date)))
             (loop date (+ 1 n) (cons date result)))
           (reverse result)))))
+
+(let-syntax ((test-cron (syntax-rules ()
+                          ((_ str calendar)
+                           (test-equal (string-append
+                                        "cron-string->calendar-event, "
+                                        (object->string str))
+                             calendar
+                             (cron-string->calendar-event str))))))
+
+  ;; The following examples come from the mcron manual (info "(mcron) Crontab
+  ;; file").
+
+  ;; 4:30 am on the 1st and 15th of each month, plus every Friday
+  (test-cron "30 4 1,15 * 5"
+             (calendar-event #:minutes '(30)
+                             #:hours '(4)
+                             #:days-of-month '(1 15)
+                             #:days-of-week '(5)))
+
+  ;; five minutes after midnight, every day
+  (test-cron "5 0 * * *"
+             (calendar-event #:minutes '(5)
+                             #:hours '(0)))
+  ;; 2:15pm on the first of every month
+  (test-cron "15 14 1 * *"
+             (calendar-event #:minutes '(15)
+                             #:hours '(14)
+                             #:days-of-month '(1)))
+  ;; 10 pm on weekdays
+  (test-cron "0 22 * * 1-5"
+             (calendar-event #:minutes '(0)
+                             #:hours '(22)
+                             #:days-of-week '(1 2 3 4 5)))
+
+  ;; 23 minutes after midnight, 2am, 4am ..., everyday
+  (test-cron "23 0-23/2 * * *"
+             (calendar-event #:minutes '(23)
+                             #:hours (iota 12 0 2)))
+
+  ;; at 5 after 4 every Sunday
+  (test-cron "5 4 * * 0"
+             (calendar-event #:minutes '(5)
+                             #:hours '(4)
+                             #:days-of-week '(0))))
+
+(let-syntax ((test-cron-error
+              (syntax-rules ()
+                ((_ str invalid-field)
+                 (test-equal (format #f "cron-string->calendar-event, \
+invalid ~a field"
+                                     invalid-field)
+                   (format #f "~s: invalid ~a cron field"
+                           str invalid-field)
+                   (guard (c ((message-condition? c)
+                              (condition-message c)))
+                     (cron-string->calendar-event str)))))))
+
+  (test-cron-error "30 4 1,55 * 0" 'days-of-month)
+  (test-cron-error "30 4 22 * 9" 'days-of-week)
+  (test-cron-error "0-99 4 22 * *" 'minutes))
 
 (test-end "timer")

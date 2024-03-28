@@ -1461,6 +1461,36 @@ hours, minutes, and so on.  Here are a few examples:
 Return a calendar event that obeys the given constraints.
 @end deffn
 
+@cindex Vixie cron, converting date specifications
+@cindex cron, converting date specifications
+Users familiar with the venerable Vixie cron can instead convert
+cron-style date specifications to a calendar event data structure using
+the @code{cron-string->calendar-event} procedure described below.
+
+@deffn {Procedure} cron-string->calendar-event @var{str}
+Convert @var{str}, which contains a Vixie cron date line, into the
+corresponding @code{calendar-event}.  Raise an error if @var{str} is invalid.
+
+A valid cron date line consists of 5 space-separated fields: minute, hour, day
+of month, month, and day of week.  Each field can be an integer, or a
+comma-separate list of integers, or a range.  Ranges are represented by two
+integers separated by a hyphen, optionally followed by slash and a number of
+repetitions.  Here are examples:
+
+@table @code
+@item 30 4 1,15 * *
+4:30AM on the 1st and 15th of each month;
+@item 5 0 * * *
+five minutes after midnight, every day;
+@item 23 0-23/2 * * 1-5
+23 minutes after the hour every two hour, on weekdays.
+@end table
+@end deffn
+
+To create a timer, you create a service with the procedures described
+below as its @code{start} and @code{stop} methods (@pxref{Defining
+Services}).
+
 @deffn {Procedure} make-timer-constructor @var{event} @var{action} @
   [#:wait-for-termination?]
 Return a procedure for use as the @code{start} method of a service.  The
@@ -1515,6 +1545,8 @@ the service's @code{actions} field (@pxref{Defining Services}).
 This is the @code{trigger} service action.  When invoked, its effect is
 to invoke the action passed to @code{make-timer-constructor}.
 @end defvar
+
+@xref{timer-example, timer example}, to see how to put it all together.
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1758,6 +1790,7 @@ passing it the client connection.  The @code{#:max-connections}
 parameter instructs @command{shepherd} to accept at most 10 simultaneous
 client connections.
 
+@anchor{timer-example}
 @cindex timer, example
 Let's now look at @dfn{timers}---services that run periodically, on
 chosen calendar events.  If you ever used the systemd timers or the

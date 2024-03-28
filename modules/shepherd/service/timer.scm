@@ -26,6 +26,8 @@
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-9 gnu)
   #:use-module (srfi srfi-19)
+  #:use-module (srfi srfi-34)
+  #:use-module (srfi srfi-35)
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:export (calendar-event
@@ -37,6 +39,7 @@
             calendar-event-minutes
             calendar-event-seconds
             sexp->calendar-event
+            cron-string->calendar-event
 
             next-calendar-event
 
@@ -288,6 +291,90 @@ event record."
          (diff (time-difference (date->time-utc then) now)))
     (+ 1 (time-second diff)
          (if (>= (time-nanosecond diff) 5e8) 1 0))))
+
+(define (cron-string->calendar-event str)
+  "Convert @var{str}, which contains a Vixie cron date line, into the
+corresponding @code{calendar-event}.  Raise an error if @var{str} is invalid.
+
+A valid cron date line consists of 5 space-separated fields: minute, hour, day
+of month, month, and day of week.  Each field can be an integer, or a
+comma-separate list of integers, or a range.  Ranges are represented by two
+integers separated by a hyphen, optionally followed by slash and a number of
+repetitions.  Here are examples:
+
+@table @code
+@item 30 4 1,15 * *
+4:30AM on the 1st and 15th of each month;
+@item 5 0 * * *
+five minutes after midnight, every day;
+@item 23 0-23/2 * * 1-5
+23 minutes after the hour every two hour, on weekdays.
+@end table"
+  (define not-comma
+    (char-set-complement (char-set #\,)))
+  (define not-hyphen
+    (char-set-complement (char-set #\-)))
+
+  (define (parse-component component count min)
+    (define (in-range? n)
+      (and (integer? n)
+           (>= n min) (< n (+ min count))))
+
+    (define (range->numbers str)
+      (let ((str step (match (string-index str #\/)
+                        (#f (values str 1))
+                        (index
+                         (values (string-take str index)
+                                 (string->number
+                                  (string-drop str (+ 1 index))))))))
+        (match (string-tokenize str not-hyphen)
+          (((= string->number min) (= string->number max))
+           (and (>= max min)
+                (in-range? min) (in-range? max)
+                (iota (floor-quotient (+ 1 (- max min)) step)
+                      min step)))
+          (((= string->number n))
+           (and (in-range? n) (list n)))
+          (_ #f))))
+
+    (match component
+      ("*" (if (= 7 count)                        ;days of week?
+               *unspecified*
+               (iota count min)))
+      (str (match (string-tokenize str not-comma)
+             (((= range->numbers numbers) ...)
+              (and (every list? numbers)
+                   (concatenate numbers)))
+             (_ #f)))))
+
+  (define (fail component)
+    (raise (condition
+            (&message
+             (message (format #f "~s: invalid ~a cron field"
+                              str component))))))
+
+  (match (string-tokenize str)
+    ((minutes hours days-of-month months days-of-week)
+     (letrec-syntax ((parse (syntax-rules ()
+                              ((_ ((id count min) rest ...) args)
+                               (let ((id (parse-component id count min)))
+                                 (if id
+                                     (parse (rest ...)
+                                            (if (unspecified? id)
+                                                args
+                                                (cons* (symbol->keyword 'id) id
+                                                       args)))
+                                     (fail 'id))))
+                              ((_ () args)
+                               (apply calendar-event args)))))
+       (parse ((minutes 60 0) (hours 60 0)
+               (days-of-month 31 1) (months 12 1) (days-of-week 7 0))
+              '())))
+    (_
+     (raise (condition
+             (&message
+              (message (format #f "~s: wrong number of cron date fields"
+                               str))))))))
 
 
 ;;;

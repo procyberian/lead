@@ -389,6 +389,15 @@ five minutes after midnight, every day;
   (event   timer-event)                           ;<calendar-event>
   (action  timer-action))                         ;<command> | procedure
 
+(define (print-timer timer port)
+  "Print @var{timer} to @var{port}, omitting its @code{channel} field for
+conciseness."
+  (format port "#<timer ~s ~s ~a>"
+          (timer-event timer) (timer-action timer)
+          (number->string (object-address timer) 16)))
+
+(set-record-type-printer! <timer> print-timer)
+
 ;; Command to be executed by a timer.
 (define-record-type <command>
   (%command arguments user group environment-variables directory

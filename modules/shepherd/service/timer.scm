@@ -281,16 +281,12 @@ event record."
 
 (define (seconds-to-wait event)
   "Return the number of seconds to wait before the next occurrence of
-@var{event} (the result is always greater than zero)."
-  (define (next-second time)
-    (make-time time-utc
-               (time-nanosecond time) (+ 1 (time-second time))))
-
-  (let* ((now (next-second (current-time time-utc)))
+@var{event} (the result is an inexact number, always greater than zero)."
+  (let* ((now (current-time time-utc))
          (then (next-calendar-event event (time-utc->date now)))
          (diff (time-difference (date->time-utc then) now)))
-    (+ 1 (time-second diff)
-         (if (>= (time-nanosecond diff) 5e8) 1 0))))
+    (+ (time-second diff)
+       (/ (time-nanosecond diff) 1e9))))
 
 (define (cron-string->calendar-event str)
   "Convert @var{str}, which contains a Vixie cron date line, into the

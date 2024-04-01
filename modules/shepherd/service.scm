@@ -1199,7 +1199,8 @@ clients."
             (respawn-delay ,(service-respawn-delay service))
             (exit-statuses ,(service-process-exit-statuses service))
             (recent-messages ,(service-recent-messages service))
-            (log-file ,(service-log-file service))))
+            (log-file ,(service-log-file service))
+            (pending-replacement? ,(->bool (service-replacement service)))))
 
 
 ;;;

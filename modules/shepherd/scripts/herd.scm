@@ -47,7 +47,8 @@
                 enabled? status running
                 status-changes last-respawns startup-failures
                 exit-statuses
-                recent-messages log-file)
+                recent-messages log-file
+                pending-replacement?)
   live-service?
   (provision        live-service-provision)       ;list of symbols
   (requirement      live-service-requirement)     ;list of symbols
@@ -63,7 +64,8 @@
   (startup-failures live-service-startup-failures) ;list of integers
   (exit-statuses    live-service-process-exit-statuses) ;integers/timestamps
   (recent-messages  live-service-recent-messages)  ;list of strings
-  (log-file         live-service-log-file))        ;#f | string
+  (log-file         live-service-log-file)         ;#f | string
+  (pending-replacement? live-service-pending-replacement?))     ;Boolean
 
 (define (live-service-canonical-name service)
   "Return the 'canonical name' of @var{service}."
@@ -117,7 +119,7 @@ into a @code{live-service} record."
                              status-changes last-respawns startup-failures
                              exit-statuses
                              recent-messages log-file
-                             one-shot? transient?)
+                             one-shot? transient? pending-replacement?)
        (live-service provides requires one-shot?
                      transient? respawn?
 
@@ -129,7 +131,8 @@ into a @code{live-service} record."
                      (or startup-failures '())
                      (or exit-statuses '())
                      (or recent-messages '())
-                     log-file)))))
+                     log-file
+                     pending-replacement?)))))
 
 (define (highlight-if-long-transient-status service)
   "Return a procedure to highlight @var{service} if it's been stuck in a
@@ -152,7 +155,9 @@ transient status for too long."
       (display header)
       (for-each (lambda (service)
                   (define highlight
-                    (highlight-if-long-transient-status service))
+                    (if (live-service-pending-replacement? service)
+                        highlight
+                        (highlight-if-long-transient-status service)))
 
                   (format #t " ~a ~a~%" bullet
                           (highlight
@@ -450,6 +455,10 @@ calendar event."
         (format #t (highlight (l10n "  It is disabled.~%")))))
   (format #t (l10n "  Provides ~a.~%") (live-service-provision service))
   (format #t (l10n "  Requires ~a.~%") (live-service-requirement service))
+  (when (live-service-pending-replacement? service)
+    (format #t (highlight/warn (l10n "  Replacement pending (restart \
+to upgrade).~%"))))
+
   (if (live-service-respawn? service)
       (format #t (l10n "  Will be respawned.~%"))
       (format #t (l10n "  Will not be respawned.~%")))

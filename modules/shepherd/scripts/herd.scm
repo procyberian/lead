@@ -154,13 +154,13 @@ transient status for too long."
     (unless (null? services)
       (display header)
       (for-each (lambda (service)
-                  (define highlight
+                  (define maybe-highlight
                     (if (live-service-pending-replacement? service)
                         highlight
                         (highlight-if-long-transient-status service)))
 
                   (format #t " ~a ~a~%" bullet
-                          (highlight
+                          (maybe-highlight
                            (symbol->string
                             (live-service-canonical-name service)))))
                 (sort services service<?))))      ;get deterministic output

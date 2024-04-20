@@ -533,7 +533,7 @@ instances running concurrently."
                           (and (pair? processes) wait-for-termination?))
                       (get-message channel)
                       (get-message* channel (seconds-to-wait event)
-                                    'timeout))
+                                    'timeout 'overslept))
              (('terminate reply)
               ;; Terminate this timer and its processes.  Send #t on REPLY
               ;; when we're done.
@@ -592,7 +592,16 @@ instances running concurrently."
                          (l10n "Exception caught while calling action of \
 timer '~a': ~s")
                          name (cons key args))))
-                    (loop processes termination))))))))
+                    (loop processes termination))))
+             ('overslept
+              ;; Reached when resuming from sleep state: we slept
+              ;; significantly more than the requested number of seconds.  To
+              ;; avoid triggering every timer when resuming from sleep state,
+              ;; sleep again to remain in sync.
+              (local-output (l10n "Waiting anew for timer '~a' (resuming \
+from sleep state?).")
+                            name)
+              (loop processes termination))))))
 
       (timer channel event action))))
 

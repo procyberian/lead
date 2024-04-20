@@ -2809,19 +2809,30 @@ while waiting for @var{program} to terminate."
   ;; Default process termination "grace period" before we send SIGKILL.
   (make-parameter 5))
 
-(define* (get-message* channel timeout #:optional default)
+(define (sleep-operation/check seconds timeout overslept)
+  "Make an operation that returns @var{timeout} when @var{seconds} have
+elapsed and @var{overslept} when many more seconds have elapsed--this can
+happen if the machine is suspended or put into hibernation mode."
+  (let ((expiry (+ (get-internal-real-time)
+                   (inexact->exact
+                    (round (* seconds internal-time-units-per-second))))))
+    (wrap-operation (timer-operation expiry)
+                    (lambda ()
+                      (let* ((now (get-internal-real-time))
+                             (delta (- now expiry)))
+                        (if (> delta (* 2 internal-time-units-per-second))
+                            overslept
+                            timeout))))))
+
+(define* (get-message* channel timeout
+                       #:optional default (overslept default))
   "Receive a message from @var{channel} and return it, or, if the message hasn't
-arrived before @var{timeout} seconds, return @var{default}."
-  (call-with-values
-      (lambda ()
-        (perform-operation
-         (choice-operation (get-operation channel)
-                           (sleep-operation timeout))))
-    (match-lambda*
-      (()                               ;'sleep' operation returns zero values
-       default)
-      ((message)                            ;'get' operation returns one value
-       message))))
+arrived before @var{timeout} seconds, return @var{default}; return
+@var{overslept} if more than @var{timeout} seconds expired, for instance
+because the machine hibernated."
+  (perform-operation
+   (choice-operation (get-operation channel)
+                     (sleep-operation/check timeout default overslept))))
 
 (define* (terminate-process pid signal
                             #:key (grace-period

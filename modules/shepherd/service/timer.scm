@@ -572,7 +572,7 @@ instances running concurrently."
                       (lambda (key . args)
                         (local-output
                          (l10n "Exception caught while calling action of \
-timer '~a': ~s~%")
+timer '~a': ~s")
                          name (cons key args))))
                     (loop processes termination))))))))
 
@@ -591,7 +591,7 @@ constructor was given by @code{make-timer-destructor}."
 (define (trigger-timer timer)
   "Trigger the action associated with @var{timer} as if it had reached its
 next calendar event."
-  (local-output (l10n "Triggering timer.~%"))
+  (local-output (l10n "Triggering timer."))
   (put-message (timer-channel timer) 'timeout))
 
 (define timer-trigger-action

@@ -26,6 +26,11 @@
 
 (test-begin "timer")
 
+(test-assert "calendar-event, out of range"
+  (guard (c ((message-condition? c) #t))
+    (calendar-event #:months '(0 1 2))
+    #f))
+
 (test-equal "next-calendar-event, leap year"
   (make-date 0 0 00 12 29 02 2024 3600)
   (next-calendar-event (calendar-event #:hours '(12) #:minutes '(0))

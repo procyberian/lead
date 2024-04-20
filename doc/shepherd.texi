@@ -6,7 +6,7 @@
 
 @include version.texi
 @set OLD-YEARS 2002, 2003
-@set NEW-YEARS 2013, 2016, 2018, 2019, 2020, 2022, 2023
+@set NEW-YEARS 2013, 2016, 2018, 2019, 2020, 2022, 2023, 2024
 
 @copying
 Copyright @copyright{} @value{OLD-YEARS} Wolfgang J@"ahrling@*
@@ -1455,10 +1455,11 @@ hours, minutes, and so on.  Here are a few examples:
 @end lisp
 
 @deffn {Procedure} calendar-event [#:months any-month] @
-  [#:days-of-month any-day] [#:days-of-week #f] @
+  [#:days-of-month any-day] [#:days-of-week any-day-of-week] @
   [#:hours any-hour] [#:minutes any-minute] @
   [#:seconds '(0)]
-Return a calendar event that obeys the given constraints.
+Return a calendar event that obeys the given constraints.  Raise an
+error if one of the values is out of range.
 @end deffn
 
 @cindex Vixie cron, converting date specifications

@@ -82,6 +82,18 @@
 (define any-day-of-week (iota 7))
 (define any-month (iota 12 1))
 
+(define-syntax validate-range
+  (syntax-rules (-)
+    ((_ lst min - max)
+     (for-each (lambda (value)
+                 (unless (and (>= value min) (<= value max))
+                   (raise (condition
+                           (&message
+                            (message (format #f "calendar-event: ~a: \
+~a: value out of range (~a-~a)"
+                                             'lst value min max)))))))
+               lst))))
+
 (define* (calendar-event #:key
                          (seconds '(0))
                          (minutes any-minute)
@@ -90,6 +102,12 @@
                          (days-of-month any-day-of-month)
                          (months any-month))
   "Return a calendar event that obeys the given constraints."
+  (validate-range seconds       0 - 59)
+  (validate-range minutes       0 - 59)
+  (validate-range hours         0 - 23)
+  (validate-range days-of-week  0 - 6)
+  (validate-range days-of-month 1 - 31)
+  (validate-range months        1 - 12)
   (%calendar-event seconds minutes hours days-of-month months days-of-week))
 
 (define-syntax-rule (define-date-setter name getter)

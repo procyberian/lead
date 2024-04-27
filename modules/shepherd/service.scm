@@ -75,7 +75,6 @@
             service-recent-messages
             service-log-file
             service-action-list
-            service-control                       ;internal
 
             lookup-service-action
             service-defines-action?
@@ -98,6 +97,7 @@
             start-in-the-background
             stop-service
             perform-service-action
+            register-service-logger
 
             lookup-running
             for-each-service
@@ -883,6 +883,12 @@ channel and wait for its reply."
 (define (disable-service service)
   "Disable @var{service}."
   (put-message (service-control service) 'disable))
+
+(define (register-service-logger service logger)
+  "Register @var{logger}, a value as returned by
+@code{spawn-service-file-logger} & co., as the logger of @var{service}."
+  (put-message (service-control service)
+               `(register-logger ,logger)))
 
 (define (record-service-respawn-time service)
   "Record the current time as the last respawn time for @var{service}."

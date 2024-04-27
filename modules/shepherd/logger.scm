@@ -23,7 +23,7 @@
   #:use-module (fibers operations)
   #:use-module (shepherd comm)
   #:autoload   (shepherd service) (current-service
-                                   service-control
+                                   register-service-logger
                                    service-running-value
                                    service-status)
   #:use-module (shepherd support)
@@ -105,8 +105,7 @@ not exist."
 
       (when service
         ;; Associate this logger with SERVICE.
-        (put-message (service-control service)
-                     `(register-logger ,channel)))
+        (register-service-logger service channel))
 
       (call-with-port output
         (lambda (output)
@@ -190,8 +189,7 @@ to @var{history-size} lines in memory."
 
     (when service
       ;; Associate this logger with SERVICE.
-      (put-message (service-control service)
-                   `(register-logger ,channel)))
+      (register-service-logger service channel))
 
     (let loop ((pid #f)
                (messages (ring-buffer history-size))

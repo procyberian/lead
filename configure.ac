@@ -26,9 +26,9 @@ AC_PATH_PROG([TIMEOUT], [timeout], [not-found])
 AM_CONDITIONAL([HAVE_TIMEOUT], [test "x$TIMEOUT" != "xnot-found"])
 AC_SUBST([TIMEOUT])
 
-dnl Check for Guile 2.2+.
+dnl Check for Guile.
 m4_pattern_forbid([^GUILE_PKG$])
-GUILE_PKG([3.0 2.2])
+GUILE_PKG([3.0])
 
 dnl Checks for programs.
 GUILE_PROGS
@@ -88,12 +88,6 @@ AC_MSG_CHECKING([the '_SC_OPEN_MAX' value])
 AC_COMPUTE_INT([_SC_OPEN_MAX], [_SC_OPEN_MAX], [#include <unistd.h>])
 AC_MSG_RESULT([$_SC_OPEN_MAX])
 AC_SUBST([_SC_OPEN_MAX])
-
-dnl Guile 2.2.7 lacks a definition for O_CLOEXEC.
-AC_MSG_CHECKING([the 'O_CLOEXEC' value])
-AC_COMPUTE_INT([O_CLOEXEC], [O_CLOEXEC], [#include <fcntl.h>])
-AC_MSG_RESULT([$O_CLOEXEC])
-AC_SUBST([O_CLOEXEC])
 
 AC_MSG_CHECKING([<sys/reboot.h> constants])
 AC_COMPUTE_INT([RB_AUTOBOOT], [RB_AUTOBOOT], [#include <sys/reboot.h>])

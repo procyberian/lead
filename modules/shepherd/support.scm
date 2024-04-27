@@ -22,7 +22,6 @@
 
 (define-module (shepherd support)
   #:use-module (shepherd config)
-  #:use-module (shepherd system)                 ;for 'O_CLOEXEC' on Guile 2.2
   #:autoload   (shepherd colors) (color-output? color colorize-string)
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
@@ -494,17 +493,6 @@ which has essential bindings pulled in."
     (module-use! m (resolve-interface '(oop goops)))
     (module-use! m (resolve-interface '(shepherd service)))
     m))
-
-(cond-expand
- (guile-3 #t)
- (else
-  ;; This is missing in Guile 2.2.
-  (define (call-with-port port proc)
-    (call-with-values
-        (lambda () (proc port))
-      (lambda vals
-        (close-port port)
-        (apply values vals))))))
 
 (define (primitive-load* file)
   ;; Like 'primitive-load', but in Scheme, so that it does not introduce a

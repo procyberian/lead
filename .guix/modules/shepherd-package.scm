@@ -197,15 +197,6 @@ interface and is based on GNU Guile.")
      (modify-inputs (package-native-inputs shepherd)
        (delete "autoconf" "automake" "gettext-minimal" "texinfo" "help2man")))))
 
-(define-public guile2.2-shepherd
-  (package
-    (inherit shepherd)
-    (name "guile2.2-shepherd")
-    (native-inputs
-     (append (map specification->package development-packages)
-             (list pkg-config guile-2.2)))
-    (inputs (list guile-2.2 guile2.2-fibers))))
-
 ;; Return the Shepherd package that lets you build from Git, for the benefit
 ;; of 'guix shell'.
 shepherd

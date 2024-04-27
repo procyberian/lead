@@ -156,13 +156,8 @@ using fallback mechanism."))
            (fcntl fd F_SETFD (logior FD_CLOEXEC flags)))))
       (loop (+ fd 1)))))
 
-(cond-expand
- ((not guile-3)
-  (define exception-with-kind-and-args?
-    (const #f)))
- (else
-  (define exception-with-kind-and-args?
-    (exception-predicate &exception-with-kind-and-args))))
+(define exception-with-kind-and-args?
+  (exception-predicate &exception-with-kind-and-args))
 
 (define (configuration-file-loader file)
   "Return a thunk that loads @var{file}, the user's configuration file."
@@ -195,13 +190,9 @@ using fallback mechanism."))
                (handle-key-and-args-exception
                 (exception-kind c) (exception-args c))
                (failure)))
-      (catch #t
-        (lambda ()
-          (load-in-user-module file)
-          (local-output (l10n "Configuration successfully loaded from '~a'.")
-                        file))
-        (lambda (key . args)                      ;for Guile 2.2
-          (handle-key-and-args-exception key args))))))
+      (load-in-user-module file)
+      (local-output (l10n "Configuration successfully loaded from '~a'.")
+                    file))))
 
 (define (get-u8/timeout port timeout)
   "Read a byte from @var{port}; return that byte, or the EOF object, or

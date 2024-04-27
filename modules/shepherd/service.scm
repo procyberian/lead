@@ -1339,20 +1339,6 @@ service state and to send requests to the service monitor."
       ((head . tail)
        (loop tail (if (pred head) result (cons head result)))))))
 
-(cond-expand
- (guile-3.0 #t)
- (else
-  ;; In Guile 2.2, SRFI-1 'find' is in C and thus introduces a continuation
-  ;; barrier, which is a problem for 'launch-service'.  Provide a Scheme
-  ;; implementation to address that.
-  (define (find pred lst)
-    (let loop ((lst lst))
-      (and (not (null? lst))
-           (let ((head (car lst)))
-             (if (pred head)
-                 head
-                 (loop (cdr lst)))))))))
-
 (define (start-in-the-background services)
   "Start the services named by @var{services}, a list of symbols, in the
 background.  In other words, this procedure returns immediately without

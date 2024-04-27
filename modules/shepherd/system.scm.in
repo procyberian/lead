@@ -133,7 +133,7 @@ ctrlaltdel(8) and see kernel/reboot.c in Linux."
   (sysconf _SC_OPEN_MAX))
 
 (define getpgid
-  ;; Guile 3.0.2 and 2.2.7 lack 'getpgid'.
+  ;; Guile 3.0.2 lacks 'getpgid'.
   (let ((proc (syscall->procedure int "getpgid" (list int))))
     (lambda (pid)
       "Return the process group ID for process PID."
@@ -166,9 +166,6 @@ only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
          (begin
            (module-define! (current-module) 'variable value)
            (module-export! (current-module) '(variable)))))))
-
-;; Guile 2.2.7 lacks a definition for O_CLOEXEC.
-(define-as-needed O_CLOEXEC @O_CLOEXEC@)
 
 (define pipe2
   ;; Note: Guile 3.0.9 added an optional argument to 'pipe'.  Remove this

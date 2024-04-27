@@ -49,8 +49,7 @@ TARGET."
                         (package->manifest-entry* package system))
                       (append
                        (list shepherd
-                             shepherd-from-tarball
-                             guile2.2-shepherd)
+                             shepherd-from-tarball)
                        (if (string-suffix? "-linux" system)
                            (list shepherd/libevent)
                            '()))))

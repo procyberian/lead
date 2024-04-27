@@ -38,7 +38,7 @@
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-34)
   #:use-module ((srfi srfi-35) #:hide (make-condition))
-  #:use-module (rnrs io ports)
+  #:use-module ((rnrs io ports) #:select (get-string-all))
   #:use-module ((ice-9 control) #:select (call/ec))
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
@@ -48,6 +48,7 @@
   #:use-module (shepherd support)
   #:use-module (shepherd comm)
   #:use-module (shepherd config)
+  #:use-module (shepherd logger)
   #:use-module (shepherd system)
   #:export (<service>
             service
@@ -74,8 +75,11 @@
             service-recent-messages
             service-log-file
             service-action-list
+            service-control                       ;internal
+
             lookup-service-action
             service-defines-action?
+
             with-service-registry
             lookup-service
             service-name-count
@@ -416,7 +420,7 @@ denoting what the service provides."
      (raise (condition
              (&message (message "invalid service provision list")))))))
 
-(define (service-control service)
+(define (service-control service)                 ;internal
   "Return the controlling channel of @var{service}."
   ;; Spawn the controlling fiber lazily, hopefully once Fibers has actually
   ;; been initialized.
@@ -1462,220 +1466,6 @@ daemon writing FILE is running in a separate PID namespace."
           (if (= ENOENT errno)
               (try-again)
               (apply throw args)))))))
-
-(define default-log-history-size
-  ;; Number of lines of service log kept in memory by default.
-  (make-parameter 20))
-
-(define %logging-buffer-size
-  ;; Size of the buffer for each line read by logging fibers.
-  512)
-
-(define (read-line! str port)
-  "This is an interruptible version of the 'read-line!' procedure from (ice-9
-rdelim)."
-  ;; As of Guile 3.0.8, (@ (ice-9 rdelim) read-line!) calls
-  ;; '%read-delimited!', which is in C and thus non-interruptible.
-  (define len
-    (string-length str))
-
-  (let loop ((i 0))
-    (and (< i len)
-         (match (read-char port)
-           ((? eof-object? eof)
-            eof)
-           ((or #\newline #\return)
-            i)
-           (chr
-            (string-set! str i chr)
-            (loop (+ i 1)))))))
-
-(define (line-reader port channel)
-  "Return a thunk that reads from @var{port} line by line and send each line to
-@var{channel}.  When EOF is reached, close @var{port} and send the EOF object
-on @var{channel}."
-  (lambda ()
-    (define line
-      (make-string %logging-buffer-size))
-
-    (let loop ()
-      (match (read-line! line port)
-        ((? eof-object? eof)
-         (close-port port)
-         (put-message channel eof))
-        (#f                                       ;filled all of LINE
-         (put-message channel (string-copy line))
-         (loop))
-        (count
-         (put-message channel (string-take line count))
-         (loop))))))
-
-(define (get-message/choice channel1 channel2)
-  "Wait for messages on both @var{channel1} and @var{channel2}, and return the
-first message received."
-  (perform-operation (choice-operation
-                      (get-operation channel1)
-                      (get-operation channel2))))
-
-(define* (%service-file-logger channel file input
-                               #:key
-                               (service (current-service))
-                               (history-size (default-log-history-size)))
-  "Like 'service-file-logger', but doesn't handle the case in which FILE does
-not exist."
-  (let* ((fd     (open-fdes file (logior O_CREAT O_WRONLY O_APPEND O_CLOEXEC)
-                            #o640))
-         (output (fdopen fd "al"))
-         (lines  (make-channel)))
-    (set-port-encoding! output "UTF-8")
-    (set-port-conversion-strategy! output 'substitute)
-    (lambda ()
-      (spawn-fiber (line-reader input lines))
-
-      (when service
-        ;; Associate this logger with SERVICE.
-        (put-message (service-control service)
-                     `(register-logger ,channel)))
-
-      (call-with-port output
-        (lambda (output)
-          (let loop ((messages (ring-buffer history-size))
-                     (service service))
-            (match (get-message/choice lines channel)
-              ((? eof-object?)
-               (close-port output)
-               (close-port input)
-               (when service
-                 ;; When connected to a service, keep running until the
-                 ;; service sends an explicit 'terminate message.
-                 (loop messages service)))
-              ('terminate
-               (unless (port-closed? input)
-                 ;; When disconnected from a service, loop until EOF is
-                 ;; reached on INPUT.
-                 (loop messages #f)))
-              (('recent-messages reply)
-               (put-message reply (ring-buffer->list messages))
-               (loop messages service))
-              (('file reply)
-               (put-message reply file)
-               (loop messages service))
-              (line
-               (let* ((now (current-time))
-                      (prefix (strftime default-logfile-date-format
-                                        (localtime now))))
-                 ;; Avoid (ice-9 format) to reduce heap allocations.
-                 (put-string output prefix)
-                 (put-string output line)
-                 (newline output)
-                 (loop (ring-buffer-insert (cons now line)
-                                           messages)
-                       service))))))))))
-
-(define* (service-file-logger channel file input
-                              #:key
-                              (service (current-service))
-                              (history-size (default-log-history-size)))
-  "Return a thunk meant to run as a fiber that reads from @var{input} and logs it
-to @var{file}.  Assume it's logging for @var{service}."
-  (catch 'system-error
-    (lambda ()
-      (%service-file-logger channel file input
-                            #:service service
-                            #:history-size history-size))
-    (lambda args
-      (if (= ENOENT (system-error-errno args))
-          (begin
-            (mkdir-p (dirname file))
-            (%service-file-logger channel file input
-                                  #:service service
-                                  #:history-size history-size))
-          (apply throw args)))))
-
-(define* (spawn-service-file-logger file input
-                                    #:key
-                                    (service (current-service))
-                                    (history-size (default-log-history-size)))
-  "Spawn a logger that reads from @var{input}, an input port, and writes a log
-with timestamps to @var{file}; return the logger's control channel.  Associate
-the logger with @var{service}.  The logger will maintain a ring buffer of up
-to @var{history-size} lines in memory."
-  (let ((channel (make-channel)))
-    (spawn-fiber (service-file-logger channel file input
-                                      #:service service
-                                      #:history-size history-size))
-    channel))
-
-(define* (service-builtin-logger channel command input
-                                 #:key
-                                 (service (current-service))
-                                 (history-size (default-log-history-size)))
-  "Return a thunk meant to run as a fiber that reads from @var{input} and logs to
-@code{log-output-port}.  Assume it's logging for @var{service}."
-  (lambda ()
-    (define lines (make-channel))
-
-    (spawn-fiber (line-reader input lines))
-
-    (when service
-      ;; Associate this logger with SERVICE.
-      (put-message (service-control service)
-                   `(register-logger ,channel)))
-
-    (let loop ((pid #f)
-               (messages (ring-buffer history-size))
-               (service service))
-      (match (get-message/choice lines channel)
-        ((? eof-object?)
-         (close-port input)
-         (when service
-           ;; When connected to a service, keep running until the
-           ;; service sends an explicit 'terminate message.
-           (loop pid messages service)))
-        ('terminate
-         (unless (port-closed? input)
-           ;; When disconnected from a service, loop until EOF is
-           ;; reached on INPUT.
-           (loop pid messages #f)))
-        (('recent-messages reply)
-         (put-message reply (ring-buffer->list messages))
-         (loop pid messages service))
-        (('file reply)
-         (put-message reply #f)                   ;not logged to a file
-         (loop pid messages service))
-        (line
-         (let* ((pid (or pid
-                         (and service
-                              (eq? 'running (service-status service))
-                              (service-running-value service))))
-                (now (current-time))
-                (prefix (strftime (%current-logfile-date-format)
-                                  (localtime now))))
-           (if (integer? pid)
-               (simple-format (log-output-port) "~a~a[~a] "
-                              prefix command pid)
-               (simple-format (log-output-port) "~a[~a] "
-                              prefix command))
-           (put-string (log-output-port) line)
-           (newline (log-output-port))
-           (loop pid
-                 (ring-buffer-insert (cons now line)
-                                     messages)
-                 service)))))))
-
-(define* (spawn-service-builtin-logger command input
-                                       #:key
-                                       (service (current-service))
-                                       (history-size (default-log-history-size)))
-  "Spawn a logger that reads from @var{input}, an input port, marked as coming
-from @var{command}; return the logger's control channel.  Associate the logger
-with @var{service}.  The logger will maintain a ring buffer of up to
-@var{history-size} lines in memory."
-  (let ((channel (make-channel)))
-    (spawn-fiber (service-builtin-logger channel command input
-                                         #:service service
-                                         #:history-size history-size))
-    channel))
 
 (define (format-supplementary-groups supplementary-groups)
   (list->vector (map (lambda (group) (group:gid (getgr group)))

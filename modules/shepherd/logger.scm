@@ -23,6 +23,8 @@
   #:use-module (fibers operations)
   #:use-module (shepherd comm)
   #:autoload   (shepherd service) (current-service
+                                   process?
+                                   process-id
                                    register-service-logger
                                    service-running-value
                                    service-status)
@@ -216,7 +218,11 @@ to @var{history-size} lines in memory."
          (let* ((pid (or pid
                          (and service
                               (eq? 'running (service-status service))
-                              (service-running-value service))))
+                              (match (service-running-value service)
+                                ((? process? process)
+                                 (process-id process))
+                                (value
+                                 value)))))
                 (now (current-time))
                 (prefix (strftime (%current-logfile-date-format)
                                   (localtime now))))

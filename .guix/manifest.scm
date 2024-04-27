@@ -23,6 +23,7 @@
              ((gnu system vm)
               #:select (virtual-machine
                         virtualized-operating-system))
+             ((gnu services) #:select (modify-services))
              (gnu services shepherd)
              (gnu tests)
              (gnu tests base)

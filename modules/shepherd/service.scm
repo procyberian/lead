@@ -39,7 +39,6 @@
   #:use-module (srfi srfi-34)
   #:use-module ((srfi srfi-35) #:hide (make-condition))
   #:use-module ((rnrs io ports) #:select (get-string-all))
-  #:use-module ((ice-9 control) #:select (call/ec))
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
   #:use-module (ice-9 vlist)
@@ -2344,17 +2343,6 @@ returned in unspecified."
     (put-message (current-registry-channel)
                  `(service-name-count ,reply))
     (get-message reply)))
-
-(define find-service
-  (let ((reply (make-channel)))
-    (lambda (pred)
-      "Return the first service that matches PRED, or #f if none was found."
-      (call/ec
-       (lambda (return)
-         (fold-services (lambda (service _)
-                          (and (pred service)
-                               (return service)))
-                        #f))))))
 
 (define lookup-service
   (let ((reply (make-channel)))

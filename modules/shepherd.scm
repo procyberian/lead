@@ -26,7 +26,6 @@
   #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)   ;; Line-based I/O.
   #:use-module ((ice-9 threads) #:select (all-threads))
-  #:use-module (oop goops)      ;; Defining classes and methods.
   #:use-module (srfi srfi-1)    ;; List library.
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-34)

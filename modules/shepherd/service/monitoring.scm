@@ -23,7 +23,6 @@
   #:use-module (fibers channels)
   #:use-module (ice-9 match)
   #:autoload   (ice-9 ftw) (scandir)
-  #:use-module (oop goops)
   #:export (monitoring-service))
 
 (define (log-monitoring-stats)

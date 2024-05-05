@@ -203,20 +203,34 @@
   (process id command)
   process?
   (id      process-id)                            ;integer
-  (command process-command))                      ;list of strings
+  (command process-initial-command))              ;list of strings | #f
 
 (define (pid->process pid)
   "Return a @code{<process>} record for @var{pid}."
-  (process pid
-           (catch 'system-error
-             (lambda ()
-               (call-with-input-file (string-append "/proc/"
-                                                    (number->string pid)
-                                                    "/cmdline")
-                 (lambda (port)
-                   (string-tokenize (get-string-all port)
-                                    (char-set-complement (char-set #\nul))))))
-             (const '()))))
+  ;; PID is typically the result of a 'fork+exec-command' call.  There's a
+  ;; possibility that that process has not called 'exec' yet, so reading
+  ;; /proc/PID/cmdline right now would give the wrong result (the command line
+  ;; of the parent process).  Instead, set the command to #f to delay /proc
+  ;; access.
+  (process pid #f))
+
+(define (pid-command-line pid)
+  "Return the command line of @var{pid} as a list of strings, or the empty list
+if it could not be obtained."
+  (catch 'system-error
+    (lambda ()
+      (call-with-input-file (string-append "/proc/"
+                                           (number->string pid)
+                                           "/cmdline")
+        (lambda (port)
+          (string-tokenize (get-string-all port)
+                           (char-set-complement (char-set #\nul))))))
+    (const '())))
+
+(define (process-command process)
+  "Return the command @var{process} is running."
+  (or (process-initial-command process)
+      (pid-command-line (process-id process))))
 
 (define-record-type-serializer (process->sexp (process <process>))
   ;; Serialize all of PROCESS so clients can display more info.

@@ -192,10 +192,9 @@ test "`$herd status`" == "$pristine_status"
 mkdir -p "$confdir"
 cat > "$confdir/some-conf.scm" <<EOF
 (register-services
- (make <service>                ;deprecated
-   #:provides '(test-loaded)
-   #:start (const 'abc)
-   #:stop (const #f)))
+ (list (service '(test-loaded)
+	 #:start (const 'abc)
+	 #:stop (const #f))))
 EOF
 
 if $herd status test-loaded
@@ -217,10 +216,9 @@ $herd unload root test-loaded
 # make sure that the running value is clamped before being sent over the wire.
 cat > "$confdir/some-conf.scm" <<EOF
 (register-services
- (make <service>               ;deprecated
-   #:provides '(test-loaded)
-   #:start (const (if #f #f))  ;#<undefined>
-   #:stop (const #f)))
+ (list (service '(test-loaded)
+	 #:start (const (if #f #f))  ;#<undefined>
+	 #:stop (const #f))))
 EOF
 
 $herd load root "$confdir/some-conf.scm"

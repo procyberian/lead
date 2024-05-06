@@ -32,7 +32,6 @@
   #:use-module (fibers conditions)
   #:use-module (fibers scheduler)
   #:use-module (fibers timers)
-  #:use-module (oop goops)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-26)
@@ -49,8 +48,7 @@
   #:use-module (shepherd config)
   #:use-module (shepherd logger)
   #:use-module (shepherd system)
-  #:export (<service>
-            service
+  #:export (service
             service?
             service-provision
             service-requirement
@@ -328,77 +326,58 @@ Log abnormal termination reported by @var{status}."
 
   (respawn-service service))
 
-(define-class <service> ()
+(define-record-type <service>
+  (make-service provision requirement one-shot? transient?
+                respawn? respawn-limit respawn-delay
+                start stop actions termination-handler
+                documentation control)
+  service?
   ;; List of provided service-symbols.  The first one is also called
   ;; the `canonical name' and must be unique to this service.
-  (provides #:init-keyword #:provides
-	    #:getter service-provision)
+  (provision     service-provision)
   ;; List of required service-symbols.
-  (requires #:init-keyword #:requires
-	    #:init-value '()
-	    #:getter service-requirement)
+  (requirement   service-requirement)
   ;; If true, the service is a "one-shot" service: it becomes marked as
   ;; stopped as soon as its 'start' method as completed, but services that
   ;; depend on it may be started.
-  (one-shot? #:init-keyword #:one-shot?
-             #:init-value #f
-             #:getter one-shot-service?)
+  (one-shot?     one-shot-service?)
   ;; If true, the service is "transient": it is unregistered as soon as it
   ;; terminates, unless it is respawned.
-  (transient? #:init-keyword #:transient?
-              #:init-value #f
-              #:getter transient-service?)
+  (transient?    transient-service?)
   ;; If `#t', then assume the `running' slot specifies a PID and
   ;; respawn it if that process terminates.  Otherwise `#f'.
-  (respawn? #:init-keyword #:respawn?
-	    #:init-value #f
-	    #:getter respawn-service?)
+  (respawn?      respawn-service?)
   ;; Pair denoting the respawn limit of this service.
-  (respawn-limit #:init-keyword #:respawn-limit
-                 #:init-thunk default-respawn-limit
-                 #:getter service-respawn-limit)
+  (respawn-limit service-respawn-limit)
   ;; Delay in seconds before respawning a service.
-  (respawn-delay #:init-keyword #:respawn-delay
-                 #:init-thunk default-respawn-delay
-                 #:getter service-respawn-delay)
+  (respawn-delay service-respawn-delay)
   ;; The action to perform to start the service.  This must be a
   ;; procedure and may take an arbitrary amount of arguments, but it
   ;; must be possible to call it without any argument.  If the
   ;; starting attempt failed, it must return `#f'.  The return value
   ;; will be stored in the `running' slot.
-  (start #:init-keyword #:start
-         #:getter service-start
-	 #:init-value (lambda () #t))
+  (start         service-start)
   ;; The action to perform to stop the service.  This must be a
   ;; procedure and may take an arbitrary amount of arguments, but must
   ;; be callable with exactly one argument, which will be the value of
   ;; the `running' slot.  Whatever the procedure returns will be
   ;; ignored.
-  (stop #:init-keyword #:stop
-        #:getter service-stop
-	#:init-value (lambda (running) #f))
+  (stop          service-stop)
   ;; Additional actions that can be performed with the service.  This
   ;; currently is a list with each element (and thus each action)
   ;; being ``(name . (proc . docstring))'', but users should not rely
   ;; on this.
-  (actions #:init-keyword #:actions
-           #:getter service-actions
-	   #:init-form (actions))
+  (actions       service-actions)
   ;; Procedure called to notify that the process associated with this service
   ;; has terminated.
-  (handle-termination #:init-keyword #:handle-termination
-                      #:getter service-termination-handler
-                      #:init-value default-service-termination-handler)
+  (termination-handler service-termination-handler)
   ;; A description of the service.
-  (docstring #:init-keyword #:docstring
-             #:getter service-documentation
-	     #:init-value "[No description].")
+  (documentation       service-documentation)
 
   ;; Control channel that encapsulates the current state of the service; send
-  ;; requests such as 'start' and 'stop' on this channels.
-  (control #:init-value #f))
+  ;; requests such as 'start' and 'stop' on this channel.
+  (control   %service-control set-service-control!))
 
-;; The procedure below supersedes (make <service> ...).
 (define* (service provision
                   #:key
                   (requirement '())
@@ -416,19 +395,10 @@ Log abnormal termination reported by @var{status}."
 denoting what the service provides."
   (match provision
     (((? symbol?) ..1)
-     (make <service>
-       #:provides provision
-       #:requires requirement
-       #:one-shot? one-shot?
-       #:transient? transient?
-       #:respawn? respawn?
-       #:respawn-limit respawn-limit
-       #:respawn-delay respawn-delay
-       #:start start
-       #:stop stop
-       #:actions actions
-       #:handle-termination termination-handler
-       #:docstring documentation))
+     (make-service provision requirement one-shot? transient?
+                   respawn? respawn-limit respawn-delay
+                   start stop actions termination-handler
+                   documentation #f))
     (_
      (raise (condition
              (&message (message "invalid service provision list")))))))
@@ -437,11 +407,10 @@ denoting what the service provides."
   "Return the controlling channel of @var{service}."
   ;; Spawn the controlling fiber lazily, hopefully once Fibers has actually
   ;; been initialized.
-  (or (slot-ref service 'control)
-      (begin
-        (slot-set! service 'control
-                   (spawn-service-controller service))
-        (slot-ref service 'control))))
+  (or (%service-control service)
+      (let ((control (spawn-service-controller service)))
+        (set-service-control! service control)
+        control)))
 
 (define current-service
   ;; Service currently operating.  This parameter is used to communicate the
@@ -767,7 +736,7 @@ denoting what the service provides."
        (if (eq? status 'stopped)
            (begin
              ;; Exit the loop, terminating this fiber.
-             (slot-set! service 'control #f)
+             (set-service-control! service #f)
              #t)
            (begin
              ;; Oops, that shouldn't happen!
@@ -775,10 +744,6 @@ denoting what the service provides."
               (l10n "Attempt to terminate controller of ~a in ~a state!")
               (service-canonical-name service) status)
              (loop)))))))
-
-(define (service? obj)
-  "Return true if OBJ is a service."
-  (is-a? obj <service>))
 
 ;; Service errors.
 (define-condition-type &service-error &error service-error?)
@@ -2767,75 +2732,6 @@ requested to be removed."
 	      (symbol? (car obj)))
 	 (list-of-symbols? (cdr obj)))
 	(else #f)))
-
-
-;;;
-;;; Deprecated aliases.
-;;;
-
-(define (issue-method-deprecation-warning name alias)
-  (issue-deprecation-warning
-   (format #f "GOOPS method '~a' is \
-deprecated in favor of procedure '~a'"
-           name alias)))
-
-(define-syntax-rule (define-deprecated-method (name (service class) formals ...) alias)
-  (define-method (name (service class) formals ...)
-    (issue-method-deprecation-warning 'name 'alias)
-    (alias service formals ...)))
-
-(define-syntax-rule (define-deprecated-method/rest (name (service class)) alias)
-  (define-method (name (service class) . rest)
-    (issue-method-deprecation-warning 'name 'alias)
-    (apply alias service rest)))
-
-(define-syntax-rule (define-deprecated-service-getter name alias)
-  (define-deprecated-method (name (service <service>)) alias))
-
-(define-deprecated-service-getter provided-by service-provision)
-(define-deprecated-service-getter required-by service-requirement)
-(define-deprecated-service-getter one-shot? one-shot-service?)
-(define-deprecated-service-getter transient? transient-service?)
-(define-deprecated-service-getter respawn? respawn-service?)
-
-(define-deprecated-service-getter canonical-name service-canonical-name)
-(define-deprecated-service-getter action-list service-action-list)
-
-(define-deprecated-service-getter running? service-running?)
-(define-deprecated-service-getter stopped? service-stopped?)
-(define-deprecated-service-getter enabled? service-enabled?)
-
-(define-deprecated-service-getter enable enable-service)
-(define-deprecated-service-getter disable disable-service)
-
-(define-deprecated-method (lookup-action (service <service>) action)
-  lookup-service-action)
-(define-deprecated-method (defines-action? (service <service>) action)
-  service-defines-action?)
-
-(define-deprecated-method/rest (start (service <service>))
-  start-service)
-(define-method (start (name <symbol>) . args)
-  "Try to start (with PROC) a service providing NAME; return #f on failure.
-Used by `start'."
-  (match (lookup-service name)
-    (#f
-     (raise (condition (&missing-service-error (name name)))))
-    (service
-     (if (eq? 'running (service-status service))
-         service
-         (apply start service args)))))
-(define-deprecated-method/rest (stop (service <service>))
-  stop-service)
-(define-method (stop (name <symbol>) . args)
-  (match (lookup-service name)
-    (#f
-     (raise (condition (&missing-service-error (name name)))))
-    (service
-     (if (service-stopped? service)
-         '()
-         (map service-canonical-name (apply stop service args))))))
-
 
 
 

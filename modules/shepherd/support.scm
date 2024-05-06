@@ -490,7 +490,6 @@ which has essential bindings pulled in."
   (let ((m (make-fresh-user-module)))
     ;; The typical configuration file wants to do '(service ...)', and
     ;; '(register-services ...)', so provide the relevant bindings by default.
-    (module-use! m (resolve-interface '(oop goops)))
     (module-use! m (resolve-interface '(shepherd service)))
     m))
 

@@ -654,7 +654,7 @@ These procedures may not be used in Guile processes other than
                                    stopping services.
 * Timers::                      Timed services.
 * The root Service::            The service that comes first.
-* Legacy GOOPS Interface::      Deprecated interface and how to migrate.
+* Legacy GOOPS Interface::      Former interface and how to migrate.
 * Service Examples::            Examples that show how services are used.
 * Managing User Services::      Running the Shepherd as a user.
 @end menu
@@ -1623,27 +1623,27 @@ respawnable services are started, as otherwise we would not get the
 @node Legacy GOOPS Interface
 @section Legacy GOOPS Interface
 
-@cindex GOOPS, legacy interface
+@cindex GOOPS, former interface
 From its inception in 2002 with negative version numbers (really!)@: up
 to version 0.9.x included, the Shepherd's service interface used GOOPS,
 Guile's object-oriented programming system (@pxref{GOOPS,,, guile, GNU
-Guile Reference Manual}).
+Guile Reference Manual}).  This interface was deprecated in 0.10.0 and
+removed in 1.0.0.  The remainder of this section describes that
+interface and how to migrate from it.
 
-There was a @code{<service>} class whose instances you could access
+The GOOPSy interface provided
+a @code{<service>} class whose instances you could access
 directly with @code{slot-ref}; generic functions such as @code{start}
 and @code{stop} had one method accepting a service object and another
 method accepting the name of a service as a symbol, which it would
 transparently resolve.
-
-This interface is deprecated.  It is still supported in version
-@value{VERSION} but will be removed in the next stable series.
 
 Fortunately, common idioms are easily converted to the current
 interface.  For example, you would previously create a service like so:
 
 @tindex <service>
 @lisp
-(make <service>       ;deprecated GOOPS interface
+(make <service>       ;former GOOPS interface
   #:provides '(something)
   #:requires '(another thing)
   #:start @dots{}
@@ -1677,10 +1677,7 @@ Likewise, instead of writing:
 (start-service (lookup-service 'whatever))
 @end lisp
 
-When using one of the deprecated methods, a deprecation warning is
-emitted, depending on the value of the @env{GUILE_WARN_DEPRECATED}
-environment variable (@pxref{Environment Variables,
-@env{GUILE_WARN_DEPRECATED},, guile, GNU Guile Reference Manual}).
+If in doubt, please get in touch with us at @email{help-guix@@gnu.org}.
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

@@ -1044,7 +1044,7 @@ in a list."
                       (eq? key 'quit)
                       (apply quit args))
                  (put-message notification #f)
-                 (caught-error key args))))))
+                 (report-exception 'stop service key args))))))
 
         (when (transient-service? service)
           (put-message (current-registry-channel)

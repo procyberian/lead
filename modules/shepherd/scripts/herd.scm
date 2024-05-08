@@ -673,7 +673,8 @@ fontcolor = ~a, style = ~a];~%"
     (lambda (service)
       (memq service names))))
 
-(define (run-command socket-file action service args)
+(define* (run-command socket-file action service args
+                      #:key (log-history-size %default-log-history-size))
   "Perform ACTION with ARGS on SERVICE, and display the result.  Connect to
 the daemon via SOCKET-FILE."
   (with-system-error-handling
@@ -724,7 +725,12 @@ the daemon via SOCKET-FILE."
            ;; We get a list of statuses, in case several services have the
            ;; same name.  FIXME: These days each name maps to exactly one
            ;; service so RESULT is always a singleton.
-           (for-each (compose display-service-status sexp->live-service)
+           (for-each (lambda (sexp)
+                       (let ((service (sexp->live-service sexp)))
+                         (display-service-status service
+                                                 #:show-recent-messages? #t
+                                                 #:log-history-size
+                                                 log-history-size)))
                      result))
           (('start _)
            (unless result
@@ -768,11 +774,15 @@ talking to shepherd"))
 
 ;; Main program.
 (define (main . args)
+  (define (positive-integer? obj)
+    (and (integer? obj) (exact? obj) (>= obj 0)))
+
   (initialize-cli)
 
   (parameterize ((program-name "herd"))
     (let ((socket-file default-socket-file)
-          (command-args '()))
+          (command-args '())
+          (log-history-size %default-log-history-size))
       (process-args (program-name) args
                     (l10n "ACTION SERVICE [ARG...]")
                     (l10n "Apply ACTION (start, stop, status, etc.) on \\
@@ -786,16 +796,33 @@ SERVICE with the ARGs.")
                       #:argument-name (l10n "FILE")
                       #:description (l10n "send commands to FILE")
                       #:action (lambda (file)
-                                 (set! socket-file file))))
+                                 (set! socket-file file)))
+                    (option
+                     #:long-name "log-history" #:short-name #\n
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "NUMBER")
+                     #:description
+                     (l10n "display up to NUMBER service log lines")
+                     #:action (lambda (str)
+                                (match (string->number str)
+                                  ((? positive-integer? n)
+                                   (set! log-history-size n))
+                                  (_
+                                   (report-error (l10n "~a: expected \
+a positive integer")
+                                                 str)
+                                   (exit 1))))))
 
       (match (reverse command-args)
         (((and action
                (or "status" "detailed-status" "help" "log" "graph"))) ;one argument
-         (run-command socket-file (string->symbol action) 'root '()))
+         (run-command socket-file (string->symbol action) 'root '()
+                      #:log-history-size log-history-size))
         ((action service args ...)
          (run-command socket-file
                       (string->symbol action)
-                      (string->symbol service) args))
+                      (string->symbol service) args
+                      #:log-history-size log-history-size))
         (_
          (format (current-error-port)
                  (l10n "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"))

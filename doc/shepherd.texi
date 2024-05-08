@@ -548,6 +548,15 @@ The @code{herd} command understands the following option:
 Send commands to the socket special file @var{file}. If this option is
 not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
 
+@item -n @var{number}
+@itemx --log-history=@var{number}
+Display up to @var{number} lines of the of @var{service} when running:
+
+@example
+herd status @var{service} -n @var{number}
+@end example
+
+By default up to ten lines are printed.
 @end table
 
 The @code{herd} command returns zero on success, and a non-zero exit

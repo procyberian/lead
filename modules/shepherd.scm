@@ -56,7 +56,7 @@ socket file at FILE-NAME upon exit of PROC.  Return the values of PROC."
                 (lambda args
                   (match args
                     ((key proc . _)
-                     (report-error (l10n "while opening socket '~a': ~a: ~a~%")
+                     (report-error (l10n "while opening socket '~a': ~a: ~a")
                                    file-name proc
                                    (strerror (system-error-errno args)))
                      ;; Stop services that were started from the config file

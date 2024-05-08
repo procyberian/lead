@@ -124,8 +124,8 @@ names to indexes, and @var{index->symbol} that does the opposite."
                  (unless (and (>= value min) (<= value max))
                    (raise (condition
                            (&message
-                            (message (format #f "calendar-event: ~a: \
-~a: value out of range (~a-~a)"
+                            (message (format #f (l10n "calendar-event: ~a: \
+~a: value out of range (~a-~a)")
                                              'lst value min max)))))))
                lst))))
 

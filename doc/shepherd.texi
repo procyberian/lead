@@ -1444,7 +1444,7 @@ hours, minutes, and so on.  Here are a few examples:
 @lisp
 ;; Every Sunday and every Wednesday, at noon.
 (calendar-event #:hours '(12) #:minutes '(0)
-                #:days-of-week '(0 3))
+                #:days-of-week '(sunday wednesday))
 
 ;; Everyday at 11AM and 8PM.
 (calendar-event #:hours '(11 20) #:minutes '(0))
@@ -1460,6 +1460,10 @@ hours, minutes, and so on.  Here are a few examples:
   [#:seconds '(0)]
 Return a calendar event that obeys the given constraints.  Raise an
 error if one of the values is out of range.
+
+All the arguments are lists of integers as commonly used in the
+Gregorian calendar, except for @code{days-of-week} which is a list of
+symbols denoting weekdays: @code{'monday}, @code{'tuesday}, etc.
 @end deffn
 
 @cindex Vixie cron, converting date specifications

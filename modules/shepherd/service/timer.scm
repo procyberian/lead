@@ -30,6 +30,7 @@
   #:use-module (srfi srfi-35)
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 vlist)
   #:export (calendar-event
             calendar-event?
             calendar-event-months
@@ -76,10 +77,44 @@
   (months        calendar-event-months)
   (days-of-week  calendar-event-days-of-week))
 
+(define-syntax define-weekday-symbolic-mapping
+  (syntax-rules ()
+    "Define @var{symbol->index} as a procedure that maps symbolic weekday
+names to indexes, and @var{index->symbol} that does the opposite."
+    ((_ symbol->index index->symbol (names ...))
+     (begin
+       (define symbol->index
+         (let ((mapping (let loop ((lst '(names ...))
+                                   (index 0)
+                                   (result vlist-null))
+                          (match lst
+                            (()
+                             result)
+                            ((head . tail)
+                             (loop tail
+                                   (+ 1 index)
+                                   (vhash-consq head index result)))))))
+           (lambda (symbol)
+             "Given @var{symbol}, a weekday, return its index or #f."
+             (match (vhash-assq symbol mapping)
+               (#f #f)
+               ((_ . index) index)))))
+
+       (define index->symbol
+         (let ((mapping (vector 'names ...)))
+           (lambda (index)
+             "Given @var{index}, return the corresponding weekday symbol or #f."
+             (and (>= index 0) (< index (vector-length mapping))
+                  (vector-ref mapping index)))))))))
+
+(define-weekday-symbolic-mapping
+  weekday-symbol->index weekday-index->symbol
+  (sunday monday tuesday wednesday thursday friday saturday))
+
 (define any-minute (iota 60))
 (define any-hour (iota 24))
 (define any-day-of-month (iota 31 1))
-(define any-day-of-week (iota 7))
+(define any-day-of-week (map weekday-index->symbol (iota 7)))
 (define any-month (iota 12 1))
 
 (define-syntax validate-range
@@ -94,6 +129,16 @@
                                              'lst value min max)))))))
                lst))))
 
+(define (validate-days-of-week days-of-week)
+  (for-each (lambda (value)
+              (unless (memq value any-day-of-week)
+                (raise (condition
+                        (&message
+                         (message (format #f (l10n "calendar-event: ~a: \
+invalid day of week")
+                                          value)))))))
+            days-of-week))
+
 (define* (calendar-event #:key
                          (seconds '(0))
                          (minutes any-minute)
@@ -105,10 +150,12 @@
   (validate-range seconds       0 - 59)
   (validate-range minutes       0 - 59)
   (validate-range hours         0 - 23)
-  (validate-range days-of-week  0 - 6)
   (validate-range days-of-month 1 - 31)
   (validate-range months        1 - 12)
-  (%calendar-event seconds minutes hours days-of-month months days-of-week))
+  (validate-days-of-week days-of-week)
+
+  (%calendar-event seconds minutes hours days-of-month months
+                   (map weekday-symbol->index days-of-week)))
 
 (define-syntax-rule (define-date-setter name getter)
   (define (name date value)
@@ -358,7 +405,10 @@ five minutes after midnight, every day;
       (str (match (string-tokenize str not-comma)
              (((= range->numbers numbers) ...)
               (and (every list? numbers)
-                   (concatenate numbers)))
+                   (let ((numbers (concatenate numbers)))
+                     (if (= 7 count)
+                         (map weekday-index->symbol numbers)
+                         numbers))))
              (_ #f)))))
 
   (define (fail component)

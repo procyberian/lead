@@ -64,8 +64,7 @@
   ;; 31
   (let ((event (calendar-event #:hours '(6 12 18)
                                #:minutes '(30)
-                               ;; Sunday, Wednesday, Saturday
-                               #:days-of-week '(0 3 6))))
+                               #:days-of-week '(sunday wednesday saturday))))
     (let loop ((date (make-date 123456789 42 09 12
                                 ;; Start on Saturday, March 2nd.
                                 02 03 2024 3600))
@@ -110,7 +109,7 @@
              (calendar-event #:minutes '(30)
                              #:hours '(4)
                              #:days-of-month '(1 15)
-                             #:days-of-week '(5)))
+                             #:days-of-week '(friday)))
 
   ;; five minutes after midnight, every day
   (test-cron "5 0 * * *"
@@ -125,7 +124,11 @@
   (test-cron "0 22 * * 1-5"
              (calendar-event #:minutes '(0)
                              #:hours '(22)
-                             #:days-of-week '(1 2 3 4 5)))
+                             #:days-of-week '(monday
+                                              tuesday
+                                              wednesday
+                                              thursday
+                                              friday)))
 
   ;; 23 minutes after midnight, 2am, 4am ..., everyday
   (test-cron "23 0-23/2 * * *"
@@ -136,7 +139,7 @@
   (test-cron "5 4 * * 0"
              (calendar-event #:minutes '(5)
                              #:hours '(4)
-                             #:days-of-week '(0))))
+                             #:days-of-week '(sunday))))
 
 (let-syntax ((test-cron-error
               (syntax-rules ()

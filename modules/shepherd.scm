@@ -167,15 +167,13 @@ using fallback mechanism."))
     #f)
 
   (define (handle-key-and-args-exception key args)
-    (match key
-      ('system-error
-       (local-output
-        (l10n "While loading configuration file '~a': ~a")
-        file (strerror (system-error-errno (cons key args)))))
-      (_
-       (local-output
-        (l10n "Uncaught exception while loading configuration file '~a': ~s")
-        file (cons key args)))))
+    (local-output
+     (l10n "While loading configuration file '~a': ~s")
+     file
+     (string-trim-right
+      (call-with-output-string
+        (lambda (port)
+          (print-exception port #f key args))))))
 
   (lambda ()
     (guard (c ((action-runtime-error? c)

@@ -622,9 +622,11 @@ to upgrade).~%"))))
 
   (define (emit-graphviz services)
     (define (shape service)
-      (if (live-service-one-shot? service)
-          "circle"
-          "box"))
+      (cond ((live-service-one-shot? service)
+             "circle")
+            ((live-service-timer? service)
+             "diamond")
+            (else "box")))
     (define (style service)
       (if (live-service-transient? service)
           "dashed"

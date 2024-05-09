@@ -27,8 +27,7 @@
   #:use-module (ice-9 format)
   #:autoload   (srfi srfi-1) (take)
   #:use-module (srfi srfi-9)
-  #:export (caught-error
-            assert
+  #:export (assert
             let-loop
 
             ring-buffer
@@ -75,21 +74,6 @@
             %user-runtime-dir
 
             verify-dir))
-
-;; Report the caught error.
-;; FIXME: Needs some more work.
-(define (caught-error key args)
-  (case key
-    ((wrong-number-of-args)
-     (apply (lambda (subr fmt fmt-args data)
-	      (format #t "In ~a: " subr)
-	      (apply format #t fmt fmt-args)
-	      (newline))
-	    args))
-    (else
-     (display key)
-     (write args)
-     (newline))))
 
 (define-syntax assert
   (lambda (s)

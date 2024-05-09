@@ -2058,13 +2058,6 @@ If @var{expr} yields @code{#f}, display an appropriate error
 message and throw an @code{assertion-failed} exception.
 @end deffn
 
-@deffn {Procedure} caught-error key args
-Tell the Shepherd that a @var{key} error with @var{args} has occurred.  This is
-the simplest way to cause caught error result in uniformly formatted
-warning messages.  The current implementation is not very good,
-though.
-@end deffn
-
 @cindex system errors
 @deffn {macro} without-system-error expr@dots{}
 Evaluates the @var{expr}s, not going further if a system error occurs,

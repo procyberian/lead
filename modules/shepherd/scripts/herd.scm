@@ -265,6 +265,24 @@ transient status for too long."
   ;; relative date string like "2 hours ago".
   (format #f (l10n "~a (~a)") absolute relative))
 
+(define (seconds->string seconds)
+  "Return a string representing @var{seconds} as a duration in a
+human-friendly way."
+  (cond ((< seconds 180)
+         ;; TRANSLATORS: This string and the following ones denote a duration.
+         ;; It ends up being inserted in a sentence like "Process terminated
+         ;; after 10 seconds".  (Arguably not ideal.)
+         (format #f (l10n "~h second" "~h seconds" seconds)
+                 seconds))
+        ((< seconds (* 180 60))
+         (let ((minutes (quotient seconds 60)))
+           (format #f (l10n "~h minute" "~h minutes" minutes)
+                   minutes)))
+        (else
+         (let ((hours (quotient seconds 3600)))
+           (format #f (l10n "~h hour" "~h hours" hours)
+                   hours)))))
+
 (define %default-log-history-size
   ;; Number of log lines displayed by default.
   10)
@@ -290,29 +308,48 @@ relevant bits quoted according to POSIX shell rules."
               str))
         command)))
 
-(define (display-process-exit-status status)
+(define* (display-process-exit-status status #:optional duration)
   "Display @var{status}, a process status as returned by @code{waitpid}, in a
-human-friendly way."
+human-friendly way.  When @var{duration} is provided, it is the number of
+seconds during which the process ran."
   (cond ((zero? status)
-         (format #t (l10n "Process exited successfully.~%")))
+         (if duration
+             (format #t (l10n "Process exited successfully after ~a.~%")
+                     (seconds->string duration))
+             (format #t (l10n "Process exited successfully.~%"))))
         ((status:exit-val status)
          =>
          (lambda (code)
-           (format #t (highlight/error
-                       (l10n "Process exited with code ~a.~%"))
-                   code)))
+           (if duration
+               (format #t
+                       (highlight/error
+                        (l10n "Process exited with code ~a after ~a.~%"))
+                       code (seconds->string duration))
+               (format #t (highlight/error
+                           (l10n "Process exited with code ~a.~%"))
+                       code))))
         ((status:term-sig status)
          =>
          (lambda (signal)
-           (format #t (highlight/error
-                       (l10n "Process terminated with signal ~a.~%"))
-                   signal)))
+           (if duration
+               (format #t
+                       (highlight/error
+                        (l10n "Process terminated with signal ~a after ~a.~%"))
+                       signal (seconds->string duration))
+               (format #t (highlight/error
+                           (l10n "Process terminated with signal ~a.~%"))
+                       signal))))
         ((status:stop-sig status)
          =>
          (lambda (signal)
-           (format #t (highlight/error
-                       (l10n "Process stopped with signal ~a.~%"))
-                   signal)))))
+           (if duration
+               (format #t
+                       (highlight/error
+                        (l10n "Process stopped with signal ~a after ~a.~%"))
+                       signal (seconds->string duration))
+               (format #t (highlight/error
+                           (l10n "Process stopped with signal ~a.~%"))
+                       signal))))))
 
 (define* (display-timer-events event #:optional (count 5))
   "Display the @var{count} upcoming timer alarms that match @var{event}, a
@@ -409,7 +446,9 @@ calendar event."
              (format #t (l10n "  Child process:~{ ~a~}~%"
                               "  Child processes:~{ ~a~}~%"
                               (length processes))
-                     processes)))
+                     (match processes
+                       (((pids . start-times) ...)
+                        pids)))))
           ('procedure
            (format #t (l10n "  Periodically running Scheme code.~%")))
           (_ #f)))
@@ -479,20 +518,37 @@ to upgrade).~%"))))
 
   (when show-recent-messages?
     (match (live-service-running-value service)
-      (('timer . _)
-       (match (live-service-process-exit-statuses service)
-         (()
-          #t)
-         (statuses
-          (newline)
-          (format #t (highlight (l10n "Recent runs:~%")))
-          (for-each (match-lambda
-                      ((status . time)
-                       (format #t "  ~a"
-                               (strftime default-logfile-date-format
-                                         (localtime time)))
-                       (display-process-exit-status status)))
-                    (reverse (at-most timer-history-size statuses))))))
+      (('timer ('version 0) properties ...)
+       (alist-let* properties (past-runs)
+         (match past-runs
+           ((or () #f)
+            #t)
+           (statuses
+            (newline)
+            (format #t (highlight (l10n "Recent runs:~%")))
+            (for-each (match-lambda
+                        ((status end start)
+                         (format #t "  ~a"
+                                 (strftime default-logfile-date-format
+                                           (localtime end)))
+                         (match status
+                           ((? integer?)
+                            (display-process-exit-status status
+                                                         (- end start)))
+                           ('success
+                            (format #t (l10n "Completed in ~a.~%")
+                                    (seconds->string (- end start))))
+                           (('exception key args ...)
+                            (format #t (highlight/error
+                                        (l10n "Exception thrown after ~a: ~a~%"))
+                                    (seconds->string (- end start))
+                                    (string-trim-right
+                                     (call-with-output-string
+                                       (lambda (port)
+                                         (print-exception port #f
+                                                          key args))))))
+                           (_ #f))))
+                      (reverse (at-most timer-history-size statuses)))))))
       (_ #f))
 
     (match (live-service-recent-messages service)

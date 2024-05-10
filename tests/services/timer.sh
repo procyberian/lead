@@ -49,6 +49,12 @@ cat > "$conf" <<EOF
 			  (calendar-event #:seconds (iota 60))
                           (lambda () (display "Hello from procedure.\n")))
                  #:stop (make-timer-destructor))
+        (service '(timer-that-throws)
+                 #:start (make-timer-constructor
+			  (calendar-event #:seconds (iota 60))
+                          (lambda () (display "Throwing!\n") (mkdir "/")))
+                 #:stop (make-timer-destructor)
+	         #:actions (list timer-trigger-action))
         (service '(endless-timer)
                  #:start (make-timer-constructor
                           (calendar-event #:seconds (iota 60))
@@ -61,6 +67,7 @@ cat > "$conf" <<EOF
                             #:months
                             (if (<= (date-month (current-date)) 6)
                                 '(12)
+
                                 '(1)))
                           (command (quote ("sh" "-c" "echo Triggered from \$PWD."))
                                    #:directory "$PWD"))
@@ -88,7 +95,13 @@ $herd stop timer-with-command
 
 $herd start timer-with-procedure
 sleep 2
+$herd status timer-with-procedure | grep "Completed in" # recent runs
 grep "Hello from procedure" "$log"
+
+$herd start timer-that-throws
+$herd trigger timer-that-throws
+grep "Throwing" "$log"
+$herd status timer-that-throws | grep "Exception thrown.*mkdir" # recent runs
 
 rm -f "$service_pid"
 $herd start endless-timer

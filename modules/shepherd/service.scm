@@ -105,7 +105,6 @@
             spawn-command
             spawn-shell-command
             terminate-process
-            record-process-exit-status
             %precious-signals
             register-services
             unregister-services

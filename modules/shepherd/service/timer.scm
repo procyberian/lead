@@ -535,7 +535,7 @@ list, to be executed as @var{user} and @var{group}, with the given
               #:resource-limits resource-limits))
     (_ #f)))
 
-(define-record-type-serializer (serializer-timer (timer <timer>))
+(define-record-type-serializer (serialize-timer (timer <timer>))
   ;; Serialize TIMER to clients can inspect it.
   `(timer (version 0)
           (event ,(match (timer-event timer)
@@ -545,16 +545,34 @@ list, to be executed as @var{user} and @var{group}, with the given
           (action ,(match (timer-action timer)
                      ((? command? command) (command->sexp command))
                      (_ 'procedure)))
-          (processes ,(timer-processes timer))))
+          (processes ,(timer-processes timer))
+          (past-runs ,(ring-buffer->list (timer-past-runs timer)))))
 
-(define (timer-processes timer)
-  "Return the list of PIDs of the currently running processes started by
-@var{timer}."
-  (let ((reply (make-channel)))
-    (put-message (timer-channel timer) `(processes ,reply))
-    (get-message reply)))
+(define (timer-request message)
+  (lambda (timer)
+    "Send @var{message} to @var{timer} and return its reply."
+    (let ((reply (make-channel)))
+      (put-message (timer-channel timer) `(,message ,reply))
+      (get-message reply))))
+
+(define timer-processes
+  ;; Return the list of PID/start time pairs of the currently running
+  ;; processes started by the given timer.
+  (timer-request 'processes))
+
+(define timer-past-runs
+  ;; Return the list of past runs as a ring buffer.  Each run has the form
+  ;; (STATUS END START).  When the timer's action is a command, STATUS is an
+  ;; integer, its exit status; otherwise, STATUS is either 'success or
+  ;; '(exception ...).  END and START are the completion and start times,
+  ;; respectively, as integers (seconds since the Epoch).
+  (timer-request 'past-runs))
 
 (define sleep (@ (fibers) sleep))
+
+(define %past-run-log-size
+  ;; Maximum number of entries the log of timer runs.
+  50)
 
 (define* (make-timer-constructor event action
                                  #:key log-file
@@ -577,8 +595,9 @@ instances running concurrently."
           (name (service-canonical-name (current-service))))
       (spawn-fiber
        (lambda ()
-         (let loop ((processes '())
-                    (termination #f))
+         (let-loop loop ((processes '())          ;PID/start time
+                         (past-runs (ring-buffer %past-run-log-size))
+                         (termination #f))
            (match (if (or termination
                           (and (pair? processes) wait-for-termination?))
                       (get-message channel)
@@ -592,26 +611,37 @@ instances running concurrently."
                      "Terminating timer '~a' with ~a processes running."
                      (length processes))
                name (length processes))
-              (for-each (lambda (pid)
-                          (terminate-process pid SIGHUP))
+              (for-each (match-lambda
+                          ((pid . _)
+                           (terminate-process pid SIGHUP)))
                         processes)
               ;; If there are processes left, keep going until they're gone.
               (if (pair? processes)
-                  (loop processes reply)
+                  (loop (termination reply))
                   (put-message reply #t)))
              (('process-terminated pid status)
               ;; Process PID completed.
-              (local-output
-               (l10n "Process ~a of timer '~a' terminated with status ~a.")
-               pid name status)
-              (record-process-exit-status pid status)
-              (let ((processes (delv pid processes)))
-                (if (and termination (null? processes))
+              (let ((start-time (assoc-ref processes pid))
+                    (end-time ((@ (guile) current-time)))
+                    (remaining (alist-delete pid processes)))
+                (local-output
+                 (l10n "Process ~a of timer '~a' terminated with status ~a \
+after ~a seconds.")
+                 pid name status
+                 (- end-time start-time))
+                (if (and termination (null? remaining))
                     (put-message termination #t)  ;done
-                    (loop processes termination))))
+                    (loop (processes remaining)
+                          (past-runs
+                           (ring-buffer-insert
+                            (list status end-time start-time)
+                            past-runs))))))
              (('processes reply)
               (put-message reply processes)
-              (loop processes termination))
+              (loop))
+             (('past-runs reply)
+              (put-message reply past-runs)
+              (loop))
              ('timeout
               ;; Time to perform ACTION.
               (if (command? action)
@@ -633,16 +663,27 @@ instances running concurrently."
 
                     (local-output (l10n "Timer '~a' spawned process ~a.")
                                   name pid)
-                    (loop (cons pid processes) termination))
-                  (begin
-                    (catch #t
-                      action
-                      (lambda (key . args)
-                        (local-output
-                         (l10n "Exception caught while calling action of \
+                    (loop (processes
+                           (alist-cons pid ((@ (guile) current-time))
+                                       processes))))
+                  (let ((start-time ((@ (guile) current-time))))
+                    (define result
+                      (catch #t
+                        (lambda ()
+                          (action)
+                          'success)
+                        (lambda (key . args)
+                          (local-output
+                           (l10n "Exception caught while calling action of \
 timer '~a': ~s")
-                         name (cons key args))))
-                    (loop processes termination))))
+                           name (cons key args))
+                          `(exception ,key ,@args))))
+
+                    (loop (past-runs
+                           (ring-buffer-insert
+                            (list result ((@ (guile) current-time)) start-time)
+                            past-runs))))))
+
              ('overslept
               ;; Reached when resuming from sleep state: we slept
               ;; significantly more than the requested number of seconds.  To
@@ -651,7 +692,7 @@ timer '~a': ~s")
               (local-output (l10n "Waiting anew for timer '~a' (resuming \
 from sleep state?).")
                             name)
-              (loop processes termination))))))
+              (loop))))))
 
       (timer channel event action))))
 

@@ -186,6 +186,16 @@ using fallback mechanism."))
               ((exception-with-kind-and-args? c)
                (handle-key-and-args-exception
                 (exception-kind c) (exception-args c))
+               (failure))
+              ((message-condition? c)
+               (local-output
+                (l10n "Error while loading configuration file '~a': ~a")
+                file (condition-message c))
+               (failure))
+              (else
+               (local-output (l10n "Uncaught exception while loading \
+configuration file '~a': ~s")
+                             file c)
                (failure)))
       (load-in-user-module file)
       (local-output (l10n "Configuration successfully loaded from '~a'.")

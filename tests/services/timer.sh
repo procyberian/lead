@@ -120,3 +120,17 @@ $herd trigger never-timer
 until grep "Triggered from $PWD" "$log"; do sleep 0.3; done
 
 $herd stop root
+
+while kill -0 "$(cat $pid)" ; do sleep 0.2; done
+
+# Check error reports when config is invalid.
+cat > "$conf" <<EOF
+(use-modules (shepherd service timer))
+
+(calendar-event #:days-of-week '(1 2 3))  ;wrong!
+EOF
+rm -f "$pid"
+shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+until grep "invalid day of week" "$log"; do sleep 0.2; done
+
+$herd stop root

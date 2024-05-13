@@ -1,5 +1,5 @@
 # GNU Shepherd --- Check whether config can be loaded with 'primitive-load'
-# Copyright © 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -59,3 +59,13 @@ $herd status | grep ' - a'
 $herd status | grep ' - b'
 $herd start a
 $herd start b
+
+# Ensure exceptions from the 'load' action are properly handled.
+cat > "$conf" <<EOF
+(use-modules (srfi srfi-34) (srfi srfi-35))
+
+(raise (condition (&message (message "Oops!"))))
+EOF
+
+$herd load root "$conf" && false
+$herd status

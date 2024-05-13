@@ -1120,8 +1120,9 @@ the action."
              (eq? key 'quit)
              (apply quit args))
 
-        ;; Re-throw SRFI-34 exceptions that the caller will handle.
-        (cond ((eq? key '%exception)              ;Guile 3.x
+        ;; Re-throw service errors that the caller will handle.
+        (cond ((and (eq? key '%exception)         ;Guile 3.x
+                    (service-error? (car args)))
                (raise-exception (car args)))
               (else
                (report-exception the-action service key args)))))))

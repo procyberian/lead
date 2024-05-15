@@ -69,6 +69,7 @@
             service-status-changes
             service-process-exit-statuses
             service-replacement
+            service-logger
             service-recent-messages
             service-log-file
             service-action-list
@@ -717,18 +718,8 @@ denoting what the service provides."
           (service-canonical-name service))
          (put-message logger 'terminate))
        (loop (logger new-logger)))
-      (('recent-messages reply)
-       ;; Forward the request to LOGGER if it exists, return the empty list
-       ;; otherwise.
-       (if logger
-           (put-message logger `(recent-messages ,reply))
-           (put-message reply '()))
-       (loop))
-      (('log-file reply)
-       ;; Likewise, forward to LOGGER if it exists.
-       (if logger
-           (put-message logger `(file ,reply))
-           (put-message reply #f))
+      (('logger reply)
+       (put-message reply logger)
        (loop))
 
       ('terminate                                 ;no reply
@@ -845,13 +836,18 @@ channel and wait for its reply."
   ;; Return the replacement of @var{service}, #f if there is none.
   (service-control-message 'replacement))
 
-(define service-recent-messages
-  ;; Return the list of recent messages logged for @var{service}.
-  (service-control-message 'recent-messages))
+(define service-logger
+  ;; Return the logger of @var{service}, #f if there is none.
+  (service-control-message 'logger))
 
-(define service-log-file
-  ;; Return file where @var{service} logs messages, #f if there is none.
-  (service-control-message 'log-file))
+(define (service-recent-messages service)
+  "Return the list of recent messages logged for @var{service}."
+  (or (and=> (service-logger service) logger-recent-messages)
+      '()))
+
+(define (service-log-file service)
+  "Return file where @var{service} logs messages, #f if there is none."
+  (and=> (service-logger service) logger-file))
 
 (define (enable-service service)
   "Enable @var{service}."

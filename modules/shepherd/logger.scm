@@ -34,7 +34,10 @@
   #:export (default-log-history-size
 
             spawn-service-file-logger
-            spawn-service-builtin-logger))
+            spawn-service-builtin-logger
+
+            logger-recent-messages
+            logger-file))
 
 (define default-log-history-size
   ;; Number of lines of service log kept in memory by default.
@@ -251,3 +254,19 @@ with @var{service}.  The logger will maintain a ring buffer of up to
                                          #:service service
                                          #:history-size history-size))
     channel))
+
+(define (logger-control-message message)
+  "Return a procedure to send @var{message} to the given logger and wait for its
+reply."
+  (lambda (logger)
+    (let ((reply (make-channel)))
+      (put-message logger (list message reply))
+      (get-message reply))))
+
+(define logger-recent-messages
+  ;; Return the list of timestamp/string for recently logged messages.
+  (logger-control-message 'recent-messages))
+
+(define logger-file
+  ;; Return the file name the log is written to or #f if there is none.
+  (logger-control-message 'file))

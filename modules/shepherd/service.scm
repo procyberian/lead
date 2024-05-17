@@ -171,27 +171,7 @@
             condition->sexp
 
             get-message*                      ;XXX: for lack of a better place
-            essential-task-thunk
-
-            ;; Deprecated bindings.
-            provided-by
-            required-by
-            one-shot?
-            transient?
-            respawn?
-            canonical-name
-            running?
-            stopped?
-            enabled?
-            enable
-            disable
-            start
-            stop
-            action-list
-            make-actions
-            lookup-action
-            defines-action?
-            lookup-services))
+            essential-task-thunk))
 
 
 (define sleep (@ (fibers) sleep))

@@ -1151,7 +1151,7 @@ the action."
       ((list-actions)
        (local-output "~a ~a"
 		     (service-canonical-name service)
-		     (action-list service)))
+		     (service-action-list service)))
       (else
        ;; FIXME: Implement doc-help.
        (local-output (l10n "Unknown keyword.  Try 'herd help'."))))))
@@ -2815,7 +2815,7 @@ Clients such as 'herd' can read it and format it in a human-readable way."
       "Halt the system."
       (lambda (running)
         (catch 'quit
-          (cut stop root-service)
+          (cut stop-service root-service)
           (lambda (key)
             (local-output (l10n "Halting..."))
             (halt)))))
@@ -2824,7 +2824,7 @@ Clients such as 'herd' can read it and format it in a human-readable way."
       "Halt the system and turn it off."
       (lambda (running)
         (catch 'quit
-          (cut stop root-service)
+          (cut stop-service root-service)
           (lambda (key)
             (local-output (l10n "Shutting down..."))
             (power-off)))))

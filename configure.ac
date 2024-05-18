@@ -21,6 +21,27 @@ AC_CANONICAL_HOST
 AC_PROG_MKDIR_P
 AC_PROG_SED
 
+dnl Compression programs.
+AC_ARG_WITH([gzip],
+  AS_HELP_STRING([--with-gzip=PROGRAM],
+    [gzip program to use for log file compression]),
+  [GZIP="$withval"],
+  [GZIP="$(type -P gzip || echo gzip)"])
+
+AC_MSG_CHECKING([for gzip])
+AC_MSG_RESULT([$GZIP])
+AC_SUBST([GZIP])
+
+AC_ARG_WITH([zstd],
+  AS_HELP_STRING([--with-zstd=PROGRAM],
+    [zstd program to use for log file compression]),
+  [ZSTD="$withval"],
+  [ZSTD="$(type -P zstd || echo zstd)"])
+
+AC_MSG_CHECKING([for zstd])
+AC_MSG_RESULT([$ZSTD])
+AC_SUBST([ZSTD])
+
 dnl The 'timeout' program, introduced in GNU Coreutils 7.0 (2008).
 AC_PATH_PROG([TIMEOUT], [timeout], [not-found])
 AM_CONDITIONAL([HAVE_TIMEOUT], [test "x$TIMEOUT" != "xnot-found"])

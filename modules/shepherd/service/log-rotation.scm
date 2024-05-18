@@ -1,0 +1,211 @@
+;; log-rotation.scm -- Rotating service log files.
+;; Copyright (C) 2024 Ludovic Courtès <ludo@gnu.org>
+;;
+;; This file is part of the GNU Shepherd.
+;;
+;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; under the terms of the GNU General Public License as published by
+;; the Free Software Foundation; either version 3 of the License, or (at
+;; your option) any later version.
+;;
+;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+;;
+;; You should have received a copy of the GNU General Public License
+;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+
+(define-module (shepherd service log-rotation)
+  #:use-module (shepherd support)
+  #:use-module (shepherd logger)
+  #:autoload   (shepherd service timer) (calendar-event
+                                         make-timer-constructor
+                                         make-timer-destructor
+                                         timer-trigger-action)
+  #:autoload   (shepherd service) (service
+                                   service-logger
+                                   for-each-service)
+  #:autoload   (shepherd system) (%gzip-program %zstd-program)
+  #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-26)
+  #:use-module (srfi srfi-71)
+  #:autoload   (ice-9 ftw) (scandir)
+  #:use-module (ice-9 match)
+  #:export (rotate-past-logs
+
+            %default-rotation-size-threshold
+            %default-log-expiry
+            %default-log-compression
+            log-rotation-service))
+
+(define %compression-extensions
+  ;; Compressed file extensions.
+  '("gz" "bz2" "lz" "zst"))
+
+(define (next-rotated-file-name reference file)
+  "Return the file name @var{file} should be renamed to and its rotation
+number (an integer).  Return #f and #f if @var{file} is not rotated from the
+@var{reference} file."
+  (define (next-file base n compression)
+    (let ((base (string-join base ".")))
+      (if (and (string=? base (basename reference))
+               (>= n 0)
+               (or (not compression)
+                   (member compression %compression-extensions)))
+          (values (string-append (dirname file) "/" base
+                                 "." (number->string (+ 1 n))
+                                 (if compression
+                                     (string-append "." compression)
+                                     ""))
+                  n)
+          (values #f #f))))
+
+  (match (string-split (basename file) #\.)
+    ((base ... (= string->number (? integer? n)) compression)
+     (next-file base n compression))
+    ((base ... (= string->number (? integer? n)))
+     (next-file base n #f))
+    (_
+     (values #f #f))))
+
+(define* (rotate-past-logs log-file
+                           #:optional (rotate rename-file))
+  "Rotate previously-rotated archives of @var{log-file}--e.g.,
+@code{\"/var/log/ntpd.log\"}--by calling @var{rotate} with the old and new
+file names."
+  (define directory
+    (dirname log-file))
+
+  (define (file->rotation file)
+    (let* ((file (in-vicinity directory file))
+           (next level (next-rotated-file-name log-file file)))
+      (and next level
+           (list level file next))))
+
+  (let* ((candidates (scandir directory
+                              (let ((base (basename log-file)))
+                                (lambda (file)
+                                  (and (not (string=? base file))
+                                       (string-prefix? base file))))))
+         (logs (filter-map file->rotation candidates)))
+    ;; Rotate logs starting from the highest level.
+    (for-each (match-lambda
+                ((level file next)
+                 (rotate file next)))
+              (sort logs
+                    (match-lambda*
+                      (((level1 . _) (level2 . _))
+                       (< level2 level1)))))))
+
+(define %default-rotation-size-threshold
+  ;; Default size in bytes below which log files are not considered for
+  ;; rotation.
+  (make-parameter 8192))
+
+(define %default-log-compression
+  ;; Default log file compression method.
+  (make-parameter 'gzip))
+
+(define (compress-file method file)
+  "Compress @var{file} in place according to @var{method}, which can be either
+a symbol denoting a supported compression method, or a procedure that gets
+called with @var{file}."
+  ;; Note: Delegate compression to a separate process rather than use an
+  ;; in-process compression library to reduce risks of memory corruption or
+  ;; leaks and to reduce the attack surface.
+  (match method
+    ('gzip (system* %gzip-program "-9" file))
+    ('zstd (system* %zstd-program "-9" file))
+    ('none #f)
+    ((? procedure? proc) (proc file))
+    (_  #f)))
+
+(define* (rotate-logs logger #:optional (rotate rename-file)
+                      #:key
+                      (compression (%default-log-compression))
+                      (rotation-size-threshold
+                       (%default-rotation-size-threshold)))
+  "Rotate the log file associated with @var{logger}, if any, along with any
+previously-archived log files.  Compress the log file of @var{logger}
+according to @var{method}.  Call @var{rotate} with the old a new file name for
+each rotation.  If the size of the log file is below
+@var{rotation-size-threshold}, do not rotate it."
+  (match (logger-file logger)
+    (#f #f)
+    (file
+     (if (> (stat:size (stat file)) rotation-size-threshold)
+         (begin
+           ;; First rotate past logs, to free "FILE.1".
+           (rotate-past-logs file rotate)
+           ;; Then rename FILE to "FILE.1".
+           (let* ((next (string-append file ".1"))
+                  (rotated? (rotate-log-file logger next)))
+             (when rotated?
+               (compress-file compression next)
+               (local-output (l10n "Rotated '~a'.") file))))
+         (local-output
+          (l10n "Not rotating '~a', which is below the ~a B threshold.")
+          file rotation-size-threshold)))))
+
+(define* (rotate-service-logs #:optional (rotate rename-file)
+                              #:key (rotation-size-threshold
+                                     (%default-rotation-size-threshold)))
+  "Rotate the log files of all the currently running services."
+  (for-each-service (lambda (service)
+                      (match (service-logger service)
+                        (#f #f)
+                        (logger (rotate-logs logger rotate
+                                             #:rotation-size-threshold
+                                             rotation-size-threshold))))))
+
+(define %default-calendar-event
+  ;; Default calendar event when log rotation is triggered.
+  (calendar-event #:minutes '(0)
+                  #:hours '(22)
+                  #:days-of-week '(sunday)))
+
+(define %default-log-expiry
+  ;; Default duration in seconds after which log files are deleted.
+  (make-parameter (* 3 30 24 3600)))
+
+(define* (log-rotation-service #:optional
+                               (event %default-calendar-event)
+                               #:key
+                               (provision '(log-rotation))
+                               (requirement '())
+                               (compression (%default-log-compression))
+                               (expiry (%default-log-expiry))
+                               (rotation-size-threshold
+                                (%default-rotation-size-threshold)))
+  "Return a timed service that rotates service logs on every occurrence of
+@var{event}, a calendar event.
+
+Compress log files according to @var{method}, which can be one of
+@code{'gzip}, @code{'zstd}, @code{'none}, or a one-argument procedure that
+is passed the file name.  Log files smaller than @var{rotation-size-threshold}
+are not rotated; copies older than @var{expiry} seconds are deleted.
+
+Last, @var{provision} and @var{requirement} are lists of symbols specifying
+what the service provides and requires, respectively.  Specifying
+@var{requirement} is useful to ensure, for example, that log rotation runs
+only if the service that mounts the file system that hosts log files is up."
+  (define (rotate old new)
+    (let ((stat (stat old))
+          (now (current-time)))
+      (if (<= (- now (stat:mtime stat)) expiry)
+          (rename-file old new)
+          (begin
+            (local-output (l10n "Deleting old log file '~a'.") old)
+            (delete-file old)))))
+
+  (define action
+    (lambda ()
+      (rotate-service-logs rotate
+                           #:rotation-size-threshold
+                           rotation-size-threshold)))
+
+  (service provision
+           #:start (make-timer-constructor event action)
+           #:stop (make-timer-destructor)
+           #:actions (list timer-trigger-action)))

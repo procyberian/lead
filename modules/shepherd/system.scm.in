@@ -1,5 +1,5 @@
 ;; system.scm -- Low-level operating system interface.
-;; Copyright (C) 2013-2014, 2016, 2018, 2020, 2022-2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018, 2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 ;; Copyright (C) 2020 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
 ;;
@@ -42,6 +42,8 @@
             unblock-signals
             set-blocked-signals
             with-blocked-signals
+            %gzip-program
+            %zstd-program
             without-automatic-finalization))
 
 ;; The <sys/reboot.h> constants.
@@ -296,6 +298,14 @@ current thread."
 (define-syntax-rule (with-blocked-signals signals exp ...)
   "Evaluate EXP... in a context where SIGNALS are blocked."
   (call-with-blocked-signals signals (lambda () exp ...)))
+
+
+;;;
+;;; External programs.
+;;;
+
+(define %gzip-program "@GZIP@")
+(define %zstd-program "@ZSTD@")
 
 
 ;;;

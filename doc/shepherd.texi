@@ -1136,6 +1136,11 @@ When @var{log-file} is true, it names the file to which the service's
 standard output and standard error are redirected.  @var{log-file} is
 created if it does not exist, otherwise it is appended to.
 
+@quotation Note
+@xref{Log Rotation Service}, for a service to rotate log files specified
+via the @code{#:log-file} parameter.
+@end quotation
+
 Guile's @code{setrlimit} procedure is applied on the entries in
 @var{resource-limits}.  For example, a valid value would be:
 
@@ -1920,9 +1925,83 @@ The Shepherd comes with a collection of services that let you control it
 or otherwise extend its functionality.  This chapter documents them.
 
 @menu
+* Log Rotation Service::        Tidying up log files.
 * Monitoring Service::          Monitoring shepherd resource usage.
 * REPL Service::                Interacting with a running shepherd.
 @end menu
+
+@node Log Rotation Service
+@section Log Rotation Service
+
+@cindex log rotation
+@cindex rotating log files of services
+All these services produce many log files; they're useful, for sure, but
+wouldn't it be nice to archive them or even delete them periodically?
+The @dfn{log rotation} service does exactly that.  Once you've enabled
+it, it periodically @dfn{rotates} the log files of services---those
+specified via the @code{#:log-file} argument of service constructors
+(@pxref{Service De- and Constructors}).
+
+By ``rotating'' we mean this: if a service produces
+@file{/var/log/my-service.log}, then rotating it consists in
+periodically renaming it and compressing it to obtain, say,
+@file{/var/log/my-service.log.1.gz}---after renaming the @emph{previous}
+@file{my-service.1.log.gz} to @file{my-service.log.2.gz}, and so
+on@footnote{This is comparable to what the venerable logrotate tool
+would do.}.  Files older than some configured threshold are deleted
+instead of being renamed.  The process is race-free: if the service is
+running, not a single line that it logs is lost during rotation.
+
+To enable the log rotation service, you can add the following lines to
+your configuration file (@pxref{Service Examples}):
+
+@lisp
+(use-modules (shepherd service log-rotation))
+
+(register-services
+  ;; Create a service that rotates log files once a week.
+  (list (log-rotation-service)))
+
+;; Start it.
+(start-service (lookup-service 'log-rotation))
+@end lisp
+
+This creates a @code{log-rotation} service, which is in fact a timed
+service (@pxref{Timers}).  By default it rotates logs once a week and
+you can see past and upcoming runs in the usual way:
+
+@example
+herd status log-rotation
+@end example
+
+You can also trigger it explicitly at any time, like so:
+
+@example
+herd trigger log-rotation
+@end example
+
+The default settings should be good for most use cases, but you can
+change them by passing the @code{log-rotation-service} procedure a
+number of arguments---see the reference documentation below.
+
+@deffn {Procedure} log-rotation-service [@var{event}] @
+          [#:provision '(log-rotation)] [#:requirement '()] @
+          [#:compression (%default-log-compression)] @
+          [#:expiry (%default-log-expiry)] @
+          [#:rotation-size-threshold (%default-rotation-size-threshold)]
+Return a timed service that rotates service logs on every occurrence of
+@var{event}, a calendar event.
+
+Compress log files according to @var{method}, which can be one of
+@code{'gzip}, @code{'zstd}, @code{'none}, or a one-argument procedure that
+is passed the file name.  Log files smaller than @var{rotation-size-threshold}
+are not rotated; copies older than @var{expiry} seconds are deleted.
+
+Last, @var{provision} and @var{requirement} are lists of symbols specifying
+what the service provides and requires, respectively.  Specifying
+@var{requirement} is useful to ensure, for example, that log rotation runs
+only if the service that mounts the file system that hosts log files is up.
+@end deffn
 
 @node Monitoring Service
 @section Monitoring Service

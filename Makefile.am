@@ -49,6 +49,7 @@ nodist_shepherdsub_DATA =			\
   modules/shepherd/config.scm			\
   modules/shepherd/system.scm
 dist_servicesub_DATA =				\
+  modules/shepherd/service/log-rotation.scm	\
   modules/shepherd/service/monitoring.scm	\
   modules/shepherd/service/repl.scm		\
   modules/shepherd/service/timer.scm
@@ -282,7 +283,9 @@ TESTS =						\
   tests/services/monitoring.sh			\
   tests/services/repl.sh			\
   tests/services/timer.sh			\
-  tests/services/timer-events.scm
+  tests/services/timer-events.scm		\
+  tests/services/log-rotation.sh		\
+  tests/services/log-rotation-internal.scm
 
 TEST_EXTENSIONS = .sh .scm
 EXTRA_DIST += $(TESTS)

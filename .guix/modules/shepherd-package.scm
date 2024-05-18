@@ -44,6 +44,7 @@
   #:use-module (guix modules)
   #:use-module (gnu packages)
   #:use-module (gnu packages autotools)
+  #:use-module (gnu packages compression)
   #:use-module (gnu packages gettext)
   #:use-module (gnu packages guile)
   #:use-module (gnu packages guile-xyz)
@@ -86,7 +87,15 @@
     (source source-checkout)
     (build-system gnu-build-system)
     (arguments
-     (list #:configure-flags #~'("--localstatedir=/var")
+     (list #:configure-flags
+           #~(list "--localstatedir=/var"
+                   (string-append "--with-gzip="
+                                  #$(this-package-input "gzip")
+                                  "/bin/gzip")
+                   (string-append "--with-zstd="
+                                  #$(this-package-input "zstd")
+                                  "/bin/zstd"))
+
            #:modules '((guix build gnu-build-system)
                        ((guix build guile-build-system)
                         #:select (target-guile-effective-version))
@@ -127,7 +136,7 @@
      (append (map specification->package development-packages)
              (list pkg-config guile-3.0-latest
                    guile-fibers-1.3)))            ;for cross-compilation
-    (inputs (list guile-3.0-latest guile-fibers-1.3))
+    (inputs (list guile-3.0-latest guile-fibers-1.3 gzip zstd))
     (synopsis "System service manager")
     (description
      "The GNU Shepherd is a daemon-managing daemon, meaning that it supervises

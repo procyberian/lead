@@ -732,7 +732,9 @@ fontcolor = ~a, style = ~a];~%"
       (memq service names))))
 
 (define* (run-command socket-file action service args
-                      #:key (log-history-size %default-log-history-size))
+                      #:key
+                      (log-history-size %default-log-history-size)
+                      (timer-history-size %default-timer-history-size))
   "Perform ACTION with ARGS on SERVICE, and display the result.  Connect to
 the daemon via SOCKET-FILE."
   (with-system-error-handling
@@ -788,7 +790,9 @@ the daemon via SOCKET-FILE."
                          (display-service-status service
                                                  #:show-recent-messages? #t
                                                  #:log-history-size
-                                                 log-history-size)))
+                                                 log-history-size
+                                                 #:timer-history-size
+                                                 timer-history-size)))
                      result))
           (('start _)
            (unless result
@@ -880,7 +884,8 @@ a positive integer")
          (run-command socket-file
                       (string->symbol action)
                       (string->symbol service) args
-                      #:log-history-size log-history-size))
+                      #:log-history-size log-history-size
+                      #:timer-history-size log-history-size)) ;approximation
         (_
          (format (current-error-port)
                  (l10n "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"))

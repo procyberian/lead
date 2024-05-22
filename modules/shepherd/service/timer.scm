@@ -234,8 +234,18 @@ is closer to @var{current} than its second argument.  The distance to
                            (increment-year date))))
              (set-date-month next first)))))))
 
-(define (fit-day date days)
-  (let loop ((candidates (sort days
+(define (fit-day date days weekdays)
+  (define days*
+    (if (eq? weekdays any-day-of-week)
+        days
+        (lset-intersection
+         =
+         days
+         (week-days->month-days weekdays
+                                (date-month date)
+                                (date-year date)))))
+
+  (let loop ((candidates (sort days*
                                (sooner (date-day date)
                                        (days-in-month (date-month date)
                                                       (date-year date))))))
@@ -244,10 +254,10 @@ is closer to @var{current} than its second argument.  The distance to
        (if (and (= first (date-day date))
                 (> (date-hour date) 0))
            (loop rest)
-           (let ((next (if (>= first (date-day date))
-                           date
-                           (increment-month date))))
-             (set-date-day next first)))))))
+           (if (>= first (date-day date))
+               (set-date-day date first)
+               (let ((date (increment-month (set-date-day date 1))))
+                 (fit-day date days weekdays))))))))
 
 (define (fit-hour date hours)
   (let loop ((candidates (sort hours
@@ -309,18 +319,14 @@ event record."
         (fit-month date (calendar-event-months event))))
 
   (define (day date)
-    (let ((days (if (eq? (calendar-event-days-of-week event)
-                         any-day-of-week)
-                    (calendar-event-days-of-month event)
-                    (lset-intersection
-                     =
-                     (calendar-event-days-of-month event)
-                     (week-days->month-days (calendar-event-days-of-week event)
-                                            (date-month date)
-                                            (date-year date))))))
-      (if (memv (date-day date) days)
-          date
-          (fit-day date days))))
+    (if (and (memv (date-day date)
+                   (calendar-event-days-of-month event))
+             (memv (date-week-day date)
+                   (calendar-event-days-of-week event)))
+        date
+        (fit-day date
+                 (calendar-event-days-of-month event)
+                 (calendar-event-days-of-week event))))
 
   (define (hour date)
     (if (memv (date-hour date) (calendar-event-hours event))

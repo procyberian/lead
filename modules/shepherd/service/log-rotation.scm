@@ -208,4 +208,6 @@ only if the service that mounts the file system that hosts log files is up."
   (service provision
            #:start (make-timer-constructor event action)
            #:stop (make-timer-destructor)
-           #:actions (list timer-trigger-action)))
+           #:actions (list timer-trigger-action)
+           #:documentation
+           (l10n "Periodically rotate the log files of services.")))

@@ -1,5 +1,5 @@
 ;; monitor.scm -- Monitoring service.
-;; Copyright (C) 2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2023-2024 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -73,7 +73,8 @@
 every @var{period} seconds."
   (service
     '(monitoring)
-    #:documentation "Periodically log shepherd resource usage information."
+    #:documentation
+    (l10n "Periodically log shepherd resource usage information.")
     #:requirement '()
     #:start (lambda args
               (spawn-monitoring-service #:period period))

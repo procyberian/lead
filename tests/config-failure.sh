@@ -50,6 +50,8 @@ cat > "$conf" <<EOF
 	 #:stop (const #f)
 	 #:respawn? #f)))
 
+(start-in-the-background '(this-thing-does-not-exist-but-that-is-fine))
+
 (start-service (lookup-service 'failing))
 EOF
 

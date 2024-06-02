@@ -1311,9 +1311,18 @@ waiting until all of @var{services} have been started.
 
 This procedure can be useful in a configuration file because it lets you
 interact right away with shepherd using the @command{herd} command."
+  (define (lookup name)
+    (match (lookup-service name)
+      (#f
+       (local-output (l10n "Service '~a' is unknown and cannot be started.")
+                     name)
+       #f)
+      (service
+       service)))
+
   (spawn-fiber
    (lambda ()
-     (let ((services (map lookup-service services)))
+     (let ((services (filter-map lookup services)))
        (match (start-in-parallel services)
          (()
           (local-output

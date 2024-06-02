@@ -149,13 +149,16 @@ each rotation.  If the size of the log file is below
           file rotation-size-threshold)))))
 
 (define* (rotate-service-logs #:optional (rotate rename-file)
-                              #:key (rotation-size-threshold
-                                     (%default-rotation-size-threshold)))
+                              #:key
+                              (compression (%default-log-compression))
+                              (rotation-size-threshold
+                               (%default-rotation-size-threshold)))
   "Rotate the log files of all the currently running services."
   (for-each-service (lambda (service)
                       (match (service-logger service)
                         (#f #f)
                         (logger (rotate-logs logger rotate
+                                             #:compression compression
                                              #:rotation-size-threshold
                                              rotation-size-threshold))))))
 
@@ -202,6 +205,7 @@ only if the service that mounts the file system that hosts log files is up."
   (define action
     (lambda ()
       (rotate-service-logs rotate
+                           #:compression compression
                            #:rotation-size-threshold
                            rotation-size-threshold)))
 

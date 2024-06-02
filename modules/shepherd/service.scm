@@ -932,7 +932,7 @@ found in the service registry."
   ;; It is not running; go ahead and launch it.
   (let ((problems
 	 ;; Resolve all dependencies.
-	 (start-in-parallel (map lookup-service
+	 (start-in-parallel (map lookup-service*
                                  (service-requirement service)))))
     (if (pair? problems)
         (begin

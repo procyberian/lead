@@ -48,7 +48,12 @@ cat > "$conf" <<EOF
                    (call-with-output-file "$stamp" (const #t))
                    (error "faileddddd!"))
 	 #:stop (const #f)
-	 #:respawn? #f)))
+	 #:respawn? #f)
+       (service
+         '(nonexistent-dependencies)
+         #:requirement '(dependency-that-does-not-exist)
+         #:start (const #t)
+         #:stop (const #f))))
 
 (start-in-the-background '(this-thing-does-not-exist-but-that-is-fine))
 
@@ -72,6 +77,11 @@ while ! test -f "$stamp" ; do sleep 0.3 ; done
 # Despite the failure while loading $conf, shepherd must be up and running.
 $herd status failing | grep "stopped"
 $herd status succeeding | grep "running"
+
+# Check that a service with nonexistent dependencies cannot be started.
+$herd start nonexistent-dependencies && false
+$herd start nonexistent-dependencies 2>&1 | \
+    grep "dependency-that-does-not-exist.*not.*found"
 
 $herd stop root
 

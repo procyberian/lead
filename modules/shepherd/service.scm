@@ -2728,9 +2728,18 @@ requested to be removed."
   ;; suspending via (@ (fibers) sleep), 'spawn-command', or similar.
   (for-each
    (lambda (service)
-     (when (and (service-running? service)
-                (not (eq? service root-service)))
-       (stop-service service)))
+     (unless (eq? service root-service)
+       (guard (c ((action-runtime-error? c)
+                  (local-output
+                   (l10n "Ignoring error while stopping ~a: ~s")
+                   (service-canonical-name service)
+                   (cons (action-runtime-error-key c)
+                         (action-runtime-error-arguments c))))
+                 (else
+                  (local-output
+                   (l10n "Ignoring unknown error while stopping ~a: ~s")
+                   (service-canonical-name service) c)))
+        (stop-service service))))
    (service-list)))
 
 (define (check-for-dead-services)

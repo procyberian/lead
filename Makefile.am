@@ -280,6 +280,7 @@ TESTS =						\
   tests/close-on-exec.sh			\
   tests/daemonize.sh				\
   tests/eval-load.sh				\
+  tests/power-off.sh				\
   tests/services/monitoring.sh			\
   tests/services/repl.sh			\
   tests/services/timer.sh			\

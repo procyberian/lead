@@ -25,10 +25,11 @@ log="t-log-$$"
 pid="t-pid-$$"
 service_log1="$PWD/t-service-log1-$$"
 service_log2="$PWD/t-service-log2-$$"
+external_log="$PWD/t-service-extlog-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $log $service_log1* $service_log2*;
+trap "cat $log || true; rm -f $socket $conf $log $service_log1* $service_log2* $external_log*;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -50,7 +51,9 @@ cat > "$conf" <<EOF
                           '("sleep" "600")
                           #:log-file "$service_log2")
 		 #:stop (make-kill-destructor))
-        (log-rotation-service #:rotation-size-threshold 0)))
+        (log-rotation-service
+          #:external-log-files '("$external_log")
+          #:rotation-size-threshold 0)))
 
 (register-services services)
 EOF
@@ -69,6 +72,7 @@ sleep 0.5
 
 test -f "$service_log1"
 test -f "$service_log2"
+echo "This is an external log file." > "$external_log"
 
 # First rotation.
 $herd trigger log-rotation
@@ -79,6 +83,11 @@ test -f "$service_log1"
 test -f "$service_log1.1.gz"
 test -f "$service_log2.1.gz" && false
 test -f "$service_log2"
+
+until test -f "$external_log.1.gz"; do sleep 0.5; done
+gunzip < "$external_log.1.gz" | grep "external log file"
+test -f "$external_log"
+guile -c "(exit (zero? (stat:size (stat \"$external_log\"))))"
 
 # Second rotation.
 $herd trigger log-rotation

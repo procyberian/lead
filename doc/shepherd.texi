@@ -1940,7 +1940,8 @@ wouldn't it be nice to archive them or even delete them periodically?
 The @dfn{log rotation} service does exactly that.  Once you've enabled
 it, it periodically @dfn{rotates} the log files of services---those
 specified via the @code{#:log-file} argument of service constructors
-(@pxref{Service De- and Constructors}).
+(@pxref{Service De- and Constructors})---but also, optionally,
+``external'' log files produced by some other mechanism.
 
 By ``rotating'' we mean this: if a service produces
 @file{/var/log/my-service.log}, then rotating it consists in
@@ -1986,10 +1987,14 @@ number of arguments---see the reference documentation below.
 
 @deffn {Procedure} log-rotation-service [@var{event}] @
           [#:provision '(log-rotation)] [#:requirement '()] @
+          [#:external-log-files '()] @
           [#:compression (%default-log-compression)] @
           [#:expiry (%default-log-expiry)] @
           [#:rotation-size-threshold (%default-rotation-size-threshold)]
-Return a timed service that rotates service logs on every occurrence of
+Return a timed service that rotates service logs along with
+@var{external-log-files} (a list of file names such as
+@file{/var/log/nginx/access.log} corresponding to ``external'' log files
+not passed as @code{#:log-file} to any service) on every occurrence of
 @var{event}, a calendar event.
 
 Compress log files according to @var{method}, which can be one of

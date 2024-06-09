@@ -121,6 +121,35 @@ called with @var{file}."
     ((? procedure? proc) (proc file))
     (_  #f)))
 
+(define* (rotate-file file
+                      #:key
+                      rotate-current
+                      (rotate rename-file)
+                      (compression (%default-log-compression))
+                      (rotation-size-threshold
+                       (%default-rotation-size-threshold)))
+  "Rotate @var{file}, a log file, by first rotating past log files with
+@var{rotate} and then rotating @var{file} itself by calling
+@code{rotate-current} and then compressing it according to @var{compression}."
+  (match (stat file #f)
+    (#f
+     (local-output (l10n "Log file '~a' is inaccessible; not rotating.")
+                   file))
+    (stat
+     (if (> (stat:size stat) rotation-size-threshold)
+         (begin
+           ;; First rotate past logs, to free "FILE.1".
+           (rotate-past-logs file rotate)
+           ;; Then rename FILE to "FILE.1".
+           (let* ((next (string-append file ".1"))
+                  (rotated? (rotate-current file next)))
+             (when rotated?
+               (compress-file compression next)
+               (local-output (l10n "Rotated '~a'.") file))))
+         (local-output
+          (l10n "Not rotating '~a', which is below the ~a B threshold.")
+          file rotation-size-threshold)))))
+
 (define* (rotate-logs logger #:optional (rotate rename-file)
                       #:key
                       (compression (%default-log-compression))
@@ -134,19 +163,12 @@ each rotation.  If the size of the log file is below
   (match (logger-file logger)
     (#f #f)
     (file
-     (if (> (stat:size (stat file)) rotation-size-threshold)
-         (begin
-           ;; First rotate past logs, to free "FILE.1".
-           (rotate-past-logs file rotate)
-           ;; Then rename FILE to "FILE.1".
-           (let* ((next (string-append file ".1"))
-                  (rotated? (rotate-log-file logger next)))
-             (when rotated?
-               (compress-file compression next)
-               (local-output (l10n "Rotated '~a'.") file))))
-         (local-output
-          (l10n "Not rotating '~a', which is below the ~a B threshold.")
-          file rotation-size-threshold)))))
+     (rotate-file file
+                  #:rotate rotate
+                  #:rotate-current (lambda (file next)
+                                     (rotate-log-file logger next))
+                  #:compression compression
+                  #:rotation-size-threshold rotation-size-threshold))))
 
 (define* (rotate-service-logs #:optional (rotate rename-file)
                               #:key
@@ -161,6 +183,26 @@ each rotation.  If the size of the log file is below
                                              #:compression compression
                                              #:rotation-size-threshold
                                              rotation-size-threshold))))))
+
+(define* (rotate-external-log file
+                              #:optional (rotate rename-file)
+                              #:key
+                              (compression (%default-log-compression))
+                              (rotation-size-threshold
+                               (%default-rotation-size-threshold)))
+  "Rotate @var{files}, a list of \"external\" log files--i.e., log files not
+passed as @code{#:log-file} to any service."
+  (rotate-file file
+               #:rotate rotate
+               #:rotate-current (lambda (file next)
+                                  ;; Rotate FILE, which is the log currently
+                                  ;; being written to.  This operation is not
+                                  ;; atomic.
+                                  (copy-file file next)
+                                  (truncate-file file 0)
+                                  #t)
+               #:compression compression
+               #:rotation-size-threshold rotation-size-threshold))
 
 (define %default-calendar-event
   ;; Default calendar event when log rotation is triggered.
@@ -177,11 +219,15 @@ each rotation.  If the size of the log file is below
                                #:key
                                (provision '(log-rotation))
                                (requirement '())
+                               (external-log-files '())
                                (compression (%default-log-compression))
                                (expiry (%default-log-expiry))
                                (rotation-size-threshold
                                 (%default-rotation-size-threshold)))
-  "Return a timed service that rotates service logs on every occurrence of
+  "Return a timed service that rotates service logs along with
+@var{external-log-files} (a list of file names such as
+@file{/var/log/nginx/access.log} corresponding to ``external'' log files not
+passed as @code{#:log-file} to any service) on every occurrence of
 @var{event}, a calendar event.
 
 Compress log files according to @var{method}, which can be one of
@@ -207,7 +253,14 @@ only if the service that mounts the file system that hosts log files is up."
       (rotate-service-logs rotate
                            #:compression compression
                            #:rotation-size-threshold
-                           rotation-size-threshold)))
+                           rotation-size-threshold)
+      (for-each (lambda (file)
+                  (rotate-external-log file
+                                       rotate
+                                       #:compression compression
+                                       #:rotation-size-threshold
+                                       rotation-size-threshold))
+                external-log-files)))
 
   (service provision
            #:start (make-timer-constructor event action)

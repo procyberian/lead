@@ -97,6 +97,19 @@ TARGET."
                       #~(list #$vm)
                       name)))))
 
+(define system-test/root-unmount
+  ;; Halt a system with the 'halt' command, and check whether its root file
+  ;; system was cleanly unmounted.
+  (let ((run-root-unmount-test (@@ (gnu tests base)
+                                   run-root-unmount-test)))
+    (system-test
+     (inherit %test-root-unmount)
+     (name "system-test-root-unmount")
+     (value
+      (let ((os (marionette-operating-system
+                 (operating-system-with-latest-shepherd %simple-os))))
+        (run-root-unmount-test os))))))
+
 (define (system-test->manifest-entry test)
   "Return a manifest entry for @var{test}, a system test."
   (manifest-entry
@@ -111,6 +124,6 @@ TARGET."
 (define system-tests
   (manifest
    (map system-test->manifest-entry
-        (list system-test/base))))
+        (list system-test/base system-test/root-unmount))))
 
 (concatenate-manifests (list native-builds cross-builds system-tests))

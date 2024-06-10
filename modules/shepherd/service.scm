@@ -2666,14 +2666,17 @@ If it is currently stopped, replace it immediately."
 (define (unregister-services services)
   "Remove all of @var{services} from the registry, stopping them if they are not
 already stopped."
-  (for-each (lambda (service)
-              (unless (service-stopped? service)
-                (stop-service service)))
-            services)
+  (define stopped
+    ;; Services actually stopped--possibly replacements of SERVICES.
+    (filter-map (lambda (service)
+                  (match (stop-service service)
+                    ((head . _) head)
+                    (() #f)))
+                services))
 
-  ;; Remove SERVICE from the registry.
+  ;; Remove STOPPED from the registry.
   (put-message (current-registry-channel)
-               `(unregister ,services))
+               `(unregister ,stopped))
   #t)
 
 (define (deregister-service service-name)

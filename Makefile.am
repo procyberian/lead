@@ -281,6 +281,7 @@ TESTS =						\
   tests/daemonize.sh				\
   tests/eval-load.sh				\
   tests/power-off.sh				\
+  tests/unload.sh				\
   tests/services/monitoring.sh			\
   tests/services/repl.sh			\
   tests/services/timer.sh			\

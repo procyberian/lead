@@ -11,6 +11,16 @@ Copyright © 2013-2014, 2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.or
 
 Please send Shepherd bug reports to bug-guix@gnu.org.
 
+* Changes in 0.10.5
+
+** ‘herd unload root SERVICE’ no longer hands when there’s a replacement
+   (<https://issues.guix.gnu.org/71478>)
+
+It used to be that, for a running service S that has a replacement registered,
+‘herd unload root S’ would hang shepherd, making it totally unresponsive—‘herd
+status’, ‘halt’, etc. would hang forever, and inetd-style services would no
+longer start, etc.  This is now fixed.
+
 * Changes in 0.10.4
 
 ** ‘herd unload root all’ stops services before unregistering them

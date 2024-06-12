@@ -190,19 +190,25 @@ not exist."
                               (history-size (default-log-history-size)))
   "Return a thunk meant to run as a fiber that reads from @var{input} and logs it
 to @var{file}.  Assume it's logging for @var{service}."
-  (catch 'system-error
-    (lambda ()
-      (%service-file-logger channel file input
-                            #:service service
-                            #:history-size history-size))
-    (lambda args
-      (if (= ENOENT (system-error-errno args))
-          (begin
-            (mkdir-p (dirname file))
-            (%service-file-logger channel file input
-                                  #:service service
-                                  #:history-size history-size))
-          (apply throw args)))))
+  ;; Keep FILE as an absolute file name.  This is necessary for instance so
+  ;; that the 'log-rotation' service passes the right file name to 'gzip' &
+  ;; co., and so that the file name showed in 'herd status SVC' is absolute.
+  (let ((file (if (string-prefix? "/" file)
+                  file
+                  (in-vicinity (getcwd) file))))
+    (catch 'system-error
+      (lambda ()
+        (%service-file-logger channel file input
+                              #:service service
+                              #:history-size history-size))
+      (lambda args
+        (if (= ENOENT (system-error-errno args))
+            (begin
+              (mkdir-p (dirname file))
+              (%service-file-logger channel file input
+                                    #:service service
+                                    #:history-size history-size))
+            (apply throw args))))))
 
 (define* (spawn-service-file-logger file input
                                     #:key

@@ -88,7 +88,7 @@ shepherd_pid="`cat $pid`"
 $herd start timer-with-command
 sleep 2
 grep "Hi from " "$service_log"
-$herd status timer-with-command | grep "Log file: $service_log"
+$herd status timer-with-command | grep "Log file: $PWD/$service_log"
 $herd status timer-with-command | grep "Hi from " # recent messages
 $herd status timer-with-command | grep "exited successfully" # recent runs
 $herd stop timer-with-command

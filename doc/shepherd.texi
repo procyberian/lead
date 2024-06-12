@@ -1981,6 +1981,12 @@ You can also trigger it explicitly at any time, like so:
 herd trigger log-rotation
 @end example
 
+Last, you can list log files subject to rotation:
+
+@example
+herd files log-rotation
+@end example
+
 The default settings should be good for most use cases, but you can
 change them by passing the @code{log-rotation-service} procedure a
 number of arguments---see the reference documentation below.

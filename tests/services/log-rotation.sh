@@ -70,6 +70,11 @@ $herd start log-rotation
 
 sleep 0.5
 
+for file in "$service_log1" "$service_log2" "$external_log"
+do
+    $herd files log-rotation | grep "$file"
+done
+
 test -f "$service_log1"
 test -f "$service_log2"
 echo "This is an external log file." > "$external_log"

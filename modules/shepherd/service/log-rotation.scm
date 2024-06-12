@@ -25,7 +25,9 @@
                                          timer-trigger-action)
   #:autoload   (shepherd service) (service
                                    service-logger
-                                   for-each-service)
+                                   service-canonical-name
+                                   for-each-service
+                                   action)
   #:autoload   (shepherd system) (%gzip-program %zstd-program)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-26)
@@ -248,7 +250,7 @@ only if the service that mounts the file system that hosts log files is up."
             (local-output (l10n "Deleting old log file '~a'.") old)
             (delete-file old)))))
 
-  (define action
+  (define rotation
     (lambda ()
       (rotate-service-logs rotate
                            #:compression compression
@@ -262,9 +264,29 @@ only if the service that mounts the file system that hosts log files is up."
                                        rotation-size-threshold))
                 external-log-files)))
 
+  (define files-action
+    (action 'files
+            (lambda _
+              (for-each-service (lambda (service)
+                                  (match (service-logger service)
+                                    (#f #f)
+                                    (logger
+                                     (let ((file (logger-file logger)))
+                                       (when file
+                                         (format #t "~a\t~a~%"
+                                                 file (service-canonical-name
+                                                       service))))))))
+              (for-each (lambda (file)
+                          ;; TRANSLATORS: "External" here refers to "external
+                          ;; log files".
+                          (format #t (l10n "~a\t(external)~%")
+                                  file))
+                        external-log-files))
+            (l10n "List the log files subject to rotation.")))
+
   (service provision
-           #:start (make-timer-constructor event action)
+           #:start (make-timer-constructor event rotation)
            #:stop (make-timer-destructor)
-           #:actions (list timer-trigger-action)
+           #:actions (list timer-trigger-action files-action)
            #:documentation
            (l10n "Periodically rotate the log files of services.")))

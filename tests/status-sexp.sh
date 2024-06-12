@@ -84,12 +84,12 @@ root_service_sexp="
       (respawn-delay 0.1)
       (exit-statuses ())
       (recent-messages ())
-      (log-file #f)
+      (log-file \"$PWD/$log\")
       (pending-replacement? #f))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
 # property to make it easier to compare them.
-define_reset_timestamps="
+define_canonicalize="
 (define (reset-timestamps service)
   (match service
     (('service version properties ...)
@@ -103,18 +103,31 @@ define_reset_timestamps="
                                alist)))
                    (prop prop))
                  properties)))))
+
+(define (remove-messages service)
+  (match service
+    (('service version properties ...)
+     (cons* 'service version
+            (map (match-lambda
+                   (('recent-messages _)
+                    '(recent-messages ()))
+                   (prop prop))
+                 properties)))))
+
+(define canonicalize-service-sexp
+  (compose reset-timestamps remove-messages))
 "
 
 "$GUILE" -c "
 (use-modules (shepherd comm) (srfi srfi-1) (ice-9 match))
 
-$define_reset_timestamps
+$define_canonicalize
 
 (exit
  (match $fetch_status
    (('reply _ ('result (services)) ('error #f) ('messages ()))
     (lset= equal?
-           (pk 'ACTUAL (map reset-timestamps services))
+           (pk 'ACTUAL (map canonicalize-service-sexp services))
            '($root_service_sexp
              (service (version 0)
                (provides (foo)) (requires ())
@@ -150,7 +163,7 @@ $define_reset_timestamps
 "$GUILE" -c "
 (use-modules (shepherd comm) (srfi srfi-1) (ice-9 match))
 
-$define_reset_timestamps
+$define_canonicalize
 
 (define (start name)
   ;; Start service NAME.
@@ -161,7 +174,7 @@ $define_reset_timestamps
 (exit
  (match (start 'bar)
    (('reply _ ('result service) ('error #f) ('messages (_)))
-    (equal? (reset-timestamps service)
+    (equal? (canonicalize-service-sexp service)
             '(service (version 0)
                (provides (bar)) (requires (foo))
                (respawn? #f) (docstring \"Bar!\")
@@ -199,14 +212,14 @@ $herd unload root all
 "$GUILE" -c "
 (use-modules (shepherd comm) (ice-9 match))
 
-$define_reset_timestamps
+$define_canonicalize
 
 (exit
   (equal? (match $fetch_status
             (('reply version ('result ((service))) rest ...)
              (cons* 'reply version
                      (list 'result
-                            (list (list (reset-timestamps service))))
+                            (list (list (canonicalize-service-sexp service))))
                      rest)))
           '(reply
             (version 0)

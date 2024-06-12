@@ -36,6 +36,7 @@
   #:use-module (shepherd system)
   #:use-module (shepherd args)
   #:use-module (shepherd comm)
+  #:autoload   (shepherd logger) (spawn-service-file-logger)
   #:autoload   (ice-9 binary-ports) (put-u8 get-u8)
   #:autoload   (fibers operations) (choice-operation
                                     perform-operation
@@ -364,9 +365,16 @@ fork in the child process."
     ;; the signal thread.
     (maybe-signal-port %precious-signals))
 
-  (define log-flags
-    ;; Flags for 'open' when opening the log file.
-    (logior O_CREAT O_APPEND O_WRONLY O_CLOEXEC))
+  (define log-input+output
+    ;; Pipe used to send output to the logger of the 'root' service.
+    (match (pipe2 (logior O_NONBLOCK O_CLOEXEC))
+      ((input . output)
+       (let ((init! (lambda (port)
+                      (set-port-encoding! port "UTF-8")
+                      (set-port-conversion-strategy! port 'substitute))))
+         (init! input)
+         (init! output)
+         (cons input output)))))
 
   (initialize-cli)
 
@@ -439,17 +447,10 @@ fork in the child process."
          (verify-dir (dirname socket-file) #:secure? secure))
 
     ;; Enable logging as first action.
-    (parameterize ((log-output-port
-                    (cond (logfile
-                           (buffering (open logfile log-flags)
-                                      'line))
-                          ((zero? (getuid))
-                           (syslog-output-port))
-                          (else
-                           (buffering (open (user-default-log-file) log-flags)
-                                      'line))))
+    (parameterize ((log-output-port (cdr log-input+output))
                    (%current-logfile-date-format
-                    (if (and (not logfile) (zero? (getuid)))
+                    (if (and #f     ;TODO: Remove #f when syslog is supported.
+                             (not logfile) (zero? (getuid)))
                         (format #f "shepherd[~d]: " (getpid))
                         default-logfile-date-format))
                    (%current-service-output-port
@@ -497,6 +498,13 @@ fork in the child process."
                ;; Register and start the 'root' service.
                (register-services (list root-service))
                (start-service root-service)
+               ;; TODO: Restore logging to syslog for PID 1.
+               (spawn-service-file-logger (or logfile
+                                              (if (= 1 (getpid))
+                                                  (system-default-log-file)
+                                                  (user-default-log-file)))
+                                          (car log-input+output)
+                                          #:service root-service)
 
                ;; Replace the default 'system*' binding with one that
                ;; cooperates instead of blocking on 'waitpid'.  Replace

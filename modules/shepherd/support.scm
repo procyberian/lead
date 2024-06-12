@@ -59,6 +59,7 @@
 
             user-homedir
             user-default-log-file
+            system-default-log-file
             default-logfile-date-format
             default-config-file
             default-socket-dir
@@ -432,6 +433,12 @@ TARGET should be a string representing a filepath + name."
   "Return the file name of the user's default log file."
   (mkdir-p %user-log-dir #o700)
   (string-append %user-log-dir "/shepherd.log"))
+
+(define (system-default-log-file)
+  "Return the file name of the log file of PID 1."
+  (let ((log-directory (in-vicinity %localstatedir "log")))
+    (mkdir-p log-directory #o700)
+    (in-vicinity log-directory "shepherd.log")))
 
 (define default-logfile-date-format
   ;; 'strftime' format string to prefix each entry in the log.

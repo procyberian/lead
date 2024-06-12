@@ -29,7 +29,7 @@ external_log="$PWD/t-service-extlog-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $log $service_log1* $service_log2* $external_log*;
+trap "cat $log || true; rm -f $socket $conf $log* $service_log1* $service_log2* $external_log*;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -70,7 +70,7 @@ $herd start log-rotation
 
 sleep 0.5
 
-for file in "$service_log1" "$service_log2" "$external_log"
+for file in "$service_log1" "$service_log2" "$external_log" "$log"
 do
     $herd files log-rotation | grep "$file"
 done
@@ -88,6 +88,8 @@ test -f "$service_log1"
 test -f "$service_log1.1.gz"
 test -f "$service_log2.1.gz" && false
 test -f "$service_log2"
+test -f "$log"
+test -f "$log.1.gz"
 
 until test -f "$external_log.1.gz"; do sleep 0.5; done
 gunzip < "$external_log.1.gz" | grep "external log file"
@@ -99,6 +101,7 @@ $herd trigger log-rotation
 
 until test -f "$service_log1.2.gz"; do sleep 0.5; done
 until test -f "$service_log1.1.gz"; do sleep 0.5; done
+until test -f "$log.2.gz"; do sleep 0.5; done
 test -f "$service_log1"
 test -f "$service_log2.1.gz" && false
 

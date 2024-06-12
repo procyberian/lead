@@ -1,5 +1,5 @@
 ;; comm.scm -- Communication between processes and general output.
-;; Copyright (C) 2013, 2014, 2016, 2018, 2019, 2022, 2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2019, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
 ;;
@@ -348,10 +348,6 @@ available."
         (if (not (string-index str #\newline))
             (set! buffer (cons str buffer))
             (let ((str (string-concatenate-reverse (cons str buffer))))
-              (define prefix
-                (strftime (%current-logfile-date-format)
-                          (localtime (current-time))))
-
               ;; Note: We want to render as many newlinew as present in STR,
               ;; so neither 'string-split' nor 'string-tokenize' helps.
               (let loop ((str str))
@@ -360,7 +356,7 @@ available."
                   (unless (string-null? str)
                     ;; Make exactly one 'display' call per line to make sure we
                     ;; don't create several entries for each line.
-                    (display (string-append prefix line) (log-output-port))
+                    (display line (log-output-port))
                     (when index
                       (loop (string-drop str (+ index 1)))))))
 

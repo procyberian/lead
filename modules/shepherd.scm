@@ -36,7 +36,8 @@
   #:use-module (shepherd system)
   #:use-module (shepherd args)
   #:use-module (shepherd comm)
-  #:autoload   (shepherd logger) (spawn-service-file-logger)
+  #:autoload   (shepherd logger) (spawn-service-file-logger
+                                  spawn-service-system-logger)
   #:autoload   (ice-9 binary-ports) (put-u8 get-u8)
   #:autoload   (fibers operations) (choice-operation
                                     perform-operation
@@ -446,18 +447,21 @@ fork in the child process."
     (and socket-file
          (verify-dir (dirname socket-file) #:secure? secure))
 
+    (define syslog?
+      ;; Is shepherd logging to /dev/log?
+      (and (not logfile) (= 1 (getpid))))
+
     ;; Enable logging as first action.
     (parameterize ((log-output-port (cdr log-input+output))
                    (%current-logfile-date-format
-                    (if (and #f     ;TODO: Remove #f when syslog is supported.
-                             (not logfile) (zero? (getuid)))
-                        (format #f "shepherd[~d]: " (getpid))
+                    (if syslog?
+                        ""                        ;for the "built-in" logger
                         default-logfile-date-format))
                    (%current-service-output-port
                     ;; Send output to log and clients.
                     (make-shepherd-output-port
-                     (if (and (zero? (getuid)) (not logfile))
-                         ;; By default we'd write both to /dev/kmsg and to
+                     (if syslog?
+                         ;; By default we'd write both to /dev/log and to
                          ;; stdout.  Redirect stdout to the bitbucket so we
                          ;; don't log twice.
                          (%make-void-port "w")
@@ -498,13 +502,16 @@ fork in the child process."
                ;; Register and start the 'root' service.
                (register-services (list root-service))
                (start-service root-service)
-               ;; TODO: Restore logging to syslog for PID 1.
-               (spawn-service-file-logger (or logfile
-                                              (if (= 1 (getpid))
-                                                  (system-default-log-file)
-                                                  (user-default-log-file)))
-                                          (car log-input+output)
-                                          #:service root-service)
+
+               (if syslog?
+                   (spawn-service-system-logger (car log-input+output)
+                                                #:service root-service)
+                   (spawn-service-file-logger (or logfile
+                                                  (if (= 1 (getpid))
+                                                      (system-default-log-file)
+                                                      (user-default-log-file)))
+                                              (car log-input+output)
+                                              #:service root-service))
 
                ;; Replace the default 'system*' binding with one that
                ;; cooperates instead of blocking on 'waitpid'.  Replace

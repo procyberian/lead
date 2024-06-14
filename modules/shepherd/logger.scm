@@ -35,6 +35,7 @@
 
             spawn-service-file-logger
             spawn-service-builtin-logger
+            spawn-service-system-logger
 
             logger-recent-messages
             logger-file
@@ -299,6 +300,67 @@ with @var{service}.  The logger will maintain a ring buffer of up to
     (spawn-fiber (service-builtin-logger channel command input
                                          #:service service
                                          #:history-size history-size))
+    channel))
+
+(define* (service-system-logger channel input
+                                #:key
+                                (service (current-service))
+                                (history-size (default-log-history-size)))
+  "Return a thunk meant to run as a fiber that reads from @var{input}.  Assume
+it's logging for @var{service}."
+  (lambda ()
+    (define lines (make-channel))
+
+    (spawn-fiber (line-reader input lines))
+
+    (when service
+      ;; Associate this logger with SERVICE.
+      (register-service-logger service channel))
+
+    (let loop ((messages (ring-buffer history-size))
+               (service service))
+      (match (get-message/choice lines channel)
+        ((? eof-object?)
+         (close-port input)
+         (when service
+           ;; When connected to a service, keep running until the
+           ;; service sends an explicit 'terminate message.
+           (loop messages service)))
+        ('terminate
+         (unless (port-closed? input)
+           ;; When disconnected from a service, loop until EOF is
+           ;; reached on INPUT.
+           (loop messages #f)))
+        (('recent-messages reply)
+         (put-message reply (ring-buffer->list messages))
+         (loop messages service))
+        (('file reply)
+         (put-message reply #f)                   ;not logged to a file
+         (loop messages service))
+        (('rotate _ reply)                        ;nothing to rotate
+         (put-message reply #f)
+         (loop messages service))
+        (line
+         (let ((now (current-time)))
+           (call-with-syslog-port
+            (lambda (port)
+              (simple-format port "shepherd[~a]: ~a~%"
+                             (getpid) line)))
+           (loop (ring-buffer-insert (cons now line) messages)
+                 service)))))))
+
+(define* (spawn-service-system-logger input
+                                      #:key
+                                      (service (current-service))
+                                      (history-size (default-log-history-size)))
+  "Spawn a logger that reads from @var{input}, an input port, and logs to
+@file{/dev/log}, @file{/dev/kmsg}, or @file{/dev/console}; return the logger's
+control channel.  Associate the logger with @var{service}.  The logger will
+maintain a ring buffer of up to @var{history-size} lines in memory."
+  (let ((channel (make-channel)))
+    (spawn-fiber (service-system-logger channel input
+                                        #:service service
+                                        #:history-size history-size))
     channel))
 
 (define (logger-control-message message)

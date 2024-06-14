@@ -52,7 +52,7 @@
             report-command-error
 
             log-output-port
-            syslog-output-port
+            call-with-syslog-port
             make-shepherd-output-port
 
             %current-client-socket
@@ -301,25 +301,6 @@ mechanism."
                                 (proc port)))
                             (apply throw args))))
                     (apply throw args)))))))))
-
-(define (syslog-output-port)
-  "Return the output port to write to syslog or /dev/kmsg, whichever is
-available."
-  (make-soft-port
-   (vector
-    (lambda (char)                                ;write char
-      (call-with-syslog-port
-       (lambda (port)
-         (write-char char port))))
-    (lambda (str)                                 ;write string
-      (call-with-syslog-port
-       (lambda (port)
-         (display str port))))
-    (const #t)                                    ;flush
-    #f                                            ;get char
-    (lambda ()                                    ;close
-      (call-with-syslog-port close-port)))
-   "w"))                                          ;output port
 
 ;; We provide our own output mechanism, because we have certain
 ;; special needs; most importantly, we want to send output to herd

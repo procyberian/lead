@@ -737,16 +737,20 @@ fontcolor = ~a, style = ~a];~%"
                       #:key
                       (log-history-size %default-log-history-size)
                       (timer-history-size %default-timer-history-size))
-  "Perform ACTION with ARGS on SERVICE, and display the result.  Connect to
-the daemon via SOCKET-FILE."
+  "Perform @var{action} with @var{args} on @var{service}, and display the
+result.  If @var{service} is @code{#f}, perform @var{action} on the root
+service but display a generic overview rather than information about
+@code{root} itself.  Connect to the daemon via @var{socket-file}."
   (with-system-error-handling
    (let ((sock    (open-connection socket-file))
          (action* (if (and (memq action '(detailed-status log graph))
-                           (root-service? service))
+                           (or (not service)
+                               (root-service? service)))
                       'status
                       action)))
      ;; Send the command.
-     (write-command (shepherd-command action* service #:arguments args)
+     (write-command (shepherd-command action* (or service 'root)
+                                      #:arguments args)
                     sock)
 
      ;; Receive output.  Interpret the command's output when possible and
@@ -761,19 +765,19 @@ the daemon via SOCKET-FILE."
 
         ;; Then interpret the result
         (match (list action service)
-          (('status (or 'root 'shepherd))
+          (('status #f)
            (display-status-summary
             (map sexp->live-service (first result))))
-          (('detailed-status (or 'root 'shepherd))
+          (('detailed-status #f)
            (display-detailed-status
             (map sexp->live-service (first result))))
-          (('log (or 'root 'shepherd))
+          (('log (or 'root 'shepherd #f))
            (display-event-log
             (map sexp->live-service (first result))))
-          (('graph (or 'root 'shepherd))
+          (('graph (or 'root 'shepherd #f))
            (display-service-graph
             (map sexp->live-service (first result))))
-          (('help (or 'root 'shepherd))
+          (('help (or 'root 'shepherd #f))
            (match result
              ((help-text)
               (display (gettext help-text))
@@ -784,18 +788,28 @@ the daemon via SOCKET-FILE."
               (write value)
               (newline))))
           (('status _)
-           ;; We get a list of statuses, in case several services have the
-           ;; same name.  FIXME: These days each name maps to exactly one
-           ;; service so RESULT is always a singleton.
-           (for-each (lambda (sexp)
-                       (let ((service (sexp->live-service sexp)))
-                         (display-service-status service
-                                                 #:show-recent-messages? #t
-                                                 #:log-history-size
-                                                 log-history-size
-                                                 #:timer-history-size
-                                                 timer-history-size)))
-                     result))
+           ;; RESULT is enclosed in a list (a singleton) because it used to be
+           ;; that one name could map to several services.
+           (let* ((result (first result))
+                  (service (match service
+                             ((or 'root 'shepherd)
+                              ;; The 'status' action of 'root' returns the
+                              ;; entire list of services.  Extract 'root'.
+                              (any (lambda (sexp)
+                                     (let ((service (sexp->live-service sexp)))
+                                       (and (memq 'root
+                                                  (live-service-provision
+                                                   service))
+                                            service)))
+                                   result))
+                             (_
+                              (sexp->live-service result)))))
+             (display-service-status service
+                                     #:show-recent-messages? #t
+                                     #:log-history-size
+                                     log-history-size
+                                     #:timer-history-size
+                                     timer-history-size)))
           (('start _)
            (unless result
              (report-error (l10n "failed to start service ~a")
@@ -880,7 +894,7 @@ a positive integer")
       (match (reverse command-args)
         (((and action
                (or "status" "detailed-status" "help" "log" "graph"))) ;one argument
-         (run-command socket-file (string->symbol action) 'root '()
+         (run-command socket-file (string->symbol action) #f '()
                       #:log-history-size log-history-size))
         ((action service args ...)
          (run-command socket-file

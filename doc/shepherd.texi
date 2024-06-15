@@ -202,6 +202,13 @@ each service was started or stopped, by running:
 herd log
 @end example
 
+Likewise, you can read messages recently logged by @command{shepherd}
+itself by querying the @dfn{root service} (@pxref{The root Service}):
+
+@example
+herd status root
+@end example
+
 Services and their dependencies form a @dfn{graph}, which you can view,
 for instance with the help of
 @uref{https://github.com/jrfonseca/xdot.py, xdot}, by running:

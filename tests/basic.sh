@@ -84,14 +84,19 @@ shepherd_pid="`cat $pid`"
 
 kill -0 $shepherd_pid
 test -S "$socket"
-pristine_status=`$herd status root` # Prep for 'reload' test.
+pristine_status=`$herd status -n 0` # Prep for 'reload' test.
 echo $pristine_status | grep -E '(Start.*root|Stop.*test)'
+
+# The "Recent messages" bit should contain that phrase.
+$herd status root | grep "Service root started"
 
 $herd graph | grep '"test-2" -> "test"'
 
 $herd start test
 test -f "$stamp"
 $herd status test | grep running
+
+$herd status root | grep "Service test started" # from "Recent messages"
 
 $herd stop test
 test -f "$stamp" && false
@@ -182,10 +187,10 @@ then false; else true; fi
 # Unload two services, make sure the other it still around.
 $herd unload root broken
 $herd unload root test
-$herd status | grep -e "- test-2"
+$herd status -n 0 | grep -e "- test-2"
 
 $herd reload root "$conf"
-test "`$herd status`" == "$pristine_status"
+test "`$herd status -n 0`" == "$pristine_status"
 
 # Dynamically loading code.
 

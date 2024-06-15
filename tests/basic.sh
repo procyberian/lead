@@ -87,6 +87,9 @@ test -S "$socket"
 pristine_status=`$herd status -n 0` # Prep for 'reload' test.
 echo $pristine_status | grep -E '(Start.*root|Stop.*test)'
 
+# This command should display shepherd's own PID.
+$herd status root | grep "PID $(cat "$pid")"
+
 # The "Recent messages" bit should contain that phrase.
 $herd status root | grep "Service root started"
 

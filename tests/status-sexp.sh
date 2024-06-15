@@ -67,13 +67,22 @@ fetch_status="
     (write-command (shepherd-command 'status 'root) sock)
     (read sock))"
 
+shepherd_command="
+  $(cat /proc/$shepherd_pid/cmdline \
+    | xargs -0 \
+    | sed -e's/ /" "/g ; s/^/"/; s/$/"/')"
+
 root_service_sexp="
    (service (version 0)
       (provides (root shepherd))
       (requires ())
       (respawn? #f)
       (docstring \"The root service is used to operate on shepherd itself.\")
-      (enabled? #t) (running #t) (conflicts ())
+      (enabled? #t)
+      (running (process (version 0)
+                        (id $shepherd_pid)
+                        (command ($shepherd_command))))
+      (conflicts ())
       (last-respawns ())
       (status-changes ((running . 0) (starting . 0)))
       (startup-failures ())

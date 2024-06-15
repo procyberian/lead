@@ -2781,7 +2781,11 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
     #:start (lambda args
 	      (when (isatty? (current-output-port))
                 (display-version))
-	      #t)
+              (lambda (change-value)
+                (add-hook! %post-daemonize-hook
+                           (lambda ()
+                             (change-value (process (getpid) #f))))
+                (process (getpid) #f)))
     #:stop (lambda (unused . args)
 	     (local-output (l10n "Exiting shepherd..."))
              (shutdown-services)

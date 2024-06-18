@@ -110,7 +110,9 @@ test -f "$service_log2.1.gz" && false
 touch -d "2017-10-01" "$service_log1.2.gz"
 $herd trigger log-rotation
 
-until grep "Deleting .*$service_log1.2.gz" "$log"; do sleep 0.2; done
+# The "Deleting ..." message might end up in the current $log or in $log.1.gz,
+# depending on the order in which they are rotated.
+until zgrep "Deleting .*$service_log1.2.gz" "$log"*; do sleep 0.2; tail -10 "$log"; done
 until test -f "$service_log1.2.gz"; do sleep 0.2; done
 until test -f "$service_log1.1.gz"; do sleep 0.2; done
 test -f "$service_log1.3.gz" && false

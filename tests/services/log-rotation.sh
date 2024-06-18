@@ -29,7 +29,8 @@ external_log="$PWD/t-service-extlog-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $log* $service_log1* $service_log2* $external_log*;
+trap "zcat $log* || true;
+      rm -f $socket $conf $log* $service_log1* $service_log2* $external_log*;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF

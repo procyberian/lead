@@ -53,6 +53,7 @@ dist_servicesub_DATA =				\
   modules/shepherd/service/log-rotation.scm	\
   modules/shepherd/service/monitoring.scm	\
   modules/shepherd/service/repl.scm		\
+  modules/shepherd/service/system-log.scm	\
   modules/shepherd/service/timer.scm
 
 shepherdgosubdir = $(guileobjectdir)/shepherd
@@ -288,7 +289,9 @@ TESTS =						\
   tests/services/timer.sh			\
   tests/services/timer-events.scm		\
   tests/services/log-rotation.sh		\
-  tests/services/log-rotation-internal.scm
+  tests/services/log-rotation-internal.scm	\
+  tests/services/system-log.sh			\
+  tests/services/system-log-internal.scm
 
 TEST_EXTENSIONS = .sh .scm
 EXTRA_DIST += $(TESTS)

@@ -29,7 +29,7 @@
                                    service-running-value
                                    service-status)
   #:use-module (shepherd support)
-  #:use-module (rnrs io ports)
+  #:use-module (ice-9 textual-ports)
   #:use-module (ice-9 match)
   #:export (default-log-history-size
 
@@ -39,7 +39,9 @@
 
             logger-recent-messages
             logger-file
-            rotate-log-file))
+            rotate-log-file
+
+            open-log-file))
 
 (define default-log-history-size
   ;; Number of lines of service log kept in memory by default.

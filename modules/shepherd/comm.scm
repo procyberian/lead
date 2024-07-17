@@ -52,6 +52,7 @@
             report-command-error
 
             log-output-port
+            system-log-file
             call-with-syslog-port
             make-shepherd-output-port
 
@@ -254,6 +255,10 @@ on service '~a':")
   ;; 'strftime' format strings for entries in the log file.
   (make-parameter default-logfile-date-format))
 
+(define system-log-file
+  ;; Unix-domain socket for the system log (syslog).
+  (make-parameter "/dev/log"))
+
 (define call-with-syslog-port
   (let ((port #f))                                ;connection to /dev/log
     (lambda (proc)
@@ -278,7 +283,7 @@ mechanism."
                               0)))
             (catch 'system-error
               (lambda ()
-                (connect sock AF_UNIX "/dev/log")
+                (connect sock AF_UNIX (system-log-file))
                 (setvbuf sock 'line)
                 (set! port sock)
                 (call/syslog))

@@ -280,7 +280,7 @@ mechanism."
 
       (or (and port (not (port-closed? port)) (call/syslog))
           (let ((sock (socket AF_UNIX
-                              (logior SOCK_CLOEXEC SOCK_DGRAM)
+                              (logior SOCK_CLOEXEC SOCK_NONBLOCK SOCK_DGRAM)
                               0)))
             (catch 'system-error
               (lambda ()

@@ -344,8 +344,10 @@ it's logging for @var{service}."
          (let ((now (current-time)))
            (call-with-syslog-port
             (lambda (port)
-              (simple-format port "shepherd[~a]: ~a~%"
-                             (getpid) line)))
+              ;; Note: 'simple-format' is not suspendable, hence 'put-string'.
+              (let ((str (simple-format #f "shepherd[~a]: ~a~%"
+                                        (getpid) line)))
+                (put-string port str))))
            (loop (ring-buffer-insert (cons now line) messages)
                  service)))))))
 

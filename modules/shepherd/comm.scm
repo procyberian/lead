@@ -23,6 +23,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (ice-9 match)
+  #:autoload   (ice-9 textual-ports) (put-string)
   #:export (open-connection
             open-server-socket
 
@@ -317,7 +318,7 @@ mechanism."
 
     ;; One character for output.
     (lambda (char)
-      (display (string char)))
+      (put-string original-output-port (string char)))
 
     ;; A string for output.
     (let ((buffer '())) ;; List of unwritten output strings.
@@ -326,8 +327,8 @@ mechanism."
         ;; unlikely case nobody is listening, send to the standard output.
         (if (%current-client-socket)
             (catch-system-error
-             (display str (%current-client-socket)))
-            (display str original-output-port))
+             (put-string (%current-client-socket) str))
+            (put-string original-output-port str))
 
         ;; Logfile, buffer line-wise and output time for each
         ;; completed line.
@@ -340,9 +341,9 @@ mechanism."
                 (let* ((index (string-index str #\newline))
                        (line  (if index (string-take str (+ 1 index)) str)))
                   (unless (string-null? str)
-                    ;; Make exactly one 'display' call per line to make sure we
-                    ;; don't create several entries for each line.
-                    (display line (log-output-port))
+                    ;; Make exactly one 'put-string' call per line to make
+                    ;; sure we don't create several entries for each line.
+                    (put-string (log-output-port) line)
                     (when index
                       (loop (string-drop str (+ index 1)))))))
 

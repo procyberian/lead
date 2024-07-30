@@ -153,7 +153,8 @@ retrying to bind it in one second.")
 
        (bind/retry-if-in-use sock address
                              #:max-attempts bind-attempts)
-       (listen sock backlog)
+       (when (= SOCK_STREAM style)
+         (listen sock backlog))
 
        (when (= AF_UNIX (sockaddr:fam address))
          (chown (sockaddr:path address) owner group)

@@ -1284,7 +1284,8 @@ in charge of listening.
 @cindex endpoints, for inetd services
 @cindex endpoints, for systemd services
 Listening endpoints for such services are described as records built
-using the @code{endpoint} procedure:
+using the @code{endpoint} procedure provided by the @code{(shepherd
+endpoints)} module:
 
 @deffn {Procedure} endpoint @var{address} [#:name "unknown"] @
   [#:style SOCK_STREAM] [#:backlog 128] @

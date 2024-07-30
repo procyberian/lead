@@ -162,9 +162,9 @@ retrying to bind it in one second.")
        sock))))
 
 (define (open-sockets endpoints)
-  "Return a list of listening sockets corresponding to ENDPOINTS, in the same
-order as ENDPOINTS.  If opening of binding one of them fails, an exception is
-thrown an previously-opened sockets are closed."
+  "Return a list of listening sockets corresponding to @var{endpoints}, in the
+same order as @var{endpoints}.  If opening or binding one of them fails, an
+exception is thrown and previously-opened sockets are closed."
   (let loop ((endpoints endpoints)
              (result   '()))
     (match endpoints

@@ -297,14 +297,14 @@ mechanism."
                         (call-with-output-file "/dev/kmsg"
                           (lambda (port)
                             (setvbuf port 'block)
-                            (proc port))))
+                            (proc (non-blocking-port port)))))
                       (lambda args
                         (if (memv (system-error-errno args)
                                   (list ENOENT EACCES EPERM))
                             (call-with-output-file "/dev/console"
                               (lambda (port)
                                 (setvbuf port 'none)
-                                (proc port)))
+                                (proc (non-blocking-port port))))
                             (apply throw args))))
                     (apply throw args)))))))))
 

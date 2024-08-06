@@ -93,7 +93,7 @@ root_service_sexp="
       (respawn-delay 0.1)
       (exit-statuses ())
       (recent-messages ())
-      (log-file \"$PWD/$log\")
+      (log-files (\"$PWD/$log\"))
       (pending-replacement? #f))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
@@ -150,7 +150,7 @@ $define_canonicalize
                (respawn-limit (5 . 7)) (respawn-delay 1)
                (exit-statuses ())
 	       (recent-messages ())
-	       (log-file #f)
+	       (log-files ())
 	       (pending-replacement? #f))
              (service (version 0)
                (provides (bar)) (requires (foo))
@@ -164,7 +164,7 @@ $define_canonicalize
                (respawn-limit (5 . 7)) (respawn-delay 1)
                (exit-statuses ())
                (recent-messages ())
-	       (log-file #f)
+	       (log-files ())
 	       (pending-replacement? #f)))))))
 "
 
@@ -196,7 +196,7 @@ $define_canonicalize
                (respawn-limit (5 . 7)) (respawn-delay 1)
                (exit-statuses ())
 	       (recent-messages ())
-	       (log-file #f)
+	       (log-files ())
 	       (pending-replacement? #f))))))
 "
 

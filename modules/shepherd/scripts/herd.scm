@@ -47,7 +47,7 @@
                 enabled? status running
                 status-changes last-respawns startup-failures
                 exit-statuses
-                recent-messages log-file
+                recent-messages log-files
                 pending-replacement?)
   live-service?
   (provision        live-service-provision)       ;list of symbols
@@ -64,7 +64,7 @@
   (startup-failures live-service-startup-failures) ;list of integers
   (exit-statuses    live-service-process-exit-statuses) ;integers/timestamps
   (recent-messages  live-service-recent-messages)  ;list of strings
-  (log-file         live-service-log-file)         ;#f | string
+  (log-files        live-service-log-files)        ;list of strings
   (pending-replacement? live-service-pending-replacement?))     ;Boolean
 
 (define (live-service-canonical-name service)
@@ -118,7 +118,7 @@ into a @code{live-service} record."
      (alist-let* properties (provides requires status running respawn? enabled?
                              status-changes last-respawns startup-failures
                              exit-statuses
-                             recent-messages log-file
+                             recent-messages log-files
                              one-shot? transient? pending-replacement?)
        (live-service provides requires one-shot?
                      transient? respawn?
@@ -131,7 +131,7 @@ into a @code{live-service} record."
                      (or startup-failures '())
                      (or exit-statuses '())
                      (or recent-messages '())
-                     log-file
+                     (or log-files '())
                      pending-replacement?)))))
 
 (define (highlight-if-long-transient-status service)
@@ -514,9 +514,13 @@ to upgrade).~%"))))
        (format #t (highlight/error (l10n "  Failed to start at ~a.~%"))
                (time->string time)))
       (_ #t)))
-  (when (live-service-log-file service)
-    (format #t (l10n "  Log file: ~a.~%")
-            (live-service-log-file service)))
+  (match (live-service-log-files service)
+    (() #t)
+    (files
+     (format #t (l10n "  Log file:~{ ~a~}.~%"
+                      "  Log files:~{ ~a~}.~%"
+                      (length files))
+             (live-service-log-files service))))
 
   (when show-recent-messages?
     (match (live-service-running-value service)

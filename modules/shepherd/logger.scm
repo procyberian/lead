@@ -38,7 +38,7 @@
             spawn-service-system-logger
 
             logger-recent-messages
-            logger-file
+            logger-files
             rotate-log-file
 
             open-log-file))
@@ -157,30 +157,38 @@ not exist."
               (('recent-messages reply)
                (put-message reply (ring-buffer->list messages))
                (loop messages service))
-              (('file reply)
-               (put-message reply file)
+              (('files reply)
+               (put-message reply (list file))
                (loop messages service))
-              (('rotate rotated-file reply)
-               (local-output (l10n "Rotating '~a' to '~a'.")
-                             file rotated-file)
-               (newline output)
-               (log-line (l10n "Rotating log.") output)
-               (close-port output)
-               (let ((output (catch 'system-error
-                               (lambda ()
-                                 (rename-file file rotated-file)
-                                 (open-log-file file))
-                               (lambda args
-                                 args))))
-                 (put-message reply (port? output))
-                 (if (port? output)
-                     (log output messages service)
-                     (begin
-                       (local-output
-                        (l10n "Failed to rotate '~a' to '~a': ~a.")
-                        file rotated-file
-                        (strerror (system-error-errno output)))
-                       (loop messages service)))))
+              (('rotate requested-file rotated-file reply)
+               (if (string=? requested-file file)
+                   (begin
+                     (local-output (l10n "Rotating '~a' to '~a'.")
+                                   file rotated-file)
+                     (newline output)
+                     (log-line (l10n "Rotating log.") output)
+                     (close-port output)
+                     (let ((output (catch 'system-error
+                                     (lambda ()
+                                       (rename-file file rotated-file)
+                                       (open-log-file file))
+                                     (lambda args
+                                       args))))
+                       (put-message reply (port? output))
+                       (if (port? output)
+                           (log output messages service)
+                           (begin
+                             (local-output
+                              (l10n "Failed to rotate '~a' to '~a': ~a.")
+                              file rotated-file
+                              (strerror (system-error-errno output)))
+                             (loop messages service)))))
+                   (begin
+                     (local-output (l10n "Ignoring request to \
+rotate '~a' (log file is '~a').")
+                                   requested-file file)
+                     (put-message reply #f)
+                     (loop messages service))))
               (line
                (let ((now (log-line line output)))
                  (loop (ring-buffer-insert (cons now line)
@@ -260,10 +268,10 @@ to @var{history-size} lines in memory."
         (('recent-messages reply)
          (put-message reply (ring-buffer->list messages))
          (loop pid messages service))
-        (('file reply)
-         (put-message reply #f)                   ;not logged to a file
+        (('files reply)
+         (put-message reply '())                  ;not logged to a file
          (loop pid messages service))
-        (('rotate _ reply)                        ;nothing to rotate
+        (('rotate _ _ reply)                      ;nothing to rotate
          (put-message reply #f)
          (loop pid messages service))
         (line
@@ -336,10 +344,10 @@ it's logging for @var{service}."
         (('recent-messages reply)
          (put-message reply (ring-buffer->list messages))
          (loop messages service))
-        (('file reply)
-         (put-message reply #f)                   ;not logged to a file
+        (('files reply)
+         (put-message reply '())                  ;not logged to a file
          (loop messages service))
-        (('rotate _ reply)                        ;nothing to rotate
+        (('rotate _ _ reply)                      ;nothing to rotate
          (put-message reply #f)
          (loop messages service))
         (line
@@ -379,14 +387,14 @@ reply."
   ;; Return the list of timestamp/string for recently logged messages.
   (logger-control-message 'recent-messages))
 
-(define logger-file
-  ;; Return the file name the log is written to or #f if there is none.
-  (logger-control-message 'file))
+(define logger-files
+  ;; Return the file names the log is written to, possibly the empty list.
+  (logger-control-message 'files))
 
-(define (rotate-log-file logger rotated-file)
-  "Ask @var{logger} to atomically rename its log file to @var{rotated-file}
-and re-open its log file with the same name as before.  Return @code{#f} on
-failure--e.g., ENOSPC or @var{logger} is not file-backed."
+(define (rotate-log-file logger file rotated-file)
+  "Ask @var{logger} to atomically rename its log file @var{file} to
+@var{rotated-file} and to re-open it with the same name as before.  Return
+@code{#f} on failure--e.g., ENOSPC or @var{logger} is not file-backed."
   (let ((reply (make-channel)))
-    (put-message logger `(rotate ,rotated-file ,reply))
+    (put-message logger `(rotate ,file ,rotated-file ,reply))
     (get-message reply)))

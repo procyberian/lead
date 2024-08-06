@@ -83,7 +83,7 @@
             service-replacement
             service-logger
             service-recent-messages
-            service-log-file
+            service-log-files
             service-action-list
 
             lookup-service-action
@@ -826,9 +826,11 @@ channel and wait for its reply."
   (or (and=> (service-logger service) logger-recent-messages)
       '()))
 
-(define (service-log-file service)
-  "Return file where @var{service} logs messages, #f if there is none."
-  (and=> (service-logger service) logger-file))
+(define (service-log-files service)
+  "Return the files where @var{service} logs messages, the empty list of there
+are none."
+  (or (and=> (service-logger service) logger-files)
+      '()))
 
 (define (enable-service service)
   "Enable @var{service}."
@@ -1165,7 +1167,7 @@ clients."
             (respawn-delay ,(service-respawn-delay service))
             (exit-statuses ,(service-process-exit-statuses service))
             (recent-messages ,(service-recent-messages service))
-            (log-file ,(service-log-file service))
+            (log-files ,(service-log-files service))
             (pending-replacement? ,(->bool (service-replacement service)))))
 
 

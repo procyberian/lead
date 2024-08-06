@@ -25,6 +25,7 @@
                                          timer-trigger-action)
   #:autoload   (shepherd service) (service
                                    service-logger
+                                   service-log-files
                                    service-canonical-name
                                    for-each-service
                                    action)
@@ -162,15 +163,14 @@ previously-archived log files.  Compress the log file of @var{logger}
 according to @var{method}.  Call @var{rotate} with the old a new file name for
 each rotation.  If the size of the log file is below
 @var{rotation-size-threshold}, do not rotate it."
-  (match (logger-file logger)
-    (#f #f)
-    (file
-     (rotate-file file
-                  #:rotate rotate
-                  #:rotate-current (lambda (file next)
-                                     (rotate-log-file logger next))
-                  #:compression compression
-                  #:rotation-size-threshold rotation-size-threshold))))
+  (for-each (lambda (file)
+              (rotate-file file
+                           #:rotate rotate
+                           #:rotate-current (lambda (file next)
+                                              (rotate-log-file logger file next))
+                           #:compression compression
+                           #:rotation-size-threshold rotation-size-threshold))
+            (logger-files logger)))
 
 (define* (rotate-service-logs #:optional (rotate rename-file)
                               #:key
@@ -268,14 +268,12 @@ only if the service that mounts the file system that hosts log files is up."
     (action 'files
             (lambda _
               (for-each-service (lambda (service)
-                                  (match (service-logger service)
-                                    (#f #f)
-                                    (logger
-                                     (let ((file (logger-file logger)))
-                                       (when file
-                                         (format #t "~a\t~a~%"
-                                                 file (service-canonical-name
-                                                       service))))))))
+                                  (define name
+                                    (service-canonical-name service))
+                                  (for-each (lambda (file)
+                                              (format #t "~a\t~a~%"
+                                                      file name))
+                                            (service-log-files service))))
               (for-each (lambda (file)
                           ;; TRANSLATORS: "External" here refers to "external
                           ;; log files".

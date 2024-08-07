@@ -216,9 +216,11 @@ and passing them to @var{dispatcher}."
          (line (put-message dispatcher (parse-system-log-message line))))
        (loop))
       (('terminate reply)
+       ;; Close all of PORTS.  DISPATCHER itself is registered as a logger and
+       ;; thus shut down separately, by the service itself.
        (local-output (l10n "Terminating system log service."))
        (for-each close-port ports)
-       (put-message dispatcher `(terminate ,reply))))))
+       (put-message reply #t)))))
 
 (define %heartbeat-message
   ;; Message logged when nothing was logged for a while.
@@ -298,15 +300,26 @@ in message destination procedure: "))
                      #t
                      ports)
          (loop ports))
-        (('terminate reply)
+        (('recent-messages reply)
+         (put-message reply '())                  ;TODO: implement it
+         (loop ports))
+        (('files reply)
+         (put-message reply (vhash-fold (lambda (file _ lst)
+                                          (cons file lst))
+                                        '()
+                                        ports))
+         (loop ports))
+        (('rotate requested-file rotated-file reply)
+         (put-message reply #f)                   ;TODO: implement it
+         (loop ports))
+        ('terminate
          (local-output (l10n "Closing ~a system log ports.")
                        (vlist-length ports))
          (vhash-fold (lambda (file port _)
                        (close-port port)
                        #t)
                      #t
-                     ports)
-         (put-message reply #t))))))
+                     ports))))))
 
 (define* (spawn-log-dispatcher message-destination #:key max-silent-time)
   "Spawn the log dispatcher, responsible for writing system log messages to
@@ -391,29 +404,32 @@ it also reads messages from @code{#:kernel-log-file}, which defaults to
 Log messages are passed to @var{message-destination}, a one-argument procedure
 that must return the list of files to write it to.  Write a mark to log files
 when no message has been logged for more than @var{max-silent-time} seconds."
-  (service provision
-           #:requirement requirement
-           #:start (lambda ()
-                     (let ((channel (make-channel))
-                           (ports (append (open-sockets sources)
-                                          (if kernel-log-file
-                                              (list (open kernel-log-file
-                                                          (logior O_RDONLY
-                                                                  O_NONBLOCK
-                                                                  O_CLOEXEC)))
-                                              '())))
-                           (dispatcher (spawn-log-dispatcher message-destination
-                                                             #:max-silent-time
-                                                             max-silent-time)))
-                       (spawn-fiber
-                        (lambda ()
-                          (run-system-log channel ports dispatcher)))
-                       (system-log channel ports dispatcher)))
-           #:stop (lambda (system-log)
-                    (let ((reply (make-channel)))
-                      (put-message (system-log-channel system-log)
-                                   `(terminate ,reply))
-                      (get-message reply)         ;wait for complete shutdown
-                      #f))
-           #:respawn? #f))
+  (define this-system-log
+    (service provision
+             #:requirement requirement
+             #:start (lambda ()
+                       (let ((channel (make-channel))
+                             (ports (append (open-sockets sources)
+                                            (if kernel-log-file
+                                                (list (open kernel-log-file
+                                                            (logior O_RDONLY
+                                                                    O_NONBLOCK
+                                                                    O_CLOEXEC)))
+                                                '())))
+                             (dispatcher (spawn-log-dispatcher message-destination
+                                                               #:max-silent-time
+                                                               max-silent-time)))
+                         (register-service-logger this-system-log dispatcher)
+                         (spawn-fiber
+                          (lambda ()
+                            (run-system-log channel ports dispatcher)))
+                         (system-log channel ports dispatcher)))
+             #:stop (lambda (system-log)
+                      (let ((reply (make-channel)))
+                        (put-message (system-log-channel system-log)
+                                     `(terminate ,reply))
+                        (get-message reply)         ;wait for complete shutdown
+                        #f))
+             #:respawn? #f))
 
+  this-system-log)

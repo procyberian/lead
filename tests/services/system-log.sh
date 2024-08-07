@@ -150,13 +150,32 @@ do
     cat "$file"
 done
 
+for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
+			   "$syslog_remote_file"
+do
+    $herd status system-log | grep "Log files: .*$file"
+done
+
 $herd stop system-log
 $herd eval root '(gc)'
 
 if test -d "/proc/$$/fd"	# GNU/Hurd lacks /proc/*/fd.
 then
     # At this point, shepherd should be back to INITIAL_FD_COUNT.
-    ls -l "/proc/$(cat $pid)/fd"
+    # Since the logger's own ports are closed asynchronously, when the service
+    # sends it the 'terminate message, retry a few times.
+    i=0
+    while test $i -lt 20
+    do
+	ls -l "/proc/$(cat $pid)/fd"
+	if test $(file_descriptor_count) -le $initial_fd_count
+	then
+	    break
+	else
+	    sleep 0.5		# wait and retry
+	    i=$(expr $i + 1)
+	fi
+    done
     test $(file_descriptor_count) -le $initial_fd_count
 fi
 

@@ -100,11 +100,11 @@ first message received."
                       (get-operation channel1)
                       (get-operation channel2))))
 
-(define (log-line line output)
-  "Write @var{line} to @var{output} and return its timestamp."
-  (let* ((now (current-time))
-         (prefix (strftime default-logfile-date-format
-                           (localtime now))))
+(define* (log-line line output #:optional (now (current-time)))
+  "Write @var{line} to @var{output} with @var{now} as its timestamp; return
+@var{now}."
+  (let ((prefix (strftime default-logfile-date-format
+                          (localtime now))))
     ;; Avoid (ice-9 format) to reduce heap allocations.
     (put-string output prefix)
     (put-string output line)

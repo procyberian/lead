@@ -2053,6 +2053,7 @@ host (see below).
          [#:requirement '()] @
          [#:kernel-log-file (kernel-log-file)] @
          [#:message-destination (default-message-destination-procedure)] @
+         [#:history-size (default-log-history-size)] @
          [#:max-silent-time (default-max-silent-time)]
 Return the system log service (@dfn{syslogd}) with the given
 @var{provision} and @var{requirement} (lists of symbols).  The service accepts
@@ -2063,6 +2064,9 @@ it also reads messages from @code{#:kernel-log-file}, which defaults to
 Log messages are passed to @var{message-destination}, a one-argument procedure
 that must return the list of files to write it to.  Write a mark to log files
 when no message has been logged for more than @var{max-silent-time} seconds.
+
+Keep up to @var{history-size} messages in memory for the purposes of allowing
+users to view recent messages without opening various files.
 @end deffn
 
 @deffn {Procedure} default-message-destination-procedure

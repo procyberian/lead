@@ -111,7 +111,7 @@ cat > "$logger" <<EOF
       (address (make-socket-address AF_INET INADDR_LOOPBACK 9898)))
   (sendto sock
           (string->utf8
-           "<31>Aug  4 10:05:55 localhost mtp-probe: checking bus 1, device 111: \"/sys/devices/pci0000:00/0000:00:14.0/usb1/1-8\"\n")
+           "<31>Aug  4 10:05:55 mtp-probe: checking bus 1, device 111: \"/sys/devices/pci0000:00/0000:00:14.0/usb1/1-8\"\n")
           address))
 EOF
 
@@ -170,6 +170,12 @@ for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
 do
     $herd status system-log | grep "Log files: .*$file"
 done
+
+# Check the "Recent messages" part of 'herd status'.
+$herd status system-log
+$herd status system-log | grep "sudo: pam_unix"
+$herd status system-log | grep "USB disconnect"
+$herd status system-log | grep "mtp-probe: "
 
 # Ensure logs can be rotated.
 $herd start log-rotation

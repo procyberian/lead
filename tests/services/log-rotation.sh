@@ -34,10 +34,20 @@ trap "zcat $log* || true;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service log-rotation))
+(use-modules (shepherd service log-rotation)
+             (shepherd service timer)
+             (srfi srfi-19))
 
 (define command
   '("$SHELL" "-c" "while true; do echo logging things; sleep 0.2; done"))
+
+(define today
+  (time-utc->date (current-time time-utc)))
+
+(define past-month
+  (if (= 1 (date-month today))
+      12
+      (- (date-month today) 1)))
 
 (%default-rotation-size-threshold 0)
 
@@ -53,6 +63,8 @@ cat > "$conf" <<EOF
                           #:log-file "$service_log2")
 		 #:stop (make-kill-destructor))
         (log-rotation-service
+          ;; Arrange so that it does not trigger automatically.
+          (calendar-event #:months (list past-month))
           #:external-log-files '("$external_log")
           #:rotation-size-threshold 0)))
 

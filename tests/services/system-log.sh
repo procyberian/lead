@@ -33,14 +33,17 @@ syslog_socket="$PWD/t-syslog-socket-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true;
-      rm -f $socket $conf $log $logger $kmsg $syslog_socket;
-      rm -f $syslog_file $syslog_auth_file $syslog_debug_file $syslog_remote_file;
+trap "zcat $log* || true;
+      rm -f $socket $conf $log* $logger $kmsg $syslog_socket;
+      rm -f $syslog_file* $syslog_auth_file* $syslog_debug_file* $syslog_remote_file*;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
 (use-modules (shepherd service system-log)
-             (shepherd endpoints))
+             (shepherd service log-rotation)
+             (shepherd service timer)
+             (shepherd endpoints)
+             (srfi srfi-19))
 
 (define (message-destination message)
   (pk 'message-destination->
@@ -58,6 +61,14 @@ cat > "$conf" <<EOF
 	    (else
 	     (list "$syslog_file")))))
 
+(define today
+  (time-utc->date (current-time time-utc)))
+
+(define past-month
+  (if (= 1 (date-month today))
+      12
+      (- (date-month today) 1)))
+
 (define %endpoints
   (list (endpoint (make-socket-address AF_UNIX "$syslog_socket")
                   #:style SOCK_DGRAM)
@@ -68,6 +79,10 @@ cat > "$conf" <<EOF
   (list (system-log-service %endpoints
                             #:message-destination message-destination
                             #:kernel-log-file "$kmsg")
+        (log-rotation-service
+          ;; Arrange so that it does not trigger automatically.
+          (calendar-event #:months (list past-month))
+          #:rotation-size-threshold 0)
         (service
           '(logger)
           #:requirement '(syslogd)
@@ -154,6 +169,21 @@ for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
 			   "$syslog_remote_file"
 do
     $herd status system-log | grep "Log files: .*$file"
+done
+
+# Ensure logs can be rotated.
+$herd start log-rotation
+$herd trigger log-rotation
+for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
+			   "$syslog_remote_file"
+do
+    $herd files log-rotation | grep "$file"
+
+    # Rotation happens asynchronously so wait for a while.
+    until test -f "$file.1.gz"; do sleep 0.2; done
+    gunzip < "$file.1.gz"
+    rm "$file.1.gz"
+    test -f "$file"		# this one should have been recreated
 done
 
 $herd stop system-log

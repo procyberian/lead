@@ -22,7 +22,8 @@
   #:use-module (shepherd service)
   #:use-module (shepherd support)
   #:autoload   (shepherd config) (%localstatedir)
-  #:autoload   (shepherd logger) (open-log-file)
+  #:autoload   (shepherd logger) (open-log-file
+                                  rotate-and-reopen-log-file)
   #:autoload   (shepherd comm) (system-log-file)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
@@ -309,9 +310,21 @@ in message destination procedure: "))
                                         '()
                                         ports))
          (loop ports))
-        (('rotate requested-file rotated-file reply)
-         (put-message reply #f)                   ;TODO: implement it
-         (loop ports))
+        (('rotate file rotated-file reply)
+         (match (vhash-assoc file ports)
+           (#f
+            (local-output (l10n "Ignoring request to rotate unknown \
+system log file '~a'.")
+                          file)
+            (put-message reply #f)
+            (loop ports))
+           ((_ . port)
+            (let ((port (rotate-and-reopen-log-file port file
+                                                    rotated-file)))
+              (put-message reply (port? port))
+              (if (port? port)
+                  (loop (vhash-cons file port (vhash-delete file ports)))
+                  (loop ports))))))
         ('terminate
          (local-output (l10n "Closing ~a system log ports.")
                        (vlist-length ports))

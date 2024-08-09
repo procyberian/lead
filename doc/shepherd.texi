@@ -1974,7 +1974,10 @@ configuration snippet below instantiates and registers that service for
 The configuration above starts the service under the names
 @code{system-log} and @code{syslogd}.  Messages are logged in files
 under @file{/var/log}, on @file{/dev/tty12} (the twelfth console
-terminal on Linux), and on the console for emergency messages.
+terminal on Linux), and on the console for emergency messages.  The
+@code{system-log} service is integrated with the log rotation service:
+log files it creates are subject to log rotation, in a ``race-free''
+fashion (@pxref{Log Rotation Service}).
 
 The destination of syslog messages---the files, terminals, etc.@: where
 they are written---can be configured by passing a procedure as the
@@ -2089,7 +2092,8 @@ wouldn't it be nice to archive them or even delete them periodically?
 The @dfn{log rotation} service does exactly that.  Once you've enabled
 it, it periodically @dfn{rotates} the log files of services---those
 specified via the @code{#:log-file} argument of service constructors
-(@pxref{Service De- and Constructors})---but also, optionally,
+(@pxref{Service De- and Constructors})---those of the system log
+(@pxref{System Log Service}), and also, optionally,
 ``external'' log files produced by some other mechanism.
 
 By ``rotating'' we mean this: if a service produces

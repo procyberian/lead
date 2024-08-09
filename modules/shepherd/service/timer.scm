@@ -715,8 +715,15 @@ constructor was given by @code{make-timer-destructor}."
 (define (trigger-timer timer)
   "Trigger the action associated with @var{timer} as if it had reached its
 next calendar event."
-  (local-output (l10n "Triggering timer."))
-  (put-message (timer-channel timer) 'timeout))
+  (if timer
+      (begin
+        (local-output (l10n "Triggering timer."))
+        (put-message (timer-channel timer) 'timeout))
+
+      ;; Properly report situations like 'herd trigger S' when S is stopped
+      ;; and thus has a running value of #f.
+      (local-output (l10n "Attempted to trigger a timer that is not running; \
+doing nothing."))))
 
 (define timer-trigger-action
   (action 'trigger trigger-timer

@@ -41,6 +41,8 @@
             logger-files
             rotate-log-file
 
+            ;; Internal helpers.
+            log-line
             open-log-file
             rotate-and-reopen-log-file))
 

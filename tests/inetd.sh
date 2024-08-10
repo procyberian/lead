@@ -133,7 +133,7 @@ guile -c "
 client_pid=$!
 $herd status test-inetd-1
 $herd status test-inetd-1 | grep transient
-$herd status test-inetd-1 | grep "PID.*$SHELL.*echo hello"
+$herd status test-inetd-1 | grep "Command:.*$SHELL.*echo hello"
 $herd stop test-inetd-1
 kill "$client_pid" || true
 $herd status test-inetd-1 && false

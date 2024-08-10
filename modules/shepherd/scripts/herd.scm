@@ -395,9 +395,10 @@ calendar event."
        (('process ('version 0 _ ...)
                   ('id pid) ('command command) _ ...)
         ;; TRANSLATORS: "PID" is short for "process identifier" (Unix jargon).
-        ;; The string here looks like "PID 123 running: /bin/ntpd -x -y".
-        (format #t (l10n "  PID ~a running: ~a~%")
-                (highlight (number->string pid))
+        ;; The string here looks like "Main PID: 123".
+        (format #t (l10n "  Main PID: ~a~%")
+                (highlight (number->string pid)))
+        (format #t (l10n "  Command: ~a~%")
                 (shell-quoted-command command)))
        (('inetd-service ('version 0)
                         ('endpoints (('endpoint ('version 0)

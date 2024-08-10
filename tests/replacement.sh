@@ -107,7 +107,7 @@ $herd enable test
 $herd start test
 
 child_pid="$($herd status test | grep PID \
-   | sed '-es/.*PID \([0-9]\+\) running.*/\1/g')"
+   | sed '-es/.*PID: \([0-9]\+\)$/\1/g')"
 kill -0 "$child_pid"
 
 $herd stop test

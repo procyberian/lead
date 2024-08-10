@@ -55,7 +55,7 @@ $herd start b
 $herd status
 
 service_pid="`$herd status b | grep PID \
-   | sed -es'/.*PID \([0-9]\+\) running.*$/\1/g'`"
+   | sed -es'/.*PID: \([0-9]\+\)$/\1/g'`"
 kill -0 "$service_pid"
 
 # Now make sure the 'power-off' action works even in the face of a 'stop'

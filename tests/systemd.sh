@@ -136,11 +136,11 @@ $herd start test-systemd-unix-eager
 $herd status test-systemd-unix-eager | grep running
 
 # The process should soon be running, before we've tried to connect to it.
-while ! $herd status test-systemd-unix-eager | grep -E "PID [0-9]+ running"
+while ! $herd status test-systemd-unix-eager | grep -E "PID: [0-9]+"
 do $herd status test-systemd-unix-eager; sleep 0.3; done
 
-child_pid="$($herd status test-systemd-unix-eager | grep PID \
-   | sed '-es/.*PID \([0-9]\+\) running.*/\1/g')"
+child_pid="$($herd status test-systemd-unix-eager | grep PID: \
+   | sed '-es/.*PID: \([0-9]\+\)$/\1/g')"
 kill -0 "$child_pid"
 converse_with_echo_server "(make-socket-address AF_UNIX \"$service_socket\")"
 while ! $herd status test-systemd-unix-eager | grep stopped

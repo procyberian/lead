@@ -61,13 +61,23 @@ cat > "$conf" <<EOF
                           (command (quasiquote ("sh" "-c" ,endless)))
                           #:wait-for-termination? #t)
                  #:stop (make-timer-destructor))
+        (service '(timer-that-takes-too-long)
+                 #:start (make-timer-constructor
+                          (calendar-event
+                            #:months
+                            (if (<= (date-month (current-date)) 6)
+                                '(12)
+                                '(1)))
+                          (command (quote ("sh" "-c" "echo Sleeping.; exec sleep 100")))
+                          #:max-duration 1)
+                 #:stop (make-timer-destructor)
+                 #:actions (list timer-trigger-action))
         (service '(never-timer)
                  #:start (make-timer-constructor
                           (calendar-event
                             #:months
                             (if (<= (date-month (current-date)) 6)
                                 '(12)
-
                                 '(1)))
                           (command (quote ("sh" "-c" "echo Triggered from \$PWD."))
                                    #:directory "$PWD"))
@@ -113,6 +123,15 @@ $herd status endless-timer | grep "Child process: $(cat "$service_pid")"
 $herd stop endless-timer
 kill -0 $(cat "$service_pid") && false
 grep "Process $(cat "$service_pid") of timer 'endless-timer' terminated" "$log"
+
+$herd start timer-that-takes-too-long
+$herd trigger timer-that-takes-too-long
+$herd status timer-that-takes-too-long | \
+    grep "[0-9][0-9]:[0-9][0-9] Sleeping" # recent messages
+sleep 2
+$herd status timer-that-takes-too-long | \
+    grep "terminated with signal 15" # recent runs
+grep "Terminating.*after maximum duration" "$log"
 
 $herd start never-timer
 grep "Triggered from $PWD" "$log" && false

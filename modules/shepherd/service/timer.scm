@@ -582,6 +582,7 @@ list, to be executed as @var{user} and @var{group}, with the given
 
 (define* (make-timer-constructor event action
                                  #:key log-file
+                                 max-duration
                                  wait-for-termination?)
   "Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} at every occurrence of @code{event}, a
@@ -595,7 +596,11 @@ rather than in the global shepherd log.
 When @var{wait-for-termination?} is true, wait until @var{action} has finished
 before considering executing it again; otherwise, perform @var{action}
 strictly on every occurrence of @var{event}, at the risk of having multiple
-instances running concurrently."
+instances running concurrently.
+
+When @var{max-duration} is true, it is the maximum duration in seconds that a
+run may last, provided @var{action} is a command.  Past @var{max-duration}
+seconds, the timer's process is forcefully terminated."
   (lambda ()
     (let ((channel (make-channel))
           (name (service-canonical-name (current-service))))
@@ -663,7 +668,19 @@ after ~a seconds.")
                                      (command-resource-limits action))))
                     (spawn-fiber
                      (lambda ()
-                       (let ((status (get-message status)))
+                       (let ((status
+                              (if max-duration
+                                  (match (get-message* status max-duration
+                                                       'timeout)
+                                    ('timeout
+                                     (local-output (l10n "Terminating \
+process ~a of timer '~a' after maximum duration of ~a seconds.")
+                                                   pid name max-duration)
+                                     (terminate-process pid SIGTERM)
+                                     (get-message status))
+                                    (result
+                                     result))
+                                  (get-message status))))
                          (put-message channel
                                       `(process-terminated ,pid ,status)))))
 

@@ -34,6 +34,7 @@
   #:use-module (fibers timers)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
+  #:use-module (srfi srfi-9 gnu)
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-34)
   #:use-module ((srfi srfi-35) #:hide (make-condition))
@@ -358,6 +359,13 @@ Log abnormal termination reported by @var{status}."
   ;; Control channel that encapsulates the current state of the service; send
   ;; requests such as 'start' and 'stop' on this channel.
   (control   %service-control set-service-control!))
+
+(define (print-service service port)
+  (format port "#<service ~a ~a>"
+          (service-provision service)
+          (number->string (object-address service) 16)))
+
+(set-record-type-printer! <service> print-service)
 
 (define* (service provision
                   #:key

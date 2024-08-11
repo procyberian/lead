@@ -1538,7 +1538,8 @@ instances running concurrently.
 
 When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}
-seconds, the timer's process is forcefully terminated.
+seconds, the timer's process is forcefully terminated with signal
+@var{termination-signal}.
 @end deffn
 
 @deffn {Procedure} make-timer-destructor

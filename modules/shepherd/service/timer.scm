@@ -583,6 +583,7 @@ list, to be executed as @var{user} and @var{group}, with the given
 (define* (make-timer-constructor event action
                                  #:key log-file
                                  max-duration
+                                 (termination-signal SIGTERM)
                                  wait-for-termination?)
   "Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} at every occurrence of @code{event}, a
@@ -600,7 +601,8 @@ instances running concurrently.
 
 When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}
-seconds, the timer's process is forcefully terminated."
+seconds, the timer's process is forcefully terminated with signal
+@var{termination-signal}."
   (lambda ()
     (let ((channel (make-channel))
           (name (service-canonical-name (current-service))))
@@ -624,7 +626,7 @@ seconds, the timer's process is forcefully terminated."
                name (length processes))
               (for-each (match-lambda
                           ((pid . _)
-                           (terminate-process pid SIGHUP)))
+                           (terminate-process pid termination-signal)))
                         processes)
               ;; If there are processes left, keep going until they're gone.
               (if (pair? processes)
@@ -676,7 +678,7 @@ after ~a seconds.")
                                      (local-output (l10n "Terminating \
 process ~a of timer '~a' after maximum duration of ~a seconds.")
                                                    pid name max-duration)
-                                     (terminate-process pid SIGTERM)
+                                     (terminate-process pid termination-signal)
                                      (get-message status))
                                     (result
                                      result))

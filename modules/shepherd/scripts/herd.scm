@@ -155,9 +155,12 @@ transient status for too long."
       (display header)
       (for-each (lambda (service)
                   (define maybe-highlight
-                    (if (live-service-pending-replacement? service)
-                        highlight
-                        (highlight-if-long-transient-status service)))
+                    (cond ((live-service-pending-replacement? service)
+                           highlight)
+                          ((live-service-transient? service)
+                           dim)
+                          (else
+                           (highlight-if-long-transient-status service))))
 
                   (format #t " ~a ~a~%" bullet
                           (maybe-highlight

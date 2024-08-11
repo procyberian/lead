@@ -2484,7 +2484,7 @@ then disable it."
          ;; Up to 0.9.x, this procedure took a rest list.
          (lambda ()
            (issue-deprecation-warning
-            "Passing 'register-services' services a rest list is \
+            "Passing 'register-services' services as a rest list is \
 now deprecated."))))
    (case-lambda
      ((services)

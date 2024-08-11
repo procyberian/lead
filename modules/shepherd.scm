@@ -451,8 +451,16 @@ fork in the child process."
       ;; Is shepherd logging to /dev/log?
       (and (not logfile) (= 1 (getpid))))
 
+    ;; By default, enable detailed deprecation warnings.
+    (unless (getenv "GUILE_WARN_DEPRECATED")
+      (debug-enable 'warn-deprecated))
+
     ;; Enable logging as first action.
     (parameterize ((log-output-port (cdr log-input+output))
+
+                   ;; Send warnings such as deprecation warnings to the log.
+                   (current-warning-port (cdr log-input+output))
+
                    (%current-logfile-date-format
                     (if syslog?
                         ""                        ;for the "built-in" logger

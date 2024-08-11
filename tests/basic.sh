@@ -200,9 +200,9 @@ test "`$herd status -n 0`" == "$pristine_status"
 mkdir -p "$confdir"
 cat > "$confdir/some-conf.scm" <<EOF
 (register-services
- (list (service '(test-loaded)
-	 #:start (const 'abc)
-	 #:stop (const #f))))
+ (service '(test-loaded)  ;passing a rest list, which is deprecated
+   #:start (const 'abc)
+   #:stop (const #f)))
 EOF
 
 if $herd status test-loaded
@@ -210,6 +210,9 @@ then false; else true; fi
 
 $herd load root "$confdir/some-conf.scm"
 rm "$confdir/some-conf.scm"
+
+# First, a deprecation warning should have been logged.
+grep "register-services.*rest list.*deprecated" "$log"
 
 # The new service should be loaded now.
 $herd status test-loaded

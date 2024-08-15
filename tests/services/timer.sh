@@ -72,6 +72,11 @@ cat > "$conf" <<EOF
                           #:max-duration 1)
                  #:stop (make-timer-destructor)
                  #:actions (list timer-trigger-action))
+        (service '(timer-without-matching-events)
+                 #:start (make-timer-constructor
+                          (calendar-event #:seconds '())  ;broken event!
+                          (lambda () (display "What?!\n")))
+                 #:stop (make-timer-destructor))
         (service '(never-timer)
                  #:start (make-timer-constructor
                           (calendar-event
@@ -132,6 +137,9 @@ sleep 2
 $herd status timer-that-takes-too-long | \
     grep "terminated with signal 15" # recent runs
 grep "Terminating.*after maximum duration" "$log"
+
+$herd start timer-without-matching-events && false
+$herd status timer-without-matching-events | grep "stopped.*failing"
 
 $herd start never-timer
 grep "Triggered from $PWD" "$log" && false

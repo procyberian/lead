@@ -603,12 +603,12 @@ When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}
 seconds, the timer's process is forcefully terminated with signal
 @var{termination-signal}."
-  (lambda ()
+  (define (run-timer)
     (let ((channel (make-channel))
           (name (service-canonical-name (current-service))))
       (spawn-fiber
        (lambda ()
-         (let-loop loop ((processes '())          ;PID/start time
+         (let-loop loop ((processes '())    ;PID/start time
                          (past-runs (ring-buffer %past-run-log-size))
                          (termination #f))
            (match (if (or termination
@@ -643,7 +643,7 @@ after ~a seconds.")
                  pid name status
                  (- end-time start-time))
                 (if (and termination (null? remaining))
-                    (put-message termination #t)  ;done
+                    (put-message termination #t) ;done
                     (loop (processes remaining)
                           (past-runs
                            (ring-buffer-insert
@@ -719,7 +719,20 @@ from sleep state?).")
                             name)
               (loop))))))
 
-      (timer channel event action))))
+      (timer channel event action)))
+
+  (lambda ()
+    ;; First check that EVENT has matching events and return #f otherwise.
+    (let ((now (time-utc->date (current-time time-utc))))
+      (if (false-if-exception (next-calendar-event event now))
+          (run-timer)
+          (begin
+            (local-output (l10n "No matching event for timer '~a': ~s.")
+                          (service-canonical-name (current-service))
+                          event)
+            (local-output (l10n "This indicates that the calendar event \
+is overly constrained."))
+            #f)))))
 
 (define (make-timer-destructor)
   "Return a procedure for the @code{stop} method of a service whose

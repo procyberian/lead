@@ -122,6 +122,27 @@
             (loop date (+ 1 n) (cons date result)))
           (reverse result)))))
 
+(test-equal "next-calendar-event, every first Sunday of the month"
+  (list (make-date 0 0 14 17 04 08 2024 3600)
+        (make-date 0 0 14 17 01 09 2024 3600)
+        (make-date 0 0 14 17 06 10 2024 3600)
+        (make-date 0 0 14 17 03 11 2024 3600)
+        (make-date 0 0 14 17 01 12 2024 3600)
+        (make-date 0 0 14 17 05 01 2025 3600)
+        (make-date 0 0 14 17 02 02 2025 3600))
+  (let ((event (calendar-event #:hours '(17)
+                               #:minutes '(14)
+                               #:days-of-week '(sunday)
+                               #:days-of-month '(1 2 3 4 5 6 7))))
+    (let loop ((date (make-date 123456789 42 09 12
+                                01 08 2024 3600))
+               (n 0)
+               (result '()))
+      (if (< n 7)
+          (let ((date (next-calendar-event event date)))
+            (loop date (+ 1 n) (cons date result)))
+          (reverse result)))))
+
 (let-syntax ((test-cron (syntax-rules ()
                           ((_ str calendar)
                            (test-equal (string-append

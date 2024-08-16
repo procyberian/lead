@@ -234,7 +234,7 @@ is closer to @var{current} than its second argument.  The distance to
                            (increment-year date))))
              (set-date-month next first)))))))
 
-(define (fit-day date days weekdays)
+(define* (fit-day date days weekdays #:optional future?)
   (define days*
     (if (eq? weekdays any-day-of-week)
         days
@@ -251,13 +251,14 @@ is closer to @var{current} than its second argument.  The distance to
                                                       (date-year date))))))
     (match candidates
       ((first . rest)
-       (if (and (= first (date-day date))
+       (if (and (not future?)
+                (= first (date-day date))
                 (> (date-hour date) 0))
            (loop rest)
            (if (>= first (date-day date))
                (set-date-day date first)
                (let ((date (increment-month (set-date-day date 1))))
-                 (fit-day date days weekdays))))))))
+                 (fit-day date days weekdays #t))))))))
 
 (define (fit-hour date hours)
   (let loop ((candidates (sort hours

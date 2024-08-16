@@ -143,6 +143,25 @@
             (loop date (+ 1 n) (cons date result)))
           (reverse result)))))
 
+(test-equal "next-calendar-event, every Friday 13th"
+  (list (make-date 0 0 14 17 13 09 2024 3600)
+        (make-date 0 0 14 17 13 12 2024 3600)
+        (make-date 0 0 14 17 13 06 2025 3600)
+        (make-date 0 0 14 17 13 02 2026 3600)
+        (make-date 0 0 14 17 13 03 2026 3600))
+  (let ((event (calendar-event #:hours '(17)
+                               #:minutes '(14)
+                               #:days-of-week '(friday)
+                               #:days-of-month '(13))))
+    (let loop ((date (make-date 123456789 42 09 12
+                                01 08 2024 3600))
+               (n 0)
+               (result '()))
+      (if (< n 5)
+          (let ((date (next-calendar-event event date)))
+            (loop date (+ 1 n) (cons date result)))
+          (reverse result)))))
+
 (let-syntax ((test-cron (syntax-rules ()
                           ((_ str calendar)
                            (test-equal (string-append

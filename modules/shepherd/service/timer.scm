@@ -245,20 +245,26 @@ is closer to @var{current} than its second argument.  The distance to
                                 (date-month date)
                                 (date-year date)))))
 
-  (let loop ((candidates (sort days*
-                               (sooner (date-day date)
-                                       (days-in-month (date-month date)
-                                                      (date-year date))))))
-    (match candidates
-      ((first . rest)
-       (if (and (not future?)
-                (= first (date-day date))
-                (> (date-hour date) 0))
-           (loop rest)
-           (if (>= first (date-day date))
-               (set-date-day date first)
-               (let ((date (increment-month (set-date-day date 1))))
-                 (fit-day date days weekdays #t))))))))
+  (if (and (null? days*)
+           (not (null? days)) (not (null? weekdays)))
+      ;; DAYS* is empty because the DAYS/WEEKDAYS intersection is empty--e.g.,
+      ;; no Friday 13th this month.  Try the next month.
+      (let ((date (increment-month (set-date-day date 1))))
+        (fit-day date days weekdays #t))
+      (let loop ((candidates (sort days*
+                                   (sooner (date-day date)
+                                           (days-in-month (date-month date)
+                                                          (date-year date))))))
+        (match candidates
+          ((first . rest)
+           (if (and (not future?)
+                    (= first (date-day date))
+                    (> (date-hour date) 0))
+               (loop rest)
+               (if (>= first (date-day date))
+                   (set-date-day date first)
+                   (let ((date (increment-month (set-date-day date 1))))
+                     (fit-day date days weekdays #t)))))))))
 
 (define (fit-hour date hours)
   (let loop ((candidates (sort hours

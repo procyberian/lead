@@ -376,6 +376,15 @@ calendar event."
   "Display the status of @var{service}, an sexp.  When
 @var{show-recent-messages?} is true, display messages recently logged by
 @var{service}."
+  (when (string=? (port-encoding (current-output-port)) "UTF-8")
+    ;; Show a colored bullet that gives an idea of the overall status.
+    (display ((if (eq? (live-service-status service) 'running)
+                  highlight/success
+                  (if (live-service-enabled? service)
+                      highlight/warn
+                      highlight/error))
+              "● ")))
+
   (format #t (highlight (l10n "Status of ~a:~%"))
           (live-service-canonical-name service))
 

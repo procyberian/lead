@@ -509,7 +509,7 @@ to upgrade).~%"))))
       (format #t (l10n "  Will not be respawned.~%")))
   (match (live-service-last-respawns service)
     ((time _ ...)
-     (format #t (l10n "  Last respawned on ~a.~%")
+     (format #t (highlight/warn (l10n "  Last respawned on ~a.~%"))
              (time->string time))
      (match (at-most log-history-size
                      (live-service-process-exit-statuses service))

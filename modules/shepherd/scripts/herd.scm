@@ -510,7 +510,21 @@ to upgrade).~%"))))
   (match (live-service-last-respawns service)
     ((time _ ...)
      (format #t (l10n "  Last respawned on ~a.~%")
-             (time->string time)))
+             (time->string time))
+     (match (at-most log-history-size
+                     (live-service-process-exit-statuses service))
+       (((statuses . times) ...)
+        ;; Since SERVICE was respawned, show a log of exit times and statuses.
+        (format #t (l10n "  Latest exit:~%"
+                         "  Latest exits:~%" (length statuses)))
+        (for-each (lambda (status time)
+                    (format #t "    - ~a "
+                            (strftime default-logfile-date-format
+                                      (localtime time)))
+                    (display-process-exit-status status))
+                  statuses times))
+       (()
+        #f)))
     (_ #t))
   (when (eq? (live-service-status service) 'stopped)
     (match (live-service-startup-failures service)

@@ -496,9 +496,9 @@ calendar event."
                            highlight/warn
                            highlight/error)))
         (format #t (highlight (l10n "  It is disabled.~%")))))
-  (format #t (l10n "  Provides:~{ ~a~}.~%") (live-service-provision service))
+  (format #t (l10n "  Provides:~{ ~a~}~%") (live-service-provision service))
   (unless (null? (live-service-requirement service))
-    (format #t (l10n "  Requires:~{ ~a~}.~%")
+    (format #t (l10n "  Requires:~{ ~a~}~%")
             (live-service-requirement service)))
   (when (live-service-pending-replacement? service)
     (format #t (highlight/warn (l10n "  Replacement pending (restart \
@@ -521,8 +521,8 @@ to upgrade).~%"))))
   (match (live-service-log-files service)
     (() #t)
     (files
-     (format #t (l10n "  Log file:~{ ~a~}.~%"
-                      "  Log files:~{ ~a~}.~%"
+     (format #t (l10n "  Log file:~{ ~a~}~%"
+                      "  Log files:~{ ~a~}~%"
                       (length files))
              (live-service-log-files service))))
 

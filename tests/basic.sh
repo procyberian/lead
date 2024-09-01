@@ -118,6 +118,7 @@ test -z "`$herd stop test 2>&1`"
 $herd disable test-2
 if $herd start test-2
 then false; else true; fi
+$herd start test-2 | grep "test-2 is currently disabled"
 
 $herd enable test-2
 $herd start test-2

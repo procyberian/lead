@@ -545,9 +545,7 @@ denoting what the service provides."
                       (changes (update-status-changes 'starting))
                       (condition (make-condition))))))
            (begin
-             (local-output (l10n "Service ~a is currently disabled.")
-                           (service-canonical-name service))
-             (put-message reply #f)
+             (put-message reply 'disabled)
              (loop))))
       (((? started-message?) new-value)           ;no reply
        ;; When NEW-VALUE is a procedure, call it to get the actual value and
@@ -959,6 +957,10 @@ found in the service registry."
           (match (get-message reply)
             (#f
              ;; We lost the race: SERVICE is already running.
+             (service-running-value service))
+            ('disabled
+             (local-output (l10n "Service ~a is currently disabled.")
+                           (service-canonical-name service))
              (service-running-value service))
             ((? channel? notification)
              ;; We won the race: we're responsible for starting SERVICE

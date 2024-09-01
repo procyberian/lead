@@ -456,9 +456,9 @@ calendar event."
                (format #t (l10n "  Periodically running: ~a.~%")
                        (shell-quoted-command (command-arguments command))))
            (when (pair? processes)
-             (format #t (l10n "  Child process:~{ ~a~}~%"
-                              "  Child processes:~{ ~a~}~%"
-                              (length processes))
+             (format #t (highlight (l10n "  Child process:~{ ~a~}~%"
+                                         "  Child processes:~{ ~a~}~%"
+                                         (length processes)))
                      (match processes
                        (((pids . start-times) ...)
                         pids)))))

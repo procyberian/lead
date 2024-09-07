@@ -93,6 +93,11 @@ $herd status root | grep "PID: $(cat "$pid")"
 # The "Recent messages" bit should contain that phrase.
 $herd status root | grep "Service root started"
 
+# The "Custom actions" bit should list these and more.
+$herd status root | grep "actions: .*eval"
+$herd status root | grep "actions: .*load"
+$herd status root | grep "actions: .*halt"
+
 $herd graph | grep '"test-2" -> "test"'
 
 $herd start test

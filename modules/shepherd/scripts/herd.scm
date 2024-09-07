@@ -43,7 +43,7 @@
 
 ;; Information about live services.
 (define-record-type <live-service>
-  (live-service provision requirement one-shot? transient? respawn?
+  (live-service provision requirement one-shot? transient? respawn? actions
                 enabled? status running
                 status-changes last-respawns startup-failures
                 exit-statuses
@@ -55,6 +55,7 @@
   (one-shot?        live-service-one-shot?)       ;Boolean
   (transient?       live-service-transient?)      ;Boolean
   (respawn?         live-service-respawn?)        ;Boolean
+  (actions          live-service-actions)         ;list of symbols
 
   (enabled?         live-service-enabled?)         ;Boolean
   (status           live-service-status)           ;symbol
@@ -115,13 +116,14 @@ of pairs."
 into a @code{live-service} record."
   (match sexp
     (('service ('version 0 _ ...) properties ...)
-     (alist-let* properties (provides requires status running respawn? enabled?
+     (alist-let* properties (provides requires status running respawn?
+                             actions enabled?
                              status-changes last-respawns startup-failures
                              exit-statuses
                              recent-messages log-files
                              one-shot? transient? pending-replacement?)
        (live-service provides requires one-shot?
-                     transient? respawn?
+                     transient? respawn? (or actions '())
 
                      enabled?
                      (or status (if running 'running 'stopped))
@@ -509,6 +511,12 @@ calendar event."
   (unless (null? (live-service-requirement service))
     (format #t (l10n "  Requires:~{ ~a~}~%")
             (live-service-requirement service)))
+  (unless (null? (live-service-actions service))
+    (format #t (l10n "  Custom action:~{ ~a~}~%"
+                     "  Custom actions:~{ ~a~}~%"
+                     (length (live-service-actions service)))
+            (live-service-actions service)))
+
   (when (live-service-pending-replacement? service)
     (format #t (highlight/warn (l10n "  Replacement pending (restart \
 to upgrade).~%"))))

@@ -2662,8 +2662,8 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
         (l10n "\
 This is the help message for the 'root' service of the Shepherd.  The 'root'
 service is used to control the Shepherd itself and it supports several
-actions.  For instance, running 'herd status root' or simply 'herd status'
-returns a summary of each service.
+actions.  For instance, running 'herd status root' shows information about the
+Shepherd, and running 'herd status' returns a summary of each service.
 
 Try 'herd doc root list-actions' to see the list of available actions.
 Run 'info shepherd' to access the user manual.")))

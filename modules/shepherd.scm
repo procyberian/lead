@@ -478,6 +478,11 @@ fork in the child process."
       (parameterize ((current-output-port (%current-service-output-port)))
         (set-port-encoding! (log-output-port) "UTF-8")
 
+        ;; Log provenance info.
+        (format #t "~a ~a (Guile ~a, ~a)~%"
+                package-name Version
+                (version) %host-type)
+
         (when (= 1 (getpid))
           ;; When running as PID 1, disable hard reboots upon ctrl-alt-del.
           ;; Instead, the kernel will send us SIGINT so that we can gracefully

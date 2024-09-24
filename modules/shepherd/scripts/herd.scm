@@ -289,8 +289,11 @@ human-friendly way."
                    hours)))))
 
 (define %default-log-history-size
-  ;; Number of log lines displayed by default.
-  10)
+  ;; Number of log lines displayed by default.  This default value should be
+  ;; chosen such that the output of 'herd status SERVICE' isn't overwhelming
+  ;; and that messages don't become more prominent than other pieces of status
+  ;; info.
+  5)
 
 (define %default-timer-history-size
   ;; Number of timer exit statuses showed by default.

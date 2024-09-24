@@ -455,10 +455,10 @@ calendar event."
         (match (or (sexp->command action) action)
           ((? command? command)
            (if (command-user command)
-               (format #t (l10n "  Periodically running as ~s: ~a.~%")
+               (format #t (l10n "  Periodically running as ~s: ~a~%")
                        (command-user command)
                        (shell-quoted-command (command-arguments command)))
-               (format #t (l10n "  Periodically running: ~a.~%")
+               (format #t (l10n "  Periodically running: ~a~%")
                        (shell-quoted-command (command-arguments command))))
            (when (pair? processes)
              (format #t (highlight (l10n "  Child process:~{ ~a~}~%"

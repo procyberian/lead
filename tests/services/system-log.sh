@@ -173,9 +173,9 @@ done
 
 # Check the "Recent messages" part of 'herd status'.
 $herd status system-log
-$herd status system-log | grep "sudo: pam_unix"
-$herd status system-log | grep "USB disconnect"
-$herd status system-log | grep "mtp-probe: "
+$herd status system-log -n 10 | grep "sudo: pam_unix"
+$herd status system-log -n 10 | grep "USB disconnect"
+$herd status system-log -n 10 | grep "mtp-probe: "
 
 # Ensure logs can be rotated.
 $herd start log-rotation

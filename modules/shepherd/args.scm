@@ -1,5 +1,5 @@
 ;; args.scm -- Command line argument handling.
-;; Copyright (C) 2013, 2016, 2018, 2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013, 2016, 2018, 2023-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;;
 ;; This file is part of the GNU Shepherd.
@@ -99,6 +99,9 @@ characteristics."
     (fill-to 30)
     (output (option-description opt)))
   (newline))
+
+(define general-help-url
+  "https://www.gnu.org/gethelp/")
 
 ;; Interpret command line arguments ARGS according to OPTIONS, passing
 ;; non-option arguments to DEFAULT.  Uses `program-name' and
@@ -216,10 +219,11 @@ optional to the corresponding short options.
 
 Report bugs to: ~a .
 ~a general home page: <~a>
-General help using GNU software: <http://www.gnu.org/gethelp/>~%")
+General help using GNU software: <~a>~%")
                                     bug-address
                                     package-name
-                                    package-url)
+                                    package-url
+                                    general-help-url)
 			    (quit)))
 	       options))
   (let next-arg ((ptr args))

@@ -905,7 +905,7 @@ talking to shepherd"))
           (log-history-size %default-log-history-size))
       (process-args (program-name) args
                     (l10n "ACTION SERVICE [ARG...]")
-                    (l10n "Apply ACTION (start, stop, status, etc.) on \\
+                    (l10n "Apply ACTION (start, stop, status, etc.) on \
 SERVICE with the ARGs.")
                     (lambda (arg)
                       ;; Collect unknown args.

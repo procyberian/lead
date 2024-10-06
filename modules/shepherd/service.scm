@@ -1119,6 +1119,12 @@ the action."
               (else
                (report-exception the-action service key args)))))))
 
+(define (display-action-documentation action)
+  "Display documentation about @var{action}."
+  (local-output "~a:~%  ~a~%"
+                (action-name action)
+                (action-documentation action)))
+
 ;; Display documentation about the service.
 (define (display-service-documentation service . args)
   (if (null? args)
@@ -1145,9 +1151,10 @@ the action."
                           (action-documentation action-object))))
         (cdr args)))
       ((list-actions)
-       (local-output "~a ~a"
-		     (service-canonical-name service)
-		     (service-action-list service)))
+       (for-each (lambda (name)
+                   (let ((action (lookup-service-action service name)))
+                     (display-action-documentation action)))
+                 (service-action-list service)))
       (else
        ;; FIXME: Implement doc-help.
        (local-output (l10n "Unknown keyword.  Try 'herd help'."))))))

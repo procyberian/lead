@@ -189,6 +189,9 @@ then false; else true; fi
 $herd doc root action an-action-that-does-not-exist 2>&1 | \
     grep "does not have an action 'an-action-that-does-not-exist'"
 
+$herd doc root list-actions | grep ^daemonize:
+$herd doc root list-actions | grep ^halt:
+
 # Loading nonexistent file.
 if $herd load root /does/not/exist.scm;
 then false; else true; fi

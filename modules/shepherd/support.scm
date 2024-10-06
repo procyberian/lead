@@ -317,26 +317,33 @@ There is NO WARRANTY, to the extent permitted by law.")))
   ;; Name of the program currently executing.
   (make-parameter "shepherd"))
 
-(define (print-error-message message)
-  "Print @var{message} to the current error port, prefixing it in standard GNU
+(define (message-printer color prefix)
+  (lambda (message)
+    "Print @var{message} to the current error port, prefixing it in standard GNU
 error format."
-  (define colorize
-    (if (color-output? (current-error-port))
-        (lambda (str)
-          (colorize-string str (color BOLD RED)))
-        identity))
+    (define colorize
+      (if (color-output? (current-error-port))
+          (lambda (str)
+            (colorize-string str color))
+          identity))
 
-  (format (current-error-port) "~a: ~a: ~a~%" (program-name)
-          (colorize (l10n "error")) message))
+    (format (current-error-port) "~a: ~a: ~a~%" (program-name)
+            (colorize (l10n prefix)) message)))
 
-(define-syntax report-error
-  (lambda (s)
-    "Report the given error message to stderr in standard GNU error format."
-    (syntax-case s (l10n)
-      ((_ (l10n message) args ...)
-       (string? (syntax->datum #'message))
+(define print-error-message
+  (let-syntax ((l10n (syntax-rules () ((_ str) str))))
+    (message-printer (color BOLD RED) (l10n "error"))))
 
-       #'(print-error-message (format #f (l10n message) args ...))))))
+(define-syntax-rule (define-reporter name printer)
+  (define-syntax name
+    (lambda (s)
+      "Report the given error message to stderr in standard GNU error format."
+      (syntax-case s (l10n)
+        ((_ (l10n message) args (... ...))
+         (string? (syntax->datum #'message))
+         #'(printer (format #f (l10n message) args (... ...))))))))
+
+(define-reporter report-error print-error-message)
 
 (define (call-with-system-error-handling thunk)
   "Call THUNK, catching any 'system-error' exception."

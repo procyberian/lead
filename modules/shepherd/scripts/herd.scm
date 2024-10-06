@@ -871,12 +871,12 @@ service but display a generic overview rather than information about
         ;; Did the user swap ACTION and SERVICE?
         (match (list action service)
           ((_ (or 'start 'stop 'status 'doc))
-           (report-error (l10n "Did you mean 'herd ~a ~a'?")
-                         service action))
+           (report-hint (l10n "Did you mean 'herd ~a ~a'?")
+                        service action))
           ((root (or 'help 'halt 'power-off 'load 'eval 'unload 'reload
                      'daemonize 'restart))
-           (report-error (l10n "Did you mean 'herd ~a ~a'?")
-                         service action))
+           (report-hint (l10n "Did you mean 'herd ~a ~a'?")
+                        service action))
           ((_ _) *unspecified*))
 
         (exit 1))

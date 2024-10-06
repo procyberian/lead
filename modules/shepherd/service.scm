@@ -230,6 +230,12 @@ if it could not be obtained."
   "Return a new action with the given @var{name}, a symbol, that executes
 @var{proc}, a one-argument procedure that is passed the service's running
 value.  Use @var{doc} as the documentation of that action."
+  ;; Note: In the Shepherd up to 0.9.x, (action SERVICE NAME), where both
+  ;; SERVICE and NAME are a symbol, would invoke NAME on SERVICE.  The
+  ;; assertions below should catch misuses like that.
+  (assert (symbol? name))
+  (assert (procedure? proc))
+
   (make-action name proc doc))
 
 ;; Conveniently create a list of <action> objects containing the actions for a

@@ -53,6 +53,7 @@
             display-version
             program-name
             report-error
+            report-hint
             display-line
             non-blocking-port
             blocking-port
@@ -334,6 +335,10 @@ error format."
   (let-syntax ((l10n (syntax-rules () ((_ str) str))))
     (message-printer (color BOLD RED) (l10n "error"))))
 
+(define print-hint
+  (let-syntax ((l10n (syntax-rules () ((_ str) str))))
+    (message-printer (color BOLD CYAN) (l10n "hint"))))
+
 (define-syntax-rule (define-reporter name printer)
   (define-syntax name
     (lambda (s)
@@ -344,6 +349,7 @@ error format."
          #'(printer (format #f (l10n message) args (... ...))))))))
 
 (define-reporter report-error print-error-message)
+(define-reporter report-hint print-hint)
 
 (define (call-with-system-error-handling thunk)
   "Call THUNK, catching any 'system-error' exception."

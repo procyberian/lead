@@ -877,7 +877,10 @@ service but display a generic overview rather than information about
                       'daemonize 'restart))
            (report-hint (l10n "Did you mean 'herd ~a ~a'?")
                         service action))
-          ((_ _) *unspecified*))
+          ((_ _)
+           (report-hint (l10n "Run 'herd doc ~a list-actions' to list \
+supported actions.")
+                        service)))
 
         (exit 1))
        ((? eof-object?)

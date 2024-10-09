@@ -609,12 +609,22 @@ to upgrade).~%"))))
                  (reverse (at-most log-history-size messages)))))
 
     (match (live-service-running-value service)
-      (('timer ('version 0) ('event sexp) _ ...)
-       (let ((event (and=> sexp sexp->calendar-event)))
-         (when event
-           (newline)
-           (format #t (highlight (l10n "Upcoming timer alarms:~%")))
-           (display-timer-events event))))
+      (('timer ('version 0) properties ...)
+       (alist-let* properties (event remaining-occurrences)
+         (let ((event (and=> event sexp->calendar-event)))
+           (when event
+             (newline)
+             (if (zero? remaining-occurrences)
+                 (format #t
+                         (highlight/warn
+                          (l10n "No upcoming timer alarm: about to stop.~%")))
+                 (let ((count (min 5 (if (exact? remaining-occurrences)
+                                         remaining-occurrences
+                                         100))))
+                   (format #t (highlight (l10n "Upcoming timer alarm:~%"
+                                               "Upcoming timer alarms:~%"
+                                               count)))
+                   (display-timer-events event count)))))))
       (_ #t))))
 
 (define (display-event-log services)

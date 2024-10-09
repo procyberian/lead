@@ -1524,13 +1524,14 @@ below as its @code{start} and @code{stop} methods (@pxref{Defining
 Services}).
 
 @deffn {Procedure} make-timer-constructor @var{event} @var{action} @
-  [#:log-file #f] [#:max-duration #f] @
+  [#:occurrences +inf.0] [#:log-file #f] [#:max-duration #f] @
   [#:wait-for-termination? #f]
 Return a procedure for use as the @code{start} method of a service.  The
-procedure will perform @var{action} at every occurrence of @code{event}, a
-calendar event as returned by @code{calendar-event}.  @var{action} may be
-either a command (returned by @code{command}) or a thunk; in the latter case,
-the thunk must be suspendable or it could block the whole shepherd process.
+procedure will perform @var{action} for @var{occurrences} iterations of
+@code{event}, a calendar event as returned by @code{calendar-event}.
+@var{action} may be either a command (returned by @code{command}) or a thunk;
+in the latter case, the thunk must be suspendable or it could block the whole
+shepherd process.
 
 When @var{log-file} is true, log the output of @var{action} to that file
 rather than in the global shepherd log.

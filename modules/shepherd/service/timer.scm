@@ -559,6 +559,7 @@ list, to be executed as @var{user} and @var{group}, with the given
                      ((? command? command) (command->sexp command))
                      (_ 'procedure)))
           (processes ,(timer-processes timer))
+          (remaining-occurrences ,(timer-remaining-occurrences timer))
           (past-runs ,(ring-buffer->list (timer-past-runs timer)))))
 
 (define (timer-request message)
@@ -581,6 +582,11 @@ list, to be executed as @var{user} and @var{group}, with the given
   ;; respectively, as integers (seconds since the Epoch).
   (timer-request 'past-runs))
 
+(define timer-remaining-occurrences
+  ;; Return the number of remaining occurrences for this timer, possibly
+  ;; +inf.0 (infinity).
+  (timer-request 'remaining-occurrences))
+
 (define sleep (@ (fibers) sleep))
 
 (define %past-run-log-size
@@ -588,15 +594,18 @@ list, to be executed as @var{user} and @var{group}, with the given
   50)
 
 (define* (make-timer-constructor event action
-                                 #:key log-file
+                                 #:key
+                                 (occurrences +inf.0)
+                                 log-file
                                  max-duration
                                  (termination-signal SIGTERM)
                                  wait-for-termination?)
   "Return a procedure for use as the @code{start} method of a service.  The
-procedure will perform @var{action} at every occurrence of @code{event}, a
-calendar event as returned by @code{calendar-event}.  @var{action} may be
-either a command (returned by @code{command}) or a thunk; in the latter case,
-the thunk must be suspendable or it could block the whole shepherd process.
+procedure will perform @var{action} for @var{occurrences} iterations of
+@code{event}, a calendar event as returned by @code{calendar-event}.
+@var{action} may be either a command (returned by @code{command}) or a thunk;
+in the latter case, the thunk must be suspendable or it could block the whole
+shepherd process.
 
 When @var{log-file} is true, log the output of @var{action} to that file
 rather than in the global shepherd log.
@@ -610,15 +619,28 @@ When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}
 seconds, the timer's process is forcefully terminated with signal
 @var{termination-signal}."
+  (define (stop-self)
+    ;; When the last occurrence has completed, the only way to let the service
+    ;; controller know that we're done is by asking it to stop the service.
+    (spawn-fiber
+     (lambda ()
+       (let ((self (current-service)))
+         (local-output (l10n "Finished last occurrence of timer '~a'.")
+                       (service-canonical-name self))
+         (stop-service self)))))
+
   (define (run-timer)
     (let ((channel (make-channel))
           (name (service-canonical-name (current-service))))
       (spawn-fiber
        (lambda ()
-         (let-loop loop ((processes '())    ;PID/start time
+         (let-loop loop ((processes '())          ;PID/start time
                          (past-runs (ring-buffer %past-run-log-size))
+                         (occurrences occurrences)
                          (termination #f))
+
            (match (if (or termination
+                          (zero? occurrences)
                           (and (pair? processes) wait-for-termination?))
                       (get-message channel)
                       (get-message* channel (seconds-to-wait event)
@@ -651,16 +673,22 @@ after ~a seconds.")
                  (- end-time start-time))
                 (if (and termination (null? remaining))
                     (put-message termination #t) ;done
-                    (loop (processes remaining)
-                          (past-runs
-                           (ring-buffer-insert
-                            (list status end-time start-time)
-                            past-runs))))))
+                    (begin
+                      (when (zero? occurrences)
+                        (stop-self))
+                      (loop (processes remaining)
+                            (past-runs
+                             (ring-buffer-insert
+                              (list status end-time start-time)
+                              past-runs)))))))
              (('processes reply)
               (put-message reply processes)
               (loop))
              (('past-runs reply)
               (put-message reply past-runs)
+              (loop))
+             (('remaining-occurrences reply)
+              (put-message reply occurrences)
               (loop))
              ('timeout
               ;; Time to perform ACTION.
@@ -695,7 +723,8 @@ process ~a of timer '~a' after maximum duration of ~a seconds.")
 
                     (local-output (l10n "Timer '~a' spawned process ~a.")
                                   name pid)
-                    (loop (processes
+                    (loop (occurrences (- occurrences 1))
+                          (processes
                            (alist-cons pid ((@ (guile) current-time))
                                        processes))))
                   (let ((start-time ((@ (guile) current-time))))
@@ -711,7 +740,10 @@ timer '~a': ~s")
                            name (cons key args))
                           `(exception ,key ,@args))))
 
-                    (loop (past-runs
+                    (when (= 1 occurrences)
+                      (stop-self))
+                    (loop (occurrences (- occurrences 1))
+                          (past-runs
                            (ring-buffer-insert
                             (list result ((@ (guile) current-time)) start-time)
                             past-runs))))))
@@ -729,6 +761,11 @@ from sleep state?).")
       (timer channel event action)))
 
   (lambda ()
+    (assert (or (eqv? occurrences +inf.0)
+                (and (integer? occurrences)
+                     (exact? occurrences)
+                     (positive? occurrences))))
+
     ;; First check that EVENT has matching events and return #f otherwise.
     (let ((now (time-utc->date (current-time time-utc))))
       (if (false-if-exception (next-calendar-event event now))

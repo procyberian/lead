@@ -72,6 +72,12 @@ cat > "$conf" <<EOF
                           #:max-duration 1)
                  #:stop (make-timer-destructor)
                  #:actions (list timer-trigger-action))
+        (service '(timer-with-two-occurrences)
+                 #:start (make-timer-constructor
+                          (calendar-event #:seconds (iota 60))
+                          (lambda () (display "limited number of occurrences\n"))
+                          #:occurrences 2)
+                 #:stop (make-timer-destructor))
         (service '(timer-without-matching-events)
                  #:start (make-timer-constructor
                           (calendar-event #:seconds '())  ;broken event!
@@ -137,6 +143,10 @@ sleep 2
 $herd status timer-that-takes-too-long | \
     grep "terminated with signal 15" # recent runs
 grep "Terminating.*after maximum duration" "$log"
+
+$herd start timer-with-two-occurrences
+until $herd status timer-with-two-occurrences | grep stopped; do sleep 0.3; done
+test $(grep "limited number of occurrences" "$log" | wc -l) -eq 2
 
 $herd start timer-without-matching-events && false
 $herd status timer-without-matching-events | grep "stopped.*failing"

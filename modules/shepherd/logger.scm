@@ -296,14 +296,12 @@ to @var{history-size} lines in memory."
                                  (process-id process))
                                 (value
                                  value)))))
-                (now (current-time))
-                (prefix (strftime (%current-logfile-date-format)
-                                  (localtime now))))
+                (now (current-time)))
            (if (integer? pid)
-               (simple-format (log-output-port) "~a~a[~a] "
-                              prefix command pid)
                (simple-format (log-output-port) "~a[~a] "
-                              prefix command))
+                              command pid)
+               (simple-format (log-output-port) "[~a] "
+                              command))
            (put-string (log-output-port) line)
            (newline (log-output-port))
            (loop pid

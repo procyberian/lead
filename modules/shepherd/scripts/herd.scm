@@ -599,7 +599,11 @@ to upgrade).~%"))))
       (() #t)
       (messages
        (newline)
-       (format #t (highlight (l10n "Recent messages:~%")))
+       (if (= log-history-size %default-log-history-size)
+           (format #t (highlight
+                       (l10n "Recent messages (use '-n' to view more or \
+less):~%")))
+           (format #t (highlight (l10n "Recent messages:~%"))))
        (for-each (match-lambda
                    ((time . line)
                     (format #t "  ~a~a~%"

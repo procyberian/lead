@@ -1557,7 +1557,7 @@ command to execute.  Those are specified using the @code{command}
 procedure below.
 
 @deffn {Procedure} command @var{line} @
-  [#:user #f] [#:group #f] @
+  [#:user #f] [#:group #f] [#:supplementary-groups '()] @
   [#:environment-variables (default-environment-variables)] @
   [#:directory (default-service-directory)] @
   [#:resource-limits '()]

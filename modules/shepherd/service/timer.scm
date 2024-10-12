@@ -480,17 +480,20 @@ conciseness."
 
 ;; Command to be executed by a timer.
 (define-record-type <command>
-  (%command arguments user group environment-variables directory
+  (%command arguments user group supplementary-groups
+            environment-variables directory
             resource-limits)
   command?
   (arguments command-arguments)
   (user      command-user)
   (group     command-group)
+  (supplementary-groups command-supplementary-groups)
   (environment-variables command-environment-variables)
   (directory command-directory)
   (resource-limits command-resource-limits))
 
 (define* (command arguments #:key user group
+                  (supplementary-groups '())
                   (environment-variables (default-environment-variables))
                   (directory (default-service-directory))
                   (resource-limits '()))
@@ -498,7 +501,8 @@ conciseness."
 list, to be executed as @var{user} and @var{group}, with the given
 @var{environment-variables}, in @var{directory}, and with the given
 @var{resource-limits}."
-  (%command arguments user group environment-variables directory
+  (%command arguments user group supplementary-groups
+            environment-variables directory
             resource-limits))
 
 (define (calendar-event->sexp event)
@@ -530,6 +534,7 @@ list, to be executed as @var{user} and @var{group}, with the given
             (arguments ,(command-arguments command))
             (user ,(command-user command))
             (group ,(command-group command))
+            (supplementary-groups ,(command-supplementary-groups command))
             (environment-variables ,(command-environment-variables command))
             (directory ,(command-directory command))
             (resource-limits ,(command-resource-limits command))))
@@ -541,11 +546,13 @@ list, to be executed as @var{user} and @var{group}, with the given
     (('command ('version 0)
                ('arguments arguments)
                ('user user) ('group group)
+               ('supplementary-groups supplementary-groups)
                ('environment-variables environment-variables)
                ('directory directory)
                ('resource-limits resource-limits)
                _ ...)
      (command arguments #:user user #:group group
+              #:supplementary-groups supplementary-groups
               #:environment-variables environment-variables
               #:directory directory
               #:resource-limits resource-limits))
@@ -701,6 +708,8 @@ after ~a seconds.")
                                      #:log-file log-file
                                      #:user (command-user action)
                                      #:group (command-group action)
+                                     #:supplementary-groups
+                                     (command-supplementary-groups action)
                                      #:environment-variables
                                      (command-environment-variables action)
                                      #:directory (command-directory action)
@@ -871,6 +880,8 @@ first occurrence of that event.  Raise an error if @var{spec} is invalid."
                (command arguments
                         #:user user
                         #:group (and=> user user-group)
+                        ;; FIXME: Should set #:supplementary-groups as
+                        ;; returned by 'getgrouplist' for USER.
                         #:directory
                         (or (and=> user user-home)
                             (default-service-directory)))))

@@ -888,9 +888,12 @@ service but display a generic overview rather than information about
            (report-hint (l10n "Did you mean 'herd ~a ~a'?")
                         service action))
           ((_ _)
-           (report-hint (l10n "Run 'herd doc ~a list-actions' to list \
+           (match error
+             (('error ('version 0 _ ...) 'action-not-found action service)
+              (report-hint (l10n "Run 'herd doc ~a list-actions' to list \
 supported actions.")
-                        service)))
+                           service))
+             (_ #f))))
 
         (exit 1))
        ((? eof-object?)

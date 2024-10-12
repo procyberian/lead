@@ -287,6 +287,7 @@ TESTS =						\
   tests/services/monitoring.sh			\
   tests/services/repl.sh			\
   tests/services/timer.sh			\
+  tests/services/timer-at.sh			\
   tests/services/timer-events.scm		\
   tests/services/log-rotation.sh		\
   tests/services/log-rotation-internal.scm	\

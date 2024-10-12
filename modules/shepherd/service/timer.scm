@@ -58,7 +58,10 @@
             make-timer-destructor
 
             trigger-timer
-            timer-trigger-action))
+            timer-trigger-action
+
+            timer-arguments->calendar-event+command
+            timer-service))
 
 ;;; Commentary:
 ;;;
@@ -804,3 +807,111 @@ doing nothing."))))
 (define timer-trigger-action
   (action 'trigger trigger-timer
           "Trigger the action associated with this timer."))
+
+
+;;;
+;;; 'at'-like timer.
+;;;
+
+(define (invalid-argument message . args)
+  "Raise an exception with the given @var{message} and format @var{args} using
+a good old key/arguments exception, such that the message is properly
+serialized as an action exception returned to the client, which, in turn, can
+display it correctly."
+  (apply throw 'wrong-type-arg #f message args '()))
+
+(define (string->calendar-event str)
+  "Parse @var{str}, a string such as @code{\"17:14\"}, and return the
+corresponding calendar event."
+  (define (hour? obj)
+    (and (integer? obj) (exact? obj)
+         (>= obj 0) (< obj 24)))
+  (define (minute? obj)
+    (and (integer? obj) (exact? obj)
+         (>= obj 0) (< obj 60)))
+  (define second? minute?)
+
+  (match (string-split str #\:)
+    (((= string->number (? hour? hour))
+      (= string->number (? minute? minute)))
+     (calendar-event #:seconds '(0)
+                     #:minutes (list minute)
+                     #:hours (list hour)))
+    (((= string->number (? hour? hour))
+      (= string->number (? minute? minute))
+      (= string->number (? second? second)))
+     (calendar-event #:seconds (list second)
+                     #:minutes (list minute)
+                     #:hours (list hour)))
+    (_
+     (invalid-argument (l10n "~a: invalid calendar time specification")
+                       str))))
+
+(define (timer-arguments->calendar-event+command spec)
+  "Parse @var{spec}, a list of arguments passed to the @code{schedule} timer
+action, and return two values: a calendar event and a command to run on the
+first occurrence of that event.  Raise an error if @var{spec} is invalid."
+  (define user-group
+    (compose group:name getgrnam passwd:gid getpwnam))
+
+  (define user-home
+    (compose passwd:dir getpwnam))
+
+  (let loop ((spec spec)
+             (event #f)
+             (user #f)
+             (arguments '()))
+    (match spec
+      (()
+       (unless event
+         (invalid-argument (l10n "Timer spec lacks 'at TIME'.")))
+       (unless (pair? arguments)
+         (invalid-argument (l10n "Timer spec lacks a command to run.")))
+       (values event
+               (command arguments
+                        #:user user
+                        #:group (and=> user user-group)
+                        #:directory
+                        (or (and=> user user-home)
+                            (default-service-directory)))))
+      (("at" time-spec rest ...)
+       (loop rest (string->calendar-event time-spec) user arguments))
+      (("as" user rest ...)
+       (loop rest event user arguments))
+      ((lst ...)
+       (if event
+           (loop '() event user lst)
+           (invalid-argument (l10n "Timer spec lacks 'at TIME'.")))))))
+
+(define* (schedule-timer spec #:key (requirement '()))
+  "Schedule a timer according to @var{spec}, a list of strings such as
+@code{'(\"at\" \"12:00\" \"xlock\")}.  The resulting timer is a registered as
+a transient timed service and started.  Raise an error if @var{spec} is
+invalid."
+  (let* ((event command (timer-arguments->calendar-event+command spec))
+         (timer (service (list (gensym "timer-"))
+                         #:requirement requirement
+                         #:transient? #t
+                         #:start (make-timer-constructor
+                                  event command
+                                  #:occurrences 1)
+                         #:stop (make-timer-destructor)
+                         #:actions (list timer-trigger-action))))
+    (register-services (list timer))
+    (start-service timer)))
+
+(define* (timer-service #:optional (provision '(timer))
+                        #:key (requirement '()))
+  "Return a timer service with the given @var{provision} and
+@var{requirement}.  The service has a @code{schedule} action that lets users
+schedule command execution similar to the venerable @command{at} command."
+  (define schedule-action
+    (action 'schedule
+            (lambda (_ . args)
+              (schedule-timer args
+                              #:requirement (list (first provision))))))
+
+  (service provision
+           #:start (const #t)
+           #:stop (const #f)
+           #:actions (list schedule-action)))

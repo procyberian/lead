@@ -1570,7 +1570,7 @@ These arguments are the same as for @code{fork+exec-command} and related
 procedures (@pxref{exec-command, @code{fork+exec-command}}).
 @end deffn
 
-Last, it's also possible to add a @code{trigger} action to timer
+It's also possible to add a @code{trigger} action to timer
 services, such that one can trigger it with:
 
 @example
@@ -1586,6 +1586,45 @@ to invoke the action passed to @code{make-timer-constructor}.
 @end defvar
 
 @xref{timer-example, timer example}, to see how to put it all together.
+
+@cindex timer service, like @command{at}
+@cindex @command{at} command, with timer service
+Last, the @code{(shepherd service timer)} provides a sort of ``meta''
+timer service that lets you dynamically create timed services, from the
+command line, in a way similar to the traditional @command{at} command:
+
+@example
+# Run the 'mail' command, as root, as 12PM.
+herd schedule timer at 12:00 -- \
+  mail --to=charlie -s "Lunch time!"
+
+# Run the 'mpg123' command as user 'charlie' at 7AM, from charlie's
+# home directory.
+herd schedule timer at 07:00 as charlie -- \
+  mpg123 Music/alarm.mp3
+@end example
+
+Each of these @command{herd schedule timer} commands creates a new timed
+service, which, like any other service, can be inspected and stopped;
+those services are transient and vanish after they have executed their
+command (@pxref{Defining Services}).
+
+This @code{timer} service can be added to your configuration like so:
+
+@lisp
+(use-modules (shepherd service timer))
+
+(register-services (list (timer-service)))
+@end lisp
+
+The reference follows.
+
+@deffn {Procedure} timer-service [@var{provision}] @
+         [#:requirement '()]
+Return a timer service with the given @var{provision} and
+@var{requirement}.  The service has a @code{schedule} action that lets users
+schedule command execution similar to the venerable @command{at} command.
+@end deffn
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

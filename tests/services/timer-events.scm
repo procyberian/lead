@@ -226,4 +226,38 @@ invalid ~a field"
   (test-cron-error "30 4 22 * 9" 'days-of-week)
   (test-cron-error "0-99 4 22 * *" 'minutes))
 
+(test-equal "timer-arguments->calendar-event, simple"
+  (list (calendar-event #:seconds '(0)
+                        #:minutes '(14)
+                        #:hours '(17))
+        (command '("echo" "hello")))
+  (call-with-values
+      (lambda ()
+        (timer-arguments->calendar-event+command
+         '("at" "17:14" "echo" "hello")))
+    list))
+
+(test-equal "timer-arguments->calendar-event, \"as\""
+  (list (calendar-event #:seconds '(56)
+                        #:minutes '(34)
+                        #:hours '(12))
+        (let ((me (getpwuid (getuid))))
+          (command '("echo" "hello")
+                   #:user (passwd:name me)
+                   #:group (group:name (getgrgid (passwd:gid me)))
+                   #:directory (passwd:dir me))))
+  (call-with-values
+      (lambda ()
+        (timer-arguments->calendar-event+command
+         `("at" "12:34:56" "as" ,(passwd:name (getpwuid (getuid)))
+           "echo" "hello")))
+    list))
+
+(test-assert "timer-arguments->calendar-event, wrong-type-arg"
+  (catch 'wrong-type-arg
+    (lambda ()
+      (timer-arguments->calendar-event+command '("echo" "forgot something"))
+      #f)
+    (const #t)))
+
 (test-end "timer")

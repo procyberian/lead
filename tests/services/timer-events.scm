@@ -17,6 +17,7 @@
 ;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
 
 (define-module (test-timer)
+  #:use-module ((shepherd service) #:select (default-environment-variables))
   #:use-module (shepherd service timer)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-19)
@@ -245,7 +246,10 @@ invalid ~a field"
           (command '("echo" "hello")
                    #:user (passwd:name me)
                    #:group (group:name (getgrgid (passwd:gid me)))
-                   #:directory (passwd:dir me))))
+                   #:directory (passwd:dir me)
+                   #:environment-variables
+                   (cons (string-append "HOME=" (passwd:dir me))
+                         (default-environment-variables)))))
   (call-with-values
       (lambda ()
         (timer-arguments->calendar-event+command

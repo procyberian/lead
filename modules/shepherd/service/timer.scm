@@ -876,15 +876,20 @@ first occurrence of that event.  Raise an error if @var{spec} is invalid."
          (invalid-argument (l10n "Timer spec lacks 'at TIME'.")))
        (unless (pair? arguments)
          (invalid-argument (l10n "Timer spec lacks a command to run.")))
-       (values event
-               (command arguments
-                        #:user user
-                        #:group (and=> user user-group)
-                        ;; FIXME: Should set #:supplementary-groups as
-                        ;; returned by 'getgrouplist' for USER.
-                        #:directory
-                        (or (and=> user user-home)
-                            (default-service-directory)))))
+       (let ((home (and=> user user-home)))
+         (values event
+                 (command arguments
+                          #:user user
+                          #:group (and=> user user-group)
+                          ;; FIXME: Should set #:supplementary-groups as
+                          ;; returned by 'getgrouplist' for USER.
+                          #:directory
+                          (or home (default-service-directory))
+                          #:environment-variables
+                          (if home
+                              (cons (string-append "HOME=" home)
+                                    (default-environment-variables))
+                              (default-environment-variables))))))
       (("at" time-spec rest ...)
        (loop rest (string->calendar-event time-spec) user arguments))
       (("as" user rest ...)

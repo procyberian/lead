@@ -26,7 +26,7 @@ _herd_complete_subcommand()
             mapfile -t COMPREPLY < <(compgen -W "guix-daemon" -- "${COMP_WORDS[$COMP_CWORD]}")
             ;;
         schedule)
-            mapfile -t COMPREPLY < <(compgen -W "mcron" -- "${COMP_WORDS[$COMP_CWORD]}")
+            mapfile -t COMPREPLY < <(compgen -W "mcron timer" -- "${COMP_WORDS[$COMP_CWORD]}")
             ;;
         set-http-proxy)
             mapfile -t COMPREPLY < <(compgen -W "guix-daemon" -- "${COMP_WORDS[$COMP_CWORD]}")

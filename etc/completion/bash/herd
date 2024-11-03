@@ -75,16 +75,19 @@ _herd_complete()
 	    then
 		# Cache the list of subcommands to speed things up.
                 _herd_subcommands_list=(
+		    configuration
                     disable
                     discover
 		    doc
                     enable
 		    help
+		    restart
                     schedule
                     set-http-proxy
                     start
                     status
                     stop
+		    trigger
                 )
 		_herd_subcommands="${_herd_subcommands_list[*]}"
 	    fi

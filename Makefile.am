@@ -338,18 +338,6 @@ $(scripts_install_go_files): install-dist_scriptsDATA
 
 
 
-gen-ChangeLog:
-	if test -d .git; then				\
-	  $(top_srcdir)/build-aux/gitlog-to-changelog	\
-	    8da9cf2..HEAD > $(distdir)/cl-t;		\
-	  rm -f $(distdir)/ChangeLog;			\
-	  mv $(distdir)/cl-t $(distdir)/ChangeLog;	\
-	fi
-
-dist-hook: gen-ChangeLog
-
-.PHONY: gen-ChangeLog
-
 SUBDIRS = po
 
 ACLOCAL_AMFLAGS = -I m4

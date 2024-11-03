@@ -776,7 +776,9 @@ fontcolor = ~a, style = ~a];~%"
                                     (live-service-canonical-name service)
                                     (live-service-canonical-name
                                      (lookup-service dependency))))
-                          (live-service-requirement service)))
+                          (if (memq 'root (live-service-provision service))
+                              (live-service-requirement service)
+                              (cons 'root (live-service-requirement service)))))
               services)
     (format #t "}~%"))
 

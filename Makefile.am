@@ -338,6 +338,22 @@ $(scripts_install_go_files): install-dist_scriptsDATA
 
 
 
+# Reproducible tarball.
+
+# Don't embed a timestamp in the gzip header.
+override GZIP_ENV = --best --no-name
+
+# Use either the time of last commit, or $SOURCE_DATE_EPOCH, or the Epoch as
+# the timestamp for all the files in the tarball.
+override am__tar = $${TAR-tar}			\
+ --format=ustar					\
+ --sort=name					\
+ --mode=go=rX,u+rw,a-s				\
+ --mtime=@$$(git log -1 --format="%at" || echo $${SOURCE_DATE_EPOCH:-0}) \
+ --owner=0 --group=0 --numeric-owner		\
+ -cf -						\
+ "$$tardir"
+
 SUBDIRS = po
 
 ACLOCAL_AMFLAGS = -I m4

@@ -66,7 +66,8 @@
 
 (define development-packages
   ;; Packages needed when building from Git.
-  '("autoconf" "automake" "gettext-minimal" "texinfo" "help2man"))
+  '("autoconf" "automake" "gettext-minimal" "texinfo" "help2man"
+    "git-minimal"))                               ;for 'make dist'
 
 (define-public guile-fibers-on-libevent
   ;; Fibers running on the libevent backend.
@@ -157,14 +158,11 @@ interface and is based on GNU Guile.")
 
 (define source-tarball
   ;; Tarball make from the Git checkout.
-  ;; XXX: Timestamps in the tarball are non-deterministic.
   (dist-package shepherd source-checkout
                 #:phases #~(modify-phases %dist-phases
                              (replace 'build-dist
                                (lambda args
                                  ;; Run "make" before "make distcheck".
-                                 (setenv "TAR_OPTIONS" "\
- --mtime=2023-01-01 --owner=guix --group=guix --sort=name")
                                  (apply (assoc-ref %dist-phases 'build-dist)
                                         #:build-before-dist? #t
                                         #:dist-target "dist"

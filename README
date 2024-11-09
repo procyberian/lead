@@ -16,7 +16,7 @@ daemon-managing daemon.
 
 The GNU Shepherd depends on the following pieces of software:
 
-  - GNU Guile 3.0.x or 2.2.x, https://gnu.org/software/guile
+  - GNU Guile 3.0.x, https://gnu.org/software/guile
   - Fibers 1.1.0 or later, https://github.com/wingo/fibers
 
 ** Getting started
@@ -54,7 +54,19 @@ packages with higher version numbers:
 
   guix package -A shepherd
 
-You can then install it with ‘guix install shepherd’ or similar.
+You can then install it with ‘guix install shepherd’, or e.g. use it in an
+operating-system configuration:
+
+  (operating-system
+    ...
+    (essential-services
+     (modify-services (operating-system-default-essential-services
+                       this-operating-system)
+       (shepherd-root-service-type
+        config =>
+        (shepherd-configuration
+         (inherit config)
+         (shepherd (@ (shepherd-package) shepherd)))))))
 
 ** More information
 

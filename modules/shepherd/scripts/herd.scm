@@ -1,5 +1,5 @@
 ;; herd.scm -- The program to herd the Shepherd.
-;; Copyright (C) 2013-2014, 2016, 2018-2019, 2021-2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2019, 2021-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;;
 ;; This file is part of the GNU Shepherd.
@@ -23,6 +23,13 @@
   #:use-module (shepherd args)
   #:use-module (shepherd comm)
   #:use-module (shepherd colors)
+  #:autoload   (shepherd service timer) (sexp->command
+                                         command?
+                                         command-arguments
+                                         command-user
+                                         next-calendar-event
+                                         sexp->calendar-event)
+  #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 match)
   #:autoload   (ice-9 vlist) (vlist-null vhash-consq vhash-assq)
@@ -36,26 +43,40 @@
 
 ;; Information about live services.
 (define-record-type <live-service>
-  (live-service provision requirement one-shot? transient? respawn?
+  (live-service provision requirement one-shot? transient? respawn? actions
                 enabled? status running
-                status-changes last-respawns startup-failures)
+                status-changes last-respawns startup-failures
+                exit-statuses
+                recent-messages log-files
+                pending-replacement?)
   live-service?
   (provision        live-service-provision)       ;list of symbols
   (requirement      live-service-requirement)     ;list of symbols
   (one-shot?        live-service-one-shot?)       ;Boolean
   (transient?       live-service-transient?)      ;Boolean
   (respawn?         live-service-respawn?)        ;Boolean
+  (actions          live-service-actions)         ;list of symbols
 
   (enabled?         live-service-enabled?)         ;Boolean
   (status           live-service-status)           ;symbol
   (running          live-service-running-value)    ;#f | object
   (status-changes   live-service-status-changes)   ;symbol/integer pairs
   (last-respawns    live-service-last-respawns)    ;list of integers
-  (startup-failures live-service-startup-failures)) ;list of integers
+  (startup-failures live-service-startup-failures) ;list of integers
+  (exit-statuses    live-service-process-exit-statuses) ;integers/timestamps
+  (recent-messages  live-service-recent-messages)  ;list of strings
+  (log-files        live-service-log-files)        ;list of strings
+  (pending-replacement? live-service-pending-replacement?))     ;Boolean
 
 (define (live-service-canonical-name service)
   "Return the 'canonical name' of @var{service}."
   (first (live-service-provision service)))
+
+(define (live-service-timer? service)
+  "Return true if @var{service}'s value is a timer."
+  (match (live-service-running-value service)
+    (('timer . _) #t)
+    (_ #f)))
 
 (define (live-service-failing? service)
   "Return true if @var{service} failed to start."
@@ -95,18 +116,25 @@ of pairs."
 into a @code{live-service} record."
   (match sexp
     (('service ('version 0 _ ...) properties ...)
-     (alist-let* properties (provides requires status running respawn? enabled?
+     (alist-let* properties (provides requires status running respawn?
+                             actions enabled?
                              status-changes last-respawns startup-failures
-                             one-shot? transient?)
+                             exit-statuses
+                             recent-messages log-files
+                             one-shot? transient? pending-replacement?)
        (live-service provides requires one-shot?
-                     transient? respawn?
+                     transient? respawn? (or actions '())
 
                      enabled?
                      (or status (if running 'running 'stopped))
                      running
                      (or status-changes '())
                      (or last-respawns '())
-                     (or startup-failures '()))))))
+                     (or startup-failures '())
+                     (or exit-statuses '())
+                     (or recent-messages '())
+                     (or log-files '())
+                     pending-replacement?)))))
 
 (define (highlight-if-long-transient-status service)
   "Return a procedure to highlight @var{service} if it's been stuck in a
@@ -128,11 +156,16 @@ transient status for too long."
     (unless (null? services)
       (display header)
       (for-each (lambda (service)
-                  (define highlight
-                    (highlight-if-long-transient-status service))
+                  (define maybe-highlight
+                    (cond ((live-service-pending-replacement? service)
+                           highlight)
+                          ((live-service-transient? service)
+                           dim)
+                          (else
+                           (highlight-if-long-transient-status service))))
 
                   (format #t " ~a ~a~%" bullet
-                          (highlight
+                          (maybe-highlight
                            (symbol->string
                             (live-service-canonical-name service)))))
                 (sort services service<?))))      ;get deterministic output
@@ -141,10 +174,13 @@ transient status for too long."
          (stopped  (filter (live-service-status-predicate 'stopped) services))
          (starting (filter (live-service-status-predicate 'starting) services))
          (stopping (filter (live-service-status-predicate 'stopping) services))
+         (timers started   (partition live-service-timer? started))
          (one-shot stopped (partition live-service-one-shot? stopped))
          (failing stopped  (partition live-service-failing? stopped)))
     (display-services (highlight (l10n "Started:\n")) "+"
                       started)
+    (display-services (highlight (l10n "Running timers:\n")) "+"
+                      timers)
     (display-services (highlight (l10n "Starting:\n")) "^"
                       starting)
 
@@ -164,13 +200,13 @@ transient status for too long."
 
 (define (display-detailed-status services)
   "Display the detailed status of SERVICES."
-  (for-each display-service-status services))
+  (for-each (lambda (service)
+              (display-service-status service
+                                      #:show-recent-messages? #f))
+            services))
 
-(define (time->string time)
+(define* (time->string time #:optional (now* (current-time time-utc)))
   "Return a string representing TIME in a concise, human-readable way."
-  (define now*
-    (current-time time-utc))
-
   (define now
     (time-second now*))
 
@@ -178,7 +214,25 @@ transient status for too long."
     (- now time))
 
   (define relative
-    (cond ((< elapsed 120)
+    (cond ((< elapsed (* -48 3600))
+           (let ((days (inexact->exact
+                        (round (/ elapsed (* -3600 24))))))
+             (format #f (l10n "in ~a day" "in ~a days" days)
+                     days)))
+          ((< elapsed -7200)
+           (let ((hours (inexact->exact
+                         (round (/ elapsed -3600)))))
+             (format #f (l10n "in ~a hour" "in ~a hours" hours)
+                     hours)))
+          ((< elapsed -120)
+           (let ((minutes (inexact->exact
+                           (round (/ elapsed -60)))))
+             (format #f (l10n "in ~a minute" "in ~a minutes" minutes)
+                     minutes)))
+          ((< elapsed 0)
+           (format #f (l10n "in ~a second" "in ~a seconds" (abs elapsed))
+                   (abs elapsed)))
+          ((< elapsed 120)
            (format #f (l10n "~a second ago" "~a seconds ago" elapsed)
                    elapsed))
           ((< elapsed 7200)
@@ -216,8 +270,126 @@ transient status for too long."
   ;; relative date string like "2 hours ago".
   (format #f (l10n "~a (~a)") absolute relative))
 
-(define (display-service-status service)
-  "Display the status of SERVICE, an sexp."
+(define (seconds->string seconds)
+  "Return a string representing @var{seconds} as a duration in a
+human-friendly way."
+  (cond ((< seconds 180)
+         ;; TRANSLATORS: This string and the following ones denote a duration.
+         ;; It ends up being inserted in a sentence like "Process terminated
+         ;; after 10 seconds".  (Arguably not ideal.)
+         (format #f (l10n "~h second" "~h seconds" seconds)
+                 seconds))
+        ((< seconds (* 180 60))
+         (let ((minutes (quotient seconds 60)))
+           (format #f (l10n "~h minute" "~h minutes" minutes)
+                   minutes)))
+        (else
+         (let ((hours (quotient seconds 3600)))
+           (format #f (l10n "~h hour" "~h hours" hours)
+                   hours)))))
+
+(define %default-log-history-size
+  ;; Number of log lines displayed by default.  This default value should be
+  ;; chosen such that the output of 'herd status SERVICE' isn't overwhelming
+  ;; and that messages don't become more prominent than other pieces of status
+  ;; info.
+  5)
+
+(define %default-timer-history-size
+  ;; Number of timer exit statuses showed by default.
+  5)
+
+(define (shell-quoted-command command)
+  "Return a string corresponding to @var{command}, a list of strings, with the
+relevant bits quoted according to POSIX shell rules."
+  (define to-quote
+    (char-set-union (char-set #\\ #\" #\' #\( #\) #\? #\!)
+                    char-set:whitespace))
+
+  (define (needs-quotation? str)
+    (string-any to-quote str))
+
+  (string-join
+   (map (lambda (str)
+          (if (needs-quotation? str)
+              (object->string str)
+              str))
+        command)))
+
+(define* (display-process-exit-status status #:optional duration)
+  "Display @var{status}, a process status as returned by @code{waitpid}, in a
+human-friendly way.  When @var{duration} is provided, it is the number of
+seconds during which the process ran."
+  (cond ((zero? status)
+         (if duration
+             (format #t (l10n "Process exited successfully after ~a.~%")
+                     (seconds->string duration))
+             (format #t (l10n "Process exited successfully.~%"))))
+        ((status:exit-val status)
+         =>
+         (lambda (code)
+           (if duration
+               (format #t
+                       (highlight/error
+                        (l10n "Process exited with code ~a after ~a.~%"))
+                       code (seconds->string duration))
+               (format #t (highlight/error
+                           (l10n "Process exited with code ~a.~%"))
+                       code))))
+        ((status:term-sig status)
+         =>
+         (lambda (signal)
+           (if duration
+               (format #t
+                       (highlight/error
+                        (l10n "Process terminated with signal ~a after ~a.~%"))
+                       signal (seconds->string duration))
+               (format #t (highlight/error
+                           (l10n "Process terminated with signal ~a.~%"))
+                       signal))))
+        ((status:stop-sig status)
+         =>
+         (lambda (signal)
+           (if duration
+               (format #t
+                       (highlight/error
+                        (l10n "Process stopped with signal ~a after ~a.~%"))
+                       signal (seconds->string duration))
+               (format #t (highlight/error
+                           (l10n "Process stopped with signal ~a.~%"))
+                       signal))))))
+
+(define* (display-timer-events event #:optional (count 5))
+  "Display the @var{count} upcoming timer alarms that match @var{event}, a
+calendar event."
+  (let loop ((n 0)
+             (date (current-date)))
+    (when (< n count)
+      (let ((next (next-calendar-event event date))
+            (now  (current-time time-utc)))
+        (format #t "  ~a~%"
+                (time->string (time-second (date->time-utc next))
+                              now))
+        (loop (+ n 1) next)))))
+
+(define* (display-service-status service
+                                 #:key
+                                 (show-recent-messages? #t)
+                                 (log-history-size %default-log-history-size)
+                                 (timer-history-size
+                                  %default-timer-history-size))
+  "Display the status of @var{service}, an sexp.  When
+@var{show-recent-messages?} is true, display messages recently logged by
+@var{service}."
+  (when (string=? (port-encoding (current-output-port)) "UTF-8")
+    ;; Show a colored bullet that gives an idea of the overall status.
+    (display ((if (eq? (live-service-status service) 'running)
+                  highlight/success
+                  (if (live-service-enabled? service)
+                      highlight/warn
+                      highlight/error))
+              "● ")))
+
   (format #t (highlight (l10n "Status of ~a:~%"))
           (live-service-canonical-name service))
 
@@ -236,11 +408,73 @@ transient status for too long."
             (format #t (l10n "  It is started and transient.~%"))
             (format #t (l10n "  It is started.~%")))))
 
-     ;; TRANSLATORS: The "~s" bit is most of the time a placeholder
-     ;; for the PID (an integer) of the running process, and
-     ;; occasionally for another Scheme object.
-     (format #t (l10n "  Running value is ~s.~%")
-             (live-service-running-value service)))
+     (match (live-service-running-value service)
+       (('process ('version 0 _ ...)
+                  ('id pid) ('command command) _ ...)
+        ;; TRANSLATORS: "PID" is short for "process identifier" (Unix jargon).
+        ;; The string here looks like "Main PID: 123".
+        (format #t (l10n "  Main PID: ~a~%")
+                (highlight (number->string pid)))
+        (format #t (l10n "  Command: ~a~%")
+                (shell-quoted-command command)))
+       (('inetd-service ('version 0)
+                        ('endpoints (('endpoint ('version 0)
+                                                ('name names)
+                                                ('address addresses)
+                                                _ ...) ...))
+                        _ ...)
+        ;; TRANSLATORS: "Inetd" refers to a type of service and should be kept
+        ;; as-is.
+        (format #t (l10n "  Inetd-style service listening on ~a endpoint:~%"
+                         "  Inetd-style service listening on ~a endpoints:~%"
+                         (length names))
+                (length names))
+        (for-each (lambda (address)
+                    (format #t "    - ~a~%"
+                            (socket-address->string address)))
+                  addresses))
+       (('systemd-service ('version 0)
+                          ('endpoints (('endpoint ('version 0)
+                                                  ('name names)
+                                                  ('address addresses)
+                                                  _ ...) ...))
+                          _ ...)
+        ;; TRANSLATORS: "Systemd" should be kept untranslated.
+        (format #t (l10n "  Systemd-style service listening on ~a endpoint:~%"
+                         "  Systemd-style service listening on ~a endpoints:~%"
+                         (length names))
+                (length names))
+        (for-each (lambda (name address)
+                    (format #t "    - ~a (~s)~%"
+                            (socket-address->string address) name))
+                  names addresses))
+       (('timer ('version 0)
+                ('event event) ('action action)
+                ('processes processes) _ ...)
+        (format #t (l10n "  Timed service.~%"))
+        (match (or (sexp->command action) action)
+          ((? command? command)
+           (if (command-user command)
+               (format #t (l10n "  Periodically running as ~s: ~a~%")
+                       (command-user command)
+                       (shell-quoted-command (command-arguments command)))
+               (format #t (l10n "  Periodically running: ~a~%")
+                       (shell-quoted-command (command-arguments command))))
+           (when (pair? processes)
+             (format #t (highlight (l10n "  Child process:~{ ~a~}~%"
+                                         "  Child processes:~{ ~a~}~%"
+                                         (length processes)))
+                     (match processes
+                       (((pids . start-times) ...)
+                        pids)))))
+          ('procedure
+           (format #t (l10n "  Periodically running Scheme code.~%")))
+          (_ #f)))
+       (_
+        ;; TRANSLATORS: The "~s" bit is most of the time a placeholder for a
+        ;; Scheme value associated with the service.
+        (format #t (l10n "  Running value is ~s.~%")
+                (live-service-running-value service)))))
     ('stopped
      (if (live-service-one-shot? service)
          (format #t (l10n "  It is stopped (one-shot).~%"))
@@ -254,7 +488,13 @@ transient status for too long."
                         (time->string time)))
                (_
                 (format #t (highlight/warn
-                            (l10n "  It is stopped.~%"))))))))
+                            (l10n "  It is stopped.~%")))))))
+     (match (live-service-process-exit-statuses service)
+       (((status . time) . _)
+        (display "  ")                            ;indent
+        (display-process-exit-status status))
+       (()
+        #f)))
     ('starting
      (let ((highlight (highlight-if-long-transient-status service)))
        (format #t (highlight (l10n "  It is starting.~%")))))
@@ -270,21 +510,125 @@ transient status for too long."
                            highlight/warn
                            highlight/error)))
         (format #t (highlight (l10n "  It is disabled.~%")))))
-  (format #t (l10n "  Provides ~a.~%") (live-service-provision service))
-  (format #t (l10n "  Requires ~a.~%") (live-service-requirement service))
+  (format #t (l10n "  Provides:~{ ~a~}~%") (live-service-provision service))
+  (unless (null? (live-service-requirement service))
+    (format #t (l10n "  Requires:~{ ~a~}~%")
+            (live-service-requirement service)))
+  (unless (null? (live-service-actions service))
+    (format #t (l10n "  Custom action:~{ ~a~}~%"
+                     "  Custom actions:~{ ~a~}~%"
+                     (length (live-service-actions service)))
+            (live-service-actions service)))
+
+  (when (live-service-pending-replacement? service)
+    (format #t (highlight/warn (l10n "  Replacement pending (restart \
+to upgrade).~%"))))
+
   (if (live-service-respawn? service)
       (format #t (l10n "  Will be respawned.~%"))
       (format #t (l10n "  Will not be respawned.~%")))
   (match (live-service-last-respawns service)
     ((time _ ...)
-     (format #t (l10n "  Last respawned on ~a.~%")
-             (time->string time)))
+     (format #t (highlight/warn (l10n "  Last respawned on ~a.~%"))
+             (time->string time))
+     (match (at-most log-history-size
+                     (live-service-process-exit-statuses service))
+       (((statuses . times) ...)
+        ;; Since SERVICE was respawned, show a log of exit times and statuses.
+        (format #t (l10n "  Latest exit:~%"
+                         "  Latest exits:~%" (length statuses)))
+        (for-each (lambda (status time)
+                    (format #t "    - ~a "
+                            (strftime default-logfile-date-format
+                                      (localtime time)))
+                    (display-process-exit-status status))
+                  statuses times))
+       (()
+        #f)))
     (_ #t))
   (when (eq? (live-service-status service) 'stopped)
     (match (live-service-startup-failures service)
       ((time _ ...)
        (format #t (highlight/error (l10n "  Failed to start at ~a.~%"))
                (time->string time)))
+      (_ #t)))
+  (match (live-service-log-files service)
+    (() #t)
+    (files
+     (format #t (l10n "  Log file:~{ ~a~}~%"
+                      "  Log files:~{ ~a~}~%"
+                      (length files))
+             (live-service-log-files service))))
+
+  (when show-recent-messages?
+    (match (live-service-running-value service)
+      (('timer ('version 0) properties ...)
+       (alist-let* properties (past-runs)
+         (match past-runs
+           ((or () #f)
+            #t)
+           (statuses
+            (newline)
+            (format #t (highlight (l10n "Recent runs:~%")))
+            (for-each (match-lambda
+                        ((status end start)
+                         (format #t "  ~a"
+                                 (strftime default-logfile-date-format
+                                           (localtime end)))
+                         (match status
+                           ((? integer?)
+                            (display-process-exit-status status
+                                                         (- end start)))
+                           ('success
+                            (format #t (l10n "Completed in ~a.~%")
+                                    (seconds->string (- end start))))
+                           (('exception key args ...)
+                            (format #t (highlight/error
+                                        (l10n "Exception thrown after ~a: ~a~%"))
+                                    (seconds->string (- end start))
+                                    (string-trim-right
+                                     (call-with-output-string
+                                       (lambda (port)
+                                         (print-exception port #f
+                                                          key args))))))
+                           (_ #f))))
+                      (reverse (at-most timer-history-size statuses)))))))
+      (_ #f))
+
+    (match (live-service-recent-messages service)
+      (() #t)
+      (messages
+       (newline)
+       (if (= log-history-size %default-log-history-size)
+           (format #t (highlight
+                       (l10n "Recent messages (use '-n' to view more or \
+less):~%")))
+           (format #t (highlight (l10n "Recent messages:~%"))))
+       (for-each (match-lambda
+                   ((time . line)
+                    (format #t "  ~a~a~%"
+                            (strftime default-logfile-date-format
+                                      (localtime time))
+                            line)))
+                 (reverse (at-most log-history-size messages)))))
+
+    (match (live-service-running-value service)
+      (('timer ('version 0) properties ...)
+       (alist-let* properties (event remaining-occurrences)
+         (let ((event (and=> event sexp->calendar-event)))
+           (when event
+             (newline)
+             (if (zero? remaining-occurrences)
+                 (format #t
+                         (highlight/warn
+                          (l10n "No upcoming timer alarm: about to stop.~%")))
+                 (let ((count (min 5 (if (exact? remaining-occurrences)
+                                         remaining-occurrences
+                                         100))))
+                   (format #t (highlight (l10n "Upcoming timer alarm:~%"
+                                               "Upcoming timer alarms:~%"
+                                               count)))
+                   (display-timer-events event count)))))))
       (_ #t))))
 
 (define (display-event-log services)
@@ -392,9 +736,11 @@ transient status for too long."
 
   (define (emit-graphviz services)
     (define (shape service)
-      (if (live-service-one-shot? service)
-          "circle"
-          "box"))
+      (cond ((live-service-one-shot? service)
+             "circle")
+            ((live-service-timer? service)
+             "diamond")
+            (else "box")))
     (define (style service)
       (if (live-service-transient? service)
           "dashed"
@@ -430,7 +776,9 @@ fontcolor = ~a, style = ~a];~%"
                                     (live-service-canonical-name service)
                                     (live-service-canonical-name
                                      (lookup-service dependency))))
-                          (live-service-requirement service)))
+                          (if (memq 'root (live-service-provision service))
+                              (live-service-requirement service)
+                              (cons 'root (live-service-requirement service)))))
               services)
     (format #t "}~%"))
 
@@ -443,17 +791,24 @@ fontcolor = ~a, style = ~a];~%"
     (lambda (service)
       (memq service names))))
 
-(define (run-command socket-file action service args)
-  "Perform ACTION with ARGS on SERVICE, and display the result.  Connect to
-the daemon via SOCKET-FILE."
+(define* (run-command socket-file action service args
+                      #:key
+                      (log-history-size %default-log-history-size)
+                      (timer-history-size %default-timer-history-size))
+  "Perform @var{action} with @var{args} on @var{service}, and display the
+result.  If @var{service} is @code{#f}, perform @var{action} on the root
+service but display a generic overview rather than information about
+@code{root} itself.  Connect to the daemon via @var{socket-file}."
   (with-system-error-handling
    (let ((sock    (open-connection socket-file))
          (action* (if (and (memq action '(detailed-status log graph))
-                           (root-service? service))
+                           (or (not service)
+                               (root-service? service)))
                       'status
                       action)))
      ;; Send the command.
-     (write-command (shepherd-command action* service #:arguments args)
+     (write-command (shepherd-command action* (or service 'root)
+                                      #:arguments args)
                     sock)
 
      ;; Receive output.  Interpret the command's output when possible and
@@ -468,19 +823,19 @@ the daemon via SOCKET-FILE."
 
         ;; Then interpret the result
         (match (list action service)
-          (('status (or 'root 'shepherd))
+          (('status #f)
            (display-status-summary
             (map sexp->live-service (first result))))
-          (('detailed-status (or 'root 'shepherd))
+          (('detailed-status #f)
            (display-detailed-status
             (map sexp->live-service (first result))))
-          (('log (or 'root 'shepherd))
+          (('log (or 'root 'shepherd #f))
            (display-event-log
             (map sexp->live-service (first result))))
-          (('graph (or 'root 'shepherd))
+          (('graph (or 'root 'shepherd #f))
            (display-service-graph
             (map sexp->live-service (first result))))
-          (('help (or 'root 'shepherd))
+          (('help (or 'root 'shepherd #f))
            (match result
              ((help-text)
               (display (gettext help-text))
@@ -491,11 +846,28 @@ the daemon via SOCKET-FILE."
               (write value)
               (newline))))
           (('status _)
-           ;; We get a list of statuses, in case several services have the
-           ;; same name.  FIXME: These days each name maps to exactly one
-           ;; service so RESULT is always a singleton.
-           (for-each (compose display-service-status sexp->live-service)
-                     result))
+           ;; RESULT is enclosed in a list (a singleton) because it used to be
+           ;; that one name could map to several services.
+           (let* ((result (first result))
+                  (service (match service
+                             ((or 'root 'shepherd)
+                              ;; The 'status' action of 'root' returns the
+                              ;; entire list of services.  Extract 'root'.
+                              (any (lambda (sexp)
+                                     (let ((service (sexp->live-service sexp)))
+                                       (and (memq 'root
+                                                  (live-service-provision
+                                                   service))
+                                            service)))
+                                   result))
+                             (_
+                              (sexp->live-service result)))))
+             (display-service-status service
+                                     #:show-recent-messages? #t
+                                     #:log-history-size
+                                     log-history-size
+                                     #:timer-history-size
+                                     timer-history-size)))
           (('start _)
            (unless result
              (report-error (l10n "failed to start service ~a")
@@ -515,13 +887,19 @@ the daemon via SOCKET-FILE."
         ;; Did the user swap ACTION and SERVICE?
         (match (list action service)
           ((_ (or 'start 'stop 'status 'doc))
-           (report-error (l10n "Did you mean 'herd ~a ~a'?")
-                         service action))
-          ((root (or 'help 'halt 'power-off 'load 'eval 'unload 'reload
-                     'daemonize 'restart))
-           (report-error (l10n "Did you mean 'herd ~a ~a'?")
-                         service action))
-          ((_ _) *unspecified*))
+           (report-hint (l10n "Did you mean 'herd ~a ~a'?")
+                        service action))
+          (('root (or 'help 'halt 'power-off 'load 'eval 'unload 'reload
+                      'daemonize 'restart))
+           (report-hint (l10n "Did you mean 'herd ~a ~a'?")
+                        service action))
+          ((_ _)
+           (match error
+             (('error ('version 0 _ ...) 'action-not-found action service)
+              (report-hint (l10n "Run 'herd doc ~a list-actions' to list \
+supported actions.")
+                           service))
+             (_ #f))))
 
         (exit 1))
        ((? eof-object?)
@@ -538,14 +916,18 @@ talking to shepherd"))
 
 ;; Main program.
 (define (main . args)
+  (define (positive-integer? obj)
+    (and (integer? obj) (exact? obj) (>= obj 0)))
+
   (initialize-cli)
 
   (parameterize ((program-name "herd"))
     (let ((socket-file default-socket-file)
-          (command-args '()))
+          (command-args '())
+          (log-history-size %default-log-history-size))
       (process-args (program-name) args
                     (l10n "ACTION SERVICE [ARG...]")
-                    (l10n "Apply ACTION (start, stop, status, etc.) on \\
+                    (l10n "Apply ACTION (start, stop, status, etc.) on \
 SERVICE with the ARGs.")
                     (lambda (arg)
                       ;; Collect unknown args.
@@ -556,16 +938,34 @@ SERVICE with the ARGs.")
                       #:argument-name (l10n "FILE")
                       #:description (l10n "send commands to FILE")
                       #:action (lambda (file)
-                                 (set! socket-file file))))
+                                 (set! socket-file file)))
+                    (option
+                     #:long-name "log-history" #:short-name #\n
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "NUMBER")
+                     #:description
+                     (l10n "display up to NUMBER service log lines")
+                     #:action (lambda (str)
+                                (match (string->number str)
+                                  ((? positive-integer? n)
+                                   (set! log-history-size n))
+                                  (_
+                                   (report-error (l10n "~a: expected \
+a positive integer")
+                                                 str)
+                                   (exit 1))))))
 
       (match (reverse command-args)
         (((and action
                (or "status" "detailed-status" "help" "log" "graph"))) ;one argument
-         (run-command socket-file (string->symbol action) 'root '()))
+         (run-command socket-file (string->symbol action) #f '()
+                      #:log-history-size log-history-size))
         ((action service args ...)
          (run-command socket-file
                       (string->symbol action)
-                      (string->symbol service) args))
+                      (string->symbol service) args
+                      #:log-history-size log-history-size
+                      #:timer-history-size log-history-size)) ;approximation
         (_
          (format (current-error-port)
                  (l10n "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"))

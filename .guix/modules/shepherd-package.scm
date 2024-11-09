@@ -44,6 +44,7 @@
   #:use-module (guix modules)
   #:use-module (gnu packages)
   #:use-module (gnu packages autotools)
+  #:use-module (gnu packages compression)
   #:use-module (gnu packages gettext)
   #:use-module (gnu packages guile)
   #:use-module (gnu packages guile-xyz)
@@ -65,7 +66,8 @@
 
 (define development-packages
   ;; Packages needed when building from Git.
-  '("autoconf" "automake" "gettext-minimal" "texinfo" "help2man"))
+  '("autoconf" "automake" "gettext-minimal" "texinfo" "help2man"
+    "git-minimal"))                               ;for 'make dist'
 
 (define-public guile-fibers-on-libevent
   ;; Fibers running on the libevent backend.
@@ -86,7 +88,15 @@
     (source source-checkout)
     (build-system gnu-build-system)
     (arguments
-     (list #:configure-flags #~'("--localstatedir=/var")
+     (list #:configure-flags
+           #~(list "--localstatedir=/var"
+                   (string-append "--with-gzip="
+                                  #$(this-package-input "gzip")
+                                  "/bin/gzip")
+                   (string-append "--with-zstd="
+                                  #$(this-package-input "zstd")
+                                  "/bin/zstd"))
+
            #:modules '((guix build gnu-build-system)
                        ((guix build guile-build-system)
                         #:select (target-guile-effective-version))
@@ -127,7 +137,7 @@
      (append (map specification->package development-packages)
              (list pkg-config guile-3.0-latest
                    guile-fibers-1.3)))            ;for cross-compilation
-    (inputs (list guile-3.0-latest guile-fibers-1.3))
+    (inputs (list guile-3.0-latest guile-fibers-1.3 gzip zstd))
     (synopsis "System service manager")
     (description
      "The GNU Shepherd is a daemon-managing daemon, meaning that it supervises
@@ -148,14 +158,11 @@ interface and is based on GNU Guile.")
 
 (define source-tarball
   ;; Tarball make from the Git checkout.
-  ;; XXX: Timestamps in the tarball are non-deterministic.
   (dist-package shepherd source-checkout
                 #:phases #~(modify-phases %dist-phases
                              (replace 'build-dist
                                (lambda args
                                  ;; Run "make" before "make distcheck".
-                                 (setenv "TAR_OPTIONS" "\
- --mtime=2023-01-01 --owner=guix --group=guix --sort=name")
                                  (apply (assoc-ref %dist-phases 'build-dist)
                                         #:build-before-dist? #t
                                         #:dist-target "dist"
@@ -196,15 +203,6 @@ interface and is based on GNU Guile.")
     (native-inputs
      (modify-inputs (package-native-inputs shepherd)
        (delete "autoconf" "automake" "gettext-minimal" "texinfo" "help2man")))))
-
-(define-public guile2.2-shepherd
-  (package
-    (inherit shepherd)
-    (name "guile2.2-shepherd")
-    (native-inputs
-     (append (map specification->package development-packages)
-             (list pkg-config guile-2.2)))
-    (inputs (list guile-2.2 guile2.2-fibers))))
 
 ;; Return the Shepherd package that lets you build from Git, for the benefit
 ;; of 'guix shell'.

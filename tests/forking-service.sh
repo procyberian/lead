@@ -175,13 +175,16 @@ done
 # Make sure 'herd stop' eventually terminates processes that ignore SIGTERM.
 $herd start test4
 $herd status test3 | grep running
-child_pid="$($herd status test4 | grep Running | sed '-es/.*Running value is \([0-9]\+\)\./\1/g')"
+child_pid="$($herd status test4 | grep PID | sed '-es/.*PID: \([0-9]\+\)$/\1/g')"
 kill -0 "$child_pid"
 $herd stop test3		# this will also stop 'test4'
 kill -0 "$child_pid" && false
 grep ignoring "$log"
 grep SIGKILL "$log"
 $herd status test3 | grep stopped
+$herd status test3 | grep "signal 15"
+$herd status test4 | grep stopped
+$herd status test4 | grep "signal 9"
 
 # Start 'test'.  Make sure 'unload all' terminates it.
 rm -f "$service_pid"

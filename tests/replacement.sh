@@ -1,5 +1,5 @@
 # GNU Shepherd --- Ensure replacing services works properly
-# Copyright © 2014, 2016, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2014, 2016, 2023-2024 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
 # This file is part of the GNU Shepherd.
@@ -61,6 +61,8 @@ $herd start test
 $herd say-hello test
 test -f "$stamp"
 
+$herd status test | grep -v "Replacement pending"
+
 cat > "$rconf"<<EOF
 (register-services
  (list (service
@@ -78,6 +80,8 @@ cat > "$rconf"<<EOF
 EOF
 
 $herd load root "$rconf"
+
+$herd status test | grep "Replacement pending"
 
 $herd say-hello test
 test "`cat $stamp`" = "Hello"
@@ -102,8 +106,8 @@ $herd status test | grep disabled
 $herd enable test
 $herd start test
 
-child_pid="$($herd status test | grep Running \
-   | sed '-es/.*Running value is \([0-9]\+\)\./\1/g')"
+child_pid="$($herd status test | grep PID \
+   | sed '-es/.*PID: \([0-9]\+\)$/\1/g')"
 kill -0 "$child_pid"
 
 $herd stop test

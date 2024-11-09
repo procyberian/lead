@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test respawnable services.
-# Copyright © 2013, 2014, 2016, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2013-2014, 2016, 2023-2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -59,6 +59,9 @@ function assert_killed_service_is_respawned
 
     test "$old_pid" -ne "$new_pid"
     kill -0 "$new_pid"
+
+    $herd status "$2" | grep "Last respawned"
+    $herd status "$2" | grep "terminated with signal 15"
 }
 
 cat > "$conf"<<EOF
@@ -118,8 +121,8 @@ kill -0 `cat "$service2_pid"`
 # Now, kill the services, and make sure they both get respawned.
 for i in $(seq 1 10)
 do
-    assert_killed_service_is_respawned "$service1_pid"
-    assert_killed_service_is_respawned "$service2_pid"
+    assert_killed_service_is_respawned "$service1_pid" test1
+    assert_killed_service_is_respawned "$service2_pid" test2
 done
 
 # Make sure the respawnable service can be stopped.

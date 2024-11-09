@@ -5,10 +5,15 @@ DOMAIN = $(PACKAGE)
 subdir = po
 top_builddir = ..
 
+# Use the xgettext.scm wrapper to produce .pot files reproducibly using a
+# timestamp from Git for the 'POT-Creation-Date' field.
+XGETTEXT := $(top_srcdir)/build-aux/xgettext.scm
+
 XGETTEXT_OPTIONS =				\
   --from-code=UTF-8				\
   --keyword=l10n --keyword=l10n:1,2		\
-  --keyword=message
+  --keyword=message				\
+  --xgettext=$(XGETTEXT_)
 
 # Set this to the empty string, which means translations are in the
 # public domain; in this case the translators are expected to disclaim

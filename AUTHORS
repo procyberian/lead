@@ -1,12 +1,6 @@
 The GNU Shepherd was initially written by Wolfgang Jährling ca. 2003,
-when it was known as GNU dmd.  Others have since contributed:
+when it was known as GNU dmd.
 
-	  Ludovic Courtès <ludo@gnu.org>
-           Fabian Harfert <fhmgufs@web.de>
-         Wolfgang Jährling <wolfgang@pro-linux.de>
-             Alex Kost <alezost@gmail.com>
-          Mathieu Lirzin <mthl@gnu.org>
-            David Michael <fedora.dm0@gmail.com>
-             Alex Sassmannshausen <alex.sassmannshausen@gmail.com>
-            David Thompson <dthompson2@worcester.edu>
-             Andy Wingo <wingo@pobox.com>
+Other people have since contributed: run ‘git shortlog -s --oneline’ from a
+Git checkout to view the list of people who contributed code and
+documentation.

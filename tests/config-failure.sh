@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test shepherd behavior when config file errors out.
-# Copyright © 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -48,7 +48,14 @@ cat > "$conf" <<EOF
                    (call-with-output-file "$stamp" (const #t))
                    (error "faileddddd!"))
 	 #:stop (const #f)
-	 #:respawn? #f)))
+	 #:respawn? #f)
+       (service
+         '(nonexistent-dependencies)
+         #:requirement '(dependency-that-does-not-exist)
+         #:start (const #t)
+         #:stop (const #f))))
+
+(start-in-the-background '(this-thing-does-not-exist-but-that-is-fine))
 
 (start-service (lookup-service 'failing))
 EOF
@@ -71,7 +78,31 @@ while ! test -f "$stamp" ; do sleep 0.3 ; done
 $herd status failing | grep "stopped"
 $herd status succeeding | grep "running"
 
+# Check that a service with nonexistent dependencies cannot be started.
+$herd start nonexistent-dependencies && false
+$herd start nonexistent-dependencies 2>&1 | \
+    grep "dependency-that-does-not-exist.*not.*found"
+
 $herd stop root
 
 while kill -0 "$shepherd_pid" ; do sleep 0.3 ; done
 if kill -0 "$(cat "$child_pid")"; then false; else true; fi
+
+# Bogus configuration that throws when it's loaded.
+cat > "$conf" <<EOF
+this-is-an-unbound-variable
+EOF
+
+rm -f "$pid" "$stamp" "$log"
+shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+
+until test -f "$pid"; do sleep 0.3; done
+shepherd_pid="$(cat $pid)"
+until grep "While loading configuration.* this-is-an-unbound-variable" "$log";
+do sleep 0.3; done
+
+# It should still be possible to communicate with shepherd.
+$herd status
+$herd stop root
+
+while kill -0 "$shepherd_pid" ; do sleep 0.3 ; done

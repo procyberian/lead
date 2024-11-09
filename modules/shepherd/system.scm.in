@@ -1,7 +1,8 @@
 ;; system.scm -- Low-level operating system interface.
-;; Copyright (C) 2013-2014, 2016, 2018, 2020, 2022-2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018, 2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 ;; Copyright (C) 2020 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
+;; Copyright (C) 2024 Jakob Kirsch <jakob.kirsch@web.de>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -26,6 +27,7 @@
   #:use-module (srfi srfi-26)
   #:export (disable-reboot-on-ctrl-alt-del
             reboot
+            reboot-kexec
             halt
             power-off
             max-file-descriptors
@@ -42,6 +44,8 @@
             unblock-signals
             set-blocked-signals
             with-blocked-signals
+            %gzip-program
+            %zstd-program
             without-automatic-finalization))
 
 ;; The <sys/reboot.h> constants.
@@ -49,6 +53,7 @@
 (define RB_HALT_SYSTEM @RB_HALT_SYSTEM@)
 (define RB_POWER_OFF @RB_POWER_OFF@)
 (define RB_DISABLE_CAD @RB_DISABLE_CAD@)          ; integer | #f
+(define RB_KEXEC @RB_KEXEC@)                      ; integer | #f
 
 (define (syscall->procedure return-type name argument-types)
   "Return a procedure that wraps the C function NAME using the dynamic FFI,
@@ -93,6 +98,15 @@ ctrlaltdel(8) and see kernel/reboot.c in Linux."
   "Perform a hard reset of the system now.  Return #f on failure."
   (%libc-reboot RB_AUTOBOOT))
 
+(define (reboot-kexec)
+  "Execute kernel loaded with 'kexec -l' now.  Kexec is a feature of the
+Linux kernel that allows you to instantly reboot into a new kernel while skipping
+the BIOS phase.  Return #f on failure or throw an exception on non-Linux systems."
+  (if RB_KEXEC
+      (%libc-reboot RB_KEXEC)
+      (throw 'system-error 'kexec  "~A" (list (strerror ENOSYS))
+             (list ENOSYS))))
+
 (define (halt)
   "Halt the system.  Return #f on failure."
   (%libc-reboot RB_HALT_SYSTEM))
@@ -133,7 +147,7 @@ ctrlaltdel(8) and see kernel/reboot.c in Linux."
   (sysconf _SC_OPEN_MAX))
 
 (define getpgid
-  ;; Guile 3.0.2 and 2.2.7 lack 'getpgid'.
+  ;; Guile 3.0.2 lacks 'getpgid'.
   (let ((proc (syscall->procedure int "getpgid" (list int))))
     (lambda (pid)
       "Return the process group ID for process PID."
@@ -166,9 +180,6 @@ only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
          (begin
            (module-define! (current-module) 'variable value)
            (module-export! (current-module) '(variable)))))))
-
-;; Guile 2.2.7 lacks a definition for O_CLOEXEC.
-(define-as-needed O_CLOEXEC @O_CLOEXEC@)
 
 (define pipe2
   ;; Note: Guile 3.0.9 added an optional argument to 'pipe'.  Remove this
@@ -299,6 +310,14 @@ current thread."
 (define-syntax-rule (with-blocked-signals signals exp ...)
   "Evaluate EXP... in a context where SIGNALS are blocked."
   (call-with-blocked-signals signals (lambda () exp ...)))
+
+
+;;;
+;;; External programs.
+;;;
+
+(define %gzip-program "@GZIP@")
+(define %zstd-program "@ZSTD@")
 
 
 ;;;

@@ -1,4 +1,2 @@
-Normally a ChangeLog is generated at "make dist" time and available in
-source tarballs.
-
-If not, see the Git commit log at <http://git.sv.gnu.org/cgit/shepherd.git>.
+To view a change log, run ‘git log’ from a Git checkout or browse the Git
+repository at <https://git.sv.gnu.org/cgit/shepherd.git/log>.

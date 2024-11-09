@@ -27,7 +27,7 @@ stamp="t-stamp-$$"
 
 herd="herd -s $socket"
 
-trap "rm -f $socket $conf $log $stamp;
+trap "cat $log || true; rm -f $socket $conf $log $stamp;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF

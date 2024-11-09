@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test status sexps.
-# Copyright © 2016, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2016, 2023, 2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -26,7 +26,7 @@ pid="t-pid-$$"
 
 herd="herd -s $socket"
 
-trap "rm -f $socket $conf $stamp $log;
+trap "cat $log || true; rm -f $socket $conf $stamp $log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf"<<EOF
@@ -67,13 +67,22 @@ fetch_status="
     (write-command (shepherd-command 'status 'root) sock)
     (read sock))"
 
+shepherd_command="
+  $(cat /proc/$shepherd_pid/cmdline \
+    | xargs -0 \
+    | sed -e's/ /" "/g ; s/^/"/; s/$/"/')"
+
 root_service_sexp="
    (service (version 0)
       (provides (root shepherd))
       (requires ())
       (respawn? #f)
       (docstring \"The root service is used to operate on shepherd itself.\")
-      (enabled? #t) (running #t) (conflicts ())
+      (enabled? #t)
+      (running (process (version 0)
+                        (id $shepherd_pid)
+                        (command ($shepherd_command))))
+      (conflicts ())
       (last-respawns ())
       (status-changes ((running . 0) (starting . 0)))
       (startup-failures ())
@@ -81,11 +90,16 @@ root_service_sexp="
       (one-shot? #f)
       (transient? #f)
       (respawn-limit (5 . 7))
-      (respawn-delay 0.1))"
+      (respawn-delay 0.1)
+      (actions (help status halt power-off kexec load eval unload reload daemonize restart))
+      (exit-statuses ())
+      (recent-messages ())
+      (log-files (\"$PWD/$log\"))
+      (pending-replacement? #f))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
 # property to make it easier to compare them.
-define_reset_timestamps="
+define_canonicalize="
 (define (reset-timestamps service)
   (match service
     (('service version properties ...)
@@ -99,18 +113,31 @@ define_reset_timestamps="
                                alist)))
                    (prop prop))
                  properties)))))
+
+(define (remove-messages service)
+  (match service
+    (('service version properties ...)
+     (cons* 'service version
+            (map (match-lambda
+                   (('recent-messages _)
+                    '(recent-messages ()))
+                   (prop prop))
+                 properties)))))
+
+(define canonicalize-service-sexp
+  (compose reset-timestamps remove-messages))
 "
 
 "$GUILE" -c "
 (use-modules (shepherd comm) (srfi srfi-1) (ice-9 match))
 
-$define_reset_timestamps
+$define_canonicalize
 
 (exit
  (match $fetch_status
    (('reply _ ('result (services)) ('error #f) ('messages ()))
     (lset= equal?
-           (pk 'ACTUAL (map reset-timestamps services))
+           (pk 'ACTUAL (map canonicalize-service-sexp services))
            '($root_service_sexp
              (service (version 0)
                (provides (foo)) (requires ())
@@ -121,7 +148,12 @@ $define_reset_timestamps
                (startup-failures ())
                (status running)
                (one-shot? #f) (transient? #f)
-               (respawn-limit (5 . 7)) (respawn-delay 1))
+               (respawn-limit (5 . 7)) (respawn-delay 1)
+               (actions ())
+               (exit-statuses ())
+	       (recent-messages ())
+	       (log-files ())
+	       (pending-replacement? #f))
              (service (version 0)
                (provides (bar)) (requires (foo))
                (respawn? #f) (docstring \"Bar!\")
@@ -131,14 +163,19 @@ $define_reset_timestamps
                (startup-failures ())
                (status stopped)
                (one-shot? #f) (transient? #f)
-               (respawn-limit (5 . 7)) (respawn-delay 1)))))))
+               (respawn-limit (5 . 7)) (respawn-delay 1)
+               (actions ())
+               (exit-statuses ())
+               (recent-messages ())
+	       (log-files ())
+	       (pending-replacement? #f)))))))
 "
 
 # The 'start' command should return the service sexp on success.
 "$GUILE" -c "
 (use-modules (shepherd comm) (srfi srfi-1) (ice-9 match))
 
-$define_reset_timestamps
+$define_canonicalize
 
 (define (start name)
   ;; Start service NAME.
@@ -149,7 +186,7 @@ $define_reset_timestamps
 (exit
  (match (start 'bar)
    (('reply _ ('result service) ('error #f) ('messages (_)))
-    (equal? (reset-timestamps service)
+    (equal? (canonicalize-service-sexp service)
             '(service (version 0)
                (provides (bar)) (requires (foo))
                (respawn? #f) (docstring \"Bar!\")
@@ -159,7 +196,12 @@ $define_reset_timestamps
                (startup-failures ())
                (status running)
                (one-shot? #f) (transient? #f)
-               (respawn-limit (5 . 7)) (respawn-delay 1))))))
+               (respawn-limit (5 . 7)) (respawn-delay 1)
+               (actions ())
+               (exit-statuses ())
+	       (recent-messages ())
+	       (log-files ())
+	       (pending-replacement? #f))))))
 "
 
 # Make sure we get an 'error' sexp when querying a nonexistent service.
@@ -183,14 +225,14 @@ $herd unload root all
 "$GUILE" -c "
 (use-modules (shepherd comm) (ice-9 match))
 
-$define_reset_timestamps
+$define_canonicalize
 
 (exit
   (equal? (match $fetch_status
             (('reply version ('result ((service))) rest ...)
              (cons* 'reply version
                      (list 'result
-                            (list (list (reset-timestamps service))))
+                            (list (list (canonicalize-service-sexp service))))
                      rest)))
           '(reply
             (version 0)

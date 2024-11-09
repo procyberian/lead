@@ -32,14 +32,13 @@
   #:use-module (fibers conditions)
   #:use-module (fibers scheduler)
   #:use-module (fibers timers)
-  #:use-module (oop goops)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
+  #:use-module (srfi srfi-9 gnu)
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-34)
   #:use-module ((srfi srfi-35) #:hide (make-condition))
-  #:use-module (rnrs io ports)
-  #:use-module ((ice-9 control) #:select (call/ec))
+  #:use-module ((rnrs io ports) #:select (get-string-all))
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
   #:use-module (ice-9 vlist)
@@ -48,9 +47,21 @@
   #:use-module (shepherd support)
   #:use-module (shepherd comm)
   #:use-module (shepherd config)
+  #:use-module (shepherd logger)
   #:use-module (shepherd system)
-  #:export (<service>
-            service
+  #:use-module (shepherd endpoints)
+  #:re-export (endpoint                           ;compatibility with 0.10.x
+               endpoint?
+               endpoint-name
+               endpoint-address
+               endpoint-style
+               endpoint-backlog
+               endpoint-socket-owner
+               endpoint-socket-group
+               endpoint-socket-directory-permissions
+               endpoint-bind-attempts
+               default-bind-attempts)
+  #:export (service
             service?
             service-provision
             service-requirement
@@ -69,15 +80,27 @@
             service-respawn-times
             service-startup-failures
             service-status-changes
+            service-process-exit-statuses
             service-replacement
+            service-logger
+            service-recent-messages
+            service-log-files
             service-action-list
+
             lookup-service-action
             service-defines-action?
+
             with-service-registry
             lookup-service
             service-name-count
+            current-service
 
+            action
             action?
+            action-name
+            action-procedure
+            action-documentation
+            actions
 
             enable-service
             disable-service
@@ -85,14 +108,17 @@
             start-in-the-background
             stop-service
             perform-service-action
+            register-service-logger
 
             lookup-running
             for-each-service
             respawn-service
             handle-SIGCHLD
             with-process-monitor
+            start-command
             spawn-command
             spawn-shell-command
+            terminate-process
             %precious-signals
             register-services
             unregister-services
@@ -101,6 +127,7 @@
             default-respawn-delay
             default-service-termination-handler
             default-environment-variables
+            default-service-directory
             make-forkexec-constructor
             make-kill-destructor
             default-process-termination-grace-period
@@ -114,17 +141,10 @@
             make-inetd-constructor
             make-inetd-destructor
 
-            endpoint
-            endpoint?
-            endpoint-name
-            endpoint-address
-            endpoint-style
-            endpoint-backlog
-            endpoint-socket-owner
-            endpoint-socket-group
-            endpoint-socket-directory-permissions
-            endpoint-bind-attempts
-            default-bind-attempts
+            process?
+            process-id
+            process-command
+
             make-systemd-constructor
             make-systemd-destructor
 
@@ -137,8 +157,6 @@
             &missing-service-error
             missing-service-error?
             missing-service-name
-
-            actions
 
             &unknown-action-error
             unknown-action-error?
@@ -155,31 +173,50 @@
             condition->sexp
 
             get-message*                      ;XXX: for lack of a better place
-            essential-task-thunk
-
-            ;; Deprecated bindings.
-            provided-by
-            required-by
-            one-shot?
-            transient?
-            respawn?
-            canonical-name
-            running?
-            stopped?
-            enabled?
-            enable
-            disable
-            start
-            stop
-            action
-            action-list
-            make-actions
-            lookup-action
-            defines-action?
-            lookup-services))
+            essential-task-thunk))
 
 
 (define sleep (@ (fibers) sleep))
+
+;; A process, as started by 'make-forkexec-constructor'.
+(define-record-type <process>
+  (process id command)
+  process?
+  (id      process-id)                            ;integer
+  (command process-initial-command))              ;list of strings | #f
+
+(define (pid->process pid)
+  "Return a @code{<process>} record for @var{pid}."
+  ;; PID is typically the result of a 'fork+exec-command' call.  There's a
+  ;; possibility that that process has not called 'exec' yet, so reading
+  ;; /proc/PID/cmdline right now would give the wrong result (the command line
+  ;; of the parent process).  Instead, set the command to #f to delay /proc
+  ;; access.
+  (process pid #f))
+
+(define (pid-command-line pid)
+  "Return the command line of @var{pid} as a list of strings, or the empty list
+if it could not be obtained."
+  (catch 'system-error
+    (lambda ()
+      (call-with-input-file (string-append "/proc/"
+                                           (number->string pid)
+                                           "/cmdline")
+        (lambda (port)
+          (string-tokenize (get-string-all port)
+                           (char-set-complement (char-set #\nul))))))
+    (const '())))
+
+(define (process-command process)
+  "Return the command @var{process} is running."
+  (or (process-initial-command process)
+      (pid-command-line (process-id process))))
+
+(define-record-type-serializer (process->sexp (process <process>))
+  ;; Serialize all of PROCESS so clients can display more info.
+  `(process (version 0)
+            (id ,(process-id process))
+            (command ,(process-command process))))
 
 ;; Type of service actions.
 (define-record-type <action>
@@ -188,6 +225,18 @@
   (name action-name)
   (proc action-procedure)
   (doc  action-documentation))
+
+(define* (action name proc #:optional (doc "[No documentation.]"))
+  "Return a new action with the given @var{name}, a symbol, that executes
+@var{proc}, a one-argument procedure that is passed the service's running
+value.  Use @var{doc} as the documentation of that action."
+  ;; Note: In the Shepherd up to 0.9.x, (action SERVICE NAME), where both
+  ;; SERVICE and NAME are a symbol, would invoke NAME on SERVICE.  The
+  ;; assertions below should catch misuses like that.
+  (assert (symbol? name))
+  (assert (procedure? proc))
+
+  (make-action name proc doc))
 
 ;; Conveniently create a list of <action> objects containing the actions for a
 ;; <service> object.
@@ -238,9 +287,12 @@ respawned, shows that it has been respawned more than TIMES in SECONDS."
            (and (> (+ last-respawn seconds) now)
                 (loop (- times 1) rest)))))))
 
-(define (default-service-termination-handler service pid status)
+(define (default-service-termination-handler service process status)
   "Handle the termination of @var{service} by respawning it if applicable.
 Log abnormal termination reported by @var{status}."
+  (define pid
+    (process-id process))
+
   (unless (zero? status)
     ;; Most likely something went wrong; log it.
     (cond ((status:exit-val status)
@@ -262,77 +314,65 @@ Log abnormal termination reported by @var{status}."
 
   (respawn-service service))
 
-(define-class <service> ()
+(define-record-type <service>
+  (make-service provision requirement one-shot? transient?
+                respawn? respawn-limit respawn-delay
+                start stop actions termination-handler
+                documentation control)
+  service?
   ;; List of provided service-symbols.  The first one is also called
   ;; the `canonical name' and must be unique to this service.
-  (provides #:init-keyword #:provides
-	    #:getter service-provision)
+  (provision     service-provision)
   ;; List of required service-symbols.
-  (requires #:init-keyword #:requires
-	    #:init-value '()
-	    #:getter service-requirement)
+  (requirement   service-requirement)
   ;; If true, the service is a "one-shot" service: it becomes marked as
   ;; stopped as soon as its 'start' method as completed, but services that
   ;; depend on it may be started.
-  (one-shot? #:init-keyword #:one-shot?
-             #:init-value #f
-             #:getter one-shot-service?)
+  (one-shot?     one-shot-service?)
   ;; If true, the service is "transient": it is unregistered as soon as it
   ;; terminates, unless it is respawned.
-  (transient? #:init-keyword #:transient?
-              #:init-value #f
-              #:getter transient-service?)
+  (transient?    transient-service?)
   ;; If `#t', then assume the `running' slot specifies a PID and
   ;; respawn it if that process terminates.  Otherwise `#f'.
-  (respawn? #:init-keyword #:respawn?
-	    #:init-value #f
-	    #:getter respawn-service?)
+  (respawn?      respawn-service?)
   ;; Pair denoting the respawn limit of this service.
-  (respawn-limit #:init-keyword #:respawn-limit
-                 #:init-thunk default-respawn-limit
-                 #:getter service-respawn-limit)
+  (respawn-limit service-respawn-limit)
   ;; Delay in seconds before respawning a service.
-  (respawn-delay #:init-keyword #:respawn-delay
-                 #:init-thunk default-respawn-delay
-                 #:getter service-respawn-delay)
+  (respawn-delay service-respawn-delay)
   ;; The action to perform to start the service.  This must be a
   ;; procedure and may take an arbitrary amount of arguments, but it
   ;; must be possible to call it without any argument.  If the
   ;; starting attempt failed, it must return `#f'.  The return value
   ;; will be stored in the `running' slot.
-  (start #:init-keyword #:start
-         #:getter service-start
-	 #:init-value (lambda () #t))
+  (start         service-start)
   ;; The action to perform to stop the service.  This must be a
   ;; procedure and may take an arbitrary amount of arguments, but must
   ;; be callable with exactly one argument, which will be the value of
   ;; the `running' slot.  Whatever the procedure returns will be
   ;; ignored.
-  (stop #:init-keyword #:stop
-        #:getter service-stop
-	#:init-value (lambda (running) #f))
+  (stop          service-stop)
   ;; Additional actions that can be performed with the service.  This
   ;; currently is a list with each element (and thus each action)
   ;; being ``(name . (proc . docstring))'', but users should not rely
   ;; on this.
-  (actions #:init-keyword #:actions
-           #:getter service-actions
-	   #:init-form (actions))
+  (actions       service-actions)
   ;; Procedure called to notify that the process associated with this service
   ;; has terminated.
-  (handle-termination #:init-keyword #:handle-termination
-                      #:getter service-termination-handler
-                      #:init-value default-service-termination-handler)
+  (termination-handler service-termination-handler)
   ;; A description of the service.
-  (docstring #:init-keyword #:docstring
-             #:getter service-documentation
-	     #:init-value "[No description].")
+  (documentation       service-documentation)
 
   ;; Control channel that encapsulates the current state of the service; send
-  ;; requests such as 'start' and 'stop' on this channels.
-  (control #:init-value #f))
+  ;; requests such as 'start' and 'stop' on this channel.
+  (control   %service-control set-service-control!))
 
-;; The procedure below supersedes (make <service> ...).
+(define (print-service service port)
+  (format port "#<service ~a ~a>"
+          (service-provision service)
+          (number->string (object-address service) 16)))
+
+(set-record-type-printer! <service> print-service)
+
 (define* (service provision
                   #:key
                   (requirement '())
@@ -350,32 +390,27 @@ Log abnormal termination reported by @var{status}."
 denoting what the service provides."
   (match provision
     (((? symbol?) ..1)
-     (make <service>
-       #:provides provision
-       #:requires requirement
-       #:one-shot? one-shot?
-       #:transient? transient?
-       #:respawn? respawn?
-       #:respawn-limit respawn-limit
-       #:respawn-delay respawn-delay
-       #:start start
-       #:stop stop
-       #:actions actions
-       #:handle-termination termination-handler
-       #:docstring documentation))
+     (make-service provision requirement one-shot? transient?
+                   respawn? respawn-limit respawn-delay
+                   start stop actions termination-handler
+                   documentation #f))
     (_
      (raise (condition
              (&message (message "invalid service provision list")))))))
 
-(define (service-control service)
+(define (service-control service)                 ;internal
   "Return the controlling channel of @var{service}."
   ;; Spawn the controlling fiber lazily, hopefully once Fibers has actually
   ;; been initialized.
-  (or (slot-ref service 'control)
-      (begin
-        (slot-set! service 'control
-                   (spawn-service-controller service))
-        (slot-ref service 'control))))
+  (or (%service-control service)
+      (let ((control (spawn-service-controller service)))
+        (set-service-control! service control)
+        control)))
+
+(define current-service
+  ;; Service currently operating.  This parameter is used to communicate the
+  ;; service handle to its 'start' and 'stop' methods and to its actions.
+  (make-parameter #f))
 
 (define (spawn-service-controller service)
   "Return a channel over which @var{service} may be controlled."
@@ -391,7 +426,8 @@ denoting what the service provides."
        ;; wrong output port, it could crash and stop responding just because a
        ;; 'local-output' call raised an exception.
        (parameterize ((current-output-port (%current-service-output-port))
-                      (current-error-port (%current-service-output-port)))
+                      (current-error-port (%current-service-output-port))
+                      (current-service service))
          (service-controller service channel))))
     channel))
 
@@ -401,6 +437,10 @@ denoting what the service provides."
 
 (define %max-recorded-startup-failures
   ;; Maximum number of service startup failures that are recorded.
+  10)
+
+(define %max-recorded-exit-statuses
+  ;; Maximum number of service process exit statuses that are recorded.
   10)
 
 (define (service-controller service channel)
@@ -426,7 +466,10 @@ denoting what the service provides."
                   (failures                    ;list of timestamps
                    (ring-buffer %max-recorded-startup-failures))
                   (respawns '())               ;list of timestamps
-                  (replacement #f))
+                  (exit-statuses
+                   (ring-buffer %max-recorded-exit-statuses))
+                  (replacement #f)
+                  (logger #f))                 ;channel of the logger
     (define (update-status-changes status)
       ;; Add STATUS to CHANGES, the ring buffer of status changes.
       (ring-buffer-insert (cons status (current-time)) changes))
@@ -449,6 +492,9 @@ denoting what the service provides."
        (loop))
       (('status-changes reply)
        (put-message reply changes)
+       (loop))
+      (('exit-statuses reply)
+       (put-message reply exit-statuses)
        (loop))
 
       ('enable                                    ;no reply
@@ -505,24 +551,24 @@ denoting what the service provides."
                       (changes (update-status-changes 'starting))
                       (condition (make-condition))))))
            (begin
-             (local-output (l10n "Service ~a is currently disabled.")
-                           (service-canonical-name service))
-             (put-message reply #f)
+             (put-message reply 'disabled)
              (loop))))
       (((? started-message?) new-value)           ;no reply
        ;; When NEW-VALUE is a procedure, call it to get the actual value and
        ;; pass it a call back so it can eventually change it.
-       (let ((new-value (if (procedure? new-value)
-                            (new-value
-                             (lambda (value)
-                               (put-message channel
-                                            (list *change-value* value))))
-                            new-value)))
+       (let ((new-value (cond ((procedure? new-value)
+                               (new-value
+                                (lambda (value)
+                                  (put-message channel
+                                               (list *change-value* value)))))
+                              ((pid? new-value)   ;backward compatibility
+                               (pid->process new-value))
+                              (else new-value))))
         (when new-value
           (local-output (l10n "Service ~a running with value ~s.")
                         (service-canonical-name service) new-value))
-        (when (pid? new-value)
-          (monitor-service-process service new-value))
+        (when (process? new-value)
+          (monitor-service-process service (process-id new-value)))
 
         (signal-condition! condition)
         (let ((new-status (if (and new-value (not (one-shot-service? service)))
@@ -538,11 +584,14 @@ denoting what the service provides."
                                                   failures)))))))
 
       (((? change-value-message?) new-value)
-       (local-output (l10n "Running value of service ~a changed to ~s.")
-                     (service-canonical-name service) new-value)
-       (when (pid? new-value)
-         (monitor-service-process service new-value))
-       (loop (value new-value)))
+       (let ((new-value (if (pid? new-value)      ;backward compatibility
+                            (pid->process new-value)
+                            new-value)))
+         (local-output (l10n "Running value of service ~a changed to ~s.")
+                       (service-canonical-name service) new-value)
+         (when (process? new-value)
+           (monitor-service-process service (process-id new-value)))
+         (loop (value new-value))))
 
       (('stop reply)
        ;; Attempt to stop SERVICE, blocking if it is already being stopped.
@@ -599,9 +648,12 @@ denoting what the service provides."
        (local-output (l10n "Service ~a is now stopped.")
                      (service-canonical-name service))
        (signal-condition! condition)
+       (when logger
+         (put-message logger 'terminate))
+
        (loop (status 'stopped)
              (changes (update-status-changes 'stopped))
-             (value #f) (condition #f)
+             (value #f) (condition #f) (logger #f)
              (respawns '())
              (failures (ring-buffer %max-recorded-startup-failures))))
 
@@ -611,17 +663,28 @@ denoting what the service provides."
        ;; doesn't match VALUE (which happens with notifications of processes
        ;; terminated while stopping the service or shortly after).
        (if (or (memq status '(stopping stopped))
-               (not (eqv? value pid)))
+               (not (process? value))
+               (not (= (process-id value) pid)))
            (loop)
            (begin
              (spawn-fiber
               (lambda ()
                 (false-if-exception
                  ((service-termination-handler service)
-                  service value exit-status))))
+                  service value exit-status))
+                (when logger
+                  (put-message logger 'terminate))))
              (loop (status 'stopped)
                    (changes (update-status-changes 'stopped))
-                   (value #f) (condition #f)))))
+                   (exit-statuses
+                    (ring-buffer-insert (cons exit-status (current-time))
+                                        exit-statuses))
+                   (value #f) (condition #f) (logger #f)))))
+
+      (('record-process-exit-status pid status)
+       (loop (exit-statuses
+              (ring-buffer-insert (cons status (current-time))
+                                  exit-statuses))))
 
       ('record-respawn-time                       ;no reply
        (loop (respawns (cons (current-time) respawns))))
@@ -639,12 +702,24 @@ denoting what the service provides."
       (('replacement reply)
        (put-message reply replacement)
        (loop))
+      (('register-logger new-logger)              ;no reply
+       (when logger
+         ;; This happens when, for example, the 'start' procedure calls
+         ;; 'fork+exec-command' several times: each call creates a new logger.
+         (local-output
+          (l10n "Registering new logger for ~a.")
+          (service-canonical-name service))
+         (put-message logger 'terminate))
+       (loop (logger new-logger)))
+      (('logger reply)
+       (put-message reply logger)
+       (loop))
 
       ('terminate                                 ;no reply
        (if (eq? status 'stopped)
            (begin
              ;; Exit the loop, terminating this fiber.
-             (slot-set! service 'control #f)
+             (set-service-control! service #f)
              #t)
            (begin
              ;; Oops, that shouldn't happen!
@@ -652,10 +727,6 @@ denoting what the service provides."
               (l10n "Attempt to terminate controller of ~a in ~a state!")
               (service-canonical-name service) status)
              (loop)))))))
-
-(define (service? obj)
-  "Return true if OBJ is a service."
-  (is-a? obj <service>))
 
 ;; Service errors.
 (define-condition-type &service-error &error service-error?)
@@ -744,6 +815,12 @@ channel and wait for its reply."
   (compose ring-buffer->list
            (service-control-message 'status-changes)))
 
+(define service-process-exit-statuses
+  ;; Return the list of last exit statuses of @var{service}'s main process
+  ;; (most recent first).
+  (compose ring-buffer->list
+           (service-control-message 'exit-statuses)))
+
 (define service-enabled?
   ;; Return true if @var{service} is enabled, false otherwise.
   (service-control-message 'enabled?))
@@ -752,6 +829,21 @@ channel and wait for its reply."
   ;; Return the replacement of @var{service}, #f if there is none.
   (service-control-message 'replacement))
 
+(define service-logger
+  ;; Return the logger of @var{service}, #f if there is none.
+  (service-control-message 'logger))
+
+(define (service-recent-messages service)
+  "Return the list of recent messages logged for @var{service}."
+  (or (and=> (service-logger service) logger-recent-messages)
+      '()))
+
+(define (service-log-files service)
+  "Return the files where @var{service} logs messages, the empty list of there
+are none."
+  (or (and=> (service-logger service) logger-files)
+      '()))
+
 (define (enable-service service)
   "Enable @var{service}."
   (put-message (service-control service) 'enable))
@@ -759,6 +851,12 @@ channel and wait for its reply."
 (define (disable-service service)
   "Disable @var{service}."
   (put-message (service-control service) 'disable))
+
+(define (register-service-logger service logger)
+  "Register @var{logger}, a value as returned by
+@code{spawn-service-file-logger} & co., as the logger of @var{service}."
+  (put-message (service-control service)
+               `(register-logger ,logger)))
 
 (define (record-service-respawn-time service)
   "Record the current time as the last respawn time for @var{service}."
@@ -803,12 +901,7 @@ that could not be started."
   (parameterize ((%one-shot-services-started
                   (or (%one-shot-services-started)
                       (make-hash-table))))
-    (let ((services (map (lambda (service)
-                           (if (symbol? service)
-                               (lookup-service service)
-                               service))
-                         services))
-          (channel  (make-channel)))
+    (let ((channel (make-channel)))
       (for-each (lambda (service)
                   (spawn-fiber
                    (lambda ()
@@ -841,13 +934,21 @@ while starting ~a: ~s")
                (loop (- i 1) failures)))
             failures)))))
 
+(define (lookup-service* name)
+  "Like @code{lookup-service}, but raise an exception if @var{name} is not
+found in the service registry."
+  (match (lookup-service name)
+    (#f (raise (condition (&missing-service-error (name name)))))
+    (service service)))
+
 (define (start-service service . args)
   "Start @var{service} and its dependencies, passing @var{args} to its
 @code{start} method.  Return its running value, @code{#f} on failure."
   ;; It is not running; go ahead and launch it.
   (let ((problems
 	 ;; Resolve all dependencies.
-	 (start-in-parallel (service-requirement service))))
+	 (start-in-parallel (map lookup-service*
+                                 (service-requirement service)))))
     (if (pair? problems)
         (begin
           (for-each (lambda (problem)
@@ -863,6 +964,10 @@ while starting ~a: ~s")
             (#f
              ;; We lost the race: SERVICE is already running.
              (service-running-value service))
+            ('disabled
+             (local-output (l10n "Service ~a is currently disabled.")
+                           (service-canonical-name service))
+             (service-running-value service))
             ((? channel? notification)
              ;; We won the race: we're responsible for starting SERVICE
              ;; and sending its running value on NOTIFICATION.
@@ -874,7 +979,8 @@ while starting ~a: ~s")
                         (parameterize ((current-output-port
                                         (%current-service-output-port))
                                        (current-error-port
-                                        (%current-service-output-port)))
+                                        (%current-service-output-port))
+                                       (current-service service))
                           (apply (service-start service) args)))
                       (lambda (key . args)
                         (put-message notification #f)
@@ -924,9 +1030,10 @@ in a list."
              (catch #t
                (lambda ()
                  (define stopped?
-                   (not (apply (service-stop service)
-                               (service-running-value service)
-                               args)))
+                   (parameterize ((current-service service))
+                     (not (apply (service-stop service)
+                                 (service-running-value service)
+                                 args))))
                  (put-message notification stopped?))
                (lambda (key . args)
                  ;; Special case: 'root' may quit.
@@ -934,7 +1041,7 @@ in a list."
                       (eq? key 'quit)
                       (apply quit args))
                  (put-message notification #f)
-                 (caught-error key args))))))
+                 (report-exception 'stop service key args))))))
 
         (when (transient-service? service)
           (put-message (current-registry-channel)
@@ -1000,7 +1107,8 @@ the action."
         ;; single value.  Deal with it gracefully.
         (call-with-values
             (lambda ()
-              (apply proc (service-running-value service) args))
+              (parameterize ((current-service service))
+                (apply proc (service-running-value service) args)))
           (case-lambda
             (() *unspecified*)
             ((first . rest) first))))
@@ -1010,13 +1118,18 @@ the action."
              (eq? key 'quit)
              (apply quit args))
 
-        ;; Re-throw SRFI-34 exceptions that the caller will handle.
-        (cond ((eq? key 'srfi-34)                 ;Guile 2.x
-               (apply throw key args))
-              ((eq? key '%exception)              ;Guile 3.x
+        ;; Re-throw service errors that the caller will handle.
+        (cond ((and (eq? key '%exception)         ;Guile 3.x
+                    (service-error? (car args)))
                (raise-exception (car args)))
               (else
                (report-exception the-action service key args)))))))
+
+(define (display-action-documentation action)
+  "Display documentation about @var{action}."
+  (local-output "~a:~%  ~a~%"
+                (action-name action)
+                (action-documentation action)))
 
 ;; Display documentation about the service.
 (define (display-service-documentation service . args)
@@ -1044,9 +1157,10 @@ the action."
                           (action-documentation action-object))))
         (cdr args)))
       ((list-actions)
-       (local-output "~a ~a"
-		     (service-canonical-name service)
-		     (action-list service)))
+       (for-each (lambda (name)
+                   (let ((action (lookup-service-action service name)))
+                     (display-action-documentation action)))
+                 (service-action-list service)))
       (else
        ;; FIXME: Implement doc-help.
        (local-output (l10n "Unknown keyword.  Try 'herd help'."))))))
@@ -1073,7 +1187,12 @@ clients."
             (one-shot? ,(one-shot-service? service))
             (transient? ,(transient-service? service))
             (respawn-limit ,(service-respawn-limit service))
-            (respawn-delay ,(service-respawn-delay service))))
+            (respawn-delay ,(service-respawn-delay service))
+            (actions ,(map action-name (service-actions service)))
+            (exit-statuses ,(service-process-exit-statuses service))
+            (recent-messages ,(service-recent-messages service))
+            (log-files ,(service-log-files service))
+            (pending-replacement? ,(->bool (service-replacement service)))))
 
 
 ;;;
@@ -1212,20 +1331,6 @@ service state and to send requests to the service monitor."
       ((head . tail)
        (loop tail (if (pred head) result (cons head result)))))))
 
-(cond-expand
- (guile-3.0 #t)
- (else
-  ;; In Guile 2.2, SRFI-1 'find' is in C and thus introduces a continuation
-  ;; barrier, which is a problem for 'launch-service'.  Provide a Scheme
-  ;; implementation to address that.
-  (define (find pred lst)
-    (let loop ((lst lst))
-      (and (not (null? lst))
-           (let ((head (car lst)))
-             (if (pred head)
-                 head
-                 (loop (cdr lst)))))))))
-
 (define (start-in-the-background services)
   "Start the services named by @var{services}, a list of symbols, in the
 background.  In other words, this procedure returns immediately without
@@ -1233,24 +1338,34 @@ waiting until all of @var{services} have been started.
 
 This procedure can be useful in a configuration file because it lets you
 interact right away with shepherd using the @command{herd} command."
+  (define (lookup name)
+    (match (lookup-service name)
+      (#f
+       (local-output (l10n "Service '~a' is unknown and cannot be started.")
+                     name)
+       #f)
+      (service
+       service)))
+
   (spawn-fiber
    (lambda ()
-     (match (start-in-parallel services)
-       (()
-        (local-output
-         (l10n "Successfully started ~a service in the background."
-               "Successfully started ~a services in the background."
-               (length services))
-         (length services)))
-       (failures
-        (local-output
-         (l10n "The following service could not be started in the \
+     (let ((services (filter-map lookup services)))
+       (match (start-in-parallel services)
+         (()
+          (local-output
+           (l10n "Successfully started ~a service in the background."
+                 "Successfully started ~a services in the background."
+                 (length services))
+           (length services)))
+         (failures
+          (local-output
+           (l10n "The following service could not be started in the \
 background:~{ ~a~}."
-               "The following services could not be started in the \
+                 "The following services could not be started in the \
 background:~{ ~a~}."
-               (length failures))
-         (delete-duplicates
-          (map service-canonical-name failures)))))))
+                 (length failures))
+           (delete-duplicates
+            (map service-canonical-name failures))))))))
 
   ;; 'spawn-fiber' returns zero values, which can confuse callees; return one.
   *unspecified*)
@@ -1349,95 +1464,6 @@ daemon writing FILE is running in a separate PID namespace."
           (if (= ENOENT errno)
               (try-again)
               (apply throw args)))))))
-
-(define %logging-buffer-size
-  ;; Size of the buffer for each line read by logging fibers.
-  512)
-
-(define (read-line! str port)
-  "This is an interruptible version of the 'read-line!' procedure from (ice-9
-rdelim)."
-  ;; As of Guile 3.0.8, (@ (ice-9 rdelim) read-line!) calls
-  ;; '%read-delimited!', which is in C and thus non-interruptible.
-  (define len
-    (string-length str))
-
-  (let loop ((i 0))
-    (and (< i len)
-         (match (read-char port)
-           ((? eof-object? eof)
-            eof)
-           ((or #\newline #\return)
-            i)
-           (chr
-            (string-set! str i chr)
-            (loop (+ i 1)))))))
-
-(define (%service-file-logger file input)
-  "Like 'service-file-logger', but doesn't handle the case in which FILE does
-not exist."
-  (let* ((fd     (open-fdes file (logior O_CREAT O_WRONLY O_APPEND O_CLOEXEC)
-                            #o640))
-         (output (fdopen fd "al")))
-    (set-port-encoding! output "UTF-8")
-    (set-port-conversion-strategy! output 'substitute)
-    (lambda ()
-      (call-with-port output
-        (lambda (output)
-          (define line
-            (make-string %logging-buffer-size))
-
-          (let loop ()
-            (match (read-line! line input)
-              ((? eof-object?)
-               (close-port input)
-               (close-port output))
-              (count
-               (let ((prefix (strftime default-logfile-date-format
-                                       (localtime (current-time))))
-                     (count  (or count (string-length line))))
-                 ;; Avoid (ice-9 format) to reduce heap allocations.
-                 (put-string output prefix)
-                 (put-string output line 0 count)
-                 (newline output)
-                 (loop))))))))))
-
-(define (service-file-logger file input)
-  "Return a thunk meant to run as a fiber that reads from INPUT and logs it to
-FILE."
-  (catch 'system-error
-    (lambda ()
-      (%service-file-logger file input))
-    (lambda args
-      (if (= ENOENT (system-error-errno args))
-          (begin
-            (mkdir-p (dirname file))
-            (%service-file-logger file input))
-          (apply throw args)))))
-
-(define (service-builtin-logger command input)
-  "Return a thunk meant to run as a fiber that reads from INPUT and logs to
-'log-output-port'."
-  (lambda ()
-    (define line
-      (make-string %logging-buffer-size))
-
-    (let loop ()
-      (match (read-line! line input)
-        ((? eof-object?)
-         (close-port input))
-        (count
-         (let ((prefix (strftime (%current-logfile-date-format)
-                                 (localtime (current-time))))
-               (count  (or count (string-length line))))
-           ;; TODO: Print the PID of COMMAND.  The actual PID is potentially
-           ;; not known until after 'read-pid-file' has completed, so it would
-           ;; need to be communicated.
-           (simple-format (log-output-port) "~a[~a] "
-                          prefix command)
-           (put-string (log-output-port) line 0 count)
-           (newline (log-output-port)))
-         (loop))))))
 
 (define (format-supplementary-groups supplementary-groups)
   (list->vector (map (lambda (group) (group:gid (getgr group)))
@@ -1638,14 +1664,20 @@ environment variable used for systemd-style \"socket activation\"."
                ;; <https://issues.guix.gnu.org/54538>.
                (set-port-conversion-strategy! log-input 'substitute)
 
-               (spawn-fiber
-                (if log-file
-                    (service-file-logger log-file log-input)
-                    (service-builtin-logger (match command
-                                              ((command . _)
-                                               (basename command)))
-                                            log-input)))
+               (if log-file
+                   (spawn-service-file-logger log-file log-input)
+                   (spawn-service-builtin-logger (match command
+                                                   ((command . _)
+                                                    (basename command)))
+                                                 log-input))
                pid)))))))
+
+(define (record-process-exit-status pid status)
+  "Record in the current service, if any, the exit STATUS of process PID."
+  (when (current-service)
+    (put-message (service-control (current-service))
+                 `(record-process-exit-status ,pid ,status))
+    #t))
 
 (define* (make-forkexec-constructor command
                                     #:key
@@ -1670,8 +1702,8 @@ the current directory to @var{directory}, sets the umask to
 current user to @var{user} and the current group to @var{group} unless they
 are @code{#f}, and executes @var{command} (a list of strings.)  When
 @var{create-session?} is true, the child process creates a new session with
-'setsid' and becomes its leader.  The result of the procedure will be the
- PID of the child process.
+@code{setsid} and becomes its leader.  The result of the procedure will be the
+@code{<process>} record representing the child process.
 
 When @var{pid-file} is true, it must be the name of a PID file associated with
 the process being launched; the return value is the PID read from that file,
@@ -1713,8 +1745,8 @@ terminating process ~a.")
              (terminate-process (- pid) SIGTERM)
              #f)
             ((? integer? pid)
-             pid))
-          pid))))
+             (process pid command)))
+          (process pid command)))))
 
 (define* (make-kill-destructor #:optional (signal SIGTERM)
                                #:key (grace-period
@@ -1723,19 +1755,27 @@ terminating process ~a.")
 given as argument, where @var{signal} defaults to @code{SIGTERM}.  If the
 process is still running after @var{grace-period} seconds, send it
 @code{SIGKILL}.  The procedure returns once the process has terminated."
-  (lambda (pid . args)
+  (lambda (process . args)
+    (define pid
+      ;; For backward compatibility, accept receiving a PID rather than a
+      ;; <process> record.
+      (if (integer? process)
+          process
+          (process-id process)))
+
     ;; Kill the whole process group PID belongs to.  Don't assume that PID is
     ;; a process group ID: that's not the case when using #:pid-file, where
     ;; the process group ID is the PID of the process that "daemonized".  If
     ;; this procedure is called, between the process fork and exec, the PGID
     ;; will still be zero (the Shepherd PGID). In that case, use the PID.
-    (let ((pgid (getpgid pid)))
-      (if (= (getpgid 0) pgid)
-          (terminate-process pid signal           ;don't kill ourself
-                             #:grace-period grace-period)
-          (terminate-process (- pgid) signal
-                             #:grace-period grace-period)))
-    #f))
+    (let* ((pgid (getpgid pid))
+           (status (if (= (getpgid 0) pgid)
+                       (terminate-process pid signal ;don't kill ourself
+                                          #:grace-period grace-period)
+                       (terminate-process (- pgid) signal
+                                          #:grace-period grace-period))))
+      (record-process-exit-status pid status)
+      #f)))
 
 (define (spawn-shell-command command)
   "Spawn @var{command} (a string) using the shell.
@@ -1759,151 +1799,22 @@ waiting for the shell to terminate."
 
 
 ;;;
-;;; Server endpoints.
-;;;
-
-;; Endpoint of a systemd-style or inetd-style service.
-(define-record-type <endpoint>
-  (make-endpoint name address style backlog owner group permissions
-                 bind-attempts)
-  endpoint?
-  (name        endpoint-name)                          ;string
-  (address     endpoint-address)                       ;socket address
-  (style       endpoint-style)                         ;SOCK_STREAM, etc.
-  (backlog     endpoint-backlog)                       ;integer
-  (owner       endpoint-socket-owner)                  ;integer
-  (group       endpoint-socket-group)                  ;integer
-  (permissions endpoint-socket-directory-permissions)  ;integer
-  (bind-attempts endpoint-bind-attempts))              ;integer
-
-(define default-bind-attempts
-  ;; Default number of 'bind' attempts upon EADDRINUSE.
-  (make-parameter 5))
-
-(define* (endpoint address
-                   #:key (name "unknown") (style SOCK_STREAM)
-                   (backlog 128)
-                   (socket-owner (getuid)) (socket-group (getgid))
-                   (socket-directory-permissions #o755)
-                   (bind-attempts (default-bind-attempts)))
-  "Return a new endpoint called @var{name} of @var{address}, an address as
-return by @code{make-socket-address}, with the given @var{style} and
-@var{backlog}.
-
-When @var{address} is of type @code{AF_INET6}, the endpoint is
-@emph{IPv6-only}.  Thus, if you want a service available both on IPv4 and
-IPv6, you need two endpoints.
-
-When @var{address} is of type @code{AF_UNIX}, @var{socket-owner} and
-@var{socket-group} are strings or integers that specify its ownership and that
-of its parent directory; @var{socket-directory-permissions} specifies the
-permissions for its parent directory.
-
-Upon @samp{EADDRINUSE} (``Address already in use''), up to @var{bind-attempts}
-attempts will be made to @code{bind} on @var{address}, one every second."
-  (make-endpoint name address style backlog
-                 socket-owner socket-group
-                 socket-directory-permissions
-                 bind-attempts))
-
-(define* (bind/retry-if-in-use sock address
-                               #:key (max-attempts (default-bind-attempts)))
-  "Bind @var{sock} to @var{address}.  Retry up to @var{max-attempts} times upon
-EADDRINUSE."
-  (let loop ((attempts 1))
-    (catch 'system-error
-      (lambda ()
-        (bind sock address))
-      (lambda args
-        (if (and (= EADDRINUSE (system-error-errno args))
-                 (< attempts max-attempts))
-            (begin
-              (local-output
-               (l10n "Address ~a is in use; \
-retrying to bind it in one second.")
-               (socket-address->string address))
-              (sleep 1)
-              (loop (+ attempts 1)))
-            (apply throw args))))))
-
-(define (endpoint->listening-socket endpoint)
-  "Return a listening socket for ENDPOINT."
-  (match endpoint
-    (($ <endpoint> name address style backlog
-                   owner group permissions bind-attempts)
-     ;; Make listening sockets SOCK_CLOEXEC: inetd-style services don't pass
-     ;; them to the child process, and systemd-style do pass them but call
-     ;; 'dup2' right before 'exec', thereby clearing this property.
-     (let* ((sock    (socket (sockaddr:fam address)
-                             (logior SOCK_NONBLOCK SOCK_CLOEXEC style)
-                             0))
-            (owner   (if (integer? owner)
-                         owner
-                         (passwd:uid (getpwnam owner))))
-            (group   (if (integer? group)
-                         group
-                         (group:gid (getgrnam group)))))
-       (when (= AF_INET6 (sockaddr:fam address))
-         ;; Interpret AF_INET6 endpoints as IPv6-only.  This is contrary to
-         ;; the Linux defaults where listening on an IPv6 address also listens
-         ;; on its IPv4 counterpart.
-         (ipv6-only sock))
-       (when (= AF_UNIX (sockaddr:fam address))
-         (mkdir-p (dirname (sockaddr:path address)) permissions)
-         (chown (dirname (sockaddr:path address)) owner group)
-         (catch-system-error (delete-file (sockaddr:path address))))
-
-       ;; SO_REUSEADDR appears to be undefined for AF_UNIX sockets; on
-       ;; GNU/Hurd, attempting to set it raises ENOPROTOOPT.
-       (unless (= AF_UNIX (sockaddr:fam address))
-         (setsockopt sock SOL_SOCKET SO_REUSEADDR 1))
-
-       (bind/retry-if-in-use sock address
-                             #:max-attempts bind-attempts)
-       (listen sock backlog)
-
-       (when (= AF_UNIX (sockaddr:fam address))
-         (chown (sockaddr:path address) owner group)
-         (chmod (sockaddr:path address) #o666))
-
-       sock))))
-
-(define (open-sockets endpoints)
-  "Return a list of listening sockets corresponding to ENDPOINTS, in the same
-order as ENDPOINTS.  If opening of binding one of them fails, an exception is
-thrown an previously-opened sockets are closed."
-  (let loop ((endpoints endpoints)
-             (result   '()))
-    (match endpoints
-      (()
-       (reverse result))
-      ((head tail ...)
-       (let ((sock (catch 'system-error
-                     (lambda ()
-                       (endpoint->listening-socket head))
-                     (lambda args
-                       ;; When opening one socket fails, abort the whole
-                       ;; process.
-                       (for-each (match-lambda
-                                   ((_ . socket) (close-port socket)))
-                                 result)
-                       (apply throw args)))))
-         (loop tail (cons sock result)))))))
-
-(define-syntax-rule (define-as-needed name value)
-  (unless (defined? 'name)
-    (module-define! (current-module) 'name value)
-    (module-export! (current-module) '(name))))
-
-;; These values are not defined as of Guile 3.0.8.  Provide them as a
-;; convenience.
-(define-as-needed IN6ADDR_LOOPBACK 1)
-(define-as-needed IN6ADDR_ANY 0)
-
-
-;;;
 ;;; Inetd-style services.
 ;;;
+
+;; Representation of an inetd-style service.
+(define-record-type <inetd-service>
+  (inetd-service endpoints sockets)
+  inetd-service?
+  (endpoints   inetd-service-endpoints)
+  (sockets     inetd-service-sockets))
+
+(define-record-type-serializer (inetd-service->sexp (service <inetd-service>))
+  `(inetd-service (version 0)
+                  (endpoints
+                   ,(map endpoint->sexp (inetd-service-endpoints service)))
+                  (sockets
+                   ,(map fileno (inetd-service-sockets service)))))
 
 (define* (make-inetd-forkexec-constructor command connection
                                           #:key
@@ -1942,22 +1853,7 @@ thrown an previously-opened sockets are closed."
                             #:resource-limits resource-limits))
             (begin
               (close-port connection)
-              pid))))))
-
-(define (socket-address->string address)
-  "Return a human-readable representation of ADDRESS, an object as returned by
-'make-socket-address'."
-  (let ((family (sockaddr:fam address)))
-    (cond ((= AF_INET family)
-           (string-append (inet-ntop AF_INET (sockaddr:addr address))
-                          ":" (number->string (sockaddr:port address))))
-          ((= AF_INET6 family)
-           (string-append "[" (inet-ntop AF_INET6 (sockaddr:addr address)) "]"
-                          ":" (number->string (sockaddr:port address))))
-          ((= AF_UNIX family)
-           (sockaddr:path address))
-          (else
-           (object->string address)))))
+              (process pid command)))))))
 
 (define (inetd-variables server client)
   "Return environment variables that inetd would defined for a connection of
@@ -2112,18 +2008,33 @@ rejecting connection from ~:[~a~;~*local process~].")
                    (accept-clients (endpoint-address endpoint)
                                    socket)))
                 endpoints sockets)
-      sockets)))
+      (inetd-service endpoints sockets))))
 
 (define (make-inetd-destructor)
   "Return a procedure that terminates an inetd service."
-  (lambda (sockets)
-    (for-each close-port sockets)
+  (lambda (service)
+    (for-each close-port (inetd-service-sockets service))
     #f))
 
 
 ;;;
 ;;; systemd-style services.
 ;;;
+
+;; Representation of an systemd-style service.
+(define-record-type <systemd-service>
+  (systemd-service endpoints sockets)
+  systemd-service?
+  (endpoints   systemd-service-endpoints)
+  (sockets     systemd-service-sockets))
+
+(define-record-type-serializer (systemd-service->sexp
+                                (service <systemd-service>))
+  `(systemd-service (version 0)
+                    (endpoints
+                     ,(map endpoint->sexp (systemd-service-endpoints service)))
+                    (sockets
+                     ,(map fileno (systemd-service-sockets service)))))
 
 (define (wait-for-readable ports)
   "Suspend the current task until one of @var{ports} is available for
@@ -2213,20 +2124,22 @@ This must be paired with @code{make-systemd-destructor}."
                                          (append variables environment-variables)
                                          #:listen-pid-variable? #t
                                          #:resource-limits resource-limits)))
-             (change-service-value pid)
+             (change-service-value (process pid command))
              (for-each close-port ports))))
 
-        sockets))))
+        (systemd-service endpoints ports)))))
 
 (define (make-systemd-destructor)
   "Return a procedure that terminates a systemd-style service as created by
 @code{make-systemd-constructor}."
   (let ((destroy (make-kill-destructor)))
     (match-lambda
-      ((? integer? pid)
+      ((? process? process)
+       (destroy process))
+      ((? integer? pid)                           ;backward compatibility
        (destroy pid))
-      (((_ . (? port? socks)) ...)
-       (for-each close-port socks)
+      ((? systemd-service? service)
+       (for-each close-port (systemd-service-sockets service))
        #f))))
 
 
@@ -2269,17 +2182,6 @@ returned in unspecified."
     (put-message (current-registry-channel)
                  `(service-name-count ,reply))
     (get-message reply)))
-
-(define find-service
-  (let ((reply (make-channel)))
-    (lambda (pred)
-      "Return the first service that matches PRED, or #f if none was found."
-      (call/ec
-       (lambda (return)
-         (fold-services (lambda (service _)
-                          (and (pred service)
-                               (return service)))
-                        #f))))))
 
 (define lookup-service
   (let ((reply (make-channel)))
@@ -2400,13 +2302,16 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
                          vlist-null
                          waiters)))
 
-      (('spawn arguments reply)
+      (('spawn arguments service reply)
        ;; Spawn the command as specified by ARGUMENTS; send the spawn result
        ;; (PID or exception) to REPLY; send its exit status to REPLY when it
        ;; terminates.  This operation is atomic: the WAITERS table is updated
        ;; before termination of PID can possibly be handled.
        (let ((result (boxed-errors
-                      (apply fork+exec-command arguments))))
+                      ;; Set 'current-service' so the logger for that process
+                      ;; can be attached to SERVICE.
+                      (parameterize ((current-service service))
+                        (apply fork+exec-command arguments)))))
          (put-message reply result)
          (match result
            (('exception . _)
@@ -2440,10 +2345,21 @@ context.  The process monitoring fiber is responsible for handling
 @code{SIGCHLD} and generally dealing with process creation and termination."
   (call-with-process-monitor (lambda () exp ...)))
 
+(define (start-command command . arguments)
+  "Start a process executing @var{command}, as per @code{fork+exec-command}, but
+immediately monitor its PID.  Return two values: its PID and a channel on
+which its completion status will be sent."
+  (let ((reply (make-channel)))
+    (put-message (current-process-monitor)
+                 `(spawn ,(cons command arguments) ,(current-service)
+                         ,reply))
+    (values (unboxed-errors (get-message reply))
+            reply)))
+
 (define (spawn-via-monitor arguments)
   (let ((reply (make-channel)))
     (put-message (current-process-monitor)
-                 `(spawn ,arguments ,reply))
+                 `(spawn ,arguments ,(current-service) ,reply))
     (unboxed-errors (get-message reply))
     (get-message reply)))
 
@@ -2502,19 +2418,30 @@ while waiting for @var{program} to terminate."
   ;; Default process termination "grace period" before we send SIGKILL.
   (make-parameter 5))
 
-(define* (get-message* channel timeout #:optional default)
+(define (sleep-operation/check seconds timeout overslept)
+  "Make an operation that returns @var{timeout} when @var{seconds} have
+elapsed and @var{overslept} when many more seconds have elapsed--this can
+happen if the machine is suspended or put into hibernation mode."
+  (let ((expiry (+ (get-internal-real-time)
+                   (inexact->exact
+                    (round (* seconds internal-time-units-per-second))))))
+    (wrap-operation (timer-operation expiry)
+                    (lambda ()
+                      (let* ((now (get-internal-real-time))
+                             (delta (- now expiry)))
+                        (if (> delta (* 2 internal-time-units-per-second))
+                            overslept
+                            timeout))))))
+
+(define* (get-message* channel timeout
+                       #:optional default (overslept default))
   "Receive a message from @var{channel} and return it, or, if the message hasn't
-arrived before @var{timeout} seconds, return @var{default}."
-  (call-with-values
-      (lambda ()
-        (perform-operation
-         (choice-operation (get-operation channel)
-                           (sleep-operation timeout))))
-    (match-lambda*
-      (()                               ;'sleep' operation returns zero values
-       default)
-      ((message)                            ;'get' operation returns one value
-       message))))
+arrived before @var{timeout} seconds, return @var{default}; return
+@var{overslept} if more than @var{timeout} seconds expired, for instance
+because the machine hibernated."
+  (perform-operation
+   (choice-operation (get-operation channel)
+                     (sleep-operation/check timeout default overslept))))
 
 (define* (terminate-process pid signal
                             #:key (grace-period
@@ -2581,7 +2508,7 @@ then disable it."
          ;; Up to 0.9.x, this procedure took a rest list.
          (lambda ()
            (issue-deprecation-warning
-            "Passing 'register-services' services a rest list is \
+            "Passing 'register-services' services as a rest list is \
 now deprecated."))))
    (case-lambda
      ((services)
@@ -2639,19 +2566,16 @@ requested to be removed."
            (unregister-services (delq root-service (service-list))))
           (else
            ;; Removing only one service.
-           (match (lookup-service name)
-             (#f
-              (raise (condition (&missing-service-error (name name)))))
-             (service
-              ;; Are we removing a user service…
-              (if (eq? (service-canonical-name service) name)
-                  (local-output (l10n "Removing service '~a'...") name)
-                  ;; or a virtual service?
-                  (local-output
-                   "Removing service '~a' providing '~a'..."
-                   (service-canonical-name service) name))
-              (unregister-services (list service))
-              (local-output (l10n "Done."))))))))
+           (let ((service (lookup-service* name)))
+             ;; Are we removing a user service…
+             (if (eq? (service-canonical-name service) name)
+                 (local-output (l10n "Removing service '~a'...") name)
+                 ;; or a virtual service?
+                 (local-output
+                  "Removing service '~a' providing '~a'..."
+                  (service-canonical-name service) name))
+             (unregister-services (list service))
+             (local-output (l10n "Done.")))))))
 
 (define (load-config file-name)
   (local-output (l10n "Loading ~a.") file-name)
@@ -2670,85 +2594,6 @@ requested to be removed."
 	(else #f)))
 
 
-;;;
-;;; Deprecated aliases.
-;;;
-
-(define (issue-method-deprecation-warning name alias)
-  (issue-deprecation-warning
-   (format #f "GOOPS method '~a' is \
-deprecated in favor of procedure '~a'"
-           name alias)))
-
-(define-syntax-rule (define-deprecated-method (name (service class) formals ...) alias)
-  (define-method (name (service class) formals ...)
-    (issue-method-deprecation-warning 'name 'alias)
-    (alias service formals ...)))
-
-(define-syntax-rule (define-deprecated-method/rest (name (service class)) alias)
-  (define-method (name (service class) . rest)
-    (issue-method-deprecation-warning 'name 'alias)
-    (apply alias service rest)))
-
-(define-syntax-rule (define-deprecated-service-getter name alias)
-  (define-deprecated-method (name (service <service>)) alias))
-
-(define-deprecated-service-getter provided-by service-provision)
-(define-deprecated-service-getter required-by service-requirement)
-(define-deprecated-service-getter one-shot? one-shot-service?)
-(define-deprecated-service-getter transient? transient-service?)
-(define-deprecated-service-getter respawn? respawn-service?)
-
-(define-deprecated-service-getter canonical-name service-canonical-name)
-(define-deprecated-service-getter action-list service-action-list)
-
-(define-deprecated-service-getter running? service-running?)
-(define-deprecated-service-getter stopped? service-stopped?)
-(define-deprecated-service-getter enabled? service-enabled?)
-
-(define-deprecated-service-getter enable enable-service)
-(define-deprecated-service-getter disable disable-service)
-
-(define-deprecated-method (lookup-action (service <service>) action)
-  lookup-service-action)
-(define-deprecated-method (defines-action? (service <service>) action)
-  service-defines-action?)
-
-(define-deprecated-method/rest (action (service <service>))
-  perform-service-action)
-(define-method (action (name <symbol>) the-action . args)
-  "Perform THE-ACTION on all the services named OBJ.  Return the list of
-results."
-  (match (lookup-service name)
-    (#f
-     (raise (condition (&missing-service-error (name name)))))
-    (service
-     (list (apply action service the-action args)))))
-(define-deprecated-method/rest (start (service <service>))
-  start-service)
-(define-method (start (name <symbol>) . args)
-  "Try to start (with PROC) a service providing NAME; return #f on failure.
-Used by `start'."
-  (match (lookup-service name)
-    (#f
-     (raise (condition (&missing-service-error (name name)))))
-    (service
-     (if (eq? 'running (service-status service))
-         service
-         (apply start service args)))))
-(define-deprecated-method/rest (stop (service <service>))
-  stop-service)
-(define-method (stop (name <symbol>) . args)
-  (match (lookup-service name)
-    (#f
-     (raise (condition (&missing-service-error (name name)))))
-    (service
-     (if (service-stopped? service)
-         '()
-         (map service-canonical-name (apply stop service args))))))
-
-
-
 
 ;; The 'root' service.
 
@@ -2759,9 +2604,18 @@ Used by `start'."
   ;; suspending via (@ (fibers) sleep), 'spawn-command', or similar.
   (for-each
    (lambda (service)
-     (when (and (service-running? service)
-                (not (eq? service root-service)))
-       (stop-service service)))
+     (unless (eq? service root-service)
+       (guard (c ((action-runtime-error? c)
+                  (local-output
+                   (l10n "Ignoring error while stopping ~a: ~s")
+                   (service-canonical-name service)
+                   (cons (action-runtime-error-key c)
+                         (action-runtime-error-arguments c))))
+                 (else
+                  (local-output
+                   (l10n "Ignoring unknown error while stopping ~a: ~s")
+                   (service-canonical-name service) c)))
+        (stop-service service))))
    (service-list)))
 
 (define (check-for-dead-services)
@@ -2773,8 +2627,8 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
 
   (for-each-service (lambda (service)
                       (let ((running (service-running-value service)))
-                        (when (and (integer? running)
-                                   (not (process-exists? running)))
+                        (when (and (process? running)
+                                   (not (process-exists? (process-id running))))
                           (local-output (l10n "PID ~a (~a) is dead!")
                                         running (service-canonical-name service))
 
@@ -2800,7 +2654,11 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
     #:start (lambda args
 	      (when (isatty? (current-output-port))
                 (display-version))
-	      #t)
+              (lambda (change-value)
+                (add-hook! %post-daemonize-hook
+                           (lambda ()
+                             (change-value (process (getpid) #f))))
+                (process (getpid) #f)))
     #:stop (lambda (unused . args)
 	     (local-output (l10n "Exiting shepherd..."))
              (shutdown-services)
@@ -2818,8 +2676,8 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
         (l10n "\
 This is the help message for the 'root' service of the Shepherd.  The 'root'
 service is used to control the Shepherd itself and it supports several
-actions.  For instance, running 'herd status root' or simply 'herd status'
-returns a summary of each service.
+actions.  For instance, running 'herd status root' shows information about the
+Shepherd, and running 'herd status' returns a summary of each service.
 
 Try 'herd doc root list-actions' to see the list of available actions.
 Run 'info shepherd' to access the user manual.")))
@@ -2836,7 +2694,7 @@ Clients such as 'herd' can read it and format it in a human-readable way."
       "Halt the system."
       (lambda (running)
         (catch 'quit
-          (cut stop root-service)
+          (cut stop-service root-service)
           (lambda (key)
             (local-output (l10n "Halting..."))
             (halt)))))
@@ -2845,10 +2703,20 @@ Clients such as 'herd' can read it and format it in a human-readable way."
       "Halt the system and turn it off."
       (lambda (running)
         (catch 'quit
-          (cut stop root-service)
+          (cut stop-service root-service)
           (lambda (key)
             (local-output (l10n "Shutting down..."))
             (power-off)))))
+
+     (kexec
+      "Reboot the system and run kexec."
+      (lambda (running)
+        (catch 'quit
+          (cut stop-service root-service)
+          (lambda (key)
+            (local-output (l10n "Rebooting with kexec..."))
+            (reboot-kexec)))))
+
      ;; Evaluate arbitrary code.
      (load
       "Load the Scheme code from FILE into shepherd.  This is potentially

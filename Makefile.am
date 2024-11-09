@@ -41,6 +41,8 @@ servicesubdir = $(guilemoduledir)/shepherd/service
 dist_shepherdsub_DATA =				\
   modules/shepherd/args.scm			\
   modules/shepherd/colors.scm			\
+  modules/shepherd/endpoints.scm		\
+  modules/shepherd/logger.scm			\
   modules/shepherd/service.scm			\
   modules/shepherd/support.scm			\
   modules/shepherd/comm.scm
@@ -48,8 +50,11 @@ nodist_shepherdsub_DATA =			\
   modules/shepherd/config.scm			\
   modules/shepherd/system.scm
 dist_servicesub_DATA =				\
+  modules/shepherd/service/log-rotation.scm	\
   modules/shepherd/service/monitoring.scm	\
-  modules/shepherd/service/repl.scm
+  modules/shepherd/service/repl.scm		\
+  modules/shepherd/service/system-log.scm	\
+  modules/shepherd/service/timer.scm
 
 shepherdgosubdir = $(guileobjectdir)/shepherd
 servicegosubdir = $(guileobjectdir)/shepherd/service
@@ -83,6 +88,7 @@ CLEANFILES =						\
 
 EXTRA_DIST =					\
   etc/crash-handler.c				\
+  build-aux/test-driver.scm			\
   guix.scm					\
   .guix/modules/shepherd-package.scm		\
   .guix/manifest.scm
@@ -225,6 +231,10 @@ modules/shepherd/config.scm: modules/shepherd/config.scm.in Makefile
 	$(MKDIR_P) "`dirname $@`"
 	$(SED) $(instantiate) < $< >$@
 
+GUILE_WARNINGS =					\
+  -Wformat -Wunbound-variable -Warity-mismatch		\
+  -Wmacro-use-before-definition -Wuse-before-definition
+
 AM_V_GUILEC = $(AM_V_GUILEC_$(V))
 AM_V_GUILEC_ = $(AM_V_GUILEC_$(AM_DEFAULT_VERBOSITY))
 AM_V_GUILEC_0 = @echo "  GUILEC  " $@;
@@ -241,7 +251,7 @@ AM_V_GUILEC_0 = @echo "  GUILEC  " $@;
 	$(GUILD) compile --target="$(host)"		\
 	  -L "$(top_builddir)/modules"			\
 	  -L "$(top_srcdir)/modules"			\
-	  -Wformat -Wunbound-variable -Warity-mismatch	\
+	  $(GUILE_WARNINGS)				\
 	  -o "$@" "$<" >&$$out
 
 SUFFIXES = .go
@@ -272,11 +282,19 @@ TESTS =						\
   tests/close-on-exec.sh			\
   tests/daemonize.sh				\
   tests/eval-load.sh				\
+  tests/power-off.sh				\
   tests/unload.sh				\
   tests/services/monitoring.sh			\
-  tests/services/repl.sh
+  tests/services/repl.sh			\
+  tests/services/timer.sh			\
+  tests/services/timer-at.sh			\
+  tests/services/timer-events.scm		\
+  tests/services/log-rotation.sh		\
+  tests/services/log-rotation-internal.scm	\
+  tests/services/system-log.sh			\
+  tests/services/system-log-internal.scm
 
-TEST_EXTENSIONS = .sh
+TEST_EXTENSIONS = .sh .scm
 EXTRA_DIST += $(TESTS)
 
 AM_TESTS_ENVIRONMENT =				\
@@ -296,6 +314,14 @@ endif
 
 AM_SH_LOG_FLAGS = -x -e
 
+SCM_LOG_DRIVER =					\
+  $(GUILE) --no-auto-compile -e main			\
+      -L "$(top_srcdir)/modules" -L "$(top_srcdir)"	\
+      -C "$(top_builddir)/modules"			\
+      "$(top_srcdir)/build-aux/test-driver.scm"
+
+AM_SCM_LOG_DRIVER_FLAGS = --brief=no
+
 # Make sure source files are installed first, so that the mtime of
 # installed compiled files is greater than that of installed source
 # files.  See
@@ -312,17 +338,21 @@ $(scripts_install_go_files): install-dist_scriptsDATA
 
 
 
-gen-ChangeLog:
-	if test -d .git; then				\
-	  $(top_srcdir)/build-aux/gitlog-to-changelog	\
-	    8da9cf2..HEAD > $(distdir)/cl-t;		\
-	  rm -f $(distdir)/ChangeLog;			\
-	  mv $(distdir)/cl-t $(distdir)/ChangeLog;	\
-	fi
+# Reproducible tarball.
 
-dist-hook: gen-ChangeLog
+# Don't embed a timestamp in the gzip header.
+override GZIP_ENV = --best --no-name
 
-.PHONY: gen-ChangeLog
+# Use either the time of last commit, or $SOURCE_DATE_EPOCH, or the Epoch as
+# the timestamp for all the files in the tarball.
+override am__tar = $${TAR-tar}			\
+ --format=ustar					\
+ --sort=name					\
+ --mode=go=rX,u+rw,a-s				\
+ --mtime=@$$(git log -1 --format="%at" || echo $${SOURCE_DATE_EPOCH:-0}) \
+ --owner=0 --group=0 --numeric-owner		\
+ -cf -						\
+ "$$tardir"
 
 SUBDIRS = po
 

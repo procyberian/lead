@@ -1,5 +1,5 @@
 ;; comm.scm -- Communication between processes and general output.
-;; Copyright (C) 2013, 2014, 2016, 2018, 2019, 2022, 2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2019, 2022-2024 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
 ;;
@@ -23,6 +23,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (ice-9 match)
+  #:autoload   (ice-9 textual-ports) (put-string)
   #:export (open-connection
             open-server-socket
 
@@ -52,7 +53,8 @@
             report-command-error
 
             log-output-port
-            syslog-output-port
+            system-log-file
+            call-with-syslog-port
             make-shepherd-output-port
 
             %current-client-socket
@@ -254,6 +256,10 @@ on service '~a':")
   ;; 'strftime' format strings for entries in the log file.
   (make-parameter default-logfile-date-format))
 
+(define system-log-file
+  ;; Unix-domain socket for the system log (syslog).
+  (make-parameter "/dev/log"))
+
 (define call-with-syslog-port
   (let ((port #f))                                ;connection to /dev/log
     (lambda (proc)
@@ -274,11 +280,11 @@ mechanism."
 
       (or (and port (not (port-closed? port)) (call/syslog))
           (let ((sock (socket AF_UNIX
-                              (logior SOCK_CLOEXEC SOCK_DGRAM)
+                              (logior SOCK_CLOEXEC SOCK_NONBLOCK SOCK_DGRAM)
                               0)))
             (catch 'system-error
               (lambda ()
-                (connect sock AF_UNIX "/dev/log")
+                (connect sock AF_UNIX (system-log-file))
                 (setvbuf sock 'line)
                 (set! port sock)
                 (call/syslog))
@@ -291,35 +297,16 @@ mechanism."
                         (call-with-output-file "/dev/kmsg"
                           (lambda (port)
                             (setvbuf port 'block)
-                            (proc port))))
+                            (proc (non-blocking-port port)))))
                       (lambda args
                         (if (memv (system-error-errno args)
                                   (list ENOENT EACCES EPERM))
                             (call-with-output-file "/dev/console"
                               (lambda (port)
                                 (setvbuf port 'none)
-                                (proc port)))
+                                (proc (non-blocking-port port))))
                             (apply throw args))))
                     (apply throw args)))))))))
-
-(define (syslog-output-port)
-  "Return the output port to write to syslog or /dev/kmsg, whichever is
-available."
-  (make-soft-port
-   (vector
-    (lambda (char)                                ;write char
-      (call-with-syslog-port
-       (lambda (port)
-         (write-char char port))))
-    (lambda (str)                                 ;write string
-      (call-with-syslog-port
-       (lambda (port)
-         (display str port))))
-    (const #t)                                    ;flush
-    #f                                            ;get char
-    (lambda ()                                    ;close
-      (call-with-syslog-port close-port)))
-   "w"))                                          ;output port
 
 ;; We provide our own output mechanism, because we have certain
 ;; special needs; most importantly, we want to send output to herd
@@ -331,7 +318,7 @@ available."
 
     ;; One character for output.
     (lambda (char)
-      (display (string char)))
+      (put-string original-output-port (string char)))
 
     ;; A string for output.
     (let ((buffer '())) ;; List of unwritten output strings.
@@ -340,27 +327,23 @@ available."
         ;; unlikely case nobody is listening, send to the standard output.
         (if (%current-client-socket)
             (catch-system-error
-             (display str (%current-client-socket)))
-            (display str original-output-port))
+             (put-string (%current-client-socket) str))
+            (put-string original-output-port str))
 
         ;; Logfile, buffer line-wise and output time for each
         ;; completed line.
         (if (not (string-index str #\newline))
             (set! buffer (cons str buffer))
             (let ((str (string-concatenate-reverse (cons str buffer))))
-              (define prefix
-                (strftime (%current-logfile-date-format)
-                          (localtime (current-time))))
-
               ;; Note: We want to render as many newlinew as present in STR,
               ;; so neither 'string-split' nor 'string-tokenize' helps.
               (let loop ((str str))
                 (let* ((index (string-index str #\newline))
                        (line  (if index (string-take str (+ 1 index)) str)))
                   (unless (string-null? str)
-                    ;; Make exactly one 'display' call per line to make sure we
-                    ;; don't create several entries for each line.
-                    (display (string-append prefix line) (log-output-port))
+                    ;; Make exactly one 'put-string' call per line to make
+                    ;; sure we don't create several entries for each line.
+                    (put-string (log-output-port) line)
                     (when index
                       (loop (string-drop str (+ index 1)))))))
 

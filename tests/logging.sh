@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test the logging capabilities of 'make-forkexec-constructor'.
-# Copyright © 2022, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2022-2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -86,6 +86,14 @@ do
     grep -E '^2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} '"$message" "$service_log"
 done
 
+$herd status test-file-logging | grep "Log file: $PWD/$service_log"
+
+$herd status test-file-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTING'
+$herd status test-file-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTED'
+
+
 # Return the file descriptor corresponding to the given file.
 find_file_descriptor ()
 {
@@ -117,7 +125,13 @@ rm -f "$service_pid"
 $herd start test-builtin-logging
 for message in "STARTING" "STARTED" "café" "latin1 garbage: .* alors"
 do
-    grep -E '^2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} .*'"$message" "$log"
+    grep -E '^2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} \['"$(basename $SHELL)"'\] '"$message" "$log"
 done
+
+$herd status test-builtin-logging | grep -v "Log file"
+$herd status test-builtin-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTING'
+$herd status test-builtin-logging | \
+    grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTED'
 
 $herd stop root

@@ -26,7 +26,7 @@ pid="t-pid-$$"
 
 herd="herd -s $socket"
 
-trap "rm -f $socket $conf $stamp $log;
+trap "cat $log || true; rm -f $socket $conf $stamp $log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 rm -f "$pid"
@@ -76,13 +76,7 @@ $herd status			# still here?
 
 $herd status
 
-if "$GUILE" -c '(exit (string=? "2" (major-version)))'
-then
-    # The 'read' procedure in Guile 2.2 is not suspendable.  Thus, the test
-    # below would hang forever in 'scm_read'.
-    echo "Running on Guile 2.x; skipping test that requires suspendable 'read'." >&2
-else
-    "$GUILE" -c "
+"$GUILE" -c "
 (use-modules (shepherd comm) (shepherd support) (ice-9 match))
 
 (let ((sock (open-connection \"$socket\")))
@@ -97,7 +91,6 @@ else
        (pk 'wrong x)
        (exit 1)))))"
 
-    $herd status
-fi
+$herd status
 
 cat "$log"

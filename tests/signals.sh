@@ -28,7 +28,7 @@ pid="t-pid-$$"
 
 herd="herd -s $socket"
 
-trap "rm -f $socket $conf $stamp $log;
+trap "cat $log || true; rm -f $socket $conf $stamp $log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf"<<EOF
@@ -40,8 +40,8 @@ cat > "$conf"<<EOF
          ;; the signal handler needs to send a message to
          ;; the process monitor and/or service registry.
 	 #:start (make-forkexec-constructor '("sleep" "100"))
-	 #:stop  (lambda (pid)
-                   (kill pid SIGKILL)
+	 #:stop  (lambda (process)
+                   (kill (process-id process) SIGKILL)
 		   (call-with-output-file "$stamp"
 		     (lambda (port)
 		       (display "stopped" port)))

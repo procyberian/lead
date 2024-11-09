@@ -6,7 +6,7 @@
 
 @include version.texi
 @set OLD-YEARS 2002, 2003
-@set NEW-YEARS 2013, 2016, 2018, 2019, 2020, 2022, 2023
+@set NEW-YEARS 2013, 2016, 2018, 2019, 2020, 2022, 2023, 2024
 
 @copying
 Copyright @copyright{} @value{OLD-YEARS} Wolfgang J@"ahrling@*
@@ -14,6 +14,7 @@ Copyright @copyright{} @value{NEW-YEARS} Ludovic Courtès@*
 Copyright @copyright{} 2020 Brice Waegeneire@*
 Copyright @copyright{} 2020 Oleg Pykhalov@*
 Copyright @copyright{} 2020, 2023 Jan (janneke) Nieuwenhuizen@*
+Copyright @copyright{} 2024 Jakob Kirsch@*
 
 Permission is granted to copy, distribute and/or modify this document
 under the terms of the GNU Free Documentation License, Version 1.3 or
@@ -122,224 +123,126 @@ Shepherd's more advanced features.
 @node Jump Start
 @chapter Jump Start
 
-@cindex prefix
-This chapter gives a short overview of the Shepherd.  It is enough if you just
-need the basic features of it.  As it is not assumed that readers are
-familiar with all the involved issues, a very experienced user might
-be annoyed by the often very detailed descriptions in this
-introduction.  Those users are encouraged to just skip to the
-reference section.
+The Shepherd comes with two main commands: @command{shepherd}, which is
+the daemon that manages services (@pxref{Invoking shepherd}), and
+@command{herd}, the command to monitor and control @command{shepherd}
+(@pxref{Invoking herd}).  The @command{shepherd} command itself may run
+as an ``init system'', also known as PID@tie{}1@footnote{In that case it
+is the first process started by the system, hence the process identifier
+(PID) 1.}, where it manages system services, or as a user, where it
+manages user services.
 
-Note that all the full file names in the following text are based on
-the assumption that you have installed the Shepherd with an empty prefix.  If
-your Shepherd installation for example resides in @code{/usr/local}
-instead, add this directory name in front of the absolute file names
-mentioned below.
-
-@cindex Configuration file
-When @command{shepherd} gets started, it reads and evaluates a
-configuration file.  When it is started with superuser privileges, it
-tries to use @code{/etc/shepherd.scm}.  When started as normal user, it
-looks for a file called @code{$XDG_CONFIG_HOME/shepherd/init.scm}.  If
-the @code{XDG_CONFIG_HOME} environment variable is not defined,
-@code{$HOME/.config/shepherd/init.scm} is used instead (@pxref{Managing
-User Services }).  With the option @code{--config} (or, for short,
-@code{-c}), you can specify where to look instead.  So if you want to
-start @command{shepherd} with an alternative file, use one of the
-following commands:
-
-@example
-shepherd --config=/etc/shepherd.scm.old
-shepherd -c /etc/shepherd.scm.old
-@end example
-
-@cindex Starting a service
-As the final ``d'' suggests, @command{shepherd} is just
-a daemon that (usually) runs in the
-background, so you will not interact with it directly.  After it is
-started, @command{shepherd} will listen on a socket special file, usually
-@code{/var/run/shepherd/socket}, for further commands.  You use the tool
-@dfn{herd} to send these commands to @command{shepherd}.  Usage of herd is simple and
-straightforward: To start a service called @code{apache}, you use:
-
-@example
-herd start apache
-@end example
-
-@cindex Status (of services)
-@cindex Service status
-When you do this, all its dependencies will get resolved.  For
-example, a webserver is quite likely to depend on working networking,
-thus it will depend on a service called @code{networking}.  So if you
-want to start @code{apache}, and @code{networking} is not yet running, it
-will automatically be started as well.  The current status of all the
-services defined in the configuration file can be queried like this:
+As a user and system administrator, the @command{herd} command is your
+main entry point; it allows you to get an overview of the services and
+their status:
 
 @example
 herd status
 @end example
 
 @noindent
-Or, to get additional details about each service, run:
+... to get detailed information about a specific service, including
+recently-logged messages:
 
 @example
-herd detailed-status
+herd status sshd
 @end example
 
 @noindent
-In this example, this would show the @code{networking} and @code{apache}
-services as started.  If you just want to know the status of the
-@code{apache} service, run:
+... and to start, stop, restart, enable, or disable services, among
+other possible actions:
 
 @example
-herd status apache
+herd start nginx
+herd stop tor
+herd disable tor
+herd restart guix-daemon
 @end example
 
-You may also view a log of service events, including the time at which
-each service was started or stopped, by running:
-
-@example
-herd log
-@end example
-
-Services and their dependencies form a @dfn{graph}, which you can view,
-for instance with the help of
-@uref{https://github.com/jrfonseca/xdot.py, xdot}, by running:
+@cindex service graph
+@cindex graph of services
+Each service may depend on other services.  Services and their
+dependencies form a @dfn{graph}, which you can view, for instance with
+the help of @uref{https://github.com/jrfonseca/xdot.py, xdot}, by
+running:
 
 @example
 herd graph | xdot -
 @end example
 
-@cindex Stopping a service
-You can stop
-a service and all the services that depend on it will be stopped.
-Using the example above, if you stop @code{networking}, the service
-@code{apache} will be stopped as well---which makes perfect sense,
-as it cannot work without the network being up.  To actually stop a
-service, you use the following, probably not very surprising, command:
+Since @command{shepherd} knows about these dependencies, the
+@command{herd start nginx} command above starts not just the
+@code{nginx} service, but also every service it depends on.  Likewise,
+@command{herd stop tor} stops not just @code{tor} but also everything
+that depends on it.
+
+Services may define @dfn{custom actions} in addition to @code{start},
+@code{stop}, and the other actions mentioned above.  For example, the
+@code{log-rotation} service has a custom @code{files} action to list log
+files subject to rotation (@pxref{Log Rotation Service}):
 
 @example
-herd stop networking
+herd files log-rotation
 @end example
-
-There are two more actions you can perform on every service: the
-actions @code{enable} and @code{disable} are used to prevent and allow
-starting of the particular service.  If a service is intended to be
-restarted whenever it terminates (how this can be done will not be
-covered in this introduction), but it is respawning too often in a
-short period of time (by default 5 times in 5 seconds), it will
-automatically be disabled.  After you have fixed the problem that
-caused it from being respawned too fast, you can start it again with
-the commands:
-
-@example
-herd enable foo
-herd start foo
-@end example
-
-@cindex virtual services
-@cindex fallback services
-But there is far more you can do than just that.  Services can not
-only simply depend on other services, they can also depend on
-@emph{virtual} services.  A virtual service is a service that is
-provided by one or more services additionally.  For instance, a service
-called @code{exim} might provide the virtual service
-@code{mailer-daemon}.  That could as well be provided by a service
-called @code{smail}, as both are mailer-daemons.  If a service needs
-any mailer-daemon, no matter which one, it can just depend on
-@code{mailer-daemon}, and one of those who provide it gets started (if
-none is running yet) when resolving dependencies.  The nice thing is
-that, if trying to start one of them fails, @command{shepherd} will go on and try to
-start the next one, so you can also use virtual services for
-specifying @emph{fallbacks}.
-
-Additionally to all that, you can perform service-specific actions.
-Coming back to our original example, @code{apache} is able to
-reload its modules, therefore the action @code{reload-modules} might
-be available:
-
-@example
-herd reload-modules apache
-@end example
-
-Service-specific actions can only be used when the service is
-started, i.e. the only thing you can do to a stopped service is
-starting it.  An exception exists, see below.
-
-There are two actions which are special, because even if services
-can implement them on their own, a default implementation is provided
-by @command{shepherd} (another reason why they are special is that the default
-implementations can be called even when the service is not running;
-this inconsistency is just to make it more intuitive to get
-information about the status of a service, see below).
-
-These actions are @code{restart} and @code{status}.  The default
-implementation of @code{restart} calls @code{stop} and @code{start} on the
-affected service, taking care to also restart any dependent services. The
-default implementation of @code{status} displays some general information
-about the service, like what it provides, and what it depends on.
 
 A special service is @code{root}, which is used for controlling the
-Shepherd itself.  You can also reference to this service as
-@code{shepherd}.  It implements various actions.  For example, the
-@code{status} action displays which services are started and which ones
-are stopped, whereas @code{detailed-status} has the effect of applying
-the default implementation of @code{status} to all services one after
-another.  The @code{load} action is unusual insofar as it shows a
-feature that is actually available to all services, but which we have
-not seen yet: It takes an additional argument.  You can use @code{load}
-to load arbitrary code into the Shepherd at runtime, like this:
+Shepherd itself (@pxref{The root Service}).  Its @code{status} action
+displays info about the @command{shepherd} process, including messages
+it recently logged, possibly on behalf of other services:
 
 @example
-herd load shepherd ~/additional-services.scm
+herd status root
 @end example
 
-In the same vein the special action @code{doc} describes its service
-when called without an argument or describes a service-specific action
-when called with the action as the additional arguments.  You can even
-get the list of the service-specific actions a service provides when
-using with the additional argument @code{list-actions}.
+The @code{load} action of @code{root} lets you dynamically load new
+service definitions from a configuration file, which we'll discuss
+later; note that this action takes the file name as an extra argument:
+
+@example
+herd load root ~/additional-services.scm
+@end example
+
+To view a log of service events, including the time at which each
+service was started or stopped, run:
+
+@example
+herd log
+@end example
+
+Last, you can view documentation about services and their actions:
+
 @example
 $ herd doc root
 The root service is used to operate on shepherd itself.
-$ herd doc root list-actions
-root (help status halt power-off load eval unload reload daemonize cd restart)
 $ herd doc root action power-off
 power-off: Halt the system and turn it off.
 @end example
 
-This is enough now about the @command{herd} and @command{shepherd} programs, we
-will now take a look at how to configure the Shepherd.  In the configuration
-file, we need mainly the definition of services.  We can also do
-various other things there, like starting a few services already.
+That's pretty much all there is to know from the user and system
+administrator viewpoint.
 
-FIXME: Finish.  For now, look at the @code{doc/examples/} subdirectory.
+Packagers, distro developers, and advanced system administrator,
+certainly noticed that we haven't talked about a crucial aspect for
+them: the configuration file for @command{shepherd}.  That's certainly
+the most interesting and unique bit of the Shepherd: @emph{configuration
+is a Scheme program}.  You do not need to be an expert in the Scheme
+programming language to write it though: for common uses, configuration
+is entirely declarative and contains the same information you would find
+in a systemd @file{.service} file or anything similar.  You can define
+services that spawn a process, others that wait for incoming connections
+and pass it on to a daemon (inetd-style or systemd-style @dfn{socket
+activation}), as well as timed services that run a program periodically.
+@xref{Service Examples}, to get started.
 
-@example
-...
-@end example
-
-Ok, to summarize:
-
-@itemize @bullet
-@item
-@command{shepherd} is a daemon, @command{herd} the program that controls it.
-@item
-You can start, stop, restart, enable and disable every service, as
-well as display its status.
-@item
-You can perform additional service-specific actions, which you can
-also list.
-@item
-Actions can have arguments.
-@item
-You can display the status of a service, even if the service does not
-provide a specific implementation for this action.  The same is true
-for restarting.
-@item
-The @code{root}/@code{shepherd} service is used to control
-@command{shepherd} itself.
-@end itemize
+@cindex extensibility
+What's interesting is that you can go beyond the kind of services
+Shepherd offers you: You need a service that mounts/unmounts file
+systems? A service that sets up networking?  One that runs a daemon in a
+container?  This is where extensibility shines: you can write services
+that do this---and more.  @xref{Defining Services}, for a reference of
+the programming interface to define services.  And, whether or not you
+use Guix System, check out the variety of services it provides
+(@pxref{Services,,, guix, GNU Guix Reference Manual}).
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -391,13 +294,32 @@ The @code{shepherd} program has the following synopsis:
 shepherd [@var{option}@dots{}]
 @end example
 
-It accepts the following options:
+@cindex configuration file
+When @command{shepherd} starts, it reads and evaluates a configuration
+file---actually a Scheme program that uses the Shepherd's programming
+interface to define, register, and start services (@pxref{Defining
+Services}).  When it is started with superuser privileges, it tries to
+read @code{/etc/shepherd.scm}; when started as a unprivileged user, it
+looks for a file called @code{$XDG_CONFIG_HOME/shepherd/init.scm}.  If
+the @env{XDG_CONFIG_HOME} environment variable is undefined,
+@code{$HOME/.config/shepherd/init.scm} is used instead (@pxref{Managing
+User Services}).  The @option{--config} option described below lets you
+choose a different file.
+
+@cindex socket file, for @command{shepherd}
+As the final ``d'' suggests, @command{shepherd} is a daemon that runs in
+the background, so you will not interact with it directly.  After it is
+started, @command{shepherd} listens on a socket, usually
+@file{/var/run/shepherd/socket}; the @dfn{herd} tool sends commands to
+@command{shepherd} using this socket (@pxref{Invoking herd}).
+
+The @command{shepherd} command accepts the following options:
 
 @cindex configuration file
 @table @samp
 @item -c @var{file}
 @itemx --config=@var{file}
-Read and evaluate @var{file} as the configuration script on startup.
+Read and evaluate @var{file} as the configuration file on startup.
 
 Scheme code in @var{file} is evaluated in the context of a fresh module
 where bindings from the @code{(shepherd service)} module are available,
@@ -486,6 +408,10 @@ If @code{-} is specified as file name, commands will be read from
 standard input, one per line, as would be passed on a @command{herd}
 command line (@pxref{Invoking herd}).
 
+@item -S
+@itemx --silent
+Don't do output to stdout.
+
 @item --quiet
 Synonym for @code{--silent}.
 
@@ -548,6 +474,15 @@ The @code{herd} command understands the following option:
 Send commands to the socket special file @var{file}. If this option is
 not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
 
+@item -n @var{number}
+@itemx --log-history=@var{number}
+Display up to @var{number} lines of the of @var{service} when running:
+
+@example
+herd status @var{service} -n @var{number}
+@end example
+
+By default up to ten lines are printed.
 @end table
 
 The @code{herd} command returns zero on success, and a non-zero exit
@@ -579,6 +514,19 @@ It is equivalent to running @command{herd stop shepherd}.  The
 @itemx --socket=@var{file}
 Send commands to the socket special file @var{file}. If this option is
 not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
+
+@cindex kexec, rebooting into a new Linux kernel
+@cindex rebooting into a new Linux kernel with kexec
+@item -k
+@itemx --kexec
+Reboot the system using Linux's kexec (this is equivalent to running
+@command{herd kexec root}).  The kernel that was previously loaded using
+the @command{kexec -l @var{file}} command is executed directly instead
+of rebooting into the BIOS, keeping the downtime to a minimum.  See the
+@uref{https://linux.die.net/man/8/kexec, @command{kexec} command
+documentation} for more information.
+
+This feature is only available on Linux-based systems.
 
 @end table
 
@@ -652,8 +600,9 @@ These procedures may not be used in Guile processes other than
 * Interacting with Services::   Accessing service state.
 * Service De- and Constructors::  Commonly used ways of starting and
                                    stopping services.
+* Timers::                      Timed services.
 * The root Service::            The service that comes first.
-* Legacy GOOPS Interface::      Deprecated interface and how to migrate.
+* Legacy GOOPS Interface::      Former interface and how to migrate.
 * Service Examples::            Examples that show how services are used.
 * Managing User Services::      Running the Shepherd as a user.
 @end menu
@@ -852,8 +801,14 @@ format, such as @uref{https://github.com/jrfonseca/xdot.py, xdot}:
 herd graph | xdot -
 @end example
 
-Service actions are defined using the @code{actions} macro, as
-shown below.
+Service actions are defined using the @code{action} procedure or the
+@code{actions} (plural) macro, as shown below.
+
+@deffn {Procedure} action @var{name} @var{proc} [@var{doc}]
+Return a new action with the given @var{name}, a symbol, that executes
+@var{proc}, a one-argument procedure that is passed the service's running
+value.  Use @var{doc} as the documentation of that action.
+@end deffn
 
 @defmac actions (name proc) @dots{}
 Create a value for the @code{#:actions} parameter of @code{service}.
@@ -1035,6 +990,11 @@ Return the list of startup failure times or respawn times of
 @var{service}.
 @end deffn
 
+@deffn {Procedure} service-process-exit-statuses @var{services}
+Return the list of last exit statuses of @var{service}'s main process
+(most recent first).
+@end deffn
+
 @cindex replacement, or a service
 @deffn {Procedure} service-replacement @var{service}
 Return the @dfn{replacement} of @var{service}, or @code{#f} if there is
@@ -1042,6 +1002,19 @@ none.
 
 The replacement is the service that will replace @var{service} when it
 is eventually stopped.
+@end deffn
+
+@deffn {Procedure} service-recent-messages @var{service}
+Return a list of messages recently logged by @var{service}---typically
+lines written by a daemon on standard output.  Each element of the list
+is a timestamp/string pair where the timestamp is the number of seconds
+since January 1st, 1970 (an integer).
+@end deffn
+
+@deffn {Procedure} service-log-file @var{service}
+Return the file where messages by @var{service} are logged, or @code{#f}
+if there is no such file, for instance because @var{service}'s output is
+logged by some mechanism not under shepherd's control.
 @end deffn
 
 @xref{Service Internals}, if you're curious about the nitty-gritty
@@ -1084,8 +1057,8 @@ unless they are @code{#f} and supplementary groups to
 @var{supplementary-groups} unless they are @code{'()}, and executes
 @var{command} (a list of strings.)  When
 @var{create-session?} is true, the child process creates a new session with
-@code{setsid} and becomes its leader.  The result of the procedure will be
-the PID of the child process.
+@code{setsid} and becomes its leader.  The result of the procedure will be the
+@code{<process>} record representing the child process.
 
 @quotation Note
 This will not work as expected if the process ``daemonizes'' (forks); in
@@ -1101,6 +1074,11 @@ start.
 When @var{log-file} is true, it names the file to which the service's
 standard output and standard error are redirected.  @var{log-file} is
 created if it does not exist, otherwise it is appended to.
+
+@quotation Note
+@xref{Log Rotation Service}, for a service to rotate log files specified
+via the @code{#:log-file} parameter.
+@end quotation
 
 Guile's @code{setrlimit} procedure is applied on the entries in
 @var{resource-limits}.  For example, a valid value would be:
@@ -1123,6 +1101,7 @@ because in that case the @code{stop} method of the @code{<service>}
 arranges so that the service is not respawned.
 @end deffn
 
+@anchor{exec-command}
 The @code{make-forkexec-constructor} procedure builds upon the following
 procedures.
 
@@ -1237,7 +1216,8 @@ in charge of listening.
 @cindex endpoints, for inetd services
 @cindex endpoints, for systemd services
 Listening endpoints for such services are described as records built
-using the @code{endpoint} procedure:
+using the @code{endpoint} procedure provided by the @code{(shepherd
+endpoints)} module:
 
 @deffn {Procedure} endpoint @var{address} [#:name "unknown"] @
   [#:style SOCK_STREAM] [#:backlog 128] @
@@ -1384,6 +1364,195 @@ Similar to @code{make-system-constructor}, but returns @code{#f} if
 execution of the @var{command} was successful, @code{#t} if not.
 @end deffn
 
+@xref{Timers}, for other service constructors and destructors: those for
+timers.
+
+@node Timers
+@section Timers
+
+@cindex timers (timed services)
+@cindex timed services (timers)
+@cindex periodic services
+In addition to process, inetd-style, and systemd-style services
+discussed before, another type of service is available: @dfn{timers}.
+
+Timers, you guessed it, execute a command or call a procedure
+periodically.  They work like other services: they can be started,
+stopped, unloaded, and so on.  The constructor and destructor shown
+below let you define a timer; they are exported by @code{(shepherd
+service timer)}, so make sure to add a line like this to your
+configuration file if you'd like to use them:
+
+@lisp
+(use-modules (shepherd service timer))
+@end lisp
+
+@cindex calendar events, for timers
+@cindex timer periodicity
+Timers fire on calendar events: ``every Sunday at noon'', ``everyday at
+11AM and 8PM'', ``on the first of each month'', etc@.  If you ever used
+cron, mcron, or systemd timers, this is similar.  Calendar events are
+specified using the @code{calendar-event} procedure, which defines
+@emph{constraints} on each calendar component: months, days of week,
+hours, minutes, and so on.  Here are a few examples:
+
+@lisp
+;; Every Sunday and every Wednesday, at noon.
+(calendar-event #:hours '(12) #:minutes '(0)
+                #:days-of-week '(sunday wednesday))
+
+;; Everyday at 11AM and 8PM.
+(calendar-event #:hours '(11 20) #:minutes '(0))
+
+;; At 9:10AM on the first and fifteenth of each month.
+(calendar-event #:days-of-month '(1 15)
+                #:hours '(9) #:minutes '(10))
+@end lisp
+
+@deffn {Procedure} calendar-event [#:months any-month] @
+  [#:days-of-month any-day] [#:days-of-week any-day-of-week] @
+  [#:hours any-hour] [#:minutes any-minute] @
+  [#:seconds '(0)]
+Return a calendar event that obeys the given constraints.  Raise an
+error if one of the values is out of range.
+
+All the arguments are lists of integers as commonly used in the
+Gregorian calendar, except for @code{days-of-week} which is a list of
+symbols denoting weekdays: @code{'monday}, @code{'tuesday}, etc.
+@end deffn
+
+@cindex Vixie cron, converting date specifications
+@cindex cron, converting date specifications
+Users familiar with the venerable Vixie cron can instead convert
+cron-style date specifications to a calendar event data structure using
+the @code{cron-string->calendar-event} procedure described below.
+
+@deffn {Procedure} cron-string->calendar-event @var{str}
+Convert @var{str}, which contains a Vixie cron date line, into the
+corresponding @code{calendar-event}.  Raise an error if @var{str} is invalid.
+
+A valid cron date line consists of 5 space-separated fields: minute, hour, day
+of month, month, and day of week.  Each field can be an integer, or a
+comma-separate list of integers, or a range.  Ranges are represented by two
+integers separated by a hyphen, optionally followed by slash and a number of
+repetitions.  Here are examples:
+
+@table @code
+@item 30 4 1,15 * *
+4:30AM on the 1st and 15th of each month;
+@item 5 0 * * *
+five minutes after midnight, every day;
+@item 23 0-23/2 * * 1-5
+23 minutes after the hour every two hour, on weekdays.
+@end table
+@end deffn
+
+To create a timer, you create a service with the procedures described
+below as its @code{start} and @code{stop} methods (@pxref{Defining
+Services}).
+
+@deffn {Procedure} make-timer-constructor @var{event} @var{action} @
+  [#:occurrences +inf.0] [#:log-file #f] [#:max-duration #f] @
+  [#:wait-for-termination? #f]
+Return a procedure for use as the @code{start} method of a service.  The
+procedure will perform @var{action} for @var{occurrences} iterations of
+@code{event}, a calendar event as returned by @code{calendar-event}.
+@var{action} may be either a command (returned by @code{command}) or a thunk;
+in the latter case, the thunk must be suspendable or it could block the whole
+shepherd process.
+
+When @var{log-file} is true, log the output of @var{action} to that file
+rather than in the global shepherd log.
+
+When @var{wait-for-termination?} is true, wait until @var{action} has finished
+before considering executing it again; otherwise, perform @var{action}
+strictly on every occurrence of @var{event}, at the risk of having multiple
+instances running concurrently.
+
+When @var{max-duration} is true, it is the maximum duration in seconds that a
+run may last, provided @var{action} is a command.  Past @var{max-duration}
+seconds, the timer's process is forcefully terminated with signal
+@var{termination-signal}.
+@end deffn
+
+@deffn {Procedure} make-timer-destructor
+Return a procedure for the @code{stop} method of a service whose
+constructor was given by @code{make-timer-destructor}.
+@end deffn
+
+As we have seen above, @code{make-timer-destructor} can be passed a
+command to execute.  Those are specified using the @code{command}
+procedure below.
+
+@deffn {Procedure} command @var{line} @
+  [#:user #f] [#:group #f] [#:supplementary-groups '()] @
+  [#:environment-variables (default-environment-variables)] @
+  [#:directory (default-service-directory)] @
+  [#:resource-limits '()]
+Return a new command for @var{line}, a program name and argument list, to be
+executed as @var{user} and @var{group}, with the given
+@var{environment-variables}, in @var{directory}, and with the given
+@var{resource-limits}.
+
+These arguments are the same as for @code{fork+exec-command} and related
+procedures (@pxref{exec-command, @code{fork+exec-command}}).
+@end deffn
+
+It's also possible to add a @code{trigger} action to timer
+services, such that one can trigger it with:
+
+@example
+herd trigger @var{service}
+@end example
+
+To do that, you would add the predefined @code{timer-trigger-action} to
+the service's @code{actions} field (@pxref{Defining Services}).
+
+@defvar timer-trigger-action
+This is the @code{trigger} service action.  When invoked, its effect is
+to invoke the action passed to @code{make-timer-constructor}.
+@end defvar
+
+@xref{timer-example, timer example}, to see how to put it all together.
+
+@cindex timer service, like @command{at}
+@cindex @command{at} command, with timer service
+Last, the @code{(shepherd service timer)} provides a sort of ``meta''
+timer service that lets you dynamically create timed services, from the
+command line, in a way similar to the traditional @command{at} command:
+
+@example
+# Run the 'mail' command, as root, as 12PM.
+herd schedule timer at 12:00 -- \
+  mail --to=charlie -s "Lunch time!"
+
+# Run the 'mpg123' command as user 'charlie' at 7AM, from charlie's
+# home directory.
+herd schedule timer at 07:00 as charlie -- \
+  mpg123 Music/alarm.mp3
+@end example
+
+Each of these @command{herd schedule timer} commands creates a new timed
+service, which, like any other service, can be inspected and stopped;
+those services are transient and vanish after they have executed their
+command (@pxref{Defining Services}).
+
+This @code{timer} service can be added to your configuration like so:
+
+@lisp
+(use-modules (shepherd service timer))
+
+(register-services (list (timer-service)))
+@end lisp
+
+The reference follows.
+
+@deffn {Procedure} timer-service [@var{provision}] @
+         [#:requirement '()]
+Return a timer service with the given @var{provision} and
+@var{requirement}.  The service has a @code{schedule} action that lets users
+schedule command execution similar to the venerable @command{at} command.
+@end deffn
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1452,6 +1621,11 @@ Fork and go into the background.  This should be called before
 respawnable services are started, as otherwise we would not get the
 @code{SIGCHLD} signals when they terminate.
 
+@item kexec
+On GNU/Linux, reboot straight into a new Linux kernel previously loaded
+with the @command{kexec -l @var{file}} command.  This is the action
+invoked by the @command{reboot -k} command.  @xref{Invoking reboot}.
+
 @end table
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -1459,27 +1633,27 @@ respawnable services are started, as otherwise we would not get the
 @node Legacy GOOPS Interface
 @section Legacy GOOPS Interface
 
-@cindex GOOPS, legacy interface
+@cindex GOOPS, former interface
 From its inception in 2002 with negative version numbers (really!)@: up
 to version 0.9.x included, the Shepherd's service interface used GOOPS,
 Guile's object-oriented programming system (@pxref{GOOPS,,, guile, GNU
-Guile Reference Manual}).
+Guile Reference Manual}).  This interface was deprecated in 0.10.0 and
+removed in 1.0.0.  The remainder of this section describes that
+interface and how to migrate from it.
 
-There was a @code{<service>} class whose instances you could access
+The GOOPSy interface provided
+a @code{<service>} class whose instances you could access
 directly with @code{slot-ref}; generic functions such as @code{start}
 and @code{stop} had one method accepting a service object and another
 method accepting the name of a service as a symbol, which it would
 transparently resolve.
-
-This interface is deprecated.  It is still supported in version
-@value{VERSION} but will be removed in the next stable series.
 
 Fortunately, common idioms are easily converted to the current
 interface.  For example, you would previously create a service like so:
 
 @tindex <service>
 @lisp
-(make <service>       ;deprecated GOOPS interface
+(make <service>       ;former GOOPS interface
   #:provides '(something)
   #:requires '(another thing)
   #:start @dots{}
@@ -1513,10 +1687,7 @@ Likewise, instead of writing:
 (start-service (lookup-service 'whatever))
 @end lisp
 
-When using one of the deprecated methods, a deprecation warning is
-emitted, depending on the value of the @env{GUILE_WARN_DEPRECATED}
-environment variable (@pxref{Environment Variables,
-@env{GUILE_WARN_DEPRECATED},, guile, GNU Guile Reference Manual}).
+If in doubt, please get in touch with us at @email{help-guix@@gnu.org}.
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1627,6 +1798,36 @@ passing it the client connection.  The @code{#:max-connections}
 parameter instructs @command{shepherd} to accept at most 10 simultaneous
 client connections.
 
+@anchor{timer-example}
+@cindex timer, example
+Let's now look at @dfn{timers}---services that run periodically, on
+chosen calendar events (@pxref{Timers}).  If you ever used systemd
+timers or the venerable cron, this is similar.  The example below
+defines a timer that fires twice a day and runs the @command{updatedb}
+command as root (@pxref{Invoking updatedb,,, find, Finding Files}):
+
+@lisp
+;; Import the module for 'make-timer-constructor' & co.
+(use-modules (shepherd service timer))
+
+(define updatedb
+  (service
+    '(updatedb)
+    #:start (make-timer-constructor
+              ;; Fire at midnight and noon everyday.
+              (calendar-event #:hours '(0 12) #:minutes (0))
+              (command '("/usr/bin/updatedb"
+                         "--prunepaths=/tmp")))
+    #:stop (make-timer-destructor)
+    #:actions (list timer-trigger-action)))
+
+(register-services (list updatedb))
+(start-in-the-background '(updatedb))
+@end lisp
+
+Thanks to the @code{#:actions} bit above, you can also run @code{herd
+trigger updatedb} to trigger that job.
+
 In these examples, we haven't discussed dependencies among
 services---the @code{#:requires} keyword of @code{<service>}---nor did
 we discuss systemd-style services.  These are extensions of what we've
@@ -1715,9 +1916,247 @@ The Shepherd comes with a collection of services that let you control it
 or otherwise extend its functionality.  This chapter documents them.
 
 @menu
+* System Log Service::          Good ol' syslog.
+* Log Rotation Service::        Tidying up log files.
 * Monitoring Service::          Monitoring shepherd resource usage.
 * REPL Service::                Interacting with a running shepherd.
 @end menu
+
+@node System Log Service
+@section System Log Service
+
+@cindex system log (syslogd)
+@cindex syslogd (system log)
+Traditionally, GNU and Unix-like systems come with a system-wide logging
+mechanism called @dfn{syslog} that applications and services can use.
+This mechanism usually relies on a standalone process, the
+@command{syslogd} daemon, that listens for incoming messages, typically
+on the @file{/dev/log} Unix-domain socket, and writes them to files or
+terminals according to user settings (@pxref{syslogd invocation,
+syslogd,, inetutils, GNU Inetutils}).  Each message sent to
+@command{syslogd} specifies its @dfn{priority} and originating
+@dfn{facility} along with the actual message (@pxref{Overview of
+Syslog,,, libc, The GNU C Library Reference Manual}).
+
+The Shepherd provides an optional in-process service that can be used as
+a substitute for the traditional @command{syslogd} program.  The
+configuration snippet below instantiates and registers that service for
+@command{shepherd} running as PID@tie{}1:
+
+@lisp
+(use-modules (shepherd service system-log))
+
+(register-services
+  ;; Create a system log with the default settings.
+  (list (system-log-service)))
+
+;; Start it.
+(start-service (lookup-service 'system-log))
+@end lisp
+
+The configuration above starts the service under the names
+@code{system-log} and @code{syslogd}.  Messages are logged in files
+under @file{/var/log}, on @file{/dev/tty12} (the twelfth console
+terminal on Linux), and on the console for emergency messages.  The
+@code{system-log} service is integrated with the log rotation service:
+log files it creates are subject to log rotation, in a ``race-free''
+fashion (@pxref{Log Rotation Service}).
+
+The destination of syslog messages---the files, terminals, etc.@: where
+they are written---can be configured by passing a procedure as the
+@code{#:message-destination} argument of @code{system-log-service}:
+
+@lisp
+(define (message-destination message)
+  ;; Return the list of files where MESSAGE is to be written.
+  (cond ((member (system-log-message-priority message)
+                 (list (system-log-priority emergency)
+                       (system-log-priority alert)))
+         ;; Important messages go both to a file and to the console.
+         '("/dev/console" "/var/log/messages))
+        ((string-prefix? "sudo" (system-log-message-content message))
+         ;; Messages coming from sudo go to a dedicated file.
+         '("/var/log/sudo"))
+        ((member (system-log-message-facility message)
+                 (list (system-log-facility authorization)
+                       (system-log-facility authorization/private)))
+         ;; Security-sensitive messages are written only to this
+         ;; one file.
+         '("/var/log/secure"))
+        (else
+         ;; Everything else goes to /var/log/messages.
+         '("/var/log/messages"))))
+
+(define my-syslogd
+  ;; Customized system log instance.
+  (system-log-service #:message-destination message-destination))
+@end lisp
+
+The example above shows how to assign different destinations based on
+message priority, facility, and content.  Note that each message can be
+written to zero, one, or more files.
+
+The interface to the system log service is provided by the
+@code{(shepherd service system-log)} module and described thereafter.
+
+@deffn {Procedure} system-log-message? @var{obj}
+Return true if @var{obj} is a system log message.
+@end deffn
+
+@deffn {Procedure} system-log-message-facility @var{message}
+@deffnx {Procedure} system-log-message-priority @var{message}
+@deffnx {Procedure} system-log-message-content @var{message}
+@deffnx {Procedure} system-log-message-sender @var{message}
+Return the given attribute of @var{message}, a system log message:
+
+@itemize
+@item
+Its facility, an integer as constructed by @code{system-log-facility}.
+For example, the expression @code{(system-log-facility mail)} evaluates
+to the value of the ``mail'' facility.
+
+@item
+Its priority, an integer as constructed by @code{system-log-priority}.
+For example, @code{(system-log-priority debug)} returns the ``debug''
+priority.
+
+@item
+Its content, a string.
+
+@item
+Its sender, either @code{#f}, in which case the message originates from
+the local host, or a socket address as constructed by
+@code{make-socket-address} if the message originates from a different
+host (see below).
+@end itemize
+@end deffn
+
+@deffn {Procedure} system-log-service [@var{sources}] @
+         [#:provision '(system-log syslogd)] @
+         [#:requirement '()] @
+         [#:kernel-log-file (kernel-log-file)] @
+         [#:message-destination (default-message-destination-procedure)] @
+         [#:date-format default-logfile-date-format] @
+         [#:history-size (default-log-history-size)] @
+         [#:max-silent-time (default-max-silent-time)]
+Return the system log service (@dfn{syslogd}) with the given
+@var{provision} and @var{requirement} (lists of symbols).  The service accepts
+connections on @var{sources}, a list of @code{<endpoint>} objects; optionally
+it also reads messages from @code{#:kernel-log-file}, which defaults to
+@file{/proc/kmsg} when running as root.
+
+Log messages are passed to @var{message-destination}, a one-argument procedure
+that must return the list of files to write it to.  Write a mark to log files
+when no message has been logged for more than @var{max-silent-time} seconds.
+Timestamps in log files are formatted according to @var{date-format}, a format
+string for @code{strftime}, including delimiting space---e.g., @code{\"%c \"}
+for a format identical to that of traditional syslogd implementations.
+
+Keep up to @var{history-size} messages in memory for the purposes of allowing
+users to view recent messages without opening various files.
+@end deffn
+
+@deffn {Procedure} default-message-destination-procedure
+Return a procedure that, given a system log message, returns a ``good''
+default destination to log it to.
+@end deffn
+
+@defvar kernel-log-file
+This SRFI-39 parameter denotes the location of the kernel log file,
+@file{/proc/kmsg} by default.
+@end defvar
+
+@defvar default-max-silent-time
+This SRFI-39 parameter denotes the maximum number of seconds after which
+syslogd prints a ``mark'' in its files if it has not printed anything
+for this long.
+@end defvar
+
+
+@node Log Rotation Service
+@section Log Rotation Service
+
+@cindex log rotation
+@cindex rotating log files of services
+All these services produce many log files; they're useful, for sure, but
+wouldn't it be nice to archive them or even delete them periodically?
+The @dfn{log rotation} service does exactly that.  Once you've enabled
+it, it periodically @dfn{rotates} the log files of services---those
+specified via the @code{#:log-file} argument of service constructors
+(@pxref{Service De- and Constructors})---those of the system log
+(@pxref{System Log Service}), and also, optionally,
+``external'' log files produced by some other mechanism.
+
+By ``rotating'' we mean this: if a service produces
+@file{/var/log/my-service.log}, then rotating it consists in
+periodically renaming it and compressing it to obtain, say,
+@file{/var/log/my-service.log.1.gz}---after renaming the @emph{previous}
+@file{my-service.1.log.gz} to @file{my-service.log.2.gz}, and so
+on@footnote{This is comparable to what the venerable logrotate tool
+would do.}.  Files older than some configured threshold are deleted
+instead of being renamed.  The process is race-free: if the service is
+running, not a single line that it logs is lost during rotation.
+
+To enable the log rotation service, you can add the following lines to
+your configuration file (@pxref{Service Examples}):
+
+@lisp
+(use-modules (shepherd service log-rotation))
+
+(register-services
+  ;; Create a service that rotates log files once a week.
+  (list (log-rotation-service)))
+
+;; Start it.
+(start-service (lookup-service 'log-rotation))
+@end lisp
+
+This creates a @code{log-rotation} service, which is in fact a timed
+service (@pxref{Timers}).  By default it rotates logs once a week and
+you can see past and upcoming runs in the usual way:
+
+@example
+herd status log-rotation
+@end example
+
+You can also trigger it explicitly at any time, like so:
+
+@example
+herd trigger log-rotation
+@end example
+
+Last, you can list log files subject to rotation:
+
+@example
+herd files log-rotation
+@end example
+
+The default settings should be good for most use cases, but you can
+change them by passing the @code{log-rotation-service} procedure a
+number of arguments---see the reference documentation below.
+
+@deffn {Procedure} log-rotation-service [@var{event}] @
+          [#:provision '(log-rotation)] [#:requirement '()] @
+          [#:external-log-files '()] @
+          [#:compression (%default-log-compression)] @
+          [#:expiry (%default-log-expiry)] @
+          [#:rotation-size-threshold (%default-rotation-size-threshold)]
+Return a timed service that rotates service logs along with
+@var{external-log-files} (a list of file names such as
+@file{/var/log/nginx/access.log} corresponding to ``external'' log files
+not passed as @code{#:log-file} to any service) on every occurrence of
+@var{event}, a calendar event.
+
+Compress log files according to @var{method}, which can be one of
+@code{'gzip}, @code{'zstd}, @code{'none}, or a one-argument procedure that
+is passed the file name.  Log files smaller than @var{rotation-size-threshold}
+are not rotated; copies older than @var{expiry} seconds are deleted.
+
+Last, @var{provision} and @var{requirement} are lists of symbols specifying
+what the service provides and requires, respectively.  Specifying
+@var{requirement} is useful to ensure, for example, that log rotation runs
+only if the service that mounts the file system that hosts log files is up.
+@end deffn
 
 @node Monitoring Service
 @section Monitoring Service
@@ -1839,8 +2278,8 @@ inside of the Shepherd and is considered generally useful, but is not directly
 related to one of the other topic covered in this manual.
 
 @menu
-* Errors::         Signalling, handling and ignoring errors.
-* Communication::  Input/Output in various ways.
+* Errors::                      Signalling, handling and ignoring errors.
+* Communication::               Input/Output in various ways.
 @end menu
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -1852,13 +2291,6 @@ related to one of the other topic covered in this manual.
 @deffn {macro} assert expr
 If @var{expr} yields @code{#f}, display an appropriate error
 message and throw an @code{assertion-failed} exception.
-@end deffn
-
-@deffn {Procedure} caught-error key args
-Tell the Shepherd that a @var{key} error with @var{args} has occurred.  This is
-the simplest way to cause caught error result in uniformly formatted
-warning messages.  The current implementation is not very good,
-though.
 @end deffn
 
 @cindex system errors
@@ -1970,9 +2402,9 @@ You're very much welcome to join us!  You can report bugs to
 @email{guix-devel@@gnu.org}.
 
 @menu
-* Coding Standards::    How to properly hack the Shepherd.
-* Design Decisions::    Why the Shepherd is what it is.
-* Service Internals::   How services actually work.
+* Coding Standards::            How to properly hack the Shepherd.
+* Design Decisions::            Why the Shepherd is what it is.
+* Service Internals::           How services actually work.
 @end menu
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

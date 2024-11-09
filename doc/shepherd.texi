@@ -515,6 +515,8 @@ It is equivalent to running @command{herd stop shepherd}.  The
 Send commands to the socket special file @var{file}. If this option is
 not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
 
+@cindex kexec, rebooting into a new Linux kernel
+@cindex rebooting into a new Linux kernel with kexec
 @item -k
 @itemx --kexec
 Reboot the system using Linux's kexec (this is equivalent to running
@@ -1618,6 +1620,11 @@ fails, @code{reload} will not attempt to load @var{file-name}.
 Fork and go into the background.  This should be called before
 respawnable services are started, as otherwise we would not get the
 @code{SIGCHLD} signals when they terminate.
+
+@item kexec
+On GNU/Linux, reboot straight into a new Linux kernel previously loaded
+with the @command{kexec -l @var{file}} command.  This is the action
+invoked by the @command{reboot -k} command.  @xref{Invoking reboot}.
 
 @end table
 

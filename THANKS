@@ -1,17 +1,18 @@
 THANKS
 =-=-=-
 
-This file contains a list of people that have contributed in one way
-or another to the development of dmd and a description of how they did
-so.  The list is in chronoligical order.  If you think I forgot
-anyone, please tell me.
+The GNU Shepherd was initially written by Wolfgang Jährling ca. 2003, when it
+was known as GNU dmd.  We are grateful to Wolfgang for starting this project
+and shaping its initial vision, and to fellow hackers who supported him at the
+time.
 
-* Thanks to Alfred M. Szmidt <ams@gnu.org> for helping with the
-  design of dmd.
+A lot happened since the project was revived in 2013.  See the Git version
+control history for a list of co-authors of code and for acknowledgments for
+those who helped in other ways: reporting bugs, suggesting changes, and more.
 
-* Thanks to Rob Browning <rlb@defaultvalue.org> for his various advice
-  related to Guile and Scheme in general, and finding a fix for a
-  problem with the communication between deco and dmd.
+Thanks also to everyone who helped translate messages at the Translation
+Project: <https://translationproject.org/domain/shepherd.html>.
 
-* Thanks to Jeff Bailey <jbailey@nisa.net> for his advice about
-  autoconf and automake usage.
+Thanks to Luis Felipe López Acevedo for graphics and help on web site design.
+
+Thank you, dear user, for making this endeavor worthwhile.

@@ -74,13 +74,10 @@ Detailed instructions on installing the GNU Shepherd are available in
 the file `INSTALL'.  A list of user-visible changes between releases can
 be found in the file `NEWS'.
 
-See the Git version control history and the `AUTHORS' file for a list of
-people who contributed to this software:
+See the Git version control history for a list of people who contributed to
+this software in the form of changes to the code:
 
-  https://git.savannah.gnu.org/cgit/shepherd.git/
-
-A list of people who have been helpful in improving the Shepherd can be
-found in `THANKS'.
+  https://git.savannah.gnu.org/cgit/shepherd.git/log
 
 This program can be distributed under the terms of the GNU General
 Public License, version 3 or any later version, see the file `COPYING'

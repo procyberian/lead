@@ -89,6 +89,7 @@ CLEANFILES =						\
 EXTRA_DIST =					\
   etc/crash-handler.c				\
   build-aux/test-driver.scm			\
+  build-aux/xgettext.scm			\
   guix.scm					\
   .guix/modules/shepherd-package.scm		\
   .guix/manifest.scm

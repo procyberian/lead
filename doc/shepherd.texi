@@ -2029,6 +2029,7 @@ host (see below).
          [#:requirement '()] @
          [#:kernel-log-file (kernel-log-file)] @
          [#:message-destination (default-message-destination-procedure)] @
+         [#:date-format default-logfile-date-format] @
          [#:history-size (default-log-history-size)] @
          [#:max-silent-time (default-max-silent-time)]
 Return the system log service (@dfn{syslogd}) with the given
@@ -2040,6 +2041,9 @@ it also reads messages from @code{#:kernel-log-file}, which defaults to
 Log messages are passed to @var{message-destination}, a one-argument procedure
 that must return the list of files to write it to.  Write a mark to log files
 when no message has been logged for more than @var{max-silent-time} seconds.
+Timestamps in log files are formatted according to @var{date-format}, a format
+string for @code{strftime}, including delimiting space---e.g., @code{\"%c \"}
+for a format identical to that of traditional syslogd implementations.
 
 Keep up to @var{history-size} messages in memory for the purposes of allowing
 users to view recent messages without opening various files.

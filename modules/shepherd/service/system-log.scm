@@ -255,7 +255,8 @@ and passing them to @var{dispatcher}."
 (define* (log-dispatcher channel message-destination
                          #:key
                          max-silent-time
-                         (history-size (default-log-history-size)))
+                         (history-size (default-log-history-size))
+                         (date-format default-logfile-date-format))
   "Dispatch system log messages received on @var{channel} to log files.  Call
 @var{message-destination} for each system log message to determine the
 destination file(s)."
@@ -285,7 +286,8 @@ in message destination procedure: "))
                             (catch 'system-error
                               (lambda ()
                                 (let ((port (open-log-file file)))
-                                  (log-line line port now)
+                                  (log-line line port now
+                                            #:date-format date-format)
                                   (vhash-cons file port ports)))
                               (lambda args
                                 (local-output
@@ -293,7 +295,8 @@ in message destination procedure: "))
                                  file (strerror (system-error-errno args)))
                                 ports)))
                            ((_ . port)
-                            (log-line line port now)
+                            (log-line line port now
+                                      #:date-format date-format)
                             ports)))
                        ports
                        files)
@@ -301,7 +304,8 @@ in message destination procedure: "))
         ('timeout
          ;; Write a mark to all the files indiscriminately.
          (vhash-fold (lambda (file port _)
-                       (log-line %heartbeat-message port))
+                       (log-line %heartbeat-message port
+                                 #:date-format date-format))
                      #t
                      ports)
          (loop ports messages))
@@ -342,14 +346,16 @@ system log file '~a'.")
 (define* (spawn-log-dispatcher message-destination
                                #:key
                                max-silent-time
-                               (history-size (default-log-history-size)))
+                               (history-size (default-log-history-size))
+                               (date-format default-logfile-date-format))
   "Spawn the log dispatcher, responsible for writing system log messages to
 the file(s) returned by @var{message-destination} for each message.  Keep up
 to @var{history-size} messages in a ring buffer."
   (let ((channel (make-channel)))
     (spawn-fiber (log-dispatcher channel message-destination
                                  #:max-silent-time max-silent-time
-                                 #:history-size history-size))
+                                 #:history-size history-size
+                                 #:date-format date-format))
     channel))
 
 (define (default-message-destination-procedure)
@@ -418,7 +424,8 @@ default destination to log it to."
                              (message-destination
                               (default-message-destination-procedure))
                              (history-size (default-log-history-size))
-                             (max-silent-time (default-max-silent-time)))
+                             (max-silent-time (default-max-silent-time))
+                             (date-format default-logfile-date-format))
   "Return the system log service (@dfn{syslogd}) with the given
 @var{provision} and @var{requirement} (lists of symbols).  The service accepts
 connections on @var{sources}, a list of @code{<endpoint>} objects; optionally
@@ -428,6 +435,9 @@ it also reads messages from @code{#:kernel-log-file}, which defaults to
 Log messages are passed to @var{message-destination}, a one-argument procedure
 that must return the list of files to write it to.  Write a mark to log files
 when no message has been logged for more than @var{max-silent-time} seconds.
+Timestamps in log files are formatted according to @var{date-format}, a format
+string for @code{strftime}, including delimiting space---e.g., @code{\"%c \"}
+for a format identical to that of traditional syslogd implementations.
 
 Keep up to @var{history-size} messages in memory for the purposes of allowing
 users to view recent messages without opening various files."
@@ -447,7 +457,9 @@ users to view recent messages without opening various files."
                                                                #:max-silent-time
                                                                max-silent-time
                                                                #:history-size
-                                                               history-size)))
+                                                               history-size
+                                                               #:date-format
+                                                               date-format)))
                          (register-service-logger this-system-log dispatcher)
                          (spawn-fiber
                           (lambda ()

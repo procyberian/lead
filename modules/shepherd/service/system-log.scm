@@ -471,6 +471,8 @@ users to view recent messages without opening various files."
                                      `(terminate ,reply))
                         (get-message reply)         ;wait for complete shutdown
                         #f))
-             #:respawn? #f))
+             #:respawn? #f
+             #:documentation (l10n "Listen for syslogd-style messages from
+applications, by default on /dev/log, and log them to files.")))
 
   this-system-log)

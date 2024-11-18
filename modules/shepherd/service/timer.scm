@@ -912,7 +912,10 @@ invalid."
                                   event command
                                   #:occurrences 1)
                          #:stop (make-timer-destructor)
-                         #:actions (list timer-trigger-action))))
+                         #:actions (list timer-trigger-action)
+                         #:documentation
+                         (l10n "Run the given command at the specified time
+and terminate."))))
     (register-services (list timer))
     (start-service timer)))
 
@@ -925,9 +928,13 @@ schedule command execution similar to the venerable @command{at} command."
     (action 'schedule
             (lambda (_ . args)
               (schedule-timer args
-                              #:requirement (list (first provision))))))
+                              #:requirement (list (first provision))))
+            (l10n "Schedule a program to run at a specific time.  For example,
+'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command that
+follows '--' to run at 10AM.")))
 
   (service provision
            #:start (const #t)
            #:stop (const #f)
-           #:actions (list schedule-action)))
+           #:actions (list schedule-action)
+           #:documentation (l10n "Spawn programs at specified times.")))

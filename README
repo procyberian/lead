@@ -42,6 +42,7 @@ The Shepherd repository can be used as a Guix “channel”.  To do that, change
   (append (list (channel
 		 (name 'shepherd)
 		 (url "https://git.savannah.gnu.org/git/shepherd.git")
+		 (branch "main")
 		 (introduction
 		  (make-channel-introduction
 		   "788a6d6f1d5c170db68aa4bbfb77024fdc468ed3"

@@ -890,6 +890,27 @@ symbols)."
   ;; Bookkeeping of one-shot services already started.
   (make-parameter #f))                            ;#f | hash table
 
+;; Bespoke futures: computations whose result may or may not be available yet.
+(define-record-type <future>
+  (%future condition value)
+  future?
+  (condition future-condition)
+  (value     future-value %set-future-value!))
+
+(define (make-future)
+  "Return a future whose value is yet unknown."
+  (%future (make-condition) *unspecified*))
+
+(define (complete-future! future value)
+  "Set the value of @var{future} to @var{value}."
+  (%set-future-value! future value)
+  (signal-condition! (future-condition future)))
+
+(define (touch future)
+  "Wait for the value of @var{future} to become available and return it."
+  (wait (future-condition future))
+  (future-value future))
+
 (define (start-in-parallel services)
   "Start @var{services} in parallel--i.e., without waiting for each one to be
 started before starting the next one.  Return the subset of @var{services}
@@ -897,7 +918,9 @@ that could not be started."
   ;; Use the hash table in %ONE-SHOT-SERVICES-STARTED to keep track of
   ;; one-shot services that have been started directly or indirectly by this
   ;; call.  That way, if several services depend on the same one-shot service,
-  ;; its 'start' method is invoked only once.
+  ;; its 'start' method is invoked only once.  The hash table maps services to
+  ;; futures that eventually contain the service's running value when it was
+  ;; started, #f if it failed to start.
   (parameterize ((%one-shot-services-started
                   (or (%one-shot-services-started)
                       (make-hash-table))))
@@ -914,14 +937,22 @@ while starting ~a: ~s")
                                         (cons (action-runtime-error-key c)
                                               (action-runtime-error-arguments c)))
                                        #f))
-                              (or (and (one-shot-service? service)
-                                       (hashq-ref (%one-shot-services-started)
-                                                  service))
-                                  (begin
-                                    (when (one-shot-service? service)
-                                      (hashq-set! (%one-shot-services-started)
-                                                  service #t))
-                                    (start-service service))))))
+                              (if (one-shot-service? service)
+                                  (match (hashq-ref (%one-shot-services-started)
+                                                    service)
+                                    (#f
+                                     ;; Be the first one to start SERVICE.
+                                     (let ((future (make-future)))
+                                       (hashq-set! (%one-shot-services-started)
+                                                   service future)
+                                       (complete-future! future
+                                                         (start-service service))
+                                       (touch future)))
+                                    (future
+                                     ;; SERVICE was already started: wait for
+                                     ;; its running value and return it.
+                                     (touch future)))
+                                  (start-service service)))))
                        (put-message channel (cons service value))))))
                 services)
       (let loop ((i (length services))

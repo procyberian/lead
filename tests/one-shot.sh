@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test one-shot services.
-# Copyright © 2019, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2019, 2023-2024 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -130,3 +130,71 @@ test $(grep "Starting service one-shotty" "$log" | wc -l) -eq 3
 # ... and a third time, directly.
 $herd start one-shotty
 test $(grep "Starting service one-shotty" "$log" | wc -l) -eq 4
+
+# Now test dependencies among one-shot services: they should be started in the
+# right order.  See <https://issues.guix.gnu.org/74284>.
+
+cat > "$conf" <<EOF
+(use-modules (srfi srfi-26) (ice-9 textual-ports))
+
+;; Each service below depends on the previous one and must thus
+;; be started after it.  To verify that ordering is respected,
+;; arrange so that each 'start' method takes one second.
+
+(register-services
+ (list (service
+	 '(first)
+         #:one-shot? #t
+	 #:start (lambda ()
+                   (sleep 1)
+                   (call-with-output-file "$stamp"
+                     (cut display "first" <>))
+                   #t))
+       (service
+	 '(second)
+         #:one-shot? #t
+	 #:requirement '(first)
+	 #:start (lambda ()
+                   (unless (string=? "first"
+                                     (call-with-input-file "$stamp"
+                                       get-string-all))
+                     (error "first not started!"))
+                   (delete-file "$stamp")
+                   (sleep 1)
+                   (call-with-output-file "$stamp"
+                     (cut display "second" <>))
+                   #t))
+       (service
+	 '(third)
+         #:one-shot? #t
+	 #:requirement '(second)
+	 #:start (lambda ()
+                   (unless (string=? "second"
+                                     (call-with-input-file "$stamp"
+                                       get-string-all))
+                     (error "second not started!"))
+                   (delete-file "$stamp")
+                   (call-with-output-file "$stamp"
+                     (cut display "third" <>))
+                   #t))
+       (service
+         '(fourth)
+         #:one-shot? #t
+         #:requirement '(always-fail)
+         #:start (const #t))))
+
+;; Cause services to be started potentially in parallel.  In this case,
+;; they should be started one after another due to dependencies.
+(start-in-the-background '(first second third))
+EOF
+
+rm -f "$stamp"
+$herd load root "$conf"
+
+until grep "Service third started" "$log"; do sleep 0.5; done
+test "$(cat "$stamp")" = "third"
+
+$herd start fourth && false
+$herd start fourth && false
+
+$herd stop root

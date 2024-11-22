@@ -1535,7 +1535,11 @@ herd schedule timer at 07:00 as charlie -- \
 Each of these @command{herd schedule timer} commands creates a new timed
 service, which, like any other service, can be inspected and stopped;
 those services are transient and vanish after they have executed their
-command (@pxref{Defining Services}).
+command (@pxref{Defining Services}).  The command runs from the
+directory specified by @code{default-service-directory} and with the
+environment variables in @code{default-environment-variables}, augmented
+with @env{HOME} when running as a different user (the @code{as} keyword
+in the example above).
 
 This @code{timer} service can be added to your configuration like so:
 

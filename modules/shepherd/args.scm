@@ -259,12 +259,12 @@ General help using GNU software: <~a>~%")
 		 (set! target-option (find-long-option name))
 		 (and (boolean? target-option)
 		      (begin
-			(local-output
-			 (if target-option
-			     (l10n "Option `--~a' is ambiguous.")
-			   (l10n "Unknown option: `--~a'."))
-			 name)
-			(local-output (l10n "Try `--help'."))
+                        (if target-option
+                            (report-error (l10n "option '--~a' is ambiguous")
+                                          name)
+                            (report-error (l10n "unknown option '--~a'")
+                                          name))
+			(report-hint (l10n "Try '--help'."))
 			(quit 1)))
 		 (and (option-takes-argument? target-option)
 		      (not (optional-arg? target-option))
@@ -288,7 +288,7 @@ General help using GNU software: <~a>~%")
 		    (param #f))
 	       (if (not target-option)
 		   (begin
-		     (local-output (l10n "Unknown option: `-~a'.")
+		     (report-error (l10n "unknown option '-~a'")
                                    opt-char)
 		     (quit 1))
 		 (if (option-takes-argument? target-option)

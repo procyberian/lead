@@ -210,7 +210,7 @@ mkdir -p "$confdir"
 cat > "$confdir/some-conf.scm" <<EOF
 (register-services
  (service '(test-loaded)  ;passing a rest list, which is deprecated
-   #:start (const 'abc)
+   #:start (λ _ (display "Greek letter λ\n") 'abc)
    #:stop (const #f)))
 EOF
 
@@ -229,6 +229,7 @@ $herd status test-loaded | grep stopped
 
 $herd start test-loaded
 $herd status test-loaded | grep -i 'running.*abc'
+grep "Greek letter" "$log"
 $herd stop test-loaded
 $herd unload root test-loaded
 

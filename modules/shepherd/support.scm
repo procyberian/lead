@@ -502,6 +502,10 @@ which has essential bindings pulled in."
   ;; continuation barrier that would prevent code in FILE from suspending.
   (call-with-port (open file (logior O_CLOEXEC O_RDONLY))
     (lambda (port)
+      ;; Honor the "-*- coding: xyz -*-" cookie if any, read as UTF-8
+      ;; otherwise.
+      (set-port-encoding! port (or (file-encoding port) "UTF-8"))
+
       (let loop ((result *unspecified*))
         (match (read port)
           ((? eof-object?)

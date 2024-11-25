@@ -2801,6 +2801,7 @@ we want to receive these signals."
                (if (zero? (primitive-fork))
                    (begin
                      (catch-system-error (prctl PR_SET_CHILD_SUBREAPER 1))
+                     (setsid)                ;detach from controlling terminal
                      (run-hook %post-daemonize-hook)
                      (local-output (l10n "Now running as process ~a.")
                                    (getpid))

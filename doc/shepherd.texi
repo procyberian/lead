@@ -485,6 +485,34 @@ herd status @var{service} -n @var{number}
 By default up to ten lines are printed.
 @end table
 
+In addition, the options below are understood by service actions that
+spawn other processes or services, such as @command{herd schedule timer}
+(@pxref{timer-schedule-command, @code{timer-service}}).
+
+@table @samp
+
+@item --user=@var{user}
+@itemx --group=@var{group}
+Run the process under the specified @var{user} and @var{group}.
+
+@item -d @var{directory}
+@itemx --working-directory=@var{directory}
+Run the process or service from @var{directory}.
+
+@item -E @var{environment}
+@itemx --environment-variable=@var{environment}
+Add @var{environment} to the environment variables of the service, where
+@var{environment} has the form @code{@var{variable}=@var{value}}.
+
+@item -N @var{name}
+@itemx --service-name=@var{name}
+Register the service under @var{name}.
+
+@item --log-file=@var{file}
+Log service output to @var{file}.
+
+@end table
+
 The @code{herd} command returns zero on success, and a non-zero exit
 code on failure.  In particular, it returns a non-zero exit code when
 @var{action} or @var{service} does not exist and when the given action
@@ -1515,31 +1543,43 @@ to invoke the action passed to @code{make-timer-constructor}.
 
 @xref{timer-example, timer example}, to see how to put it all together.
 
+@anchor{timer-schedule-command}
 @cindex timer service, like @command{at}
 @cindex @command{at} command, with timer service
 Last, the @code{(shepherd service timer)} provides a sort of ``meta''
 timer service that lets you dynamically create timed services, from the
 command line, in a way similar to the traditional @command{at} command:
 
-@example
+@example shell
 # Run the 'mail' command, as root, as 12PM.
 herd schedule timer at 12:00 -- \
   mail --to=charlie -s "Lunch time!"
 
 # Run the 'mpg123' command as user 'charlie' at 7AM, from charlie's
 # home directory.
-herd schedule timer at 07:00 as charlie -- \
+herd schedule timer at 07:00 --user=charlie -- \
   mpg123 Music/alarm.mp3
+
+# Run 'rsync' from the ~/doc directory, inheriting the 'SSH_AUTH_SOCK'
+# environment variable.  Log the output in 'backup.log'.
+herd schedule timer at 13:00 \
+  --log-file=backup.log \
+  -d ~/doc -E SSH_AUTH_SOCK=$SSH_AUTH_SOCK -- \
+  rsync -e ssh -vur . backup.example.org:
 @end example
 
 Each of these @command{herd schedule timer} commands creates a new timed
 service, which, like any other service, can be inspected and stopped;
 those services are transient and vanish after they have executed their
-command (@pxref{Defining Services}).  The command runs from the
-directory specified by @code{default-service-directory} and with the
+command (@pxref{Defining Services}).
+
+The command runs from the directory specified by
+@code{default-service-directory} or from that specified by the
+@option{--working-directory} option of @command{herd}; it has with the
 environment variables in @code{default-environment-variables}, augmented
-with @env{HOME} when running as a different user (the @code{as} keyword
-in the example above).
+with @env{HOME} when running as a different user, with the addition of
+variables passed with @code{--environment-variable}.  @xref{Invoking
+herd}, for more info on influential command-line options.
 
 This @code{timer} service can be added to your configuration like so:
 

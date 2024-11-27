@@ -22,12 +22,13 @@ herd --version
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
+service_log="t-service-log-$$"
 pid="t-pid-$$"
 witness="t-witness-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $log $witness;
+trap "cat $log || true; rm -f $socket $conf $log $service_log $witness;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -57,9 +58,21 @@ $herd schedule timer at $(soonish) -- \
       sh -c "echo TIMER; echo success > $PWD/$witness"
 
 until test -f "$witness"; do sleep 0.5; done
-grep TIMER "$log"
+grep "sh.*TIMER" "$log"
+
+rm -f "$witness"
+$herd schedule timer at $(soonish)				\
+      --service-name=timer-with-many-options			\
+      --log-file="$service_log"					\
+      -d "$PWD" -E "MESSAGE=TIMER2" --				\
+      sh -c "echo message: \$MESSAGE; pwd > $PWD/$witness"
+until test -f "$witness"; do sleep 0.5; done
+grep "message: TIMER2" "$service_log"
+grep "timer-with-many-options started" "$log"
 
 $herd schedule timer at whatever && false
 $herd schedule timer do something && false
+
+$herd schedule timer at 17:14 --user=does-not-exist -- id && false
 
 $herd stop timer

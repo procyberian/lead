@@ -231,30 +231,11 @@ invalid ~a field"
   (list (calendar-event #:seconds '(0)
                         #:minutes '(14)
                         #:hours '(17))
-        (command '("echo" "hello")))
+        '("echo" "hello"))
   (call-with-values
       (lambda ()
         (timer-arguments->calendar-event+command
          '("at" "17:14" "echo" "hello")))
-    list))
-
-(test-equal "timer-arguments->calendar-event, \"as\""
-  (list (calendar-event #:seconds '(56)
-                        #:minutes '(34)
-                        #:hours '(12))
-        (let ((me (getpwuid (getuid))))
-          (command '("echo" "hello")
-                   #:user (passwd:name me)
-                   #:group (group:name (getgrgid (passwd:gid me)))
-                   #:directory (passwd:dir me)
-                   #:environment-variables
-                   (cons (string-append "HOME=" (passwd:dir me))
-                         (default-environment-variables)))))
-  (call-with-values
-      (lambda ()
-        (timer-arguments->calendar-event+command
-         `("at" "12:34:56" "as" ,(passwd:name (getpwuid (getuid)))
-           "echo" "hello")))
     list))
 
 (test-assert "timer-arguments->calendar-event, wrong-type-arg"

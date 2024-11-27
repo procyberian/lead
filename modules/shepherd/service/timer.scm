@@ -858,17 +858,11 @@ corresponding calendar event."
 
 (define (timer-arguments->calendar-event+command spec)
   "Parse @var{spec}, a list of arguments passed to the @code{schedule} timer
-action, and return two values: a calendar event and a command to run on the
-first occurrence of that event.  Raise an error if @var{spec} is invalid."
-  (define user-group
-    (compose group:name getgrnam passwd:gid getpwnam))
-
-  (define user-home
-    (compose passwd:dir getpwnam))
-
+action, and return two values: a calendar event and a command (list of
+strings) to run on the first occurrence of that event.  Raise an error if
+@var{spec} is invalid."
   (let loop ((spec spec)
              (event #f)
-             (user #f)
              (arguments '()))
     (match spec
       (()
@@ -876,46 +870,67 @@ first occurrence of that event.  Raise an error if @var{spec} is invalid."
          (invalid-argument (l10n "Timer spec lacks 'at TIME'.")))
        (unless (pair? arguments)
          (invalid-argument (l10n "Timer spec lacks a command to run.")))
-       (let ((home (and=> user user-home)))
-         (values event
-                 (command arguments
-                          #:user user
-                          #:group (and=> user user-group)
-                          ;; FIXME: Should set #:supplementary-groups as
-                          ;; returned by 'getgrouplist' for USER.
-                          #:directory
-                          (or home (default-service-directory))
-                          #:environment-variables
-                          (if home
-                              (cons (string-append "HOME=" home)
-                                    (default-environment-variables))
-                              (default-environment-variables))))))
+       (values event arguments))
       (("at" time-spec rest ...)
-       (loop rest (string->calendar-event time-spec) user arguments))
-      (("as" user rest ...)
-       (loop rest event user arguments))
+       (loop rest (string->calendar-event time-spec) arguments))
       ((lst ...)
        (if event
-           (loop '() event user lst)
+           (loop '() event lst)
            (invalid-argument (l10n "Timer spec lacks 'at TIME'.")))))))
 
-(define* (schedule-timer spec #:key (requirement '()))
+(define* (schedule-timer spec
+                         #:key
+                         (name (gensym "timer-"))
+                         (requirement '())
+                         (extra-environment-variables '())
+                         (directory (default-service-directory))
+                         log-file
+                         user group)
   "Schedule a timer according to @var{spec}, a list of strings such as
 @code{'(\"at\" \"12:00\" \"xlock\")}.  The resulting timer is a registered as
 a transient timed service and started.  Raise an error if @var{spec} is
 invalid."
-  (let* ((event command (timer-arguments->calendar-event+command spec))
-         (timer (service (list (gensym "timer-"))
+  (define user-group
+    (compose group:name getgrnam passwd:gid getpwnam))
+
+  (define user-home
+    (compose passwd:dir getpwnam))
+
+  (let* ((event arguments (timer-arguments->calendar-event+command spec))
+         (home (and=> user user-home))
+         (timer (service (list name)
                          #:requirement requirement
                          #:transient? #t
-                         #:start (make-timer-constructor
-                                  event command
-                                  #:occurrences 1)
+                         #:respawn? #f
+                         #:start
+                         (make-timer-constructor
+                          event
+                          (command arguments
+                                   #:user user
+                                   #:group (or group (and=> user user-group))
+                                   ;; FIXME: Should set #:supplementary-groups as
+                                   ;; returned by 'getgrouplist' for USER.
+                                   #:directory
+                                   (or directory
+                                       home (default-service-directory))
+                                   #:environment-variables
+                                   (let ((variables (append
+                                                     extra-environment-variables
+                                                     (default-environment-variables))))
+                                     (if home
+                                         (append variables
+                                                 (list (string-append "HOME=" home)))
+                                         variables)))
+                          #:occurrences 1
+                          #:log-file log-file)
                          #:stop (make-timer-destructor)
                          #:actions (list timer-trigger-action)
                          #:documentation
                          (l10n "Run the given command at the specified time
 and terminate."))))
+
+    ;; XXX: Would be good to error out instead of registering TIMER as a
+    ;; replacement of another service with the same name.
     (register-services (list timer))
     (start-service timer)))
 
@@ -927,8 +942,10 @@ schedule command execution similar to the venerable @command{at} command."
   (define schedule-action
     (action 'schedule
             (lambda (_ . args)
-              (schedule-timer args
-                              #:requirement (list (first provision))))
+              (let ((command options (span string? args)))
+                (apply schedule-timer command
+                       #:requirement (list (first provision))
+                       options)))
             (l10n "Schedule a program to run at a specific time.  For example,
 'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command that
 follows '--' to run at 10AM.")))

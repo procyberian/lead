@@ -924,7 +924,15 @@ talking to shepherd"))
   (parameterize ((program-name "herd"))
     (let ((socket-file default-socket-file)
           (command-args '())
-          (log-history-size %default-log-history-size))
+          (log-history-size %default-log-history-size)
+
+          ;; Options for programs started by 'timer'.
+          (service-name #f)
+          (log-file #f)
+          (directory #f)
+          (extra-environment '())
+          (user #f)
+          (group #f))
       (process-args (program-name) args
                     (l10n "ACTION SERVICE [ARG...]")
                     (l10n "Apply ACTION (start, stop, status, etc.) on \
@@ -953,7 +961,63 @@ SERVICE with the ARGs.")
                                    (report-error (l10n "~a: expected \
 a positive integer")
                                                  str)
-                                   (exit 1))))))
+                                   (exit 1)))))
+
+                    ;; Options for actions like 'schedule timer'.
+                    (option
+                     #:long-name "service-name" #:short-name #\N
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "NAME")
+                     #:description
+                     (l10n "register new service under NAME")
+                     #:action (lambda (str)
+                                (set! service-name (string->symbol str))))
+                    (option
+                     #:long-name "log-file"
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "FILE")
+                     #:description
+                     (l10n "log service output to FILE")
+                     #:action (lambda (str)
+                                (set! log-file
+                                      (if (string-prefix? "/" str)
+                                          str
+                                          (in-vicinity (getcwd) str)))))
+                    (option
+                     #:long-name "working-directory" #:short-name #\d
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "DIRECTORY")
+                     #:description
+                     (l10n "run service from DIRECTORY (for transient \
+services)")
+                     #:action (lambda (str)
+                                (set! directory str)))
+                    (option
+                     #:long-name "environment-variable" #:short-name #\E
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "ENVIRONMENT")
+                     #:description
+                     (l10n "pass the environment variable specified by \
+ENVIRONMENT")
+                     #:action (lambda (str)
+                                (set! extra-environment
+                                      (cons str extra-environment))))
+                    (option
+                     #:long-name "user"
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "USER")
+                     #:description
+                     (l10n "run the given program as USER")
+                     #:action (lambda (str)
+                                (set! user str)))
+                    (option
+                     #:long-name "group"
+                     #:takes-argument? #t #:argument-is-optional? #f
+                     #:argument-name (l10n "GROUP")
+                     #:description
+                     (l10n "run the given program as GROUP")
+                     #:action (lambda (str)
+                                (set! group str))))
 
       (match (reverse command-args)
         (((and action
@@ -961,11 +1025,29 @@ a positive integer")
          (run-command socket-file (string->symbol action) #f '()
                       #:log-history-size log-history-size))
         ((action service args ...)
-         (run-command socket-file
-                      (string->symbol action)
-                      (string->symbol service) args
-                      #:log-history-size log-history-size
-                      #:timer-history-size log-history-size)) ;approximation
+         ;; Prepare keyword arguments that are understood by actions such as
+         ;; 'schedule timer'.
+         (let ((args `(,@args
+                       ,@(if service-name
+                             `(#:name ,service-name)
+                             '())
+                       ,@(if directory
+                             `(#:directory ,directory)
+                             '())
+                       ,@(if (null? extra-environment)
+                             '()
+                             `(#:extra-environment-variables
+                               ,extra-environment))
+                       ,@(if log-file
+                             `(#:log-file ,log-file)
+                             '())
+                       ,@(if user `(#:user ,user) '())
+                       ,@(if group `(#:group ,group) '()))))
+           (run-command socket-file
+                        (string->symbol action)
+                        (string->symbol service) args
+                        #:log-history-size log-history-size
+                        #:timer-history-size log-history-size))) ;approximation
         (_
          (format (current-error-port)
                  (l10n "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"))

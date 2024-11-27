@@ -157,9 +157,6 @@ using fallback mechanism."))
            (fcntl fd F_SETFD (logior FD_CLOEXEC flags)))))
       (loop (+ fd 1)))))
 
-(define exception-with-kind-and-args?
-  (exception-predicate &exception-with-kind-and-args))
-
 (define (configuration-file-loader file)
   "Return a thunk that loads @var{file}, the user's configuration file."
   (define (failure)

@@ -27,7 +27,8 @@
   #:use-module (ice-9 format)
   #:autoload   (srfi srfi-1) (take)
   #:use-module (srfi srfi-9)
-  #:export (assert
+  #:export (exception-with-kind-and-args?
+            assert
             let-loop
 
             ring-buffer
@@ -76,6 +77,10 @@
             %user-runtime-dir
 
             verify-dir))
+
+(define exception-with-kind-and-args?
+  ;; This procedure is missing as of Guile 3.0.9.
+  (exception-predicate &exception-with-kind-and-args))
 
 (define-syntax assert
   (lambda (s)

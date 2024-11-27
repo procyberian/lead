@@ -1630,6 +1630,26 @@ false."
   ;; Signals that the shepherd process handles.
   (list SIGCHLD SIGINT SIGHUP SIGTERM))
 
+(define (handle-unrecoverable-exception command exception)
+  "Handle @var{exception}, raised while attempting to execute @var{command}, by
+attempting to report it and exiting with a non-zero code."
+  (false-if-exception
+   (local-output (l10n "Failed to run~{ ~s~}: ~a")
+                 command
+                 (if (exception-with-kind-and-args? exception)
+                     (string-trim-right
+                      (call-with-output-string
+                        (lambda (port)
+                          (print-exception port #f (exception-kind exception)
+                                           (exception-args exception)))))
+                     (object->string exception))))
+  (primitive-exit 127))
+
+(define-syntax-rule (with-exit-on-failure command exp ...)
+  "Evaluate @var{exp}.  Exit with a non-zero code if an exception is raised."
+  (guard (c (#t (handle-unrecoverable-exception command c)))
+    exp ...))
+
 (define* (fork+exec-command command
                             #:key
                             (user #f)
@@ -1658,7 +1678,9 @@ environment variable used for systemd-style \"socket activation\"."
       ((log-input . log-output)
        (let ((pid (primitive-fork)))
          (if (zero? pid)
-             (begin
+             ;; Exit the child process with non-zero when something throws,
+             ;; such as the 'chdir' or 'execl' calls made by 'exec-command'.
+             (with-exit-on-failure command
                ;; First restore the default handlers.
                (for-each (cut sigaction <> SIG_DFL) %precious-signals)
 

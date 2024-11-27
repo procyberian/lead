@@ -233,6 +233,34 @@ grep "Greek letter" "$log"
 $herd stop test-loaded
 $herd unload root test-loaded
 
+# Load a service meant to execute from a nonexistent directory.
+cat > "$confdir/some-conf.scm" <<EOF
+(register-services
+ (list (service '(test-run-from-nonexistent-directory)
+	 #:start (make-forkexec-constructor '("$(type -P pwd)")
+                                            #:directory "/does-not-exist")
+	 #:stop (make-kill-destructor)
+         #:respawn? #f)))
+EOF
+
+$herd load root "$confdir/some-conf.scm"
+
+# 'start' succeeds (because fork(2) does) but it should stop immediately after
+# with the process marked as having failed.
+$herd start test-run-from-nonexistent-directory
+until $herd status test-run-from-nonexistent-directory | \
+	grep 'exited with code 127'
+do sleep 0.5; done
+
+# Check that we're still talking to the same shepherd process: it used to be
+# that 'fork+exec-command' would leave the faulty child process behind it when
+# 'chdir' throws.
+for i in $(seq 1 10)
+do
+    test $($herd eval root '(getpid)' | grep '^[0-9]') -eq $shepherd_pid
+done
+$herd unload root test-run-from-nonexistent-directory
+
 # Load a service whose running value does not have a valid read syntax, and
 # make sure that the running value is clamped before being sent over the wire.
 cat > "$confdir/some-conf.scm" <<EOF

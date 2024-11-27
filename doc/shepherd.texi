@@ -1962,6 +1962,7 @@ or otherwise extend its functionality.  This chapter documents them.
 @menu
 * System Log Service::          Good ol' syslog.
 * Log Rotation Service::        Tidying up log files.
+* Transient Service Maker::     Running commands in the background.
 * Monitoring Service::          Monitoring shepherd resource usage.
 * REPL Service::                Interacting with a running shepherd.
 @end menu
@@ -2200,6 +2201,61 @@ Last, @var{provision} and @var{requirement} are lists of symbols specifying
 what the service provides and requires, respectively.  Specifying
 @var{requirement} is useful to ensure, for example, that log rotation runs
 only if the service that mounts the file system that hosts log files is up.
+@end deffn
+
+@node Transient Service Maker
+@section Transient Service Maker
+
+@cindex transient service maker
+@cindex background, running commands
+The @dfn{transient service maker} lets you run commands in the
+background, and it does so by wrapping those commands in transient
+services (@pxref{Defining Services}).  It is similar to the
+@uref{https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html,
+@command{systemd-run}} command, which you might have encountered before.
+
+A simple configuration file that uses this service looks like this:
+
+@lisp
+(use-modules (shepherd service transient))
+
+(register-services (list (transient-service)))
+@end lisp
+
+This creates a service called @code{transient} that has a @code{spawn}
+action, which you can use like this:
+
+@example shell
+# Run 'make' from the current directory.
+herd spawn transient -d "$PWD" -- make -j4
+
+# Run 'rsync' from the home directory, inheriting
+# the 'SSH_AUTH_SOCK' environment variable.
+herd spawn transient \
+  --log-file=backup.log \
+  -E SSH_AUTH_SOCK=$SSH_AUTH_SOCK -- \
+  rsync -e ssh -vur . backup.example.org:
+@end example
+
+@c copied from 'herd schedule timer'
+Each of these @command{herd spawn transient} commands creates a new
+transient service.  Like any other service, they can be inspected and
+stopped.  Running @command{herd stop transient} stops all the currently
+running transients.
+
+The command runs from the directory specified by
+@code{default-service-directory} or from that specified by the
+@option{--working-directory} option of @command{herd}; it has with the
+environment variables in @code{default-environment-variables}, augmented
+with @env{HOME} when running as a different user, with the addition of
+variables passed with @code{--environment-variable}.  @xref{Invoking
+herd}, for more info on influential command-line options.
+
+@deffn {Procedure} transient-service [@var{provision}] @
+         [#:requirement '()]
+Return a service with the given @var{provision} and
+@var{requirement}.  The service has a @code{spawn} action that lets users run
+commands in the background.
 @end deffn
 
 @node Monitoring Service

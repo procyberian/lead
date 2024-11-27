@@ -62,6 +62,12 @@ The venerable ‘at’ command, to request the delayed execution of a command,
 also got a replacement in the form of the ‘timer’ service.  See “Timers” in
 the manual.
 
+** New transient service maker
+
+The new service called ‘transient’ lets you run commands in the background,
+and it does so by wrapping them in transient services.  It is similar in
+spirit to ‘systemd-run’.  See “Transient Service Maker” in the manual.
+
 ** Linux kexec support
 
 On GNU/Linux, the ‘root’ service has a new ‘kexec’ action that can be invoked

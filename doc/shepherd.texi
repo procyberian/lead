@@ -1543,60 +1543,9 @@ to invoke the action passed to @code{make-timer-constructor}.
 
 @xref{timer-example, timer example}, to see how to put it all together.
 
-@anchor{timer-schedule-command}
-@cindex timer service, like @command{at}
-@cindex @command{at} command, with timer service
-Last, the @code{(shepherd service timer)} provides a sort of ``meta''
-timer service that lets you dynamically create timed services, from the
-command line, in a way similar to the traditional @command{at} command:
-
-@example shell
-# Run the 'mail' command, as root, as 12PM.
-herd schedule timer at 12:00 -- \
-  mail --to=charlie -s "Lunch time!"
-
-# Run the 'mpg123' command as user 'charlie' at 7AM, from charlie's
-# home directory.
-herd schedule timer at 07:00 --user=charlie -- \
-  mpg123 Music/alarm.mp3
-
-# Run 'rsync' from the ~/doc directory, inheriting the 'SSH_AUTH_SOCK'
-# environment variable.  Log the output in 'backup.log'.
-herd schedule timer at 13:00 \
-  --log-file=backup.log \
-  -d ~/doc -E SSH_AUTH_SOCK=$SSH_AUTH_SOCK -- \
-  rsync -e ssh -vur . backup.example.org:
-@end example
-
-Each of these @command{herd schedule timer} commands creates a new timed
-service, which, like any other service, can be inspected and stopped;
-those services are transient and vanish after they have executed their
-command (@pxref{Defining Services}).
-
-The command runs from the directory specified by
-@code{default-service-directory} or from that specified by the
-@option{--working-directory} option of @command{herd}; it has with the
-environment variables in @code{default-environment-variables}, augmented
-with @env{HOME} when running as a different user, with the addition of
-variables passed with @code{--environment-variable}.  @xref{Invoking
-herd}, for more info on influential command-line options.
-
-This @code{timer} service can be added to your configuration like so:
-
-@lisp
-(use-modules (shepherd service timer))
-
-(register-services (list (timer-service)))
-@end lisp
-
-The reference follows.
-
-@deffn {Procedure} timer-service [@var{provision}] @
-         [#:requirement '()]
-Return a timer service with the given @var{provision} and
-@var{requirement}.  The service has a @code{schedule} action that lets users
-schedule command execution similar to the venerable @command{at} command.
-@end deffn
+Last, this module also provides @code{timer-service}, a sort of ``meta''
+timer service that lets you dynamically create timed services from the
+command line.  @xref{Timer Service}.
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1963,6 +1912,7 @@ or otherwise extend its functionality.  This chapter documents them.
 * System Log Service::          Good ol' syslog.
 * Log Rotation Service::        Tidying up log files.
 * Transient Service Maker::     Running commands in the background.
+* Timer Service::               Scheduling command execution.
 * Monitoring Service::          Monitoring shepherd resource usage.
 * REPL Service::                Interacting with a running shepherd.
 @end menu
@@ -2256,6 +2206,65 @@ herd}, for more info on influential command-line options.
 Return a service with the given @var{provision} and
 @var{requirement}.  The service has a @code{spawn} action that lets users run
 commands in the background.
+@end deffn
+
+@node Timer Service
+@section Timer Service
+
+@anchor{timer-schedule-command}
+@cindex timer service, like @command{at}
+@cindex @command{at} command, with timer service
+The @code{(shepherd service timer)} provides the @code{timer} service,
+which lets you dynamically create timed services (@pxref{Timers}), from
+the command line, in a way similar to the traditional @command{at}
+command:
+
+@example shell
+# Run the 'mail' command, as root, as 12PM.
+herd schedule timer at 12:00 -- \
+  mail --to=charlie -s "Lunch time!"
+
+# Run the 'mpg123' command as user 'charlie' at 7AM, from charlie's
+# home directory.
+herd schedule timer at 07:00 --user=charlie -- \
+  mpg123 Music/alarm.mp3
+
+# Run 'rsync' from the ~/doc directory, inheriting the 'SSH_AUTH_SOCK'
+# environment variable.  Log the output in 'backup.log'.
+herd schedule timer at 13:00 \
+  --log-file=backup.log \
+  -d ~/doc -E SSH_AUTH_SOCK=$SSH_AUTH_SOCK -- \
+  rsync -e ssh -vur . backup.example.org:
+@end example
+
+Each of these @command{herd schedule timer} commands creates a new timed
+service, which, like any other service, can be inspected and stopped;
+those services are transient and vanish after they have executed their
+command (@pxref{Defining Services}).
+
+The command runs from the directory specified by
+@code{default-service-directory} or from that specified by the
+@option{--working-directory} option of @command{herd}; it has with the
+environment variables in @code{default-environment-variables}, augmented
+with @env{HOME} when running as a different user, with the addition of
+variables passed with @code{--environment-variable}.  @xref{Invoking
+herd}, for more info on influential command-line options.
+
+This @code{timer} service can be added to your configuration like so:
+
+@lisp
+(use-modules (shepherd service timer))
+
+(register-services (list (timer-service)))
+@end lisp
+
+The reference follows.
+
+@deffn {Procedure} timer-service [@var{provision}] @
+         [#:requirement '()]
+Return a timer service with the given @var{provision} and
+@var{requirement}.  The service has a @code{schedule} action that lets users
+schedule command execution similar to the venerable @command{at} command.
 @end deffn
 
 @node Monitoring Service

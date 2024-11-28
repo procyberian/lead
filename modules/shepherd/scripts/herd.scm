@@ -963,7 +963,8 @@ a positive integer")
                                                  str)
                                    (exit 1)))))
 
-                    ;; Options for actions like 'schedule timer'.
+                    ;; Options for actions like 'schedule timer' and 'spawn
+                    ;; transient'.
                     (option
                      #:long-name "service-name" #:short-name #\N
                      #:takes-argument? #t #:argument-is-optional? #f
@@ -1026,7 +1027,7 @@ ENVIRONMENT")
                       #:log-history-size log-history-size))
         ((action service args ...)
          ;; Prepare keyword arguments that are understood by actions such as
-         ;; 'schedule timer'.
+         ;; 'schedule timer' and 'spawn transient'.
          (let ((args `(,@args
                        ,@(if service-name
                              `(#:name ,service-name)

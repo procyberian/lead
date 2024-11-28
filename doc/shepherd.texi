@@ -487,7 +487,8 @@ By default up to ten lines are printed.
 
 In addition, the options below are understood by service actions that
 spawn other processes or services, such as @command{herd schedule timer}
-(@pxref{timer-schedule-command, @code{timer-service}}).
+(@pxref{timer-schedule-command, @code{timer-service}}) and @command{herd
+spawn transient} (@pxref{Transient Service Maker}).
 
 @table @samp
 

@@ -143,4 +143,47 @@ $herd status test1 | grep disabled
 until $herd status test1 | grep stopped; do sleep 0.3; done
 
 cat $service2_pid
+
+# Respawning vs. replacing.
+#
+# Check that service respawn honors replacements: once a replacement has been
+# loaded, it is that replacement that should be spawned, not the original
+# service.
+
+cat > "$conf" <<EOF
+(register-services
+ (list (service
+	 '(test3 test3-v1)
+	 #:start (make-forkexec-constructor
+		  ;; Exit normally after a short delay.
+		  '("$SHELL" "-c" "echo test3 v1... ; sleep 0.2"))
+	 #:stop  (make-kill-destructor)
+	 #:respawn? #t)))
+
+(start-in-the-background '(test3))
+EOF
+
+$herd load root "$conf"
+until grep "Respawning test3" "$log"; do sleep 0.2; done
+$herd status test3 | grep "running"
+grep "test3 v1" "$log"
+
+# Load a replacement.  This should break the respawn loop by starting the
+# replacement, "test3 v2".
+cat > "$conf" <<EOF
+(register-services
+ (list (service
+	 '(test3 test3-v2)
+	 #:start (make-forkexec-constructor
+		  '("$SHELL" "-c" "echo test3 v2... ; sleep 180"))
+	 #:stop  (make-kill-destructor)
+	 #:respawn? #f)))
+EOF
+$herd load root "$conf"
+
+until grep "test3 v2" "$log"; do sleep 0.2; done
+$herd status test3-v1 && false
+$herd status test3-v2 | grep "running"
+$herd status test3 | grep "Will not be respawned"
+
 $herd stop root

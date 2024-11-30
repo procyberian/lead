@@ -312,6 +312,11 @@ Log abnormal termination reported by @var{status}."
                            (service-canonical-name service)
                            pid signal)))))
 
+  ;; Replace the service with its replacement, if it has one.
+  (let ((replacement (service-replacement service)))
+    (when replacement
+      (register-services (list replacement))))
+
   (respawn-service service))
 
 (define-record-type <service>
@@ -2539,10 +2544,15 @@ then disable it."
       (begin
         ;; Everything is okay, wait for a bit and restart it.
         (sleep (service-respawn-delay serv))
-        (local-output (l10n "Respawning ~a.")
-                      (service-canonical-name serv))
-        (record-service-respawn-time serv)
-        (start-service serv))
+
+        ;; SERV might have been replaced or unloaded in the meantime so look
+        ;; it up in the registry and restart that replacement, if any.
+        (and=> (any lookup-service (service-provision serv))
+               (lambda (new)
+                 (local-output (l10n "Respawning ~a.")
+                               (service-canonical-name serv))
+                 (record-service-respawn-time new)
+                 (start-service new))))
       (begin
         (local-output (l10n "Service ~a has been disabled.")
                       (service-canonical-name serv))

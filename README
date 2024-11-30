@@ -108,14 +108,16 @@ or simply:
 
   guix shell
 
-You can authenticate the code in this repository by running:
+The first time you obtain a copy of the repository, authenticate it by
+running:
 
   guix git authenticate				\
       788a6d6f1d5c170db68aa4bbfb77024fdc468ed3	\
       3CE464558A84FDC69DB40CFB090B11993D9AEBB5
 
-The command silently exits with zero on success, and errors out
-otherwise.  We recommend invoking it from ‘.git/hooks/pre-push’.
+The command exits with zero on success, and errors out otherwise.  It installs
+Git hooks such as subsequent invocations of ‘git pull’ and ‘git push’ will
+automatically authenticate it.
 
 ** Reporting bugs
 

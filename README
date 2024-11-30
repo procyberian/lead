@@ -24,6 +24,7 @@ The GNU Shepherd depends on the following pieces of software:
 Like all GNU packages, this program can be installed using familiar
 incantations such as:
 
+  autoreconf -vfi
   ./configure --prefix=/some/where
   make
   make check

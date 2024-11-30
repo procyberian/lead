@@ -2676,9 +2676,13 @@ understand it), you are welcome to do so, of course@dots{}
 @node Service Internals
 @section Service Internals
 
+@cindex CSP, concurrent sequential processes
+@cindex concurrent sequential processes, CSP
 Under the hood, each service record has an associated @dfn{fiber}, a
-lightweight execution thread (@pxref{Introduction,,, fibers, Fibers}).
-This fiber encapsulates all the @emph{state} of its corresponding
+lightweight execution thread and @command{shepherd} as a whole follows
+the @acronym{CSP, Concurrent Sequential Processes} model
+(@pxref{Introduction,,, fibers, Fibers}).
+A service's fiber encapsulates all the @emph{state} of its corresponding
 service: its status (whether it's running, stopped, etc.), its ``running
 value'' (such as the PID of its associated process), the time at which
 its status changed, and so on.  Procedures that access the state of a
@@ -2688,7 +2692,13 @@ message to the service's associated fiber.
 
 @cindex actor model, for services
 This pattern follows the @dfn{actor model}: each of these per-service
-fibers is an @dfn{actor}.  There are several benefits:
+fibers is an @dfn{actor}@footnote{There is one noteworthy difference
+compared to the actor model.  In the ``real'' actor model, messaging
+among actors is asynchronous; in the CSP model, messaging is
+synchronous, which means that the sender and receiver must always
+@emph{rendezvous} and their send/receive operation blocks until the
+other end is here to receive/send the message.  @xref{Context,,, fibers,
+Fibers}, for more info.}.  There are several benefits:
 
 @itemize
 @item

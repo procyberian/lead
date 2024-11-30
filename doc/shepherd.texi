@@ -2513,8 +2513,8 @@ You're very much welcome to join us!  You can report bugs to
 
 @menu
 * Coding Standards::            How to properly hack the Shepherd.
-* Design Decisions::            Why the Shepherd is what it is.
 * Service Internals::           How services actually work.
+* Design Decisions::            Why the Shepherd is what it is.
 @end menu
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -2526,6 +2526,61 @@ About formatting: Use common sense and GNU Emacs (which actually is
 the same, of course), and you almost can't get the formatting wrong.
 Formatting should be as in Guile and Guix, basically.  @xref{Coding
 Style,,, guix, GNU Guix Reference Manual}, for more info.
+
+@c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+@node Service Internals
+@section Service Internals
+
+@cindex CSP, concurrent sequential processes
+@cindex concurrent sequential processes, CSP
+Under the hood, each service record has an associated @dfn{fiber}, a
+lightweight execution thread and @command{shepherd} as a whole follows
+the @acronym{CSP, Concurrent Sequential Processes} model
+(@pxref{Introduction,,, fibers, Fibers}).
+A service's fiber encapsulates all the @emph{state} of its corresponding
+service: its status (whether it's running, stopped, etc.), its ``running
+value'' (such as the PID of its associated process), the time at which
+its status changed, and so on.  Procedures that access the state of a
+service, such as @code{service-status}, or that modify it, such as
+@code{start-service} (@pxref{Interacting with Services}), merely send a
+message to the service's associated fiber.
+
+@cindex actor model, for services
+This pattern follows the @dfn{actor model}: each of these per-service
+fibers is an @dfn{actor}@footnote{There is one noteworthy difference
+compared to the actor model.  In the ``real'' actor model, messaging
+among actors is asynchronous; in the CSP model, messaging is
+synchronous, which means that the sender and receiver must always
+@emph{rendezvous} and their send/receive operation blocks until the
+other end is here to receive/send the message.  @xref{Context,,, fibers,
+Fibers}, for more info.}.  There are several benefits:
+
+@itemize
+@item
+each actor has a linear control flow that is easy to reason about;
+@item
+access and modification of the service state are race-free since they
+are all handled sequentially by its actor;
+@item
+the actor's code is purely functional, which again makes it easier to
+reason about it.
+@end itemize
+
+There are other actors in the code, such as the service registry
+(@pxref{Service Registry}).  Fibers are used pervasively throughout the
+code to achieve concurrency.
+
+Note that Fibers is set up such that the @code{shepherd} process has
+only one POSIX thread (this is mandated by POSIX for processes that call
+@code{fork}, with all its warts), and fibers are scheduled in a
+cooperative fashion.  This means that it is possible to block the
+@code{shepherd} process for instance by running a long computation or by
+waiting on a socket that is not marked as @code{SOCK_NONBLOCK}.  Be
+careful!
+
+We think this programming model makes the code base not only more
+robust, but also very fun to work with---we hope you'll enjoy it too!
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -2670,61 +2725,6 @@ reasons to make the source code of the Shepherd more complicated than
 necessary.  If you volunteer to write @emph{and} maintain a more
 clever strategy (and volunteer to explain it to everyone who wants to
 understand it), you are welcome to do so, of course@dots{}
-
-@c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-
-@node Service Internals
-@section Service Internals
-
-@cindex CSP, concurrent sequential processes
-@cindex concurrent sequential processes, CSP
-Under the hood, each service record has an associated @dfn{fiber}, a
-lightweight execution thread and @command{shepherd} as a whole follows
-the @acronym{CSP, Concurrent Sequential Processes} model
-(@pxref{Introduction,,, fibers, Fibers}).
-A service's fiber encapsulates all the @emph{state} of its corresponding
-service: its status (whether it's running, stopped, etc.), its ``running
-value'' (such as the PID of its associated process), the time at which
-its status changed, and so on.  Procedures that access the state of a
-service, such as @code{service-status}, or that modify it, such as
-@code{start-service} (@pxref{Interacting with Services}), merely send a
-message to the service's associated fiber.
-
-@cindex actor model, for services
-This pattern follows the @dfn{actor model}: each of these per-service
-fibers is an @dfn{actor}@footnote{There is one noteworthy difference
-compared to the actor model.  In the ``real'' actor model, messaging
-among actors is asynchronous; in the CSP model, messaging is
-synchronous, which means that the sender and receiver must always
-@emph{rendezvous} and their send/receive operation blocks until the
-other end is here to receive/send the message.  @xref{Context,,, fibers,
-Fibers}, for more info.}.  There are several benefits:
-
-@itemize
-@item
-each actor has a linear control flow that is easy to reason about;
-@item
-access and modification of the service state are race-free since they
-are all handled sequentially by its actor;
-@item
-the actor's code is purely functional, which again makes it easier to
-reason about it.
-@end itemize
-
-There are other actors in the code, such as the service registry
-(@pxref{Service Registry}).  Fibers are used pervasively throughout the
-code to achieve concurrency.
-
-Note that Fibers is set up such that the @code{shepherd} process has
-only one POSIX thread (this is mandated by POSIX for processes that call
-@code{fork}, with all its warts), and fibers are scheduled in a
-cooperative fashion.  This means that it is possible to block the
-@code{shepherd} process for instance by running a long computation or by
-waiting on a socket that is not marked as @code{SOCK_NONBLOCK}.  Be
-careful!
-
-We think this programming model makes the code base not only more
-robust, but also very fun to work with---we hope you'll enjoy it too!
 
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

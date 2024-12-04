@@ -249,7 +249,8 @@ AM_V_GUILEC_0 = @echo "  GUILEC  " $@;
 %.go: %.scm $(templates:%.in=%)
 	$(AM_V_GUILEC)$(MKDIR_P) "`dirname "$@"`" ;	\
 	$(AM_V_P) && out=1 || out=- ;			\
-	unset GUILE_LOAD_COMPILED_PATH ; LC_ALL=C	\
+	unset GUILE_LOAD_COMPILED_PATH ; 		\
+	LC_ALL=C GUILE_AUTO_COMPILE=0			\
 	$(GUILD) compile --target="$(host)"		\
 	  -L "$(top_builddir)/modules"			\
 	  -L "$(top_srcdir)/modules"			\

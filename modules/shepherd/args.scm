@@ -87,8 +87,13 @@ characteristics."
       (set! col (+ col (string-length text)))
       (display text))
     (define (fill-to target-col)
-      (while (< col target-col)
-	     (output (string #\space))))
+      (if (>= col target-col)
+          (begin
+            (set! col 0)
+            (newline)
+            (fill-to target-col))
+          (while (< col target-col)
+	    (output (string #\space)))))
 
     (fill-to 2)
     (when (option-short-name opt)

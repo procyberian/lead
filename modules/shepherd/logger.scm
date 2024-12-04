@@ -102,13 +102,17 @@ first message received."
 
 (define* (log-line line output #:optional (now (current-time))
                    #:key (date-format default-logfile-date-format))
-  "Write @var{line} to @var{output} with @var{now} as its timestamp,
-formatting according to @var{date-format}; return @var{now}."
+  "Attempt to write @var{line} to @var{output} with @var{now} as its timestamp,
+formatting according to @var{date-format}, catching @code{'system-error}
+exceptions.  Return @var{now}."
   (let ((prefix (strftime date-format (localtime now))))
-    ;; Avoid (ice-9 format) to reduce heap allocations.
-    (put-string output prefix)
-    (put-string output line)
-    (newline output)
+    ;; Swallow errors such as ENOSPC: the show must go on, even if logs cannot
+    ;; be written to disk.
+    (catch-system-error
+     ;; Avoid (ice-9 format) to reduce heap allocations.
+     (put-string output prefix)
+     (put-string output line)
+     (newline output))
     now))
 
 (define* (open-log-file file #:optional (mode #o640))

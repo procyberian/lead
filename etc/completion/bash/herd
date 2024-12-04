@@ -84,6 +84,7 @@ _herd_complete()
 		    restart
                     schedule
                     set-http-proxy
+		    spawn
                     start
                     status
                     stop

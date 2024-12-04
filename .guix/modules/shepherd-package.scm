@@ -67,7 +67,8 @@
 (define development-packages
   ;; Packages needed when building from Git.
   '("autoconf" "automake" "gettext-minimal" "texinfo" "help2man"
-    "git-minimal"))                               ;for 'make dist'
+    "git-minimal"                                 ;for 'make dist'
+    "util-linux"))                                ;for ENOSPC test
 
 (define-public guile-fibers-on-libevent
   ;; Fibers running on the libevent backend.

@@ -102,7 +102,7 @@
                         #:select (target-guile-effective-version))
                        (guix build utils))
            #:imported-modules `((guix build guile-build-system)
-                                ,@%gnu-build-system-modules)
+                                ,@%default-gnu-imported-modules)
            #:phases
            #~(modify-phases %standard-phases
                (add-before 'configure 'set-fibers-directory

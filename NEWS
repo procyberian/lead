@@ -11,7 +11,7 @@ Copyright © 2013-2014, 2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.or
 
 Please send Shepherd bug reports to bug-guix@gnu.org.
 
-* Changes in 1.0.0 (unreleased)
+* Changes in 1.0.0
 
 ** ‘herd status SERVICE’ shows high-level info about services
 
@@ -26,6 +26,17 @@ on.
 
 The command now lists recently-logged messages (choose the number of messages
 shown with the ‘-n’ option) as well as the file(s) it is logged to, if any.
+
+** ‘herd status SERVICE’ shows custom actions
+
+When a service defines custom actions, these actions are now shown directly in
+‘herd status SERVICE’, making it easier to discover them.
+
+** ‘herd status SERVICE’ shows whether a replacement is available
+
+When a replacement is available for a service, this is now shown in the output
+of ‘herd status SERVICE’.  Run ‘herd restart SERVICE’ to upgrade it and
+install the replacement in its stead.
 
 ** ‘herd status root’ shows information about the ‘root’ service itself
 
@@ -105,6 +116,13 @@ Guile 2.2 is no longer supported; Guile 3.0.x is required.
 The log rotation service can use the ‘gzip’ and ‘zstd’ commands.  Use the
 ‘--with-gzip’ and ‘--with-zstd’ configure options to specify the file name of
 the commands to use.
+
+** Translations
+
+This version is fully translated in German, Romanian, Swedish, and Ukranian;
+it is partially translated in eight other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
 
 * Changes in 0.10.5
 

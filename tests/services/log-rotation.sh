@@ -26,11 +26,13 @@ pid="t-pid-$$"
 service_log1="$PWD/t-service-log1-$$"
 service_log2="$PWD/t-service-log2-$$"
 external_log="$PWD/t-service-extlog-$$"
+invalid_external_log="$PWD/t-service-invalid-extlog-$$"
 
 herd="herd -s $socket"
 
 trap "zcat $log* || true;
       rm -f $socket $conf $log* $service_log1* $service_log2* $external_log*;
+      rmdir $invalid_external_log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -65,7 +67,7 @@ cat > "$conf" <<EOF
         (log-rotation-service
           ;; Arrange so that it does not trigger automatically.
           (calendar-event #:months (list past-month))
-          #:external-log-files '("$external_log")
+          #:external-log-files '("$invalid_external_log" "$external_log")
           #:rotation-size-threshold 0)))
 
 (register-services services)
@@ -83,7 +85,7 @@ $herd start log-rotation
 
 sleep 0.5
 
-for file in "$service_log1" "$service_log2" "$external_log" "$log"
+for file in "$service_log1" "$service_log2" "$external_log" "$invalid_external_log" "$log"
 do
     $herd files log-rotation | grep "$file"
 done
@@ -91,6 +93,8 @@ done
 test -f "$service_log1"
 test -f "$service_log2"
 echo "This is an external log file." > "$external_log"
+
+mkdir "$invalid_external_log"			# not a regular file, so should not be rotated
 
 # First rotation.
 $herd trigger log-rotation
@@ -108,6 +112,8 @@ until test -f "$external_log.1.gz"; do sleep 0.5; done
 gunzip < "$external_log.1.gz" | grep "external log file"
 test -f "$external_log"
 guile -c "(exit (zero? (stat:size (stat \"$external_log\"))))"
+
+zgrep "Not rotating .*$invalid_external_log" "$log"* # not a regular file
 
 # Second rotation.
 $herd trigger log-rotation

@@ -11,6 +11,16 @@ Copyright © 2013-2014, 2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.or
 
 Please send Shepherd bug reports to bug-guix@gnu.org.
 
+* Changes in 1.0.1
+
+** ‘log-rotation’ service explicitly skips non-regular files
+
+Previously, the log rotation service would attempt to rotate non-regular files
+with a reported size greater than the threshold; in practice that could
+potentially happen when specifying a directory as an external log file, and
+only if the threshold is set below 4096 bytes.  Non-regular files are now
+explicitly skipped.
+
 * Changes in 1.0.0
 
 ** ‘herd status SERVICE’ shows high-level info about services

@@ -2196,7 +2196,7 @@ running transients.
 
 The command runs from the directory specified by
 @code{default-service-directory} or from that specified by the
-@option{--working-directory} option of @command{herd}; it has with the
+@option{--working-directory} option of @command{herd}; it starts with the
 environment variables in @code{default-environment-variables}, augmented
 with @env{HOME} when running as a different user, with the addition of
 variables passed with @code{--environment-variable}.  @xref{Invoking

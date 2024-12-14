@@ -1809,7 +1809,7 @@ command as root (@pxref{Invoking updatedb,,, find, Finding Files}):
     '(updatedb)
     #:start (make-timer-constructor
               ;; Fire at midnight and noon everyday.
-              (calendar-event #:hours '(0 12) #:minutes (0))
+              (calendar-event #:hours '(0 12) #:minutes '(0))
               (command '("/usr/bin/updatedb"
                          "--prunepaths=/tmp")))
     #:stop (make-timer-destructor)

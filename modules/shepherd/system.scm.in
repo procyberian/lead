@@ -22,12 +22,15 @@
 (define-module (shepherd system)
   #:use-module (system foreign)
   #:use-module (ice-9 binary-ports)
+  #:autoload   (ice-9 textual-ports) (get-string-all)
   #:use-module (rnrs bytevectors)
   #:use-module (srfi srfi-71)
   #:use-module (srfi srfi-26)
   #:export (disable-reboot-on-ctrl-alt-del
             reboot
             reboot-kexec
+            kexec-supported?
+            kexec-loaded?
             halt
             power-off
             max-file-descriptors
@@ -106,6 +109,22 @@ the BIOS phase.  Return #f on failure or throw an exception on non-Linux systems
       (%libc-reboot RB_KEXEC)
       (throw 'system-error 'kexec  "~A" (list (strerror ENOSYS))
              (list ENOSYS))))
+
+(define (kexec-supported?)
+  "Return true if the system supports rebooting via kexec (this is normally
+the case on Linux)."
+  (->bool RB_KEXEC))
+
+(define (kexec-loaded?)
+  "Return true if a kexec image has been previously loaded (with the
+@command{kexec -l} command or similar)."
+  (catch 'system-error
+    (lambda ()
+      (string=? (string-trim-right
+                 (call-with-input-file "/sys/kernel/kexec_loaded"
+                   get-string-all))
+                "1"))
+    (const #f)))
 
 (define (halt)
   "Halt the system.  Return #f on failure."

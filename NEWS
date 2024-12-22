@@ -13,6 +13,14 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.1
 
+** ‘reboot --kexec’ aborts early on if no kexec image was loaded
+
+Previously, ‘reboot --kexec’ would proceed to reboot and just hang after
+stopping all the services if no kernel image had been loaded (with ‘kexec -l’
+or similar) or if kexec is unsupported (in particular on kernels other than
+Linux).  It now checks for system support and for a pre-loaded kernel image
+and does nothing if these two conditions are not meant.
+
 ** ‘log-rotation’ service explicitly skips non-regular files
 
 Previously, the log rotation service would attempt to rotate non-regular files

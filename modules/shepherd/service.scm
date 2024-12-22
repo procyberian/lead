@@ -2774,19 +2774,26 @@ Clients such as 'herd' can read it and format it in a human-readable way."
      (kexec
       "Reboot the system and run kexec."
       (lambda (running)
-        (catch 'quit
-          (cut stop-service root-service)
-          (lambda (key)
-            (local-output (l10n "Rebooting with kexec..."))
-            (catch 'system-error
-              reboot-kexec
-              (lambda args
-                ;; It might be that kexec is unsupported or that no image had
-                ;; been loaded with 'kexec_file_load'.  At any rate, it's too
-                ;; late to roll back, so reboot normally.
-                (local-output (l10n "Failed to reboot with kexec: ~a")
-                              (strerror (system-error-errno args)))
-                (reboot)))))))
+        (cond ((not (kexec-supported?))
+               (local-output
+                (l10n "Rebooting with kexec is not supported; \
+doing nothing.")))
+              ((not (kexec-loaded?))
+               (local-output
+                (l10n "No kexec image loaded; doing nothing.")))
+              (else
+               (catch 'quit
+                 (cut stop-service root-service)
+                 (lambda (key)
+                   (local-output (l10n "Rebooting with kexec..."))
+                   (catch 'system-error
+                     reboot-kexec
+                     (lambda args
+                       ;; Something went wrong but it's too late to roll back
+                       ;; so reboot normally.
+                       (local-output (l10n "Failed to reboot with kexec: ~a")
+                                     (strerror (system-error-errno args)))
+                       (reboot)))))))))
 
      ;; Evaluate arbitrary code.
      (load

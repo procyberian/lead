@@ -29,6 +29,12 @@ potentially happen when specifying a directory as an external log file, and
 only if the threshold is set below 4096 bytes.  Non-regular files are now
 explicitly skipped.
 
+** ‘log-rotation’ no longer crashes with timers having a #:log-file
+
+When a timer service is given a specific #:log-file, the log rotation service
+could cause that service’s control fiber to crash when asking it to rotate its
+log file.  This is now fixed.
+
 * Changes in 1.0.0
 
 ** ‘herd status SERVICE’ shows high-level info about services

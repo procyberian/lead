@@ -25,13 +25,14 @@ log="t-log-$$"
 pid="t-pid-$$"
 service_log1="$PWD/t-service-log1-$$"
 service_log2="$PWD/t-service-log2-$$"
+service_log3="$PWD/t-service-log3-$$"
 external_log="$PWD/t-service-extlog-$$"
 invalid_external_log="$PWD/t-service-invalid-extlog-$$"
 
 herd="herd -s $socket"
 
 trap "zcat $log* || true;
-      rm -f $socket $conf $log* $service_log1* $service_log2* $external_log*;
+      rm -f $socket $conf $log* $service_log1* $service_log2* $service_log3* $external_log*;
       rmdir $invalid_external_log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
@@ -40,7 +41,7 @@ cat > "$conf" <<EOF
              (shepherd service timer)
              (srfi srfi-19))
 
-(define command
+(define logging-command
   '("$SHELL" "-c" "while true; do echo logging things; sleep 0.2; done"))
 
 (define today
@@ -56,7 +57,7 @@ cat > "$conf" <<EOF
 (define services
   (list (service '(one)
 		 #:start (make-forkexec-constructor
-                          command
+                          logging-command
                           #:log-file "$service_log1")
 		 #:stop (make-kill-destructor))
         (service '(two)
@@ -64,6 +65,18 @@ cat > "$conf" <<EOF
                           '("sleep" "600")
                           #:log-file "$service_log2")
 		 #:stop (make-kill-destructor))
+        (service '(three)
+                 #:start (make-timer-constructor
+                          (calendar-event
+                            #:months
+                            (if (<= (date-month (current-date)) 6)
+                                '(12)
+                                '(1)))
+                          (command '("sh" "-c" "echo Timer triggered from \$PWD.")
+	                           #:directory "$PWD")
+                          #:log-file "$service_log3")
+                 #:stop (make-timer-destructor)
+                 #:actions (list timer-trigger-action))
         (log-rotation-service
           ;; Arrange so that it does not trigger automatically.
           (calendar-event #:months (list past-month))
@@ -78,6 +91,14 @@ shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 while ! test -f "$pid" ; do sleep 0.3 ; done
+
+shepherd_pid="$(cat "$pid")"
+
+file_descriptor_count ()
+{
+    ls -l /proc/$shepherd_pid/fd/[0-9]* | wc -l
+}
+
 
 $herd start one
 $herd start two
@@ -134,5 +155,31 @@ until zgrep "Deleting .*$service_log1.2.gz" "$log"*; do sleep 0.2; tail -10 "$lo
 until test -f "$service_log1.2.gz"; do sleep 0.2; done
 until test -f "$service_log1.1.gz"; do sleep 0.2; done
 test -f "$service_log1.3.gz" && false
+
+# Rotating the log file of a timer, after the timer has run.  At that
+# point the file logger is still up but its output port is closed (because
+# the process the timer spawned has terminated).  Log rotation should still
+# be able to proceed.
+initial_fd_count=$(file_descriptor_count)
+$herd start three
+$herd trigger three
+until test -f "$service_log3"; do sleep 0.2; done
+while $herd status three | grep "Child process"; do sleep 0.2; done
+$herd status three | grep "Timer triggered from $PWD"
+
+# Check that the timer's log is subject to rotation and trigger rotation.
+$herd files log-rotation | grep "$service_log3"
+$herd trigger log-rotation
+until test -f "$service_log3.1.gz"; do sleep 0.2; done
+$herd status three
+$herd status three | grep "Timer triggered from $PWD"
+
+# Do it once more.
+$herd trigger three
+$herd trigger log-rotation
+until test -f "$service_log3.2.gz"; do sleep 0.2; done
+$herd status three
+$herd stop three
+test $(file_descriptor_count) -le $initial_fd_count
 
 $herd stop log-rotation

@@ -6,7 +6,7 @@
 
 @include version.texi
 @set OLD-YEARS 2002, 2003
-@set NEW-YEARS 2013, 2016, 2018, 2019, 2020, 2022, 2023, 2024
+@set NEW-YEARS 2013, 2016, 2018--2020, 2022--2025
 
 @copying
 Copyright @copyright{} @value{OLD-YEARS} Wolfgang J@"ahrling@*
@@ -555,7 +555,10 @@ of rebooting into the BIOS, keeping the downtime to a minimum.  See the
 @uref{https://linux.die.net/man/8/kexec, @command{kexec} command
 documentation} for more information.
 
-This feature is only available on Linux-based systems.
+This feature is only available on Linux-based systems.  It has no effect
+on systems where kexec is unsupported or when no system was loaded for
+eventual kexec reboot.  Last, if kexec reboot fails at run time,
+@command{shepherd} falls back to normal reboot.
 
 @end table
 

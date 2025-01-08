@@ -1,5 +1,5 @@
 ;; log-rotation.scm -- Rotating service log files.
-;; Copyright (C) 2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -119,7 +119,7 @@ called with @var{file}."
   ;; leaks and to reduce the attack surface.
   (match method
     ('gzip (system* %gzip-program "-9" file))
-    ('zstd (system* %zstd-program "-9" file))
+    ('zstd (system* %zstd-program "-9" "--rm" file))
     ('none #f)
     ((? procedure? proc) (proc file))
     (_  #f)))

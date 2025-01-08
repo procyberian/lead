@@ -3,7 +3,7 @@
 #+STARTUP: content hidestars
 
 Copyright © 2002, 2003 Wolfgang Jährling
-Copyright © 2013-2014, 2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
+Copyright © 2013-2014, 2016, 2018-2020, 2022-2025 Ludovic Courtès <ludo@gnu.org>
 
   Copying and distribution of this file, with or without modification,
   are permitted in any medium without royalty provided the copyright
@@ -34,6 +34,12 @@ explicitly skipped.
 When a timer service is given a specific #:log-file, the log rotation service
 could cause that service’s control fiber to crash when asking it to rotate its
 log file.  This is now fixed.
+
+** ‘log-rotation’ removes uncompressed file when using zstd
+
+Previously, when setting #:compression 'zstd, the log rotation service would
+leave uncompressed log files, in addition to the .zstd files.  This is now
+fixed, using the ‘--rm’ flag of the ‘zstd’ command.
 
 * Changes in 1.0.0
 

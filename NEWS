@@ -41,6 +41,13 @@ Previously, when setting #:compression 'zstd, the log rotation service would
 leave uncompressed log files, in addition to the .zstd files.  This is now
 fixed, using the ‘--rm’ flag of the ‘zstd’ command.
 
+** Translations
+
+This version is fully translated in German, Romanian, Serbian, Swedish, and
+Ukranian; it is partially translated in seven other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
+
 * Changes in 1.0.0
 
 ** ‘herd status SERVICE’ shows high-level info about services

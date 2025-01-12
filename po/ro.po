@@ -1,10 +1,10 @@
 # Romanian translations for shepherd package.
 # Mesajele în limba română pentru pachetul shepherd.
-# Copyright © 2022, 2023, 2024 the authors of Shepherd (msgids)
+# Copyright © 2022, 2023, 2024, 2025 the authors of Shepherd (msgids)
 # This file is distributed under the same license as the shepherd package.
 # This file is put in the public domain.
 #
-# Remus-Gabriel Chelu <remusgabriel.chelu@disroot.org>,  2022, 2023, 2024.
+# Remus-Gabriel Chelu <remusgabriel.chelu@disroot.org>,  2022, 2023, 2024, 2025.
 #
 # Cronologia traducerii fișierului „shepherd”:
 # Traducerea inițială, făcută de R-GC, pentru versiunea shepherd 0.9.0rc1.
@@ -12,14 +12,15 @@
 # Actualizare a traducerii pentru versiunea 0.10.2rc1, făcută de R-GC, iul-2023.
 # Actualizare a traducerii pentru versiunea 0.10.3rc1, făcută de R-GC, ian-2024.
 # Actualizare a traducerii pentru versiunea 1.0.0rc1, făcută de R-GC, noi-2024.
+# Actualizare a traducerii pentru versiunea 1.0.1rc1, făcută de R-GC, ian-2025.
 # Actualizare a traducerii pentru versiunea Y, făcută de X, Z(luna-anul).
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: shepherd 1.0.0rc1\n"
+"Project-Id-Version: shepherd 1.0.1rc1\n"
 "Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
-"POT-Creation-Date: 2024-11-09 22:54:44 +0100\n"
-"PO-Revision-Date: 2024-11-10 14:36+0100\n"
+"POT-Creation-Date: 2025-01-08 18:17:18 +0100\n"
+"PO-Revision-Date: 2025-01-11 10:14+0100\n"
 "Last-Translator: Remus-Gabriel Chelu <remusgabriel.chelu@disroot.org>\n"
 "Language-Team: Romanian <translation-team-ro@lists.sourceforge.net>\n"
 "Language: ro\n"
@@ -28,7 +29,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
 "X-Bugs: Report translation errors to the Language-Team address.\n"
-"X-Generator: Lokalize 24.08.3\n"
+"X-Generator: Poedit 3.5\n"
 
 #. TRANSLATORS: Strings occasionally contain escape sequences starting
 #. with '~' (tilde).  For example, '~a' corresponds to '%s' in C printf
@@ -532,37 +533,82 @@ msgstr "Rulați «herd doc ~a list-actions» pentru a lista acțiunile acceptate
 msgid "premature end-of-file while talking to shepherd"
 msgstr "sfârșit de fișier prematur în timp ce se comunica cu «shepherd»"
 
-#: modules/shepherd/scripts/herd.scm:929
+#: modules/shepherd/scripts/herd.scm:937
 msgid "ACTION SERVICE [ARG...]"
 msgstr "ACȚIUNE SERVICIU [ARG...]"
 
-#: modules/shepherd/scripts/herd.scm:930
+#: modules/shepherd/scripts/herd.scm:938
 msgid "Apply ACTION (start, stop, status, etc.) on SERVICE with the ARGs."
 msgstr "Aplică ACȚIUNEA („start”, „stop”, „status”, etc.) asupra SERVICIUlui cu ARGumentele."
 
-#: modules/shepherd/scripts/herd.scm:938 modules/shepherd.scm:444
-#: modules/shepherd.scm:451 modules/shepherd.scm:458 modules/shepherd.scm:465
+#: modules/shepherd/scripts/herd.scm:946 modules/shepherd/scripts/herd.scm:979
+#: modules/shepherd.scm:441 modules/shepherd.scm:448 modules/shepherd.scm:455
+#: modules/shepherd.scm:462
 msgid "FILE"
 msgstr "FIȘIER"
 
-#: modules/shepherd/scripts/herd.scm:939
+#: modules/shepherd/scripts/herd.scm:947
 msgid "send commands to FILE"
 msgstr "trimite comenzi către FIȘIER"
 
-#: modules/shepherd/scripts/herd.scm:945
+#: modules/shepherd/scripts/herd.scm:953
 msgid "NUMBER"
 msgstr "NUMĂR"
 
-#: modules/shepherd/scripts/herd.scm:947
+#: modules/shepherd/scripts/herd.scm:955
 msgid "display up to NUMBER service log lines"
 msgstr "afișează până la NUMĂR linii de jurnal al serviciului"
 
-#: modules/shepherd/scripts/herd.scm:953
+#: modules/shepherd/scripts/herd.scm:961
 #, scheme-format
 msgid "~a: expected a positive integer"
 msgstr "~a:; se aștepta un număr întreg pozitiv"
 
 #: modules/shepherd/scripts/herd.scm:971
+msgid "NAME"
+msgstr "NUME"
+
+#: modules/shepherd/scripts/herd.scm:973
+msgid "register new service under NAME"
+msgstr "înregistrați un nou serviciu cu numele NUME"
+
+#: modules/shepherd/scripts/herd.scm:981
+msgid "log service output to FILE"
+msgstr "înregistrează ieșirea serviciului în FIȘIER"
+
+#: modules/shepherd/scripts/herd.scm:990
+msgid "DIRECTORY"
+msgstr "DIRECTOR"
+
+#: modules/shepherd/scripts/herd.scm:992
+msgid "run service from DIRECTORY (for transient services)"
+msgstr "rulează serviciul din DIRECTOR (pentru servicii tranzitorii)"
+
+#: modules/shepherd/scripts/herd.scm:999
+msgid "ENVIRONMENT"
+msgstr "MEDIU"
+
+#: modules/shepherd/scripts/herd.scm:1001
+msgid "pass the environment variable specified by ENVIRONMENT"
+msgstr "trece variabila de mediu specificată de MEDIU"
+
+#: modules/shepherd/scripts/herd.scm:1009
+msgid "USER"
+msgstr "UTILIZATOR"
+
+#: modules/shepherd/scripts/herd.scm:1011
+msgid "run the given program as USER"
+msgstr "rulează programul dat ca UTILIZATOR"
+
+#: modules/shepherd/scripts/herd.scm:1017
+msgid "GROUP"
+msgstr "GRUP"
+
+#: modules/shepherd/scripts/herd.scm:1019
+msgid "run the given program as GROUP"
+msgstr "rulează programul dat ca GRUP"
+
+#: modules/shepherd/scripts/herd.scm:1054
 #, scheme-format
 msgid "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"
 msgstr "Utilizare: herd ACȚIUNE [SERVICIU [OPȚIUNI...]]~%"
@@ -571,18 +617,18 @@ msgstr "Utilizare: herd ACȚIUNE [SERVICIU [OPȚIUNI...]]~%"
 msgid "Reboot the system."
 msgstr "Repornește sistemul."
 
-#: modules/shepherd/support.scm:94
+#: modules/shepherd/support.scm:99
 #, scheme-format
 msgid "~a: Assertion ~s failed."
 msgstr "~a: Aserțiunea ~s a eșuat."
 
 #. TRANSLATORS: '~a' is a placeholder for the copyright year.
-#: modules/shepherd/support.scm:311
+#: modules/shepherd/support.scm:316
 #, scheme-format
 msgid "Copyright (C) ~a the Shepherd authors"
 msgstr "Drepturi de autor © autorii de Shepherd, ~a"
 
-#: modules/shepherd/support.scm:312
+#: modules/shepherd/support.scm:317
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n"
 "This is free software: you are free to change and redistribute it.\n"
@@ -592,15 +638,15 @@ msgstr ""
 "Acesta este software liber: sunteți liber să îl modificați și să îl redistribuiți.\n"
 "NU există NICIO GARANȚIE, în măsura permisă de lege."
 
-#: modules/shepherd/support.scm:336
+#: modules/shepherd/support.scm:341
 msgid "error"
 msgstr "eroare"
 
-#: modules/shepherd/support.scm:340
+#: modules/shepherd/support.scm:345
 msgid "hint"
 msgstr "sugestie"
 
-#: modules/shepherd/support.scm:359
+#: modules/shepherd/support.scm:364
 #, scheme-format
 msgid "~a"
 msgstr "~a"
@@ -608,11 +654,11 @@ msgstr "~a"
 #. TRANSLATORS: Please keep double semicolons at the beginning of each
 #. line: they introduce comments in the Scheme language.  Also, keep
 #. "shepherd" untranslated.  Thank you!  :-)
-#: modules/shepherd/support.scm:428
+#: modules/shepherd/support.scm:433
 msgid ";; init.scm -- default shepherd configuration file.\n"
 msgstr ";; init.scm -- fișierul implicit de configurare al «shepherd».\n"
 
-#: modules/shepherd/support.scm:430
+#: modules/shepherd/support.scm:435
 msgid ""
 ";; Services known to shepherd:\n"
 ";; Add new services (defined using 'service') to shepherd here by\n"
@@ -622,11 +668,11 @@ msgstr ""
 ";; Adăugați servicii noi (definite folosind „service”) pentru «shepherd» aici,\n"
 ";; furnizându-le ca argumente pentru „înregistrare-servicii”.\n"
 
-#: modules/shepherd/support.scm:435
+#: modules/shepherd/support.scm:440
 msgid ";; Send shepherd into the background\n"
 msgstr ";; Trimite «shepherd-ul» în fundal\n"
 
-#: modules/shepherd/support.scm:438
+#: modules/shepherd/support.scm:443
 msgid ""
 ";; Services to start when shepherd starts:\n"
 ";; Add the name of each service that should be started to the list\n"
@@ -636,7 +682,7 @@ msgstr ""
 ";; Adăugați numele fiecărui serviciu care ar trebui pornit la lista de mai jos;\n"
 ";; care va fi pasată funcției for-each() „pentru fiecare”.\n"
 
-#: modules/shepherd/support.scm:543
+#: modules/shepherd/support.scm:552
 #, scheme-format
 msgid "~a: socket directory has insecure permissions"
 msgstr "~a: directorul de soclu are permisiuni nesigure"
@@ -656,65 +702,65 @@ msgstr "Serviciul ~a (PID ~a) terminat cu semnalul ~a."
 msgid "Service ~a (PID ~a) stopped with signal ~a."
 msgstr "Serviciul ~a (PID ~a) oprit cu semnalul ~a."
 
-#: modules/shepherd/service.scm:388
+#: modules/shepherd/service.scm:393
 msgid "[No description]."
 msgstr "[Fără descriere]."
 
-#: modules/shepherd/service.scm:399
+#: modules/shepherd/service.scm:404
 msgid "invalid service provision list"
 msgstr "listă de furnizare de servicii nevalidă"
 
-#: modules/shepherd/service.scm:529
+#: modules/shepherd/service.scm:534
 #, scheme-format
 msgid "Waiting for ~a to stop..."
 msgstr "Se așteaptă ca ~a să se oprească..."
 
-#: modules/shepherd/service.scm:541
+#: modules/shepherd/service.scm:546
 #, scheme-format
 msgid "Service ~a started."
 msgstr "Serviciul ~a a pornit."
 
-#: modules/shepherd/service.scm:543
+#: modules/shepherd/service.scm:548
 #, scheme-format
 msgid "Service ~a failed to start."
 msgstr "Serviciul ~a a eșuat la pornire."
 
-#: modules/shepherd/service.scm:547
+#: modules/shepherd/service.scm:552
 #, scheme-format
 msgid "Starting service ~a..."
 msgstr "Se pornește serviciul ~a..."
 
-#: modules/shepherd/service.scm:568
+#: modules/shepherd/service.scm:573
 #, scheme-format
 msgid "Service ~a running with value ~s."
 msgstr "Serviciul ~a rulează cu valoarea ~s."
 
-#: modules/shepherd/service.scm:590
+#: modules/shepherd/service.scm:595
 #, scheme-format
 msgid "Running value of service ~a changed to ~s."
 msgstr "Valoarea de rulare a serviciului ~a a fost schimbată la ~s."
 
-#: modules/shepherd/service.scm:619
+#: modules/shepherd/service.scm:624
 #, scheme-format
 msgid "Waiting for ~a to start..."
 msgstr "Se așteaptă pentru ~a ca să pornească..."
 
-#: modules/shepherd/service.scm:635
+#: modules/shepherd/service.scm:640
 #, scheme-format
 msgid "Service ~a stopped."
 msgstr "Serviciul ~a s-a oprit."
 
-#: modules/shepherd/service.scm:638
+#: modules/shepherd/service.scm:643
 #, scheme-format
 msgid "Service ~a might have failed to stop."
 msgstr "Serviciul ~a s-ar putea să fi eșuat să se oprească."
 
-#: modules/shepherd/service.scm:641
+#: modules/shepherd/service.scm:646
 #, scheme-format
 msgid "Stopping service ~a..."
 msgstr "Se oprește serviciul ~a..."
 
-#: modules/shepherd/service.scm:648
+#: modules/shepherd/service.scm:653
 #, scheme-format
 msgid "Service ~a is now stopped."
 msgstr "Serviciul ~a este acum oprit."
@@ -723,7 +769,7 @@ msgstr "Serviciul ~a este acum oprit."
 # fără mai multe date din partea autorilor...
 # Traducerea corectă, ar putea fi:
 # „Se înregistrează înlocuirea lui ~a.”
-#: modules/shepherd/service.scm:695
+#: modules/shepherd/service.scm:700
 #, scheme-format
 msgid "Recording replacement for ~a."
 msgstr "Se înregistrează înlocuitorul pentru ~a."
@@ -732,69 +778,69 @@ msgstr "Se înregistrează înlocuitorul pentru ~a."
 # fără mai multe date din partea autorilor...
 # Traducerea corectă, ar putea fi:
 # „Se înregistrează înlocuirea lui ~a.”
-#: modules/shepherd/service.scm:710
+#: modules/shepherd/service.scm:715
 #, scheme-format
 msgid "Registering new logger for ~a."
 msgstr "Se înregistrează o nouă jurnalizare pentru ~a."
 
-#: modules/shepherd/service.scm:727
+#: modules/shepherd/service.scm:732
 #, scheme-format
 msgid "Attempt to terminate controller of ~a in ~a state!"
 msgstr "Încercare de a termina controlorul lui ~a în starea ~a!"
 
-#: modules/shepherd/service.scm:911
+#: modules/shepherd/service.scm:939
 #, scheme-format
 msgid "Exception caught while starting ~a: ~s"
 msgstr "Excepție prinsă în timpul pornirii ~a: ~s"
 
-#: modules/shepherd/service.scm:955
+#: modules/shepherd/service.scm:991
 #, scheme-format
 msgid "Service ~a depends on ~a."
 msgstr "Serviciul ~a depinde de ~a."
 
-#: modules/shepherd/service.scm:968
+#: modules/shepherd/service.scm:1004
 #, scheme-format
 msgid "Service ~a is currently disabled."
 msgstr "Serviciul ~a este în prezent dezactivat."
 
-#: modules/shepherd/service.scm:990
+#: modules/shepherd/service.scm:1026
 #, scheme-format
 msgid "Service ~a has been started."
 msgstr "Serviciul ~a a fost pornit."
 
-#: modules/shepherd/service.scm:991
+#: modules/shepherd/service.scm:1027
 #, scheme-format
 msgid "Service ~a could not be started."
 msgstr "Serviciul ~a nu a putut fi pornit."
 
-#: modules/shepherd/service.scm:1013
+#: modules/shepherd/service.scm:1049
 #, scheme-format
 msgid "Service ~a is not running."
 msgstr "Serviciul ~a nu rulează."
 
-#: modules/shepherd/service.scm:1049
+#: modules/shepherd/service.scm:1085
 #, scheme-format
 msgid "Transient service ~a unregistered."
 msgstr "Serviciu tranzitoriu ~a neînregistrat."
 
-#: modules/shepherd/service.scm:1081
+#: modules/shepherd/service.scm:1117
 #, scheme-format
 msgid "Enabled service ~a."
 msgstr "Serviciul ~a a fost activat."
 
-#: modules/shepherd/service.scm:1086
+#: modules/shepherd/service.scm:1122
 #, scheme-format
 msgid "Disabled service ~a."
 msgstr "Serviciul ~a a fost dezactivat."
 
-#: modules/shepherd/service.scm:1166
+#: modules/shepherd/service.scm:1202
 msgid "Unknown keyword.  Try 'herd help'."
 msgstr "Cuvânt cheie necunoscut. Încercați «herd help»."
 
 # R-GC, scrie:
 # traducerile acestor mesaje trebuie verificate
 # cu un „păstor” în funcțiune ;)
-#: modules/shepherd/service.scm:1253
+#: modules/shepherd/service.scm:1289
 #, scheme-format
 msgid "Cannot unregister service~{ ~a,~} which is still running"
 msgid_plural "Cannot unregister services~{ ~a,~} which are still running"
@@ -802,22 +848,22 @@ msgstr[0] "Nu se poate anula înregistrarea serviciului~{ ~a,~} care este încă
 msgstr[1] "Nu se poate anula înregistrarea serviciilor~{ ~a,~} care sunt încă în funcțiune"
 msgstr[2] "Nu se poate anula înregistrarea serviciilor~{ ~a,~} care sunt încă în funcțiune"
 
-#: modules/shepherd/service.scm:1282
+#: modules/shepherd/service.scm:1318
 #, scheme-format
 msgid "Essential task ~a exited unexpectedly."
 msgstr "Sarcina esențială ~a ieșit în mod neașteptat."
 
-#: modules/shepherd/service.scm:1286
+#: modules/shepherd/service.scm:1322
 #, scheme-format
 msgid "Uncaught exception in essential task ~a: ~s"
 msgstr "Excepție necapturată în sarcina esențială ~a: ~s"
 
-#: modules/shepherd/service.scm:1344
+#: modules/shepherd/service.scm:1380
 #, scheme-format
 msgid "Service '~a' is unknown and cannot be started."
 msgstr "Serviciul „~a” este necunoscut și nu poate fi pornit."
 
-#: modules/shepherd/service.scm:1356
+#: modules/shepherd/service.scm:1392
 #, scheme-format
 msgid "Successfully started ~a service in the background."
 msgid_plural "Successfully started ~a services in the background."
@@ -825,7 +871,7 @@ msgstr[0] "A pornit cu succes ~a serviciu în fundal."
 msgstr[1] "Au pornit cu succes ~a servicii în fundal."
 msgstr[2] "Au pornit cu succes ~a de servicii în fundal."
 
-#: modules/shepherd/service.scm:1362
+#: modules/shepherd/service.scm:1398
 #, scheme-format
 msgid "The following service could not be started in the background:~{ ~a~}."
 msgid_plural "The following services could not be started in the background:~{ ~a~}."
@@ -833,12 +879,17 @@ msgstr[0] "Următorul serviciu nu a putut fi pornit în fundal:~{ ~a~}."
 msgstr[1] "Următoarele servicii nu au putut fi pornite în fundal:~{ ~a~}."
 msgstr[2] "Următoarele servicii nu au putut fi pornite în fundal:~{ ~a~}."
 
-#: modules/shepherd/service.scm:1742
+#: modules/shepherd/service.scm:1642
+#, scheme-format
+msgid "Failed to run~{ ~s~}: ~a"
+msgstr "Nu s-a putut executa~{ ~s~}: ~a"
+
+#: modules/shepherd/service.scm:1800
 #, scheme-format
 msgid "PID file '~a' did not show up; terminating process ~a."
 msgstr "Fișierul PID „~a” nu a apărut; terminând procesul ~a."
 
-#: modules/shepherd/service.scm:1929
+#: modules/shepherd/service.scm:1987
 #, scheme-format
 msgid "~a connection still in use after ~a termination."
 msgid_plural "~a connections still in use after ~a termination."
@@ -846,83 +897,83 @@ msgstr[0] "~a conexiune este încă în uz după ce ~a iese."
 msgstr[1] "~a conexiuni sunt încă în uz după ce ~a iese."
 msgstr[2] "~a de conexiuni sunt încă în uz după ce ~a iese."
 
-#: modules/shepherd/service.scm:1970
+#: modules/shepherd/service.scm:2028
 #, scheme-format
 msgid "Maximum number of ~a clients reached; rejecting connection from ~:[~a~;~*local process~]."
 msgstr "Numărul maxim de ~a clienți a fost atins; se respinge conexiunea de la ~:[~a~;~*procesul local~]."
 
-#: modules/shepherd/service.scm:1979
+#: modules/shepherd/service.scm:2037
 #, scheme-format
 msgid "Accepted connection on ~a from ~:[~a~;~*local process~]."
 msgstr "Conexiune acceptată pe ~a de la ~:[~a~;~*proces local~]."
 
-#: modules/shepherd/service.scm:2110
+#: modules/shepherd/service.scm:2168
 #, scheme-format
 msgid "Spawning systemd-style service ~a."
 msgstr "Se repornește serviciul ~a în stilul systemd."
 
-#: modules/shepherd/service.scm:2460
+#: modules/shepherd/service.scm:2518
 #, scheme-format
 msgid "Grace period of ~a seconds is over; sending ~a SIGKILL."
 msgstr "Perioada de grație de ~a secunde s-a încheiat; se trimite ~a SIGKILL."
 
-#: modules/shepherd/service.scm:2489
+#: modules/shepherd/service.scm:2552
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "Se repornește serviciul ~a ."
 
-#: modules/shepherd/service.scm:2494
+#: modules/shepherd/service.scm:2557
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Serviciul ~a a fost dezactivat."
 
-#: modules/shepherd/service.scm:2497
+#: modules/shepherd/service.scm:2560
 msgid "  (Respawning too fast.)"
 msgstr "  (Repornirea a fost prea rapidă.)"
 
-#: modules/shepherd/service.scm:2502
+#: modules/shepherd/service.scm:2565
 #, scheme-format
 msgid "Transient service ~a terminated, now unregistered."
 msgstr "Serviciul tranzitoriu ~a a terminat, acum neînregistrat."
 
-#: modules/shepherd/service.scm:2572
+#: modules/shepherd/service.scm:2635
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Se înlătură serviciul „~a”..."
 
-#: modules/shepherd/service.scm:2578
+#: modules/shepherd/service.scm:2641
 msgid "Done."
 msgstr "Gata."
 
-#: modules/shepherd/service.scm:2581
+#: modules/shepherd/service.scm:2644
 #, scheme-format
 msgid "Loading ~a."
 msgstr "Se încarcă ~a."
 
-#: modules/shepherd/service.scm:2610
+#: modules/shepherd/service.scm:2673
 #, scheme-format
 msgid "Ignoring error while stopping ~a: ~s"
 msgstr "Se ignoră eroarea din timpul opririi ~a: ~s"
 
-#: modules/shepherd/service.scm:2616
+#: modules/shepherd/service.scm:2679
 #, scheme-format
 msgid "Ignoring unknown error while stopping ~a: ~s"
 msgstr "Se ignoră eroarea necunoscută din timpul opririi ~a: ~s"
 
-#: modules/shepherd/service.scm:2632
+#: modules/shepherd/service.scm:2695
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "PID ~a (~a) este mort!"
 
-#: modules/shepherd/service.scm:2651
+#: modules/shepherd/service.scm:2714
 msgid "The root service is used to operate on shepherd itself."
 msgstr "Serviciul root este utilizat pentru a opera pe «shepherd» însuși."
 
-#: modules/shepherd/service.scm:2663
+#: modules/shepherd/service.scm:2726
 msgid "Exiting shepherd..."
 msgstr "Shepherd se oprește..."
 
-#: modules/shepherd/service.scm:2676
+#: modules/shepherd/service.scm:2739
 msgid ""
 "This is the help message for the 'root' service of the Shepherd.  The 'root'\n"
 "service is used to control the Shepherd itself and it supports several\n"
@@ -941,41 +992,54 @@ msgstr ""
 "Încercați «herd doc root list-actions» pentru a vedea lista de acțiuni disponibile.\n"
 "Rulați «info shepherd» pentru a accesa manualul de utilizare."
 
-#: modules/shepherd/service.scm:2699
+#: modules/shepherd/service.scm:2762
 msgid "Halting..."
 msgstr "Se oprește sistemul..."
 
-#: modules/shepherd/service.scm:2708
+#: modules/shepherd/service.scm:2771
 msgid "Shutting down..."
 msgstr "Se oprește alimentarea..."
 
-#: modules/shepherd/service.scm:2717
+#: modules/shepherd/service.scm:2779
+msgid "Rebooting with kexec is not supported; doing nothing."
+msgstr "Repornirea cu kexec nu este acceptată; nu se face nimic."
+
+#: modules/shepherd/service.scm:2783
+msgid "No kexec image loaded; doing nothing."
+msgstr "Nicio imagine kexec încărcată; nu se face nimic."
+
+#: modules/shepherd/service.scm:2788
 msgid "Rebooting with kexec..."
 msgstr "Se repornește cu kexec..."
 
-#: modules/shepherd/service.scm:2731
+#: modules/shepherd/service.scm:2794
+#, scheme-format
+msgid "Failed to reboot with kexec: ~a"
+msgstr "Repornirea cu kexec a eșuat: ~a"
+
+#: modules/shepherd/service.scm:2809
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Se evaluează expresia ~a furnizată de utilizator."
 
-#: modules/shepherd/service.scm:2759
+#: modules/shepherd/service.scm:2837
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Rulează ca PID 1, deci nu demonizează."
 
-#: modules/shepherd/service.scm:2766
+#: modules/shepherd/service.scm:2844
 msgid "Services already running, so not daemonizing."
 msgstr "Serviciile rulează deja, așa că nu sunt demonizate."
 
-#: modules/shepherd/service.scm:2769
+#: modules/shepherd/service.scm:2847
 msgid "Daemonizing..."
 msgstr "Se trece în modul demon..."
 
-#: modules/shepherd/service.scm:2774
+#: modules/shepherd/service.scm:2853
 #, scheme-format
 msgid "Now running as process ~a."
 msgstr "Acum rulează ca proces ~a."
 
-#: modules/shepherd/service.scm:2784
+#: modules/shepherd/service.scm:2863
 msgid "You must be kidding."
 msgstr "Se pare că vă arde de râs!"
 
@@ -984,33 +1048,38 @@ msgstr "Se pare că vă arde de râs!"
 msgid "Log file '~a' is inaccessible; not rotating."
 msgstr "Fișierul jurnal „~a” este inaccesibil; nu se rotește."
 
-#: modules/shepherd/service/log-rotation.scm:151
+#: modules/shepherd/service/log-rotation.scm:145
+#, scheme-format
+msgid "Not rotating '~a', which is not a regular file."
+msgstr "Nu se rotește „~a”, care nu este un fișier obișnuit."
+
+#: modules/shepherd/service/log-rotation.scm:155
 #, scheme-format
 msgid "Rotated '~a'."
 msgstr "Rotit „~a”."
 
-#: modules/shepherd/service/log-rotation.scm:153
+#: modules/shepherd/service/log-rotation.scm:158
 #, scheme-format
 msgid "Not rotating '~a', which is below the ~a B threshold."
 msgstr "Nu se rotește „~a”, care este sub pragul ~a B."
 
-#: modules/shepherd/service/log-rotation.scm:250
+#: modules/shepherd/service/log-rotation.scm:255
 #, scheme-format
 msgid "Deleting old log file '~a'."
 msgstr "Se șterge vechiul fișier jurnal „~a”."
 
 #. TRANSLATORS: "External" here refers to "external
 #. log files".
-#: modules/shepherd/service/log-rotation.scm:280
+#: modules/shepherd/service/log-rotation.scm:285
 #, scheme-format
 msgid "~a\t(external)~%"
 msgstr "~a\t(extern)~%"
 
-#: modules/shepherd/service/log-rotation.scm:283
+#: modules/shepherd/service/log-rotation.scm:288
 msgid "List the log files subject to rotation."
 msgstr "Listează fișierele jurnal supuse rotației."
 
-#: modules/shepherd/service/log-rotation.scm:290
+#: modules/shepherd/service/log-rotation.scm:295
 msgid "Periodically rotate the log files of services."
 msgstr "Rotește periodic fișierele jurnal ale serviciilor."
 
@@ -1057,7 +1126,7 @@ msgstr "Se încetează rularea serviciului de jurnal al sistemului."
 
 #: modules/shepherd/service/system-log.scm:278
 msgid "Uncaught exception in message destination procedure: "
-msgstr "Excepție necapturată în procedura de destinație a mesajului:"
+msgstr "Excepție necapturată în procedura de destinație a mesajului: "
 
 #: modules/shepherd/service/system-log.scm:294
 #, scheme-format
@@ -1073,6 +1142,14 @@ msgstr "Se ignoră solicitarea de rotire a fișierului jurnal de sistem necunosc
 #, scheme-format
 msgid "Closing ~a system log ports."
 msgstr "Se închid porturile de jurnalizare a sistemului ~a."
+
+#: modules/shepherd/service/system-log.scm:475
+msgid ""
+"Listen for syslogd-style messages from\n"
+"applications, by default on /dev/log, and log them to files."
+msgstr ""
+"Ascultă mesajele de tip syslogd de la aplicații,\n"
+"implicit pe „/dev/log”, și le înregistrează în fișiere."
 
 #: modules/shepherd/service/timer.scm:130
 #, scheme-format
@@ -1144,14 +1221,53 @@ msgstr "S-a încercat declanșarea unui temporizator care nu rulează; nu se fac
 msgid "~a: invalid calendar time specification"
 msgstr "~a: specificație nevalidă a datei calendaristice"
 
-#: modules/shepherd/service/timer.scm:876
-#: modules/shepherd/service/timer.scm:900
+#: modules/shepherd/service/timer.scm:870
+#: modules/shepherd/service/timer.scm:879
 msgid "Timer spec lacks 'at TIME'."
-msgstr "Lipsesc specificațiile temporizatorului „at TIME”"
+msgstr "Lipsesc specificațiile temporizatorului „at TIME”."
 
-#: modules/shepherd/service/timer.scm:878
+#: modules/shepherd/service/timer.scm:872
 msgid "Timer spec lacks a command to run."
 msgstr "Din specificațiile temporizatorului lipsește o comandă de execuție."
+
+#: modules/shepherd/service/timer.scm:929
+msgid ""
+"Run the given command at the specified time\n"
+"and terminate."
+msgstr ""
+"Rulează comanda dată la ora specificată\n"
+"și se oprește."
+
+#: modules/shepherd/service/timer.scm:949
+msgid ""
+"Schedule a program to run at a specific time.  For example,\n"
+"'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command that\n"
+"follows '--' to run at 10AM."
+msgstr ""
+"Programează un program să ruleze la o anumită oră. De exemplu,\n"
+"«herd schedule timer at 10:00 -- mpg123 alarm.mp3» programează comanda\n"
+"care urmează după „--” să ruleze la ora 10:00."
+
+#: modules/shepherd/service/timer.scm:957
+msgid "Spawn programs at specified times."
+msgstr "Pornește programele la orele specificate."
+
+#: modules/shepherd/service/transient.scm:42
+#, scheme-format
+msgid "Spawning transient service for ~s."
+msgstr "Se execută serviciul tranzitoriu pentru ~s."
+
+#: modules/shepherd/service/transient.scm:87
+msgid ""
+"Spawn the given program as a transient service, running in\n"
+"the background."
+msgstr ""
+"Execută programul dat ca un serviciu tranzitoriu, care\n"
+"rulează în fundal."
+
+#: modules/shepherd/service/transient.scm:95
+msgid "Spawn programs to run as services in the background."
+msgstr "Execută programe care să ruleze ca servicii în fundal."
 
 #: modules/shepherd/args.scm:64
 msgid "undocumented option"
@@ -1161,19 +1277,19 @@ msgstr "opțiune nedocumentată"
 msgid "ARG"
 msgstr "ARG"
 
-#: modules/shepherd/args.scm:145
+#: modules/shepherd/args.scm:150
 msgid "display version information and exit"
 msgstr "afișează informațiile despre versiune și iese"
 
-#: modules/shepherd/args.scm:151
+#: modules/shepherd/args.scm:156
 msgid "display short usage message and exit"
 msgstr "oferă un scurt mesaj de utilizare și iese"
 
-#: modules/shepherd/args.scm:198
+#: modules/shepherd/args.scm:203
 msgid "display this help and exit"
 msgstr "afișează acest mesaj de ajutor și iese"
 
-#: modules/shepherd/args.scm:202
+#: modules/shepherd/args.scm:207
 msgid " [OPTIONS...] "
 msgstr " [OPȚIUNI...] "
 
@@ -1184,7 +1300,7 @@ msgstr " [OPȚIUNI...] "
 #. ...\n" with the address for translation bugs
 #. (typically your translation team's web or email
 #. address).
-#: modules/shepherd/args.scm:216
+#: modules/shepherd/args.scm:221
 #, scheme-format
 msgid ""
 "\n"
@@ -1205,26 +1321,26 @@ msgstr ""
 "Ajutor general pentru utilizarea software-ului GNU: \n"
 "<~a>~%"
 
-#: modules/shepherd/args.scm:264
+#: modules/shepherd/args.scm:268
 #, scheme-format
-msgid "Option `--~a' is ambiguous."
-msgstr "Opțiunea „--~a” este ambiguă."
+msgid "option '--~a' is ambiguous"
+msgstr "opțiunea „--~a” este ambiguă"
 
-#: modules/shepherd/args.scm:265
+#: modules/shepherd/args.scm:270
 #, scheme-format
-msgid "Unknown option: `--~a'."
-msgstr "Opțiune necunoscută: „--~a”."
+msgid "unknown option '--~a'"
+msgstr "opțiune necunoscută: „--~a”"
 
-#: modules/shepherd/args.scm:267
-msgid "Try `--help'."
+#: modules/shepherd/args.scm:272
+msgid "Try '--help'."
 msgstr "Încercați „--help”."
 
-#: modules/shepherd/args.scm:291
+#: modules/shepherd/args.scm:296
 #, scheme-format
-msgid "Unknown option: `-~a'."
-msgstr "Opțiune necunoscută: „-~a”."
+msgid "unknown option '-~a'"
+msgstr "opțiune necunoscută: „-~a”"
 
-#: modules/shepherd/args.scm:304
+#: modules/shepherd/args.scm:309
 #, scheme-format
 msgid "Argument required by `-~a'."
 msgstr "Argument solicitat de „-~a”."
@@ -1247,90 +1363,90 @@ msgstr "Sistemul nu are suport pentru „signalfd”; folosind mecanismul de rez
 msgid "Support for 'signalfd' is disabled."
 msgstr "Suportul pentru „signalfd” este dezactivat."
 
-#: modules/shepherd.scm:167
+#: modules/shepherd.scm:164
 #, scheme-format
 msgid "~s: exception thrown while loading configuration file~%"
 msgstr "~s: excepție lansată la încărcarea fișierului de configurare~%"
 
-#: modules/shepherd.scm:173
+#: modules/shepherd.scm:170
 #, scheme-format
 msgid "While loading configuration file '~a': ~s"
 msgstr "În timpul încărcării fișierului de configurare „~a”: ~s"
 
-#: modules/shepherd.scm:182
+#: modules/shepherd.scm:179
 #, scheme-format
 msgid "action '~a' on service '~a' failed: ~s"
 msgstr "acțiunea „~a” asupra serviciului „~a” a eșuat: ~s"
 
-#: modules/shepherd.scm:195
+#: modules/shepherd.scm:192
 #, scheme-format
 msgid "Error while loading configuration file '~a': ~a"
 msgstr "Eroare în timpul încărcării fișierului de configurare „~a”: ~a"
 
-#: modules/shepherd.scm:199
+#: modules/shepherd.scm:196
 #, scheme-format
 msgid "Uncaught exception while loading configuration file '~a': ~s"
 msgstr "Excepție necapturată la încărcarea fișierului de configurare „~a”: ~s"
 
-#: modules/shepherd.scm:204
+#: modules/shepherd.scm:201
 #, scheme-format
 msgid "Configuration successfully loaded from '~a'."
 msgstr "Configurația a fost încărcată cu succes din „~a”."
 
-#: modules/shepherd.scm:270
+#: modules/shepherd.scm:267
 msgid "Restarting signal handler."
 msgstr "Se repornește gestionarul de semnal."
 
-#: modules/shepherd.scm:418
+#: modules/shepherd.scm:415
 msgid "This is a service manager for Unix and GNU."
 msgstr "Acesta este un manager de servicii pentru Unix și GNU."
 
-#: modules/shepherd.scm:423
+#: modules/shepherd.scm:420
 msgid "synonym for --silent"
 msgstr "sinonim pentru „--silent”"
 
-#: modules/shepherd.scm:429
+#: modules/shepherd.scm:426
 msgid "don't do output to stdout"
 msgstr "nu afișează rezultatul operațiilor la ieșirea standard"
 
-#: modules/shepherd.scm:438
+#: modules/shepherd.scm:435
 msgid "don't ensure that the setup is secure"
 msgstr "«shepherd» nu este sigur că această configurare este sigură"
 
-#: modules/shepherd.scm:445
+#: modules/shepherd.scm:442
 msgid "log actions in FILE"
 msgstr "înregistrează acțiunile în FIȘIER"
 
-#: modules/shepherd.scm:452
+#: modules/shepherd.scm:449
 msgid "when ready, write PID to FILE or stdout"
 msgstr "când este gata, scrie PID-ul în FIȘIER sau la ieșirea standard"
 
-#: modules/shepherd.scm:459
+#: modules/shepherd.scm:456
 msgid "read configuration from FILE"
 msgstr "citește configurația din FIȘIER"
 
-#: modules/shepherd.scm:467
+#: modules/shepherd.scm:464
 msgid "get commands from socket FILE or from stdin (-)"
 msgstr "obține comenzi din soclul FIȘIER sau de la intrarea standard (-)"
 
-#: modules/shepherd.scm:586
+#: modules/shepherd.scm:583
 msgid "Rebooting..."
 msgstr "Se repornește..."
 
-#: modules/shepherd.scm:589
+#: modules/shepherd.scm:586
 msgid "Exiting."
 msgstr "Ieșind."
 
-#: modules/shepherd.scm:655
+#: modules/shepherd.scm:652
 #, scheme-format
 msgid "Service ~a is already running."
 msgstr "Serviciul ~a rulează deja."
 
-#: modules/shepherd.scm:677
+#: modules/shepherd.scm:674
 msgid "Invalid command."
 msgstr "Comandă nevalidă."
 
-#: modules/shepherd.scm:712
+#: modules/shepherd.scm:709
 msgid "invalid command line"
 msgstr "linie de comandă nevalidă"
 

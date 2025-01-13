@@ -1,5 +1,5 @@
 ;; service.scm -- Representation of services.
-;; Copyright (C) 2013-2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2025 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Järling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2014 Alex Sassmannshausen <alex.sassmannshausen@gmail.com>
 ;; Copyright (C) 2016 Alex Kost <alezost@gmail.com>
@@ -2845,7 +2845,11 @@ we want to receive these signals."
                #f)
               (else
                (local-output (l10n "Daemonizing..."))
-               (if (zero? (primitive-fork))
+
+               ;; Tell the 'primitive-fork' replacement installed by
+               ;; (shepherd) that it must preserve the replacement bindings
+               ;; for 'sleep', 'system*', etc.
+               (if (zero? (primitive-fork #:preserve-replacement-bindings? #t))
                    (begin
                      (catch-system-error (prctl PR_SET_CHILD_SUBREAPER 1))
                      (setsid)                ;detach from controlling terminal

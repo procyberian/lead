@@ -1,5 +1,5 @@
 # GNU Shepherd --- Check the 'daemonize' action of the root service.
-# Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -69,5 +69,15 @@ $herd status root | grep "PID: $new_pid"
 
 $herd status
 until $herd status a | grep running; do sleep 0.3; done
+
+# Were the non-blocking bindings for 'sleep', 'system*', etc. preserved after
+# daemonization?  Check the 'sleep' binding.
+$herd eval root '(when (eq? sleep (@ (fibers) sleep)) (display "GOOD\n"))' \
+      | grep GOOD
+
+# If it's the non-blocking 'sleep' variant, the 'herd status' command below
+# completes immediately; otherwise it blocks until 'sleep' terminates.
+$herd eval root '(sleep 500)' &
+$herd status
 
 $herd stop root

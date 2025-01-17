@@ -24,6 +24,11 @@ Previously, the ‘daemonize’ action would remove those binding replacements,
 which could lead to blocking in shepherd, with symptoms such as ‘herd status’
 not responding.  This is now fixed.
 
+** ‘timer-service’ and ‘transient-service’ now honor #:requirement
+
+Previously they would both ignore it, returning a service that depends on
+nothing but the root service (which is probably acceptable most of the time).
+
 * Changes in 1.0.1
 
 ** ‘reboot --kexec’ aborts early on if no kexec image was loaded

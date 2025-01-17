@@ -1,5 +1,5 @@
 ;; transient.scm -- Transient service creation.
-;; Copyright (C) 2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -88,6 +88,7 @@ commands in the background."
 the background.")))
 
   (service provision
+           #:requirement requirement
            #:start (const #t)
            #:stop (const #f)
            #:actions (list spawn-action)

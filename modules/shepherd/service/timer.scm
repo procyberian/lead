@@ -1,5 +1,5 @@
 ;; timer.scm -- Timer service.
-;; Copyright (C) 2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -951,6 +951,7 @@ schedule command execution similar to the venerable @command{at} command."
 follows '--' to run at 10AM.")))
 
   (service provision
+           #:requirement requirement
            #:start (const #t)
            #:stop (const #f)
            #:actions (list schedule-action)

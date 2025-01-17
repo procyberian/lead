@@ -83,7 +83,9 @@ commands in the background."
     (action 'spawn
             (lambda (_ . args)
               (let ((command options (span string? args)))
-                (apply spawn-transient-service command options)))
+                (apply spawn-transient-service command
+                       #:requirement (list (first provision))
+                       options)))
             (l10n "Spawn the given program as a transient service, running in
 the background.")))
 

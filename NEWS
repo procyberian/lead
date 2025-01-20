@@ -24,6 +24,17 @@ Previously, the ‘daemonize’ action would remove those binding replacements,
 which could lead to blocking in shepherd, with symptoms such as ‘herd status’
 not responding.  This is now fixed.
 
+** Timers honor daylight saving time (DST) changes
+   (<https://issues.guix.gnu.org/75622>)
+
+Previously, timers would always sleep a fixed amount of time between two
+consecutive calendar events—e.g., 24h between two occurrences of a daily
+event—regardless of whether both events occur in the same timezone or DST
+setting.  Timers now correctly honor DST changes—e.g., sleeping for 25h
+between two daily events if the first one occurs on CEST (Central European
+Summer Time, or UTC+2) and the second one occurs on CET (Central European
+Time, or UTC+1).
+
 ** ‘timer-service’ and ‘transient-service’ now honor #:requirement
 
 Previously they would both ignore it, returning a service that depends on

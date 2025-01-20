@@ -172,6 +172,7 @@ invalid day of week")
 (define-date-setter set-date-day date-day)
 (define-date-setter set-date-month date-month)
 (define-date-setter set-date-year date-year)
+(define-date-setter set-date-zone-offset date-zone-offset)
 
 (define (increment-year date)
   (set-date-year date (+ 1 (date-year date))))
@@ -321,9 +322,19 @@ Sunday), return the corresponding list of days in @var{month} of @var{year}."
                   days))
         (reverse days))))
 
+(define (adjust-date-timezone-offset date)
+  "Reset the timezone offset of the given date such that it matches the
+local timezone offset at that time, taking DST into account."
+  ;; This trick relies on the fact that the second argument of
+  ;; 'time-utc->date' defaults to the local timezone offset for the given
+  ;; time.
+  (let ((offset (date-zone-offset (time-utc->date (date->time-utc date)))))
+    (set-date-zone-offset date offset)))
+
 (define (next-calendar-event event date)
   "Return the date following @var{date} that matches @var{event}, a calendar
-event record."
+event record.  The returned date has its @code{zone-offset} field adjusted to
+represent the local time on that date, taking DST into account."
   (define (month date)
     (if (memv (date-month date) (calendar-event-months event))
         date
@@ -358,8 +369,8 @@ event record."
     ;; Clear nanoseconds and jump to the next second.
     (increment-second (set-date-nanosecond date 0)))
 
-  ;; TODO: Adjust timezone.
-  (month (day (hour (minute (second (nanosecond date)))))))
+  (adjust-date-timezone-offset
+   (month (day (hour (minute (second (nanosecond date))))))))
 
 (define* (seconds-to-wait event #:optional (now (current-time time-utc)))
   "Return the number of seconds to wait from @var{now} until the next occurrence

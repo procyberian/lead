@@ -1,5 +1,5 @@
 ;; GNU Shepherd --- Test timer service.
-;; Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -24,6 +24,13 @@
   #:use-module (srfi srfi-34)
   #:use-module (srfi srfi-35)
   #:use-module (srfi srfi-64))
+
+;; This is the timezone corresponding to 'Europe/Paris'.  This TZ string works
+;; even in the absence of tzdata.
+;;
+;; As per "(libc) TZ Variable", it means that summer time (CEST) begins on
+;; March’s last Sunday at 2:00am, and ends on October’s last Sunday at 3:00am.
+(setenv "TZ" "CET-1CEST,M3.5.0,M10.5.0/3")
 
 (test-begin "timer")
 
@@ -107,15 +114,15 @@
 
 (test-equal "next-calendar-event, once everyday"
   (append (map (lambda (day)
-                 (make-date 0 0 14 17 day 03 2024 3600))
+                 (make-date 0 0 14 17 day 05 2024 7200)) ;CEST = UTC+2
                (iota 31 1))
           (map (lambda (day)
-                 (make-date 0 0 14 17 day 04 2024 3600))
+                 (make-date 0 0 14 17 day 06 2024 7200))
                (iota 14 1)))
   (let ((event (calendar-event #:hours '(17)
                                #:minutes '(14))))
     (let loop ((date (make-date 123456789 42 09 12
-                                01 03 2024 3600))
+                                01 05 2024 7200))
                (n 0)
                (result '()))
       (if (< n (+ 31 14))
@@ -124,10 +131,10 @@
           (reverse result)))))
 
 (test-equal "next-calendar-event, every first Sunday of the month"
-  (list (make-date 0 0 14 17 04 08 2024 3600)
-        (make-date 0 0 14 17 01 09 2024 3600)
-        (make-date 0 0 14 17 06 10 2024 3600)
-        (make-date 0 0 14 17 03 11 2024 3600)
+  (list (make-date 0 0 14 17 04 08 2024 7200)     ;CEST = UTC+2
+        (make-date 0 0 14 17 01 09 2024 7200)
+        (make-date 0 0 14 17 06 10 2024 7200)
+        (make-date 0 0 14 17 03 11 2024 3600)     ;CET = UTC+1
         (make-date 0 0 14 17 01 12 2024 3600)
         (make-date 0 0 14 17 05 01 2025 3600)
         (make-date 0 0 14 17 02 02 2025 3600))
@@ -136,7 +143,8 @@
                                #:days-of-week '(sunday)
                                #:days-of-month '(1 2 3 4 5 6 7))))
     (let loop ((date (make-date 123456789 42 09 12
-                                01 08 2024 3600))
+                                01 08 2024
+                                1234))         ;actual tz offset is recomputed
                (n 0)
                (result '()))
       (if (< n 7)
@@ -145,10 +153,10 @@
           (reverse result)))))
 
 (test-equal "next-calendar-event, every Friday 13th"
-  (list (make-date 0 0 14 17 13 09 2024 3600)
-        (make-date 0 0 14 17 13 12 2024 3600)
-        (make-date 0 0 14 17 13 06 2025 3600)
-        (make-date 0 0 14 17 13 02 2026 3600)
+  (list (make-date 0 0 14 17 13 09 2024 7200)     ;CEST
+        (make-date 0 0 14 17 13 12 2024 3600)     ;CET
+        (make-date 0 0 14 17 13 06 2025 7200)     ;CEST
+        (make-date 0 0 14 17 13 02 2026 3600)     ;CET
         (make-date 0 0 14 17 13 03 2026 3600))
   (let ((event (calendar-event #:hours '(17)
                                #:minutes '(14)
@@ -156,6 +164,54 @@
                                #:days-of-month '(13))))
     (let loop ((date (make-date 123456789 42 09 12
                                 01 08 2024 3600))
+               (n 0)
+               (result '()))
+      (if (< n 5)
+          (let ((date (next-calendar-event event date)))
+            (loop date (+ 1 n) (cons date result)))
+          (reverse result)))))
+
+;; DST changes occur on March's last Sunday (30 March 2025) and on October's
+;; last Sunday (26 October 2025).
+(test-equal "next-calendar-event, across DST"
+  (list (make-date 0 0 00 12 30 03 2025 7200)     ;CEST
+        (make-date 0 0 00 12 26 10 2025 3600))    ;CET
+  (let ((event (calendar-event #:hours '(12)
+                               #:minutes '(0))))
+    (list (next-calendar-event event
+                               (make-date 0 0 55 22 29 03 2025 3600))
+          (next-calendar-event event
+                               (make-date 0 0 55 22 25 10 2025 7200)))))
+
+(test-equal "next-calendar-event, CEST -> CET, repeated hour"
+  ;; Change from CEST to CET happens at 3:00am, so 03:30am happens twice, once
+  ;; with each timezone.  Yet 'next-calendar-event' only picks one occurrence.
+  (list (make-date 0 0 30 03 25 10 2025 7200)     ;CEST
+        (make-date 0 0 30 03 26 10 2025 3600)     ;CET
+        (make-date 0 0 30 03 27 10 2025 3600)
+        (make-date 0 0 30 03 28 10 2025 3600)
+        (make-date 0 0 30 03 29 10 2025 3600))
+  (let ((event (calendar-event #:hours '(03)
+                               #:minutes '(30))))
+    (let loop ((date (make-date 0 0 30 14 24 10 2025 7200))
+               (n 0)
+               (result '()))
+      (if (< n 5)
+          (let ((date (next-calendar-event event date)))
+            (loop date (+ 1 n) (cons date result)))
+          (reverse result)))))
+
+(test-equal "next-calendar-event, CET -> CEST, nonexistent hour"
+  ;; Change from CET to CEST happens at 2:00am, so 02:30am never happens on
+  ;; that day.  Yet 'next-calendar-event' pretends it exists in CEST.
+  (list (make-date 0 0 30 02 29 03 2025 3600)     ;CET
+        (make-date 0 0 30 02 30 03 2025 7200)     ;CEST
+        (make-date 0 0 30 02 31 03 2025 7200)
+        (make-date 0 0 30 02 01 04 2025 7200)
+        (make-date 0 0 30 02 02 04 2025 7200))
+  (let ((event (calendar-event #:hours '(02)
+                               #:minutes '(30))))
+    (let loop ((date (make-date 0 0 30 14 28 03 2025 3600))
                (n 0)
                (result '()))
       (if (< n 5)
@@ -172,6 +228,74 @@
                (n 0)
                (result '()))
       (if (< n 200)
+          (let ((seconds (inexact->exact (seconds-to-wait event time))))
+            (loop (make-time time-utc 0 (+ seconds (time-second time)))
+                  (+ 1 n)
+                  (cons seconds result)))
+          (reverse result)))))
+
+(test-equal "seconds-to-wait, CEST -> CET, daily"
+  (list (* 24 3600)                               ;October 24th to 25th
+        (* 25 3600)                               ;25th to 26th
+        (* 24 3600)
+        (* 24 3600)
+        (* 24 3600))
+  (let ((event (calendar-event #:hours '(12)
+                               #:minutes '(30))))
+    (let loop ((time (date->time-utc
+                      (make-date 0 0 30 12 24 10 2025 7200))) ;CEST
+               (n 0)
+               (result '()))
+      (if (< n 5)
+          (let ((seconds (inexact->exact (seconds-to-wait event time))))
+            (loop (make-time time-utc 0 (+ seconds (time-second time)))
+                  (+ 1 n)
+                  (cons seconds result)))
+          (reverse result)))))
+
+(test-equal "seconds-to-wait, CET -> CEST, daily"
+  (list (* 24 3600)                               ;March 28th to 29th
+        (* 23 3600)                               ;29th to 30th
+        (* 24 3600)
+        (* 24 3600)
+        (* 24 3600))
+  (let ((event (calendar-event #:hours '(12)
+                               #:minutes '(30))))
+    (let loop ((time (date->time-utc
+                      (make-date 0 0 30 12 28 03 2025 3600))) ;CET
+               (n 0)
+               (result '()))
+      (if (< n 5)
+          (let ((seconds (inexact->exact (seconds-to-wait event time))))
+            (loop (make-time time-utc 0 (+ seconds (time-second time)))
+                  (+ 1 n)
+                  (cons seconds result)))
+          (reverse result)))))
+
+(test-equal "seconds-to-wait, CEST -> CET, hourly"
+  (append (make-list 3 3600)
+          '(7200)                     ;Oct. 26th, from 02:30 CEST to 03:30 CET
+          (make-list 20 3600))
+  (let ((event (calendar-event #:minutes '(30))))
+    (let loop ((time (date->time-utc
+                      (make-date 0 0 30 23 25 10 2025 7200))) ;CEST
+               (n 0)
+               (result '()))
+      (if (< n 24)
+          (let ((seconds (inexact->exact (seconds-to-wait event time))))
+            (loop (make-time time-utc 0 (+ seconds (time-second time)))
+                  (+ 1 n)
+                  (cons seconds result)))
+          (reverse result)))))
+
+(test-equal "seconds-to-wait, CET -> CEST, hourly"
+  (make-list 24 3600)
+  (let ((event (calendar-event #:minutes '(30))))
+    (let loop ((time (date->time-utc
+                      (make-date 0 0 30 23 29 10 2025 7200))) ;CEST
+               (n 0)
+               (result '()))
+      (if (< n 24)
           (let ((seconds (inexact->exact (seconds-to-wait event time))))
             (loop (make-time time-utc 0 (+ seconds (time-second time)))
                   (+ 1 n)

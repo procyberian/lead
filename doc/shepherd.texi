@@ -1451,6 +1451,18 @@ error if one of the values is out of range.
 All the arguments are lists of integers as commonly used in the
 Gregorian calendar, except for @code{days-of-week} which is a list of
 symbols denoting weekdays: @code{'monday}, @code{'tuesday}, etc.
+
+@quotation Note
+@cindex daylight saving time (DST), for timers
+All calendar events are understood in the timezone they occur in, should
+daylight saving time (DST) changes occur between consecutive events.
+
+For example, in Western and Central Europe, the waiting time between two
+consecutive daily events is 24 hours except on two occasions: it is 23
+hours when switching from ``normal'' time (CET, or UTC+1) to summer time
+(CEST, or UTC+2), and it is 25 hours when switching from ``normal'' time
+to summer time.
+@end quotation
 @end deffn
 
 @cindex Vixie cron, converting date specifications

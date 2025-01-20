@@ -163,6 +163,21 @@
             (loop date (+ 1 n) (cons date result)))
           (reverse result)))))
 
+(test-equal "seconds-to-wait, 12h between consecutive events"
+  (make-list 200 (* 12 3600))
+  (let ((event (calendar-event #:hours '(12 00)
+                               #:minutes '(42))))
+    (let loop ((time (date->time-utc
+                      (make-date 0 0 42 12 01 04 2025 7200))) ;CEST
+               (n 0)
+               (result '()))
+      (if (< n 200)
+          (let ((seconds (inexact->exact (seconds-to-wait event time))))
+            (loop (make-time time-utc 0 (+ seconds (time-second time)))
+                  (+ 1 n)
+                  (cons seconds result)))
+          (reverse result)))))
+
 (let-syntax ((test-cron (syntax-rules ()
                           ((_ str calendar)
                            (test-equal (string-append

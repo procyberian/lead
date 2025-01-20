@@ -43,6 +43,7 @@
             cron-string->calendar-event
 
             next-calendar-event
+            seconds-to-wait
 
             command
             command?
@@ -360,11 +361,10 @@ event record."
   ;; TODO: Adjust timezone.
   (month (day (hour (minute (second (nanosecond date)))))))
 
-(define (seconds-to-wait event)
-  "Return the number of seconds to wait before the next occurrence of
-@var{event} (the result is an inexact number, always greater than zero)."
-  (let* ((now (current-time time-utc))
-         (then (next-calendar-event event (time-utc->date now)))
+(define* (seconds-to-wait event #:optional (now (current-time time-utc)))
+  "Return the number of seconds to wait from @var{now} until the next occurrence
+of @var{event} (the result is an inexact number, always greater than zero)."
+  (let* ((then (next-calendar-event event (time-utc->date now)))
          (diff (time-difference (date->time-utc then) now)))
     (+ (time-second diff)
        (/ (time-nanosecond diff) 1e9))))

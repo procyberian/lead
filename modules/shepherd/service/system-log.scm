@@ -1,5 +1,5 @@
 ;; system-log.scm -- Reading from the "system log" or "syslog".
-;; Copyright (C) 2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -55,6 +55,7 @@
 
             kernel-log-file
             default-max-silent-time
+            default-message-destination-procedure
             system-log-service))
 
 ;; Message sent to the system log (minus its timestamp).

@@ -40,6 +40,11 @@ Time, or UTC+1).
 Previously they would both ignore it, returning a service that depends on
 nothing but the root service (which is probably acceptable most of the time).
 
+** ‘default-message-destination-procedure’ is now exported
+
+That procedure of (shepherd service system-log) was documented but not
+exported.  This is now fixed.
+
 * Changes in 1.0.1
 
 ** ‘reboot --kexec’ aborts early on if no kexec image was loaded

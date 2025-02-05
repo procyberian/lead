@@ -316,8 +316,29 @@
   ;; Every hour.
   (test-cron "42 * * * *" (calendar-event #:minutes '(42)))
 
+  ;; Every other hour.
+  (test-cron "0 */2 * * *"
+             (calendar-event #:minutes '(0)
+                             #:hours (iota 12 0 2)))
+
+  ;; Every three hours.
+  (test-cron "0 */3 * * *"
+             (calendar-event #:minutes '(0)
+                             #:hours (iota (floor-quotient 24 3) 0 3)))
+
+  ;; At 0am and 11pm (example from
+  ;; <https://www.man7.org/linux/man-pages/man5/crontab.5.html>).
+  (test-cron "0 */23 * * *"
+             (calendar-event #:minutes '(0)
+                             #:hours '(0 23)))
+
+  ;; Every 15 minutes.
+  (test-cron "*/15 * * * *"
+             (calendar-event #:minutes '(0 15 30 45)))
+
   ;; The following examples come from the mcron manual (info "(mcron) Crontab
-  ;; file").
+  ;; file"); some of them were borrowed from
+  ;; <https://www.man7.org/linux/man-pages/man5/crontab.5.html>.
 
   ;; 4:30 am on the 1st and 15th of each month, plus every Friday
   (test-cron "30 4 1,15 * 5"

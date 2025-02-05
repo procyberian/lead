@@ -421,6 +421,8 @@ five minutes after midnight, every day;
                 (in-range? min) (in-range? max)
                 (iota (floor-quotient (+ 1 (- max min)) step)
                       min step)))
+          (("*")
+           (iota (ceiling-quotient count step) min step))
           (((= string->number n))
            (and (in-range? n) (list n)))
           (_ #f))))

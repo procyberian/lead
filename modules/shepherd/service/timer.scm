@@ -458,7 +458,7 @@ five minutes after midnight, every day;
                                      (fail 'id))))
                               ((_ () args)
                                (apply calendar-event args)))))
-       (parse ((minutes 60 0) (hours 60 0)
+       (parse ((minutes 60 0) (hours 24 0)
                (days-of-month 31 1) (months 12 1) (days-of-week 7 0))
               '())))
     (_

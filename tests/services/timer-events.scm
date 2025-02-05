@@ -310,6 +310,12 @@
                              calendar
                              (cron-string->calendar-event str))))))
 
+  ;; Every minute.
+  (test-cron "* * * * *" (calendar-event))
+
+  ;; Every hour.
+  (test-cron "42 * * * *" (calendar-event #:minutes '(42)))
+
   ;; The following examples come from the mcron manual (info "(mcron) Crontab
   ;; file").
 

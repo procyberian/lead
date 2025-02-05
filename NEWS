@@ -35,6 +35,13 @@ between two daily events if the first one occurs on CEST (Central European
 Summer Time, or UTC+2) and the second one occurs on CET (Central European
 Time, or UTC+1).
 
+** ‘cron-string->calendar-event’ properly interprets stars for hours
+   (<https://issues.guix.gnu.org/75836>)
+
+Previously, using a star for the hours in a cron specification such as
+"* * * * *" (meaning: every minute) would lead ‘cron-string->calendar-event’
+to erroneously report an error.  This is now fixed.
+
 ** ‘timer-service’ and ‘transient-service’ now honor #:requirement
 
 Previously they would both ignore it, returning a service that depends on

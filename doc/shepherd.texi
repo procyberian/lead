@@ -267,10 +267,9 @@ action, like stopping a service or calling an action of a service, you
 use the herd program.  It will communicate with shepherd over a Unix
 Domain Socket.
 
-Thus, you start @command{shepherd} once, and then always use herd whenever you want
-to do something service-related.  Since herd passes its current
-working directory to @command{shepherd}, you can pass relative file names without
-trouble.  Both @command{shepherd} and herd understand the standard arguments
+Thus, you start @command{shepherd} once, and then always use
+@command{herd} whenever you want to do something service-related.  Both
+@command{shepherd} and @command{herd} understand the standard arguments
 @code{--help}, @code{--version} and @code{--usage}.
 
 
@@ -463,7 +462,7 @@ that are available for every service are @code{start}, @code{stop},
 
 If you pass a file name as an @var{arg}, it will be passed as-is to
 the Shepherd, thus if it is not an absolute name, it is local to the current
-working directory of @command{shepherd}, not to herd.
+working directory of @command{shepherd}, not to that of @command{herd}.
 
 The @code{herd} command understands the following option:
 

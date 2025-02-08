@@ -128,6 +128,8 @@ names to indexes, and @var{index->symbol} that does the opposite."
                  (unless (and (>= value min) (<= value max))
                    (raise (condition
                            (&message
+                            ;; TRANSLATORS: 'calendar-event' is the name of a
+                            ;; procedure and it must be kept unchanged.
                             (message (format #f (l10n "calendar-event: ~a: \
 ~a: value out of range (~a-~a)")
                                              'lst value min max)))))))
@@ -880,6 +882,10 @@ strings) to run on the first occurrence of that event.  Raise an error if
     (match spec
       (()
        (unless event
+         ;; TRANSLATORS: In the 'at TIME' string, only 'TIME' may be
+         ;; translated.  It refers to the fact that the user ran 'herd
+         ;; schedule timer COMMAND' instead of 'herd schedule timer at 12:00
+         ;; COMMAND', say, where '12:00' is a possible value for TIME.
          (invalid-argument (l10n "Timer spec lacks 'at TIME'.")))
        (unless (pair? arguments)
          (invalid-argument (l10n "Timer spec lacks a command to run.")))

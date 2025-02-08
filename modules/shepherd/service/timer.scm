@@ -887,9 +887,7 @@ strings) to run on the first occurrence of that event.  Raise an error if
       (("at" time-spec rest ...)
        (loop rest (string->calendar-event time-spec) arguments))
       ((lst ...)
-       (if event
-           (loop '() event lst)
-           (invalid-argument (l10n "Timer spec lacks 'at TIME'.")))))))
+       (loop '() event lst)))))
 
 (define* (schedule-timer spec
                          #:key

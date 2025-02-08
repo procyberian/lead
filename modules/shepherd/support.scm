@@ -361,6 +361,8 @@ error format."
   (catch 'system-error
     thunk
     (lambda (key proc format-string format-args . rest)
+      ;; TRANSLATORS: There's actually nothing to translate here.  This msgid
+      ;; exists solely because the error-reporting procedure requires it.
       (report-error (l10n "~a")
                     (apply format #f format-string format-args))
       (quit 1))))

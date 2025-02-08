@@ -66,5 +66,6 @@ grep logging "$log_directory/service.log"
 # If the log file cannot be created at all, the service fails to start.
 $herd start log-directory-not-writable && false
 $herd status log-directory-not-writable | grep stopped
+grep "Failed to open log file .* for log-directory-not-writable" "$log"
 
 $herd status

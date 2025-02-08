@@ -26,6 +26,7 @@
                                    process?
                                    process-id
                                    register-service-logger
+                                   service-canonical-name
                                    service-running-value
                                    service-status)
   #:use-module (shepherd support)
@@ -254,10 +255,19 @@ with timestamps to @var{file}; return the logger's control channel.  Associate
 the logger with @var{service}.  The logger will maintain a ring buffer of up
 to @var{history-size} lines in memory."
   (let ((channel (make-channel)))
-    (spawn-fiber (service-file-logger channel file input
-                                      #:service service
-                                      #:history-size history-size))
-    channel))
+    (catch 'system-error
+      (lambda ()
+        (spawn-fiber (service-file-logger channel file input
+                                          #:service service
+                                          #:history-size history-size))
+        channel)
+      (lambda args
+        (local-output (l10n "Failed to open log file '~a' for ~a: ~a.")
+                      file
+                      (or (and=> service service-canonical-name)
+                          (l10n "<unknown service>"))
+                      (strerror (system-error-errno args)))
+        (apply throw args)))))
 
 (define* (service-builtin-logger channel command input
                                  #:key

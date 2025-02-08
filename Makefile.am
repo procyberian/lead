@@ -1,6 +1,6 @@
 # Makefile.am -- How to build and install the Shepherd.
 # Copyright © 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
-# Copyright © 2013-2016, 2018-2020, 2022-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2013-2016, 2018-2020, 2022-2025 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 # Copyright © 2023 Oleg Pykhalov <go.wigust@gmail.com>
 #
@@ -274,6 +274,7 @@ TESTS =						\
   tests/pid-file.sh				\
   tests/logging.sh				\
   tests/logging-ENOSPC.sh			\
+  tests/logging-failure.sh			\
   tests/file-creation-mask.sh			\
   tests/status-sexp.sh				\
   tests/forking-service.sh			\

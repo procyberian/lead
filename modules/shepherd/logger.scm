@@ -1,5 +1,5 @@
 ;; logger.scm -- Logging service output.
-;; Copyright (C) 2022-2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2022-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -163,6 +163,9 @@ not exist."
   (define lines
     (make-channel))
 
+  (define output
+    (open-log-file file))
+
   (lambda ()
     (spawn-fiber (line-reader input lines))
 
@@ -170,7 +173,7 @@ not exist."
       ;; Associate this logger with SERVICE.
       (register-service-logger service channel))
 
-    (let log ((output (open-log-file file))
+    (let log ((output output)
               (messages (ring-buffer history-size))
               (service service))
       (call-with-port output

@@ -24,6 +24,15 @@ Previously, the ‘daemonize’ action would remove those binding replacements,
 which could lead to blocking in shepherd, with symptoms such as ‘herd status’
 not responding.  This is now fixed.
 
+** Gracefully handle failure to create a service’s log file
+   (<https://issues.guix.gnu.org/76130>)
+
+If the file passed as #:log-file to ‘make-forkexec-constructor’ & co. could
+not be created, ‘herd status’ and similar commands would hang.  This is now
+fixed in two ways: by attempting to create the parent directory of the log
+file if it does not exist, and by reporting the failure and keeping the
+service ‘stopped’ in other cases.
+
 ** Timers honor daylight saving time (DST) changes
    (<https://issues.guix.gnu.org/75622>)
 

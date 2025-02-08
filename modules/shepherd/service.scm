@@ -2025,6 +2025,10 @@ The remaining arguments are as for @code{make-forkexec-constructor}."
            (if (>= connection-count max-connections)
                (begin
                  (local-output
+                  ;; TRANSLATORS: The string below will be rendered as
+                  ;; "rejecting connection from 1.2.3.4" (an IP address) or
+                  ;; "rejecting connection from local process" (when the
+                  ;; client is connecting over a Unix-domain socket).
                   (l10n "Maximum number of ~a clients reached; \
 rejecting connection from ~:[~a~;~*local process~].")
                   (socket-address->string server-address)
@@ -2034,6 +2038,7 @@ rejecting connection from ~:[~a~;~*local process~].")
                (begin
                  (set! connection-count (+ 1 connection-count))
                  (local-output
+                  ;; TRANSLATORS: See comment above.
                   (l10n "Accepted connection on ~a from ~:[~a~;~*local process~].")
                   (socket-address->string server-address)
                   (= AF_UNIX (sockaddr:fam client-address))

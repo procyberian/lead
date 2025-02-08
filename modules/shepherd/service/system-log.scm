@@ -336,7 +336,9 @@ system log file '~a'.")
                         messages)
                   (loop ports messages))))))
         ('terminate
-         (local-output (l10n "Closing ~a system log ports.")
+         (local-output (l10n "Closing ~a system log port."
+                             "Closing ~a system log ports."
+                             (vlist-length ports))
                        (vlist-length ports))
          (vhash-fold (lambda (file port _)
                        (close-port port)

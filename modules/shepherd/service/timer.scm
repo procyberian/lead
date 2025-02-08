@@ -688,14 +688,18 @@ seconds, the timer's process is forcefully terminated with signal
                   (put-message reply #t)))
              (('process-terminated pid status)
               ;; Process PID completed.
-              (let ((start-time (assoc-ref processes pid))
-                    (end-time ((@ (guile) current-time)))
-                    (remaining (alist-delete pid processes)))
+              (let* ((start-time (assoc-ref processes pid))
+                     (end-time ((@ (guile) current-time)))
+                     (remaining (alist-delete pid processes))
+                     (duration (- end-time start-time)))
                 (local-output
                  (l10n "Process ~a of timer '~a' terminated with status ~a \
-after ~a seconds.")
+after ~a second."
+                       "Process ~a of timer '~a' terminated with status ~a \
+after ~a seconds."
+                       duration)
                  pid name status
-                 (- end-time start-time))
+                 duration)
                 (if (and termination (null? remaining))
                     (put-message termination #t) ;done
                     (begin
@@ -738,7 +742,10 @@ after ~a seconds.")
                                                        'timeout)
                                     ('timeout
                                      (local-output (l10n "Terminating \
-process ~a of timer '~a' after maximum duration of ~a seconds.")
+process ~a of timer '~a' after maximum duration of ~a second."
+                                                         "Terminating \
+process ~a of timer '~a' after maximum duration of ~a seconds."
+                                                         max-duration)
                                                    pid name max-duration)
                                      (terminate-process pid termination-signal)
                                      (get-message status))

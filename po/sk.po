@@ -5,10 +5,10 @@
 # Andrej Kacian <andrej@kacian.sk>, 2019, 2025.
 msgid ""
 msgstr ""
-"Project-Id-Version: shepherd 1.0.1rc1\n"
+"Project-Id-Version: shepherd 1.0.2rc1\n"
 "Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
-"POT-Creation-Date: 2025-01-08 18:17:18 +0100\n"
-"PO-Revision-Date: 2025-01-23 00:01+0100\n"
+"POT-Creation-Date: 2025-02-08 23:05:01 +0100\n"
+"PO-Revision-Date: 2025-02-10 21:14+0100\n"
 "Last-Translator: Andrej Kacian <andrej@kacian.sk>\n"
 "Language-Team: Slovak <sk-i18n@lists.linux.sk>\n"
 "Language: sk\n"
@@ -530,8 +530,8 @@ msgid "Apply ACTION (start, stop, status, etc.) on SERVICE with the ARGs."
 msgstr "Aplikuje AKCIU (spustiť, zastaviť, stav atď.) na SLUŽBE s PARAMetrami."
 
 #: modules/shepherd/scripts/herd.scm:946 modules/shepherd/scripts/herd.scm:979
-#: modules/shepherd.scm:441 modules/shepherd.scm:448 modules/shepherd.scm:455
-#: modules/shepherd.scm:462
+#: modules/shepherd.scm:445 modules/shepherd.scm:452 modules/shepherd.scm:459
+#: modules/shepherd.scm:466
 msgid "FILE"
 msgstr "SÚBOR"
 
@@ -634,7 +634,9 @@ msgstr "chyba"
 msgid "hint"
 msgstr "pomôcka"
 
-#: modules/shepherd/support.scm:364
+#. TRANSLATORS: There's actually nothing to translate here.  This msgid
+#. exists solely because the error-reporting procedure requires it.
+#: modules/shepherd/support.scm:366
 #, scheme-format
 msgid "~a"
 msgstr "~a"
@@ -642,11 +644,11 @@ msgstr "~a"
 #. TRANSLATORS: Please keep double semicolons at the beginning of each
 #. line: they introduce comments in the Scheme language.  Also, keep
 #. "shepherd" untranslated.  Thank you!  :-)
-#: modules/shepherd/support.scm:433
+#: modules/shepherd/support.scm:435
 msgid ";; init.scm -- default shepherd configuration file.\n"
 msgstr ";; init.scm -- štandardný konfiguračný súbor shepherdu.\n"
 
-#: modules/shepherd/support.scm:435
+#: modules/shepherd/support.scm:437
 msgid ""
 ";; Services known to shepherd:\n"
 ";; Add new services (defined using 'service') to shepherd here by\n"
@@ -656,11 +658,11 @@ msgstr ""
 ";; Nové služby (zadefinované ako 'service') sa tu dajú pridať do\n"
 ";; shepherdu ako parametre pre 'register-services'.\n"
 
-#: modules/shepherd/support.scm:440
+#: modules/shepherd/support.scm:442
 msgid ";; Send shepherd into the background\n"
 msgstr ";; Dať shepherd do pozadia\n"
 
-#: modules/shepherd/support.scm:443
+#: modules/shepherd/support.scm:445
 msgid ""
 ";; Services to start when shepherd starts:\n"
 ";; Add the name of each service that should be started to the list\n"
@@ -670,7 +672,7 @@ msgstr ""
 ";; Pridaj názov každej služby ktorá sa má spustiť do tohoto\n"
 ";; zoznamu, ktorý bude použitý pre 'for-each'.\n"
 
-#: modules/shepherd/support.scm:552
+#: modules/shepherd/support.scm:554
 #, scheme-format
 msgid "~a: socket directory has insecure permissions"
 msgstr "~a: adresár so socketmi nemá bezpečné práva"
@@ -874,83 +876,88 @@ msgstr[0] "~a spojenie je stále používané po ukončení ~a."
 msgstr[1] "~a spojenia sú stále používané po ukončení ~a."
 msgstr[2] "~a spojení je stále používaných po ukončení ~a."
 
-#: modules/shepherd/service.scm:2028
+#. TRANSLATORS: The string below will be rendered as
+#. "rejecting connection from 1.2.3.4" (an IP address) or
+#. "rejecting connection from local process" (when the
+#. client is connecting over a Unix-domain socket).
+#: modules/shepherd/service.scm:2032
 #, scheme-format
 msgid "Maximum number of ~a clients reached; rejecting connection from ~:[~a~;~*local process~]."
 msgstr "Maximálny počet ~a klientov bol dosiahnutý; odmietam spojenie od ~:[~a~;~*local process~]."
 
-#: modules/shepherd/service.scm:2037
+#. TRANSLATORS: See comment above.
+#: modules/shepherd/service.scm:2042
 #, scheme-format
 msgid "Accepted connection on ~a from ~:[~a~;~*local process~]."
 msgstr "Spojenie prijaté na ~a od ~:[~a~;~*local process~]."
 
-#: modules/shepherd/service.scm:2168
+#: modules/shepherd/service.scm:2173
 #, scheme-format
 msgid "Spawning systemd-style service ~a."
 msgstr "Vytváram systemd službu ~a."
 
-#: modules/shepherd/service.scm:2518
+#: modules/shepherd/service.scm:2523
 #, scheme-format
 msgid "Grace period of ~a seconds is over; sending ~a SIGKILL."
 msgstr "Časový limit ~a sekúnd uplynul, posielam ~a SIGKILL."
 
-#: modules/shepherd/service.scm:2552
+#: modules/shepherd/service.scm:2557
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "Znovu spúšťam ~a."
 
-#: modules/shepherd/service.scm:2557
+#: modules/shepherd/service.scm:2562
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Služba ~a bola zakázaná."
 
-#: modules/shepherd/service.scm:2560
+#: modules/shepherd/service.scm:2565
 msgid "  (Respawning too fast.)"
 msgstr " (Pričasto sa reštartuje.)"
 
-#: modules/shepherd/service.scm:2565
+#: modules/shepherd/service.scm:2570
 #, scheme-format
 msgid "Transient service ~a terminated, now unregistered."
 msgstr "Prechodná služba ~a bola ukončená a odregistrovaná."
 
-#: modules/shepherd/service.scm:2635
+#: modules/shepherd/service.scm:2640
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Odstraňujem službu '~a'..."
 
-#: modules/shepherd/service.scm:2641
+#: modules/shepherd/service.scm:2646
 msgid "Done."
 msgstr "Hotovo."
 
-#: modules/shepherd/service.scm:2644
+#: modules/shepherd/service.scm:2649
 #, scheme-format
 msgid "Loading ~a."
 msgstr "Naťahujem ~a."
 
-#: modules/shepherd/service.scm:2673
+#: modules/shepherd/service.scm:2678
 #, scheme-format
 msgid "Ignoring error while stopping ~a: ~s"
 msgstr "Ignorujem chybu pri zastavovaní ~a: ~s"
 
-#: modules/shepherd/service.scm:2679
+#: modules/shepherd/service.scm:2684
 #, scheme-format
 msgid "Ignoring unknown error while stopping ~a: ~s"
 msgstr "Ignorujem neznámu chybu pri zastavovaní ~a: ~s"
 
-#: modules/shepherd/service.scm:2695
+#: modules/shepherd/service.scm:2700
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "PID ~a (~a) je mŕtvy!"
 
-#: modules/shepherd/service.scm:2714
+#: modules/shepherd/service.scm:2719
 msgid "The root service is used to operate on shepherd itself."
 msgstr "Root služba sa používa na operácie priamo na shepherde."
 
-#: modules/shepherd/service.scm:2726
+#: modules/shepherd/service.scm:2731
 msgid "Exiting shepherd..."
 msgstr "Ukončujem shepherd..."
 
-#: modules/shepherd/service.scm:2739
+#: modules/shepherd/service.scm:2744
 msgid ""
 "This is the help message for the 'root' service of the Shepherd.  The 'root'\n"
 "service is used to control the Shepherd itself and it supports several\n"
@@ -968,54 +975,54 @@ msgstr ""
 "Vyskúšaj príkaz 'herd doc root list-actions' pre zoznam dostupných akcií.\n"
 "Príkazom 'info shepherd' sa dá otvoriť používateľský manuál."
 
-#: modules/shepherd/service.scm:2762
+#: modules/shepherd/service.scm:2767
 msgid "Halting..."
 msgstr " Zastavujem..."
 
-#: modules/shepherd/service.scm:2771
+#: modules/shepherd/service.scm:2776
 msgid "Shutting down..."
 msgstr "Vypínam sa..."
 
-#: modules/shepherd/service.scm:2779
+#: modules/shepherd/service.scm:2784
 msgid "Rebooting with kexec is not supported; doing nothing."
 msgstr "Reboot cez kexec nie je podporovaný; bez akcie."
 
-#: modules/shepherd/service.scm:2783
+#: modules/shepherd/service.scm:2788
 msgid "No kexec image loaded; doing nothing."
 msgstr "Nie je natiahnutý žiadny obraz pre kexec; bez akcie."
 
-#: modules/shepherd/service.scm:2788
+#: modules/shepherd/service.scm:2793
 msgid "Rebooting with kexec..."
 msgstr "Rebootujem cez kexec..."
 
-#: modules/shepherd/service.scm:2794
+#: modules/shepherd/service.scm:2799
 #, scheme-format
 msgid "Failed to reboot with kexec: ~a"
 msgstr "Reboot cez kexec sa nepodaril: ~a"
 
-#: modules/shepherd/service.scm:2809
+#: modules/shepherd/service.scm:2814
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Vyhodnocujem výraz ~a."
 
-#: modules/shepherd/service.scm:2837
+#: modules/shepherd/service.scm:2842
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Bežím ako PID 1, takže neustupujem do pozadia."
 
-#: modules/shepherd/service.scm:2844
+#: modules/shepherd/service.scm:2849
 msgid "Services already running, so not daemonizing."
 msgstr "Služby už bežia, takže neustupujem do pozadia."
 
-#: modules/shepherd/service.scm:2847
+#: modules/shepherd/service.scm:2852
 msgid "Daemonizing..."
 msgstr "Ustupujem do pozadia..."
 
-#: modules/shepherd/service.scm:2853
+#: modules/shepherd/service.scm:2862
 #, scheme-format
 msgid "Now running as process ~a."
 msgstr "Teraz bežím ako proces ~a."
 
-#: modules/shepherd/service.scm:2863
+#: modules/shepherd/service.scm:2872
 msgid "You must be kidding."
 msgstr "Asi žartuješ."
 
@@ -1070,14 +1077,17 @@ msgstr "Ukončujem sledovanie shepherdu."
 
 #: modules/shepherd/service/monitoring.scm:57
 #, scheme-format
-msgid "Monitoring logging period changed to ~a seconds."
-msgstr "Záznamový interval monitorovania zmenený na ~a sekúnd."
+msgid "Monitoring logging period changed to ~a second."
+msgid_plural "Monitoring logging period changed to ~a seconds."
+msgstr[0] "Záznamový interval monitorovania zmenený na ~a sekundu."
+msgstr[1] "Záznamový interval monitorovania zmenený na ~a sekundy."
+msgstr[2] "Záznamový interval monitorovania zmenený na ~a sekúnd."
 
-#: modules/shepherd/service/monitoring.scm:77
+#: modules/shepherd/service/monitoring.scm:79
 msgid "Periodically log shepherd resource usage information."
 msgstr "Pravidelne zaznamenávať shepherdove využitie zdrojov."
 
-#: modules/shepherd/service/monitoring.scm:97
+#: modules/shepherd/service/monitoring.scm:99
 #, scheme-format
 msgid "~a: invalid number; expected a positive integer~%"
 msgstr "~a: neplatné číslo; očakáva sa kladné celé číslo~%"
@@ -1096,30 +1106,33 @@ msgstr "Nezachytená výnimka REPL: ~s."
 msgid "Run a read-eval-print loop (REPL)."
 msgstr "Spustiť interaktívne rozhranie (REPL)."
 
-#: modules/shepherd/service/system-log.scm:244
+#: modules/shepherd/service/system-log.scm:245
 msgid "Terminating system log service."
 msgstr "Ukončujem službu pre systémový záznam."
 
-#: modules/shepherd/service/system-log.scm:278
+#: modules/shepherd/service/system-log.scm:279
 msgid "Uncaught exception in message destination procedure: "
 msgstr "Nezachytená výnimka v procedúre pre cieľ správ:"
 
-#: modules/shepherd/service/system-log.scm:294
+#: modules/shepherd/service/system-log.scm:295
 #, scheme-format
 msgid "Failed to open log file '~a': ~a"
 msgstr "Nepodarilo sa otvoriť súbor '~a': ~a"
 
-#: modules/shepherd/service/system-log.scm:324
+#: modules/shepherd/service/system-log.scm:325
 #, scheme-format
 msgid "Ignoring request to rotate unknown system log file '~a'."
 msgstr "Ignorujem požiadavku pre rotáciu neznámeho systémového záznamového súboru '~a'."
 
-#: modules/shepherd/service/system-log.scm:338
+#: modules/shepherd/service/system-log.scm:339
 #, scheme-format
-msgid "Closing ~a system log ports."
-msgstr "Zatváram ~a systémových záznamových portov."
+msgid "Closing ~a system log port."
+msgid_plural "Closing ~a system log ports."
+msgstr[0] "Zatváram ~a systémový záznamový port."
+msgstr[1] "Zatváram ~a systémové záznamové porty."
+msgstr[2] "Zatváram ~a systémových záznamových portov."
 
-#: modules/shepherd/service/system-log.scm:475
+#: modules/shepherd/service/system-log.scm:478
 msgid ""
 "Listen for syslogd-style messages from\n"
 "applications, by default on /dev/log, and log them to files."
@@ -1127,22 +1140,24 @@ msgstr ""
 "Zachytávať syslogd správy od aplikácií,\n"
 "implicitne na /dev/log, a zaznamenávať ich do súborov."
 
-#: modules/shepherd/service/timer.scm:130
+#. TRANSLATORS: 'calendar-event' is the name of a
+#. procedure and it must be kept unchanged.
+#: modules/shepherd/service/timer.scm:133
 #, scheme-format
 msgid "calendar-event: ~a: ~a: value out of range (~a-~a)"
 msgstr "calendar-event: ~a: ~a: hodnota je mimo rozsah (~a-~a)"
 
-#: modules/shepherd/service/timer.scm:140
+#: modules/shepherd/service/timer.scm:143
 #, scheme-format
 msgid "calendar-event: ~a: invalid day of week"
 msgstr "calendar-event: ~a: neplatný deň v týždni"
 
-#: modules/shepherd/service/timer.scm:638
+#: modules/shepherd/service/timer.scm:653
 #, scheme-format
 msgid "Finished last occurrence of timer '~a'."
 msgstr "Bol dokončený posledný výskyt časovača '~a'."
 
-#: modules/shepherd/service/timer.scm:662
+#: modules/shepherd/service/timer.scm:677
 #, scheme-format
 msgid "Terminating timer '~a' with ~a process running."
 msgid_plural "Terminating timer '~a' with ~a processes running."
@@ -1150,63 +1165,72 @@ msgstr[0] "Ukončujem časovač '~a' s ~a bežiacim procesom."
 msgstr[1] "Ukončujem časovač '~a' s ~a bežiacimi procesmi."
 msgstr[2] "Ukončujem časovač '~a' s ~a bežiacimi procesmi."
 
-#: modules/shepherd/service/timer.scm:680
+#: modules/shepherd/service/timer.scm:696
 #, scheme-format
-msgid "Process ~a of timer '~a' terminated with status ~a after ~a seconds."
-msgstr "Proces ~a z časovača '~a' bol ukončený so stavom ~a po ~a sekundách."
+msgid "Process ~a of timer '~a' terminated with status ~a after ~a second."
+msgid_plural "Process ~a of timer '~a' terminated with status ~a after ~a seconds."
+msgstr[0] "Proces ~a z časovača '~a' bol ukončený so stavom ~a po ~a sekunde."
+msgstr[1] "Proces ~a z časovača '~a' bol ukončený so stavom ~a po ~a sekundách."
+msgstr[2] "Proces ~a z časovača '~a' bol ukončený so stavom ~a po ~a sekundách."
 
-#: modules/shepherd/service/timer.scm:725
+#: modules/shepherd/service/timer.scm:744
 #, scheme-format
-msgid "Terminating process ~a of timer '~a' after maximum duration of ~a seconds."
-msgstr "Ukončujem proces ~a z časovača '~a' po maximálnej dobe trvania ~a sekúnd."
+msgid "Terminating process ~a of timer '~a' after maximum duration of ~a second."
+msgid_plural "Terminating process ~a of timer '~a' after maximum duration of ~a seconds."
+msgstr[0] "Ukončujem proces ~a z časovača '~a' po maximálnej dobe trvania ~a sekundy."
+msgstr[1] "Ukončujem proces ~a z časovača '~a' po maximálnej dobe trvania ~a sekúnd."
+msgstr[2] "Ukončujem proces ~a z časovača '~a' po maximálnej dobe trvania ~a sekúnd."
 
-#: modules/shepherd/service/timer.scm:736
+#: modules/shepherd/service/timer.scm:758
 #, scheme-format
 msgid "Timer '~a' spawned process ~a."
 msgstr "Časovač '~a' spustil proces ~a."
 
-#: modules/shepherd/service/timer.scm:750
+#: modules/shepherd/service/timer.scm:772
 #, scheme-format
 msgid "Exception caught while calling action of timer '~a': ~s"
 msgstr "Pri vykonávaní akcie časovača '~a' bola zachytená výnimka: ~s"
 
-#: modules/shepherd/service/timer.scm:768
+#: modules/shepherd/service/timer.scm:790
 #, scheme-format
 msgid "Waiting anew for timer '~a' (resuming from sleep state?)."
 msgstr "Znovu čakám na časovač '~a' (prebúdza sa zo spánku?)."
 
-#: modules/shepherd/service/timer.scm:786
+#: modules/shepherd/service/timer.scm:808
 #, scheme-format
 msgid "No matching event for timer '~a': ~s."
 msgstr "Žiadna udalosť nepatrí k časovaču '~a': ~s."
 
-#: modules/shepherd/service/timer.scm:789
+#: modules/shepherd/service/timer.scm:811
 msgid "This indicates that the calendar event is overly constrained."
 msgstr "Toto naznačuje že udalosť v kalendári je preťažená."
 
-#: modules/shepherd/service/timer.scm:808
+#: modules/shepherd/service/timer.scm:830
 msgid "Triggering timer."
 msgstr "Spúšťam časovač."
 
-#: modules/shepherd/service/timer.scm:813
+#: modules/shepherd/service/timer.scm:835
 msgid "Attempted to trigger a timer that is not running; doing nothing."
 msgstr "Pokus o spustenie časovača ktorý nebeží; bez akcie."
 
-#: modules/shepherd/service/timer.scm:856
+#: modules/shepherd/service/timer.scm:878
 #, scheme-format
 msgid "~a: invalid calendar time specification"
 msgstr "~a: neplatné zadanie času"
 
-#: modules/shepherd/service/timer.scm:870
-#: modules/shepherd/service/timer.scm:879
+#. TRANSLATORS: In the 'at TIME' string, only 'TIME' may be
+#. translated.  It refers to the fact that the user ran 'herd
+#. schedule timer COMMAND' instead of 'herd schedule timer at 12:00
+#. COMMAND', say, where '12:00' is a possible value for TIME.
+#: modules/shepherd/service/timer.scm:896
 msgid "Timer spec lacks 'at TIME'."
 msgstr "Zadaniu časovača chýba 'at ČAS'."
 
-#: modules/shepherd/service/timer.scm:872
+#: modules/shepherd/service/timer.scm:898
 msgid "Timer spec lacks a command to run."
 msgstr "Zadaniu časovača chýba príkaz na spustenie."
 
-#: modules/shepherd/service/timer.scm:929
+#: modules/shepherd/service/timer.scm:953
 msgid ""
 "Run the given command at the specified time\n"
 "and terminate."
@@ -1214,7 +1238,7 @@ msgstr ""
 "Spustiť daný príkaz v danom čase\n"
 "a ukončiť."
 
-#: modules/shepherd/service/timer.scm:949
+#: modules/shepherd/service/timer.scm:973
 msgid ""
 "Schedule a program to run at a specific time.  For example,\n"
 "'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command that\n"
@@ -1223,7 +1247,7 @@ msgstr ""
 "Naplánovať spustenie programu v určenom čase.  Napríklad,\n"
 "'herd schedule timer at 10:00 -- mpg123 alarm.mp3' naplánuje príkaz za '--' na čas 10:00."
 
-#: modules/shepherd/service/timer.scm:957
+#: modules/shepherd/service/timer.scm:982
 msgid "Spawn programs at specified times."
 msgstr "Spustiť programy v určených časoch."
 
@@ -1232,7 +1256,7 @@ msgstr "Spustiť programy v určených časoch."
 msgid "Spawning transient service for ~s."
 msgstr "Spúšťam prechodnú službu pre ~s."
 
-#: modules/shepherd/service/transient.scm:87
+#: modules/shepherd/service/transient.scm:89
 msgid ""
 "Spawn the given program as a transient service, running in\n"
 "the background."
@@ -1240,7 +1264,7 @@ msgstr ""
 "Spustiť určený program ako prechodnú službu, spustenú\n"
 "v pozadí."
 
-#: modules/shepherd/service/transient.scm:95
+#: modules/shepherd/service/transient.scm:98
 msgid "Spawn programs to run as services in the background."
 msgstr "Spustiť programy ako služby v pozadí."
 
@@ -1370,56 +1394,56 @@ msgstr "Konfigurácia úspešne načítaná z '~a'."
 msgid "Restarting signal handler."
 msgstr "Reštartujem správu signálov."
 
-#: modules/shepherd.scm:415
+#: modules/shepherd.scm:419
 msgid "This is a service manager for Unix and GNU."
 msgstr "Toto je správca služieb pre Unix a GNU."
 
-#: modules/shepherd.scm:420
+#: modules/shepherd.scm:424
 msgid "synonym for --silent"
 msgstr "synonym pre --silent"
 
-#: modules/shepherd.scm:426
+#: modules/shepherd.scm:430
 msgid "don't do output to stdout"
 msgstr "nepouži štandardný výstup"
 
-#: modules/shepherd.scm:435
+#: modules/shepherd.scm:439
 msgid "don't ensure that the setup is secure"
 msgstr "nekontroluj či je nastavenie bezpečné"
 
-#: modules/shepherd.scm:442
+#: modules/shepherd.scm:446
 msgid "log actions in FILE"
 msgstr "zapisuj vykonané akcie do súboru SÚBOR"
 
-#: modules/shepherd.scm:449
+#: modules/shepherd.scm:453
 msgid "when ready, write PID to FILE or stdout"
 msgstr "keď sa dá, zapíš PID do SÚBORu alebo na štandardný výstup"
 
-#: modules/shepherd.scm:456
+#: modules/shepherd.scm:460
 msgid "read configuration from FILE"
 msgstr "načítaj nastavenie zo SÚBORu"
 
-#: modules/shepherd.scm:464
+#: modules/shepherd.scm:468
 msgid "get commands from socket FILE or from stdin (-)"
 msgstr "čítaj príkazy zo socketu SÚBOR, alebo zo štandardného vstupu (-)"
 
-#: modules/shepherd.scm:583
+#: modules/shepherd.scm:587
 msgid "Rebooting..."
 msgstr "Rebootujem..."
 
-#: modules/shepherd.scm:586
+#: modules/shepherd.scm:590
 msgid "Exiting."
 msgstr "Končím."
 
-#: modules/shepherd.scm:652
+#: modules/shepherd.scm:656
 #, scheme-format
 msgid "Service ~a is already running."
 msgstr "Služba ~a už beží."
 
-#: modules/shepherd.scm:674
+#: modules/shepherd.scm:678
 msgid "Invalid command."
 msgstr "Neplatný príkaz."
 
-#: modules/shepherd.scm:709
+#: modules/shepherd.scm:713
 msgid "invalid command line"
 msgstr "neplatný príkazový riadok"
 

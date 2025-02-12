@@ -68,6 +68,13 @@ nothing but the root service (which is probably acceptable most of the time).
 That procedure of (shepherd service system-log) was documented but not
 exported.  This is now fixed.
 
+** Translations
+
+This version is fully translated in German, Romanian, Slovak, Swedish, and
+Ukranian; it is partially translated in seven other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
+
 * Changes in 1.0.1
 
 ** ‘reboot --kexec’ aborts early on if no kexec image was loaded

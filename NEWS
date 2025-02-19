@@ -13,6 +13,11 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.3
 
+*** ‘spawn-command’ now honors #:log-file
+
+The ‘spawn-command’ procedure now accepts a #:log-file argument, just like
+‘fork+exec-command’.
+
 *** New ‘--syslog’ option of ‘shepherd’
 
 This option forces shepherd to write its output to syslog (the /dev/log socket

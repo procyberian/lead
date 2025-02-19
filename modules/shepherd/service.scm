@@ -2439,9 +2439,12 @@ which its completion status will be sent."
                (group #f)
                (environment-variables (default-environment-variables))
                (directory (default-service-directory))
-               (resource-limits '()))
+               (resource-limits '())
+               (log-file #f))
       "Like @code{system*}, spawn @var{command} (a list of strings) but do not block
-while waiting for @var{program} to terminate."
+while waiting for @var{program} to terminate.  Additionally accepts the same
+keyword arguments as @code{fork+exec-command}: @code{#:user},
+@code{#:directory}, and so on."
       (let ((command (if (string? command)
                          (begin
                            (warn-deprecated-form)
@@ -2453,13 +2456,15 @@ while waiting for @var{program} to terminate."
                    #:user user #:group group
                    #:environment-variables environment-variables
                    #:directory directory
-                   #:resource-limits resource-limits))
+                   #:resource-limits resource-limits
+                   #:log-file log-file))
             (let ((pid (fork+exec-command
                         command
                         #:user user #:group group
                         #:environment-variables environment-variables
                         #:directory directory
-                        #:resource-limits resource-limits)))
+                        #:resource-limits resource-limits
+                        #:log-file log-file)))
               (match (waitpid pid)
                 ((_ . status) status))))))
      ((program . arguments)

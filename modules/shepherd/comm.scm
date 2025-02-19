@@ -22,7 +22,9 @@
   #:use-module (shepherd support)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
+  #:autoload   (ice-9 control) (let/ec)
   #:use-module (ice-9 match)
+  #:autoload   (ice-9 suspendable-ports) (current-write-waiter)
   #:autoload   (ice-9 textual-ports) (put-string)
   #:export (open-connection
             open-server-socket
@@ -341,19 +343,30 @@ mechanism."
         (if (not (string-index str #\newline))
             (set! buffer (cons str buffer))
             (let ((str (string-concatenate-reverse (cons str buffer))))
-              ;; Note: We want to render as many newlinew as present in STR,
-              ;; so neither 'string-split' nor 'string-tokenize' helps.
-              (let loop ((str str))
-                (let* ((index (string-index str #\newline))
-                       (line  (if index (string-take str (+ 1 index)) str)))
-                  (unless (string-null? str)
-                    ;; Make exactly one 'put-string' call per line to make
-                    ;; sure we don't create several entries for each line.
-                    (put-string (log-output-port) line)
-                    (when index
-                      (loop (string-drop str (+ index 1)))))))
+              (let/ec return
+                ;; Replace Fibers' default write waiter because this
+                ;; continuation cannot be suspended: as of Guile 3.0.9, soft
+                ;; ports are implemented in C and are a continuation barrier.
+                ;; Thus, if PORT is not ready for writing, simply bail out and
+                ;; keep the output for later.
+                ;; TODO: Rewrite using 'make-custom-port' in Guile >= 3.0.10.
+                (parameterize ((current-write-waiter
+                                (lambda (_)
+                                  (return #t))))
+                  ;; Note: We want to render as many newlines as present in
+                  ;; STR, so neither 'string-split' nor 'string-tokenize'
+                  ;; helps.
+                  (let loop ((str str))
+                    (let* ((index (string-index str #\newline))
+                           (line  (if index (string-take str (+ 1 index)) str)))
+                      (unless (string-null? str)
+                        ;; Make exactly one 'put-string' call per line to make
+                        ;; sure we don't create several entries for each line.
+                        (put-string (log-output-port) line)
+                        (when index
+                          (loop (string-drop str (+ index 1)))))))
 
-              (set! buffer '())))))
+                  (set! buffer '())))))))
 
     ;; Flush output.
     (lambda ()

@@ -51,13 +51,16 @@ dnl We require pkg.m4 (from pkg-config) and guile.m4 (from Guile.)
 dnl Make sure they are available.
 m4_pattern_forbid([PKG_CHECK_MODULES])
 m4_pattern_forbid([GUILE_MODULE_AVAILABLE])
-m4_pattern_forbid([GUILE_PKG])
+m4_pattern_forbid([GUILE_PKG$])
 
 dnl Check for Guile.
 GUILE_PKG([3.0])
 
 dnl Checks for programs.
 GUILE_PROGS
+
+dnl The system log uses 'bytevector-slice', which appeared in 3.0.9.
+PKG_CHECK_MODULES([GUILE], [guile-3.0 >= 3.0.9])
 
 guilemoduledir="${datarootdir}/guile/site/$GUILE_EFFECTIVE_VERSION"
 guileobjectdir="${libdir}/guile/$GUILE_EFFECTIVE_VERSION/site-ccache"

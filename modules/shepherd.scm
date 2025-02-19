@@ -411,6 +411,7 @@ fork in the child process."
   (initialize-cli)
 
   (let ((config-file #f)
+        (syslog-requested? #f)
 	(socket-file default-socket-file)
         (pid-file    #f)
         (secure      #t)
@@ -472,14 +473,25 @@ fork in the child process."
 		    #:action (lambda (file)
 			       (set! socket-file
 				     (and (not (string=? file "-"))
-					  file)))))
+					  file))))
+                  (option
+                   #:long-name "syslog"
+                   #:takes-argument? #t #:argument-is-optional? #t
+                   #:argument-name (l10n "FILE")
+                   #:description
+                   (l10n "log to the system log (syslog) at FILE or /dev/log")
+                   #:action (lambda (file)
+                              (when file
+                                (system-log-file file))
+                              (set! syslog-requested? #t))))
     ;; We do this early so that we can abort early if necessary.
     (and socket-file
          (verify-dir (dirname socket-file) #:secure? secure))
 
     (define syslog?
       ;; Is shepherd logging to /dev/log?
-      (and (not logfile) (= 1 (getpid))))
+      (or syslog-requested?
+          (and (not logfile) (= 1 (getpid)))))
 
     ;; By default, enable detailed deprecation warnings.
     (unless (getenv "GUILE_WARN_DEPRECATED")

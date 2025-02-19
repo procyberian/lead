@@ -298,6 +298,7 @@ TESTS =						\
   tests/services/log-rotation-internal.scm	\
   tests/services/system-log.sh			\
   tests/services/system-log-internal.scm	\
+  tests/services/system-log-self.sh		\
   tests/services/transient.sh
 
 TEST_EXTENSIONS = .sh .scm

@@ -371,10 +371,14 @@ For unprivileged users, the default log file is
 @file{$XDG_STATE_HOME/shepherd/shepherd.log} with @file{$XDG_STATE_HOME}
 defaulting to @file{$HOME/.local/state}.
 
+@item --syslog[=@var{file}]
 @cindex syslog
+Force logging to @var{file} (@file{/dev/log} by default), a @dfn{syslog}
+socket (@pxref{Overview of Syslog,,, libc, The GNU C Library Reference
+Manual}).
+
 When running as root, the default behavior is to connect to
-@file{/dev/log}, the @dfn{syslog} socket (@pxref{Overview of Syslog,,,
-libc, The GNU C Library Reference Manual}).  A syslog daemon,
+@file{/dev/log}.  A syslog daemon,
 @command{syslogd}, is expected to read messages from there
 (@pxref{syslogd invocation, syslogd,, inetutils, GNU Inetutils}).
 

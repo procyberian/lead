@@ -11,6 +11,15 @@ Copyright © 2013-2014, 2016, 2018-2020, 2022-2025 Ludovic Courtès <ludo@gnu.or
 
 Please send Shepherd bug reports to bug-guix@gnu.org.
 
+* Changes in 1.0.3
+
+*** New ‘--syslog’ option of ‘shepherd’
+
+This option forces shepherd to write its output to syslog (the /dev/log socket
+by default).  This is already the case when shepherd runs as root so this
+option only makes sense for non-root shepherd instances, and its primary
+purpose is testing.
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

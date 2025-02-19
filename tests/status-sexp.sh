@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test status sexps.
-# Copyright © 2016, 2023, 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2016, 2023-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -23,10 +23,11 @@ socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
 pid="t-pid-$$"
+client="t-sexp-client-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $stamp $log;
+trap "cat $log || true; rm -f $socket $conf $stamp $log $client;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf"<<EOF
@@ -238,6 +239,25 @@ $define_canonicalize
             (version 0)
             (result (($root_service_sexp)))
             (error #f) (messages ()))))"
+
+cat > "$client" <<EOF
+#!$GUILE --no-auto-compile
+!#
+;; -*- coding: utf-8 -*-
+(use-modules (shepherd comm) (ice-9 match))
+
+;; Make sure commands are written and read as UTF-8.
+(let ((sock (open-connection "$socket")))
+  (write-command (shepherd-command '😓 'root) sock)
+  (match (read sock)
+    ((quasiquote (reply (version 0) (result #f)
+                        (error (error (version 0) action-not-found 😓 root))
+                        (messages ())))
+     (= (string-length "😓") 1))))
+EOF
+
+chmod +x "$client"
+"$client"
 
 $herd stop root
 

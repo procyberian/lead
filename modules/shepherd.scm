@@ -307,6 +307,7 @@ configuration file '~a': ~s")
            (match (accept sock (logior SOCK_NONBLOCK SOCK_CLOEXEC))
              ((command-source . client-address)
               (setvbuf command-source 'block 1024)
+              (set-port-encoding! command-source "UTF-8")
               (spawn-fiber
                (lambda ()
                  (process-connection command-source))))

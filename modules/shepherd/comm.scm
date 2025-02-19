@@ -281,6 +281,20 @@ mechanism."
                   (call-with-syslog-port proc))
                 (apply throw args)))))
 
+      (define (try-open file)
+        (catch 'system-error
+          (lambda ()
+            (let* ((fdes (open-fdes file
+                                    (logior O_NONBLOCK O_CLOEXEC O_WRONLY)))
+                   (port (fdopen fdes "w")))
+              (setvbuf port 'line)
+              port))
+          (lambda args
+            (if (memv (system-error-errno args)
+                      (list ENOENT EACCES EPERM))
+                #f
+                (apply throw args)))))
+
       (or (and port (not (port-closed? port)) (call/syslog))
           (let ((sock (socket AF_UNIX
                               (logior SOCK_CLOEXEC SOCK_NONBLOCK SOCK_DGRAM)
@@ -295,20 +309,9 @@ mechanism."
                 (close-port sock)
                 (if (memv (system-error-errno args)
                           (list ENOENT ECONNREFUSED))
-                    (catch 'system-error
-                      (lambda ()
-                        (call-with-output-file "/dev/kmsg"
-                          (lambda (port)
-                            (setvbuf port 'block)
-                            (proc (non-blocking-port port)))))
-                      (lambda args
-                        (if (memv (system-error-errno args)
-                                  (list ENOENT EACCES EPERM))
-                            (call-with-output-file "/dev/console"
-                              (lambda (port)
-                                (setvbuf port 'none)
-                                (proc (non-blocking-port port))))
-                            (apply throw args))))
+                    (or (and=> (try-open "/dev/kmsg") proc)
+                        (and=> (try-open "/dev/console") proc)
+                        (current-output-port))
                     (apply throw args)))))))))
 
 ;; We provide our own output mechanism, because we have certain

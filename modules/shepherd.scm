@@ -25,6 +25,7 @@
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)   ;; Line-based I/O.
+  #:use-module ((ice-9 textual-ports) #:select (put-char))
   #:use-module ((ice-9 threads) #:select (all-threads))
   #:use-module (srfi srfi-1)    ;; List library.
   #:use-module (srfi srfi-26)
@@ -561,6 +562,10 @@ fork in the child process."
                ;; not introduce a continuation barrier.  Replace 'sleep' to
                ;; avoid blocking in user code such as 'start' methods.
                (replace-core-bindings!
+                (newline (lambda* (#:optional (port (current-output-port)))
+                           ;; As of Guile 3.0.10, 'newline' is written in C
+                           ;; and thus a continuation barrier.  Replace it.
+                           (put-char port #\newline)))
                 (system* (lambda command
                            (spawn-command command)))
                 (system spawn-shell-command)

@@ -1,5 +1,5 @@
 ;; comm.scm -- Communication between processes and general output.
-;; Copyright (C) 2013-2014, 2016, 2018-2019, 2022-2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2019, 2022-2025 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
 ;;
@@ -120,7 +120,10 @@ return the socket."
 wrong---premature end-of-file, invalid sexp, etc."
   (catch 'read-error
     (lambda ()
-      (match (read port)
+      (match (catch 'decoding-error
+               (lambda ()
+                 (read port))
+               (const #f))
         (('shepherd-command ('version version ...)
                             ('action action)
                             ('service service)

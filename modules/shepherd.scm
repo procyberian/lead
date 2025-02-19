@@ -308,6 +308,7 @@ configuration file '~a': ~s")
              ((command-source . client-address)
               (setvbuf command-source 'block 1024)
               (set-port-encoding! command-source "UTF-8")
+              (set-port-conversion-strategy! command-source 'error)
               (spawn-fiber
                (lambda ()
                  (process-connection command-source))))

@@ -1179,6 +1179,17 @@ indicating a user name, or a number, indicating a user ID.  Likewise,
 
 @code{fork+exec-command} does the same as @code{exec-command}, but in
 a separate process whose PID it returns.
+
+@quotation Warning
+The @command{shepherd}'s main even loop is responsible for calling
+@code{waitpid} to reap processes that have completed.  User code
+@emph{must not} call @code{waitpid} as that would compete with
+@code{waitpid} calls made by the main event loop, possibly leading to
+deadlocks.
+
+Use @code{system*} or @code{spawn-command} when you need to spawn a
+command and wait for its exit status.  @ref{Process Utilities}.
+@end quotation
 @end deffn
 
 @defvar default-environment-variables
@@ -1810,6 +1821,31 @@ passing it the client connection.  The @code{#:max-connections}
 parameter instructs @command{shepherd} to accept at most 10 simultaneous
 client connections.
 
+@anchor{system-star-example}
+@cindex nginx, service example
+The example below---a service for the @url{https://nginx.org,nginx} web
+server---illustrates a situation where a service constructor and
+destructor work by invoking a program with @code{system*} instead of the
+usual @code{make-forkexec-constructor} and @code{make-kill-destructor}.
+
+@lisp
+(service
+  '(nginx)
+  #:start (lambda ()
+            ;; The 'nginx' command deamonizes and returns immediately;
+            ;; it eventually writes a PID file once successfully started.
+            (and (zero? (system* "/usr/sbin/nginx"))
+                 (read-pid-file "/var/run/nginx/pid")))
+  #:stop (lambda _
+           ;; Stop the nginx daemon by running this command.
+           (unless (zero? (system* "/usr/sbin/nginx" "-s" "stop"))
+             (error "failed to stop nginx"))
+           #f))
+@end lisp
+
+@xref{Process Utilities}, for more on @code{system*} and related process
+helpers.
+
 @anchor{timer-example}
 @cindex timer, example
 Let's now look at @dfn{timers}---services that run periodically, on
@@ -2406,11 +2442,45 @@ inside of the Shepherd and is considered generally useful, but is not directly
 related to one of the other topic covered in this manual.
 
 @menu
+* Process Utilities::           Helpers to deal with processes
 * Errors::                      Signalling, handling and ignoring errors.
 * Communication::               Input/Output in various ways.
 @end menu
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+@node Process Utilities
+@section Process Utilities
+
+@cindex spawning a program, from within shepherd
+When writing custom service actions, you may find it useful to spawn
+helper processes.  The @code{(shepherd service)} module provides helpers
+that are safe to use within the @command{shepherd} process.
+@xref{system-star-example, the nginx example}, for a typical use case.
+
+@deffn {Procedure} system @var{command}
+@deffnx {Procedure} system* @var{command} @var{arguments} @dots{}
+Run @var{command} and return its exit status, which can be examined with
+@code{status:exit-val} and related procedures (@pxref{Processes,,,
+guile, GNU Guile Reference Manual}).
+
+This works exactly like the @code{system} and @code{system*} procedures
+provided by Guile but the @command{shepherd} process redefines them so
+they cooperate with its own even loop and child process termination
+handling.
+@end deffn
+
+@deffn {Procedure} spawn-command @var{command} @
+  [#:user #f] [#:group #f] @
+  [#:environment-variables (default-environment-variables)] @
+  [#:directory (default-service-directory)] @
+  [#:resource-limits '()] @
+  [#:log-file #f]
+Like @code{system*}, spawn @var{command} (a list of strings) and return
+its exit status.  Additionally accept the same keyword arguments as
+@code{fork+exec-command}: @code{#:user}, @code{#:directory}, and so on.
+@ref{exec-command, @code{fork+exec-command}}.
+@end deffn
 
 @node Errors
 @section Errors

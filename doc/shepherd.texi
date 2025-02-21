@@ -1474,8 +1474,8 @@ daylight saving time (DST) changes occur between consecutive events.
 For example, in Western and Central Europe, the waiting time between two
 consecutive daily events is 24 hours except on two occasions: it is 23
 hours when switching from ``normal'' time (CET, or UTC+1) to summer time
-(CEST, or UTC+2), and it is 25 hours when switching from ``normal'' time
-to summer time.
+(CEST, or UTC+2), and it is 25 hours when switching from summer time
+to ``normal'' time.
 @end quotation
 @end deffn
 

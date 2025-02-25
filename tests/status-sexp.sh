@@ -68,9 +68,15 @@ fetch_status="
     (write-command (shepherd-command 'status 'root) sock)
     (read sock))"
 
+# Get the full command line of the shepherd process.  When running under
+# transparent emulation through Linux binfmt_misc and QEMU, argv[0] is
+# 'qemu-CPU' but the emulated process does not see that when reading its own
+# /proc/self/cmdline.  Thus, to avoid that discrepancy which would lead to a
+# test failure, strip it with the first 'sed' below.
 shepherd_command="
   $(cat /proc/$shepherd_pid/cmdline \
     | xargs -0 \
+    | sed -e's,^[[:graph:]]\+/qemu-[[:graph:]]\+ [[:graph:]]\+ ,,g' \
     | sed -e's/ /" "/g ; s/^/"/; s/$/"/')"
 
 root_service_sexp="

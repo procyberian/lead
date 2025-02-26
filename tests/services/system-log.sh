@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test system logging service (syslog).
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -94,15 +94,18 @@ EOF
 cat > "$logger" <<EOF
 #!$GUILE --no-auto-compile
 !#
+;; -*- coding: utf-8 -*-
 (use-modules (rnrs bytevectors))
 
 (display "starting logger\n")
 (let ((sock (socket AF_UNIX SOCK_DGRAM 0)))
   (connect sock AF_UNIX "$syslog_socket")
+  (set-port-encoding! sock "UTF-8")
   (display "<86> Jun 29 10:45:54 sudo: pam_unix(sudo:session): session opened for user root\n" sock)
   (display "<85>Jul 14 12:32:50 sudo: pam_unix(sudo:auth): authentication failure; logname= uid=1000\n" sock)
   (display "<81>Jul 14 12:33:01 sudo: ludo : 3 incorrect password attempts ; TTY=pts/34\n" sock)
   (display "<31>Jul 14 12:18:28 ntpd[427]: new interface(s) found: waking up resolver\n" sock)
+  (display "<15>Jul 14 12:18:28 utf8[42]: checking we can print a λ and a 😃\n" sock)
   (display "<38>Jul 14 12:47:33 elogind[286]: Power key pressed short.\n" sock)
   (display "<30>Jul 14 12:47:33 NetworkManager[319]: <info>  [1720954053.6685] manager: sleep: sleep requested\n" sock)
   (display "<20>Jul 18 22:22:22 exim[42]: too much mail in your inbox\n" sock))
@@ -149,15 +152,17 @@ grep "sudo:.* authentication failure" "$syslog_auth_file"
 grep "3 incorrect password attempts" "$syslog_auth_file"
 grep "ntpd\[427\]: new interface" "$syslog_debug_file"
 grep "ntpd\[427\]: new interface" "$syslog_file" # this one in both files
+grep "a λ and a 😃" "$syslog_debug_file"
+grep "a λ and a 😃" "$syslog_file" # in both files too
 grep "elogind\[286\]: Power key pressed short" "$syslog_file"
 grep "USB disconnect, device number 57" "$syslog_file"
 grep "NetworkManager\[319\]: .*sleep" "$syslog_file"
 grep "mtp-probe:" "$syslog_remote_file"
 
 test $(wc -l < "$syslog_auth_file") -eq 3
-test $(wc -l < "$syslog_debug_file") -eq 1
+test $(wc -l < "$syslog_debug_file") -eq 2
 test $(wc -l < "$syslog_remote_file") -eq 1
-test $(wc -l < "$syslog_file") -eq 4
+test $(wc -l < "$syslog_file") -eq 5
 
 for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
 			   "$syslog_remote_file"
@@ -226,3 +231,7 @@ do
 done
 
 $herd stop root
+
+# Local Variables:
+# coding: utf-8
+# End:

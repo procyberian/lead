@@ -80,6 +80,7 @@ cat >> "$conf" <<EOF
 (display "Party time! 🥳\n")
 EOF
 $herd load root "$conf"
+until grep "Party time" "$syslog_file"; do sleep 0.3; done
 grep "🥳" "$syslog_file"
 
 $herd stop root

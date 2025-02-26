@@ -519,6 +519,7 @@ fork in the child process."
 
       (parameterize ((current-output-port (%current-service-output-port)))
         (set-port-encoding! (log-output-port) "UTF-8")
+        (set-port-encoding! (%current-service-output-port) "UTF-8")
 
         ;; Log provenance info.
         (format #t "~a ~a (Guile ~a, ~a)~%"

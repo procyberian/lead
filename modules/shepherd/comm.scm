@@ -297,24 +297,25 @@ mechanism."
                 #f
                 (apply throw args)))))
 
-      (or (and port (not (port-closed? port)) (call/syslog))
-          (let ((sock (socket AF_UNIX
-                              (logior SOCK_CLOEXEC SOCK_NONBLOCK SOCK_DGRAM)
-                              0)))
-            (catch 'system-error
-              (lambda ()
-                (connect sock AF_UNIX (system-log-file))
-                (setvbuf sock 'line)
-                (set! port sock)
-                (call/syslog))
-              (lambda args
-                (close-port sock)
-                (if (memv (system-error-errno args)
-                          (list ENOENT ECONNREFUSED))
-                    (or (and=> (try-open "/dev/kmsg") proc)
-                        (and=> (try-open "/dev/console") proc)
-                        (current-output-port))
-                    (apply throw args)))))))))
+      (with-fluids ((%default-port-encoding "UTF-8"))
+        (or (and port (not (port-closed? port)) (call/syslog))
+            (let ((sock (socket AF_UNIX
+                                (logior SOCK_CLOEXEC SOCK_NONBLOCK SOCK_DGRAM)
+                                0)))
+              (catch 'system-error
+                (lambda ()
+                  (connect sock AF_UNIX (system-log-file))
+                  (setvbuf sock 'line)
+                  (set! port sock)
+                  (call/syslog))
+                (lambda args
+                  (close-port sock)
+                  (if (memv (system-error-errno args)
+                            (list ENOENT ECONNREFUSED))
+                      (or (and=> (try-open "/dev/kmsg") proc)
+                          (and=> (try-open "/dev/console") proc)
+                          (current-output-port))
+                      (apply throw args))))))))))
 
 ;; We provide our own output mechanism, because we have certain
 ;; special needs; most importantly, we want to send output to herd

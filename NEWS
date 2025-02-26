@@ -25,6 +25,20 @@ by default).  This is already the case when shepherd runs as root so this
 option only makes sense for non-root shepherd instances, and its primary
 purpose is testing.
 
+*** Always decode client commands as UTF-8
+    (<https://issues.guix.gnu.org/76244>)
+
+Previously client commands send by ‘herd’ would be decoded according to the
+locale encoding of the ‘shepherd’ process, which could be ASCII; now they’re
+always decoded as UTF-8, as intended.
+
+*** Internal logging is always UTF-8
+    (<https://issues.guix.gnu.org/76244>)
+
+The so-called “service output port”, where internal logging from shepherd
+itself goes, is now always UTF-8-encoded (instead of following locale
+encoding).
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

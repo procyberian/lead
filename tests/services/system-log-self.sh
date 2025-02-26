@@ -74,5 +74,13 @@ kill -0 "$logger_pid"
 
 until grep "logging from $logger_pid" "$syslog_file"; do sleep 0.2; done
 
+# Check that what shepherd logs internally is saved as UTF-8.
+cat >> "$conf" <<EOF
+;; -*- coding: utf-8 -*-
+(display "Party time! 🥳\n")
+EOF
+$herd load root "$conf"
+grep "🥳" "$syslog_file"
+
 $herd stop root
 grep "Exiting" "$syslog_file"

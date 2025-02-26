@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test the logging capabilities of 'make-forkexec-constructor'.
-# Copyright © 2022-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2022-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -55,6 +55,16 @@ cat > "$conf"<<EOF
 					    #:pid-file "$PWD/$service_pid")
 	 #:stop  (make-kill-destructor)
 	 #:respawn? #f)
+
+       (service
+         ;; Service with built-in logging, not emitting a newline in its log.
+         '(test-logging-without-newline)
+         #:start (make-forkexec-constructor
+                  '("$SHELL" "-c" "echo \$first; echo -n \$second")
+                  #:environment-variables
+                  '("first=aaaaa" "second=bbbbb"))
+         #:stop (make-kill-destructor)
+         #:respawn? #f)
 
        (service
 	 ;; Service with built-in logging.
@@ -133,5 +143,14 @@ $herd status test-builtin-logging | \
     grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTING'
 $herd status test-builtin-logging | \
     grep -E '^  2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} STARTED'
+
+# Check what happens when logging without a newline.
+$herd start test-logging-without-newline
+until $herd status test-logging-without-newline | grep stopped; do sleep 0.3; done
+
+$herd status root | grep aaaaa
+$herd status root | grep bbbbb
+grep aaaaa "$log"
+grep bbbbb "$log"
 
 $herd stop root

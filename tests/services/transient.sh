@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test the transient service maker.
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -69,5 +69,10 @@ $herd status sleeper
 $herd status sleeper | grep running
 $herd stop sleeper
 $herd status sleeper && false
+
+$herd spawn transient -E "LINE=Where's the newline?" \
+      -- "$SHELL" -c 'echo -n "$LINE"'
+until $herd status root | grep "Where's the newline"; do sleep 0.3; done
+grep "Where's the newline" "$log"
 
 $herd stop root

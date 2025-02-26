@@ -67,7 +67,7 @@ rdelim)."
     (and (< i len)
          (match (read-char port)
            ((? eof-object? eof)
-            eof)
+            (if (zero? i) eof i))
            ((or #\newline #\return)
             i)
            (chr

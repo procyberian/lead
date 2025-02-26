@@ -39,6 +39,13 @@ The so-called “service output port”, where internal logging from shepherd
 itself goes, is now always UTF-8-encoded (instead of following locale
 encoding).
 
+*** Log output missing a newline is preserved
+    (<https://issues.guix.gnu.org/76243>)
+
+It used to be that service output missing a final newline would not be logged,
+for example when running “herd spawn transient -- echo -n aaaaa”.  This is now
+fixed.
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

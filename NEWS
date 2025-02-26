@@ -46,6 +46,12 @@ It used to be that service output missing a final newline would not be logged,
 for example when running “herd spawn transient -- echo -n aaaaa”.  This is now
 fixed.
 
+*** Default generated configuration file updated to match current interface
+    (<https://issues.guix.gnu.org/76403>)
+
+The ~/.config/shepherd/init.scm generated when it doesn’t already exist would
+use deprecated and removed interfaces.  This is now fixed.
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

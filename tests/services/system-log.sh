@@ -110,6 +110,11 @@ cat > "$logger" <<EOF
   (display "<30>Jul 14 12:47:33 NetworkManager[319]: <info>  [1720954053.6685] manager: sleep: sleep requested\n" sock)
   (display "<20>Jul 18 22:22:22 exim[42]: too much mail in your inbox\n" sock))
 
+(let ((sock (socket AF_UNIX SOCK_DGRAM 0)))
+  (connect sock AF_UNIX "$syslog_socket")
+  (set-port-encoding! sock "ISO-8859-1")
+  (display "<14>Feb 26 12:12:12 latin[1]: latin1 garbage: ça alors, étrange !\n" sock))
+
 (let ((sock (socket AF_INET SOCK_DGRAM 0))
       (address (make-socket-address AF_INET INADDR_LOOPBACK 9898)))
   (sendto sock
@@ -158,11 +163,12 @@ grep "elogind\[286\]: Power key pressed short" "$syslog_file"
 grep "USB disconnect, device number 57" "$syslog_file"
 grep "NetworkManager\[319\]: .*sleep" "$syslog_file"
 grep "mtp-probe:" "$syslog_remote_file"
+grep "latin1 garbage: .*alors.*trange" "$syslog_file"
 
 test $(wc -l < "$syslog_auth_file") -eq 3
 test $(wc -l < "$syslog_debug_file") -eq 2
 test $(wc -l < "$syslog_remote_file") -eq 1
-test $(wc -l < "$syslog_file") -eq 5
+test $(wc -l < "$syslog_file") -eq 6
 
 for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
 			   "$syslog_remote_file"
@@ -178,9 +184,9 @@ done
 
 # Check the "Recent messages" part of 'herd status'.
 $herd status system-log
-$herd status system-log -n 10 | grep "sudo: pam_unix"
-$herd status system-log -n 10 | grep "USB disconnect"
-$herd status system-log -n 10 | grep "mtp-probe: "
+$herd status system-log -n 12 | grep "sudo: pam_unix"
+$herd status system-log -n 12 | grep "USB disconnect"
+$herd status system-log -n 12 | grep "mtp-probe: "
 
 # Ensure logs can be rotated.
 $herd start log-rotation

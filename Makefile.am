@@ -269,6 +269,7 @@ TESTS =						\
   tests/startup-failure.sh			\
   tests/replacement.sh				\
   tests/respawn.sh				\
+  tests/respawn-inhibition.sh			\
   tests/respawn-throttling.sh			\
   tests/restart.sh				\
   tests/misbehaved-client.sh			\

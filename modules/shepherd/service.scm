@@ -2547,33 +2547,35 @@ then disable it."
   (define respawn-limit
     (service-respawn-limit serv))
 
-  (if (and (respawn-service? serv)
-           (not (respawn-limit-hit? (service-respawn-times serv)
-                                    (car respawn-limit)
-                                    (cdr respawn-limit))))
-      (begin
-        ;; Everything is okay, wait for a bit and restart it.
-        (sleep (service-respawn-delay serv))
+  ;; Inhibit respawning when the root service is shutting down.
+  (when (memq (service-status root-service) '(running starting))
+    (if (and (respawn-service? serv)
+             (not (respawn-limit-hit? (service-respawn-times serv)
+                                      (car respawn-limit)
+                                      (cdr respawn-limit))))
+        (begin
+          ;; Everything is okay, wait for a bit and restart it.
+          (sleep (service-respawn-delay serv))
 
-        ;; SERV might have been replaced or unloaded in the meantime so look
-        ;; it up in the registry and restart that replacement, if any.
-        (and=> (any lookup-service (service-provision serv))
-               (lambda (new)
-                 (local-output (l10n "Respawning ~a.")
-                               (service-canonical-name serv))
-                 (record-service-respawn-time new)
-                 (start-service new))))
-      (begin
-        (local-output (l10n "Service ~a has been disabled.")
-                      (service-canonical-name serv))
-        (when (respawn-service? serv)
-          (local-output (l10n "  (Respawning too fast.)")))
-        (disable-service serv)
+          ;; SERV might have been replaced or unloaded in the meantime so look
+          ;; it up in the registry and restart that replacement, if any.
+          (and=> (any lookup-service (service-provision serv))
+                 (lambda (new)
+                   (local-output (l10n "Respawning ~a.")
+                                 (service-canonical-name serv))
+                   (record-service-respawn-time new)
+                   (start-service new))))
+        (begin
+          (local-output (l10n "Service ~a has been disabled.")
+                        (service-canonical-name serv))
+          (when (respawn-service? serv)
+            (local-output (l10n "  (Respawning too fast.)")))
+          (disable-service serv)
 
-        (when (transient-service? serv)
-          (put-message (current-registry-channel) `(unregister (,serv)))
-          (local-output (l10n "Transient service ~a terminated, now unregistered.")
-                        (service-canonical-name serv))))))
+          (when (transient-service? serv)
+            (put-message (current-registry-channel) `(unregister (,serv)))
+            (local-output (l10n "Transient service ~a terminated, now unregistered.")
+                          (service-canonical-name serv)))))))
 
 ;; Add NEW-SERVICES to the list of known services.
 (define register-services

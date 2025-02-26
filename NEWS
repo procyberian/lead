@@ -52,6 +52,15 @@ fixed.
 The ~/.config/shepherd/init.scm generated when it doesn’t already exist would
 use deprecated and removed interfaces.  This is now fixed.
 
+*** Inhibit service respawn during shutdown
+    (<https://issues.guix.gnu.org/76338>)
+
+Until now, the ability to respawn services remained functional during shutdown
+(with ‘herd stop root’, ‘reboot’, etc.).  This caused troubles on Guix System
+where the ‘user-processes’ service terminates all processes when it is stopped
+and which, as a consequence, could lead shepherd to respawn services, even
+though it was being shut down.
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

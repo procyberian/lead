@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test log rotation.
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -145,8 +145,10 @@ until test -f "$log.2.gz"; do sleep 0.5; done
 test -f "$service_log1"
 test -f "$service_log2.1.gz" && false
 
-# Third rotation, with deletion of old log file.
+# Third rotation, with deletion of old log file.  Wait until "$service_log1"
+# is non-empty since we want it to be rotated.
 touch -d "2017-10-01" "$service_log1.2.gz"
+until test -s "$service_log1"; do sleep 0.2; done
 $herd trigger log-rotation
 
 # The "Deleting ..." message might end up in the current $log or in $log.1.gz,

@@ -61,6 +61,13 @@ where the ‘user-processes’ service terminates all processes when it is stopp
 and which, as a consequence, could lead shepherd to respawn services, even
 though it was being shut down.
 
+*** Tolerate slight delays when waiting for a timer event
+    (<https://issues.guix.gnu.org/76516>)
+
+Previously, timers could occasionally get slightly more than a 2-second delay,
+which would lead them to skip their deadline (with a message saying “resuming
+from sleep state?”).  Delay tolerance has been increased.
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

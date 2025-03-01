@@ -89,7 +89,9 @@ $herd status
 # Shut down.  This also stops 'terminator', which terminates all the processes
 # of all the other services in its 'stop' method.
 $herd stop root
-kill -0 $main_pid && false
+
+# Wait until shepherd is really gone.
+while kill -0 $main_pid; do sleep 0.2; done
 
 # Processes were indeed terminated but respawning was inhibited since shepherd
 # was shutting down.

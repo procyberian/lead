@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test respawnable services.
-# Copyright © 2013-2014, 2016, 2023-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2013-2014, 2016, 2023-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -165,7 +165,7 @@ EOF
 
 $herd load root "$conf"
 until grep "Respawning test3" "$log"; do sleep 0.2; done
-$herd status test3 | grep "running"
+until $herd status test3 | grep "running"; do sleep 0.2; done
 grep "test3 v1" "$log"
 
 # Load a replacement.  This should break the respawn loop by starting the

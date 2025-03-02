@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test logging behavior upon ENOSPC.
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -88,11 +88,13 @@ sleep 2
 # At this point, shepherd must still be responsive; new messages should still
 # be visible in the output of 'herd status'.
 $herd status test
+$herd stop test		   # to avoid filling the output of 'herd status root'
 $herd eval root '(display (string-append (make-string 1000 #\a) "\n"))'
 $herd status root
 $herd status root | grep "aaaaaa"
 $herd eval root '(display "alive and kicking\n")'
 $herd status root | grep "alive"
+$herd start test
 
 $herd status
 

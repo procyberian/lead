@@ -1437,7 +1437,7 @@ background:~{ ~a~}."
 (define default-environment-variables
   ;; The default list of environment variable name/value pairs that should be
   ;; set when starting a service.
-  (make-parameter (environ)))
+  (make-parameter '()))
 
 (define default-pid-file-timeout
   ;; Maximum number of seconds to wait for a PID file to show up.

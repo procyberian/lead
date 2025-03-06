@@ -158,6 +158,7 @@ cat > "$conf" <<EOF
 		  ;; Exit normally after a short delay.
 		  '("$SHELL" "-c" "echo test3 v1... ; sleep 0.2"))
 	 #:stop  (make-kill-destructor)
+         #:respawn-limit '(+inf.0 . 1)  ;disable respawn throttling
 	 #:respawn? #t)))
 
 (start-in-the-background '(test3))

@@ -2388,6 +2388,10 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
                 (not (pseudo-process? pid)))
            (loop (vhash-consv pid reply waiters))
            (begin                             ;PID is gone or a pseudo-process
+             ;; This might be a race condition (the caller thinks PID is up
+             ;; when it's already dead) so log it.
+             (local-output (l10n "Awaiting PID ~a, which is already gone.")
+                           pid)
              (put-message reply 0)
              (loop waiters)))))))
 

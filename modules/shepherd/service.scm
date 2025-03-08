@@ -473,6 +473,7 @@ denoting what the service provides."
                   (respawns '())               ;list of timestamps
                   (exit-statuses
                    (ring-buffer %max-recorded-exit-statuses))
+                  (pending-terminations '())   ;list of PID/status pairs
                   (replacement #f)
                   (logger #f))                 ;channel of the logger
     (define (update-status-changes status)
@@ -572,8 +573,15 @@ denoting what the service provides."
         (when new-value
           (local-output (l10n "Service ~a running with value ~s.")
                         (service-canonical-name service) new-value))
-        (when (process? new-value)
-          (monitor-service-process service (process-id new-value)))
+
+        ;; Handle process terminations that occurred while starting.
+        (for-each (match-lambda
+                    ((pid . status)
+                     (spawn-fiber
+                      (lambda ()
+                        (put-message channel
+                                     `(handle-termination ,pid ,status))))))
+                  pending-terminations)
 
         (signal-condition! condition)
         (let ((new-status (if (and new-value (not (one-shot-service? service)))
@@ -583,6 +591,7 @@ denoting what the service provides."
                 (value (and (not (one-shot-service? service)) new-value))
                 (changes (update-status-changes new-status))
                 (condition #f)
+                (pending-terminations '())
                 (failures (if new-value
                               failures
                               (ring-buffer-insert (current-time)
@@ -594,8 +603,6 @@ denoting what the service provides."
                             new-value)))
          (local-output (l10n "Running value of service ~a changed to ~s.")
                        (service-canonical-name service) new-value)
-         (when (process? new-value)
-           (monitor-service-process service (process-id new-value)))
          (loop (value new-value))))
 
       (('stop reply)
@@ -660,31 +667,36 @@ denoting what the service provides."
              (changes (update-status-changes 'stopped))
              (value #f) (condition #f) (logger #f)
              (respawns '())
+             (pending-terminations '())
              (failures (ring-buffer %max-recorded-startup-failures))))
 
       (('handle-termination pid exit-status)      ;no reply
-       ;; Handle premature termination of this service's process, possibly by
-       ;; respawning it, unless STATUS is 'stopping' or 'stopped' or PID
-       ;; doesn't match VALUE (which happens with notifications of processes
-       ;; terminated while stopping the service or shortly after).
-       (if (or (memq status '(stopping stopped))
-               (not (process? value))
-               (not (= (process-id value) pid)))
-           (loop)
-           (begin
-             (spawn-fiber
-              (lambda ()
-                (false-if-exception
-                 ((service-termination-handler service)
-                  service value exit-status))
-                (when logger
-                  (put-message logger 'terminate))))
-             (loop (status 'stopped)
-                   (changes (update-status-changes 'stopped))
-                   (exit-statuses
-                    (ring-buffer-insert (cons exit-status (current-time))
-                                        exit-statuses))
-                   (value #f) (condition #f) (logger #f)))))
+       ;; Handle premature termination of this service's process.
+       (cond ((eq? status 'starting)
+              ;; Queue the process termination to handle it when running.
+              (loop (pending-terminations
+                     (alist-cons pid exit-status pending-terminations))))
+             ((or (memq status '(stopping stopped))
+                  (not (process? value))
+                  (not (= (process-id value) pid)))
+              ;; Ignore it (this happens with notifications of processes
+              ;; terminated while stopping the service or shortly after).
+              (loop))
+             (else
+              ;; Call the termination handler, which might respawn it.
+              (spawn-fiber
+               (lambda ()
+                 (false-if-exception
+                  ((service-termination-handler service)
+                   service value exit-status))
+                 (when logger
+                   (put-message logger 'terminate))))
+               (loop (status 'stopped)
+                     (changes (update-status-changes 'stopped))
+                     (exit-statuses
+                      (ring-buffer-insert (cons exit-status (current-time))
+                                          exit-statuses))
+                     (value #f) (condition #f) (logger #f)))))
 
       (('record-process-exit-status pid status)
        (loop (exit-statuses
@@ -1674,6 +1686,35 @@ attempting to report it and exiting with a non-zero code."
 return its PID.  When @var{listen-pid-variable?} is true, augment
 @var{environment-variables} with a definition of the @env{LISTEN_PID}
 environment variable used for systemd-style \"socket activation\"."
+  (define (child-thunk log-input log-output)
+    (lambda ()
+      ;; Exit the child process with non-zero when something throws, such as the
+      ;; 'chdir' or 'execl' calls made by 'exec-command'.
+      (with-exit-on-failure command
+        ;; First restore the default handlers.
+        (for-each (cut sigaction <> SIG_DFL) %precious-signals)
+
+        ;; Unblock any signals that have been blocked by the parent process.
+        (unblock-signals %precious-signals)
+
+        (close-port log-input)
+        (exec-command command
+                      #:user user
+                      #:group group
+                      #:supplementary-groups supplementary-groups
+                      #:log-port log-output
+                      #:extra-ports extra-ports
+                      #:directory directory
+                      #:file-creation-mask file-creation-mask
+                      #:create-session? create-session?
+                      #:environment-variables
+                      (if listen-pid-variable?
+                          (cons (string-append "LISTEN_PID="
+                                               (number->string (getpid)))
+                                environment-variables)
+                          environment-variables)
+                      #:resource-limits resource-limits))))
+
   ;; Child processes inherit signal handlers until they exec.  If one of
   ;; %PRECIOUS-SIGNALS is received by the child before it execs, the installed
   ;; handler, which stops shepherd, is called.  To avoid this, block signals
@@ -1681,54 +1722,26 @@ environment variable used for systemd-style \"socket activation\"."
   (with-blocked-signals %precious-signals
     (match (pipe2 O_CLOEXEC)
       ((log-input . log-output)
-       (let ((pid (primitive-fork)))
-         (if (zero? pid)
-             ;; Exit the child process with non-zero when something throws,
-             ;; such as the 'chdir' or 'execl' calls made by 'exec-command'.
-             (with-exit-on-failure command
-               ;; First restore the default handlers.
-               (for-each (cut sigaction <> SIG_DFL) %precious-signals)
+       (let* ((pid (fork/monitor (child-thunk log-input log-output)))
+              (log-input (non-blocking-port log-input)))
+         (close-port log-output)
 
-               ;; Unblock any signals that have been blocked by the parent
-               ;; process.
-               (unblock-signals %precious-signals)
+         (when log-encoding
+           (set-port-encoding! log-input log-encoding))
 
-               (close-port log-input)
-               (exec-command command
-                             #:user user
-                             #:group group
-                             #:supplementary-groups supplementary-groups
-                             #:log-port log-output
-                             #:extra-ports extra-ports
-                             #:directory directory
-                             #:file-creation-mask file-creation-mask
-                             #:create-session? create-session?
-                             #:environment-variables
-                             (if listen-pid-variable?
-                                 (cons (string-append "LISTEN_PID="
-                                                      (number->string (getpid)))
-                                       environment-variables)
-                                 environment-variables)
-                             #:resource-limits resource-limits))
-             (let ((log-input (non-blocking-port log-input)))
-               (close-port log-output)
+         ;; Do not crash when LOG-INPUT contains data that does not
+         ;; conform LOG-ENCODING.  XXX: The 'escape strategy would be
+         ;; nicer but it's not implemented in (ice-9 suspendable-ports):
+         ;; <https://issues.guix.gnu.org/54538>.
+         (set-port-conversion-strategy! log-input 'substitute)
 
-               (when log-encoding
-                 (set-port-encoding! log-input log-encoding))
-
-               ;; Do not crash when LOG-INPUT contains data that does not
-               ;; conform LOG-ENCODING.  XXX: The 'escape strategy would be
-               ;; nicer but it's not implemented in (ice-9 suspendable-ports):
-               ;; <https://issues.guix.gnu.org/54538>.
-               (set-port-conversion-strategy! log-input 'substitute)
-
-               (if log-file
-                   (spawn-service-file-logger log-file log-input)
-                   (spawn-service-builtin-logger (match command
-                                                   ((command . _)
-                                                    (basename command)))
-                                                 log-input))
-               pid)))))))
+         (if log-file
+             (spawn-service-file-logger log-file log-input)
+             (spawn-service-builtin-logger (match command
+                                             ((command . _)
+                                              (basename command)))
+                                           log-input))
+         pid)))))
 
 (define (record-process-exit-status pid status)
   "Record in the current service, if any, the exit STATUS of process PID."
@@ -1802,8 +1815,12 @@ terminating process ~a.")
                            pid-file pid)
              (terminate-process (- pid) SIGTERM)
              #f)
-            ((? integer? pid)
-             (process pid command)))
+            ((? integer? actual-pid)
+             (when (and (current-service)
+                        (not (= pid actual-pid)))
+               ;; Since this is a different process, explicitly monitor it.
+               (monitor-service-process (current-service) actual-pid))
+             (process actual-pid command)))
           (process pid command)))))
 
 (define* (make-kill-destructor #:optional (signal SIGTERM)
@@ -1886,32 +1903,30 @@ waiting for the shell to terminate."
                                            (default-environment-variables))
                                           (resource-limits '()))
   (lambda ()
+    (define (child-thunk)
+      ;; First restore the default handlers.
+      (for-each (cut sigaction <> SIG_DFL) %precious-signals)
+
+      ;; Unblock any signals that have been blocked by the parent process.
+      (unblock-signals %precious-signals)
+
+      (exec-command command
+                    #:input-port connection
+                    #:log-port connection
+                    #:user user
+                    #:group group
+                    #:supplementary-groups supplementary-groups
+                    #:directory directory
+                    #:file-creation-mask file-creation-mask
+                    #:create-session? create-session?
+                    #:environment-variables
+                    environment-variables
+                    #:resource-limits resource-limits))
+
     (with-blocked-signals %precious-signals
-      (let ((pid (primitive-fork)))
-        (if (zero? pid)
-            (begin
-              ;; First restore the default handlers.
-              (for-each (cut sigaction <> SIG_DFL) %precious-signals)
-
-              ;; Unblock any signals that have been blocked by the parent
-              ;; process.
-              (unblock-signals %precious-signals)
-
-              (exec-command command
-                            #:input-port connection
-                            #:log-port connection
-                            #:user user
-                            #:group group
-                            #:supplementary-groups supplementary-groups
-                            #:directory directory
-                            #:file-creation-mask file-creation-mask
-                            #:create-session? create-session?
-                            #:environment-variables
-                            environment-variables
-                            #:resource-limits resource-limits))
-            (begin
-              (close-port connection)
-              (process pid command)))))))
+      (let ((pid (fork/monitor child-thunk)))
+        (close-port connection)
+        (process pid command)))))
 
 (define (inetd-variables server client)
   "Return environment variables that inetd would defined for a connection of
@@ -2365,6 +2380,30 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
                          vlist-null
                          waiters)))
 
+      (('fork/monitor child-thunk termination-handler reply)
+       ;; Atomically fork and register TERMINATION-HANDLER for the new
+       ;; process.  Run CHILD-THUNK in the child process.  Send the result
+       ;; (success and a PID, or exception) to REPLY.
+       (catch 'system-error
+         (lambda ()
+           (match (primitive-fork)
+             (0
+              (dynamic-wind
+                (const #t)
+                child-thunk
+                (lambda ()
+                  (primitive-exit 127))))
+             (pid
+              (put-message reply `(success (,pid)))
+              (let ((termination (make-channel)))
+                (spawn-fiber
+                 (lambda ()
+                   (termination-handler pid (get-message termination))))
+                (loop (vhash-consv pid termination waiters))))))
+         (lambda args
+           (put-message reply `(exception ,args))
+           (loop waiters))))
+
       (('spawn arguments service reply)
        ;; Spawn the command as specified by ARGUMENTS; send the spawn result
        ;; (PID or exception) to REPLY; send its exit status to REPLY when it
@@ -2372,8 +2411,10 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
        ;; before termination of PID can possibly be handled.
        (let ((result (boxed-errors
                       ;; Set 'current-service' so the logger for that process
-                      ;; can be attached to SERVICE.
-                      (parameterize ((current-service service))
+                      ;; can be attached to SERVICE.  Clear
+                      ;; 'current-process-monitor' to avoid reentrant call.
+                      (parameterize ((current-service service)
+                                     (current-process-monitor #f))
                         (apply fork+exec-command arguments)))))
          (put-message reply result)
          (match result
@@ -2474,6 +2515,28 @@ keyword arguments as @code{fork+exec-command}: @code{#:user},
      ((program . arguments)
       ;; The old form, which appeared in 0.9.3.
       (spawn-command (cons program arguments))))))
+
+(define* (fork/monitor child-thunk #:optional
+                       (service (current-service)))
+  "Create a new process calling @var{child-thunk} and atomically start monitoring
+it such that @var{service} will receive a notification whenever it terminates.
+Return the PID of the new process."
+  (if (and service (current-process-monitor))
+      (let* ((reply (make-channel))
+             (handle-termination
+              (cut handle-service-termination service <> <>)))
+        (put-message (current-process-monitor)
+                     `(fork/monitor ,child-thunk ,handle-termination
+                                    ,reply))
+        (unboxed-errors (get-message reply)))
+      (match (primitive-fork)
+        (0
+         (dynamic-wind
+           (const #t)
+           child-thunk
+           (lambda ()
+             (primitive-exit 127))))
+        (pid pid))))
 
 (define (monitor-service-process service pid)
   "Monitor process @var{pid} and notify @var{service} when it terminates."

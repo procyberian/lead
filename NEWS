@@ -75,6 +75,14 @@ When using Guile 3.0.10, commands such as ‘shepherd --help’ would print an
 erroneous warning about ‘environ’ being called from a multi-threaded context.
 This is now fixed.
 
+*** Correctly report the exit status of processes terminated early
+    (<https://issues.guix.gnu.org/76790>)
+
+For services using ‘fork+exec-command’, there used to be a small window after
+creating the process and before monitoring it during which process termination
+would be mishandled: ‘herd status SERVICE’ would report that the process
+exited successfully, whether or not this was the case.  This is now fixed.
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

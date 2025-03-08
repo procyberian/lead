@@ -292,6 +292,7 @@ TESTS =						\
   tests/eval-load.sh				\
   tests/power-off.sh				\
   tests/syslog-slow-output.sh			\
+  tests/terminate-before-running.sh		\
   tests/unload.sh				\
   tests/services/monitoring.sh			\
   tests/services/repl.sh			\

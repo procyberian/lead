@@ -123,11 +123,11 @@ $herd trigger log-rotation
 until grep "Rotated " "$log"; do sleep 0.5; done
 
 test -f "$service_log1"
-test -f "$service_log1.1.gz"
-test -f "$service_log2.1.gz" && false
 test -f "$service_log2"
 test -f "$log"
-test -f "$log.1.gz"
+until test -f "$service_log1.1.gz"; do sleep 0.5; done
+until test -f "$log.1.gz"; do sleep 0.5; done
+test -f "$service_log2.1.gz" && false
 
 until test -f "$external_log.1.gz"; do sleep 0.5; done
 gunzip < "$external_log.1.gz" | grep "external log file"

@@ -33,7 +33,7 @@ syslog_socket="$PWD/t-syslog-socket-$$"
 
 herd="herd -s $socket"
 
-trap "zcat $log* || true;
+trap "zcat $log.* || true; cat $log || true;
       rm -f $socket $conf $log* $logger $kmsg $syslog_socket;
       rm -f $syslog_file* $syslog_auth_file* $syslog_debug_file* $syslog_remote_file*;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT

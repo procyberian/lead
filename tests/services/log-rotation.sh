@@ -31,7 +31,7 @@ invalid_external_log="$PWD/t-service-invalid-extlog-$$"
 
 herd="herd -s $socket"
 
-trap "zcat $log* || true;
+trap "zcat $log.* || true; cat $log || true;
       rm -f $socket $conf $log* $service_log1* $service_log2* $service_log3* $external_log*;
       rmdir $invalid_external_log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT

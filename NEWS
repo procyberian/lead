@@ -83,6 +83,12 @@ creating the process and before monitoring it during which process termination
 would be mishandled: ‘herd status SERVICE’ would report that the process
 exited successfully, whether or not this was the case.  This is now fixed.
 
+** Several flaky tests have been made more robust
+
+Several tests were “flaky”: they would fail randomly, typically when run on
+loaded or slow machines.  The underlying race conditions were identified and
+fixed.
+
 * Changes in 1.0.2
 
 ** ‘daemonize’ action preserves replacement bindings for ‘sleep’ etc.

@@ -28,7 +28,7 @@ syslog_socket="$PWD/t-syslog-socket-$$"
 herd="herd -s $socket"
 
 trap "cat $syslog_file || true;
-      rm -f $socket $conf $syslog_socket $syslogfile;
+      rm -f $socket $conf $syslog_socket $syslog_file;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF

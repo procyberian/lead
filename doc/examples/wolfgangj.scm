@@ -1,5 +1,5 @@
-;; wolfgangj.scm -- Personal dmd configuration of Wolfgang Jährling.
-;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
+;; wolfgangj.scm -- Personal dmd configuration of Wolfgang JÃ¤hrling.
+;; Copyright (C) 2002, 2003 Wolfgang JÃ¤hrling <wolfgang@pro-linux.de>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;

@@ -6,10 +6,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: shepherd 1.0.2rc1\n"
+"Project-Id-Version: shepherd 1.0.3rc1\n"
 "Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
-"POT-Creation-Date: 2025-02-08 23:05:01 +0100\n"
-"PO-Revision-Date: 2025-02-10 08:28+0100\n"
+"POT-Creation-Date: 2025-03-16 12:02:53 +0100\n"
+"PO-Revision-Date: 2025-03-16 15:30+0000\n"
 "Last-Translator: Luna Jernberg <droidbittin@gmail.com>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "Language: sv\n"
@@ -26,22 +26,22 @@ msgstr ""
 #. See
 #. <https://www.gnu.org/software/guile/manual/html_node/Formatted-Output.html>
 #. for more info.
-#: modules/shepherd/comm.scm:228
+#: modules/shepherd/comm.scm:233
 #, scheme-format
 msgid "service '~a' could not be found"
 msgstr "tjänst ”~a” kunde inte hittas"
 
-#: modules/shepherd/comm.scm:231
+#: modules/shepherd/comm.scm:236
 #, scheme-format
 msgid "service '~a' does not have an action '~a'"
 msgstr "tjänst ”~a” saknar åtgärd ”~a”"
 
-#: modules/shepherd/comm.scm:235
+#: modules/shepherd/comm.scm:240
 #, scheme-format
 msgid "exception caught while executing '~a' on service '~a':"
 msgstr "undantag fångat vid körning av ”~a” i tjänst ”~a”:"
 
-#: modules/shepherd/comm.scm:240
+#: modules/shepherd/comm.scm:245
 #, scheme-format
 msgid "something went wrong: ~s"
 msgstr "något gick fel: ~s"
@@ -513,8 +513,8 @@ msgid "Apply ACTION (start, stop, status, etc.) on SERVICE with the ARGs."
 msgstr "Tillämpa ÅTGÄRD (start, stop, status, etc.) på TJÄNST med ARGument."
 
 #: modules/shepherd/scripts/herd.scm:946 modules/shepherd/scripts/herd.scm:979
-#: modules/shepherd.scm:445 modules/shepherd.scm:452 modules/shepherd.scm:459
-#: modules/shepherd.scm:466
+#: modules/shepherd.scm:449 modules/shepherd.scm:456 modules/shepherd.scm:463
+#: modules/shepherd.scm:470 modules/shepherd.scm:480
 msgid "FILE"
 msgstr "FIL"
 
@@ -635,15 +635,15 @@ msgstr ";; init.scm -- standardkonfigurationsfil för shepherd.\n"
 msgid ""
 ";; Services known to shepherd:\n"
 ";; Add new services (defined using 'service') to shepherd here by\n"
-";; providing them as arguments to 'register-services'.\n"
+";; providing them as a list to 'register-services'.\n"
 msgstr ""
 ";; Tjänster kända för shepherd:\n"
-";; Lägg till nya tjänster (definieras med ”service”) till shepherd här\n"
-";; genom att tillhandahålla dem som argument till ”register-services”.\n"
+";; Lägg till nya tjänster (definieras med 'service') till shepherd här\n"
+";; genom att tillhandahålla dem som argument till 'register-services'.\n"
 
 #: modules/shepherd/support.scm:442
-msgid ";; Send shepherd into the background\n"
-msgstr ";; Skicka shepherd till bakgrunden\n"
+msgid ";; Send shepherd into the background.\n"
+msgstr ";; Skicka shepherd till bakgrunden.\n"
 
 #: modules/shepherd/support.scm:445
 msgid ""
@@ -683,172 +683,172 @@ msgstr "[ingen beskrivning]."
 msgid "invalid service provision list"
 msgstr "ogiltig tjänstprovisionslista"
 
-#: modules/shepherd/service.scm:534
+#: modules/shepherd/service.scm:535
 #, scheme-format
 msgid "Waiting for ~a to stop..."
 msgstr "Väntar på att ~a ska stoppa…"
 
-#: modules/shepherd/service.scm:546
+#: modules/shepherd/service.scm:547
 #, scheme-format
 msgid "Service ~a started."
 msgstr "Tjänst ~a har startats."
 
-#: modules/shepherd/service.scm:548
+#: modules/shepherd/service.scm:549
 #, scheme-format
 msgid "Service ~a failed to start."
 msgstr "Tjänst ~a kunde inte starta."
 
-#: modules/shepherd/service.scm:552
+#: modules/shepherd/service.scm:553
 #, scheme-format
 msgid "Starting service ~a..."
 msgstr "Startar tjänst ~a…"
 
-#: modules/shepherd/service.scm:573
+#: modules/shepherd/service.scm:574
 #, scheme-format
 msgid "Service ~a running with value ~s."
 msgstr "Tjänst ~a kör med värde ~s."
 
-#: modules/shepherd/service.scm:595
+#: modules/shepherd/service.scm:604
 #, scheme-format
 msgid "Running value of service ~a changed to ~s."
 msgstr "Körvärde för tjänst ~a ändrat till ~s."
 
-#: modules/shepherd/service.scm:624
+#: modules/shepherd/service.scm:631
 #, scheme-format
 msgid "Waiting for ~a to start..."
 msgstr "Väntar på att ~a ska starta…"
 
-#: modules/shepherd/service.scm:640
+#: modules/shepherd/service.scm:647
 #, scheme-format
 msgid "Service ~a stopped."
 msgstr "Tjänst ~a har stoppats."
 
-#: modules/shepherd/service.scm:643
+#: modules/shepherd/service.scm:650
 #, scheme-format
 msgid "Service ~a might have failed to stop."
 msgstr "Tjänst ~a kan ha misslyckats stoppa."
 
-#: modules/shepherd/service.scm:646
+#: modules/shepherd/service.scm:653
 #, scheme-format
 msgid "Stopping service ~a..."
 msgstr "Stoppar tjänst ”~a”…"
 
-#: modules/shepherd/service.scm:653
+#: modules/shepherd/service.scm:660
 #, scheme-format
 msgid "Service ~a is now stopped."
 msgstr "Tjänst ~a har stoppats."
 
-#: modules/shepherd/service.scm:700
+#: modules/shepherd/service.scm:712
 #, scheme-format
 msgid "Recording replacement for ~a."
 msgstr "Spelar in ersättning för ~a."
 
-#: modules/shepherd/service.scm:715
+#: modules/shepherd/service.scm:727
 #, scheme-format
 msgid "Registering new logger for ~a."
 msgstr "Registrering av ny loggare för ~a."
 
-#: modules/shepherd/service.scm:732
+#: modules/shepherd/service.scm:744
 #, scheme-format
 msgid "Attempt to terminate controller of ~a in ~a state!"
 msgstr "Försök att avsluta kontroller för ~a i ~a-tillstånd!"
 
-#: modules/shepherd/service.scm:939
+#: modules/shepherd/service.scm:951
 #, scheme-format
 msgid "Exception caught while starting ~a: ~s"
 msgstr "Undantag fångat vid start av ~a: ~s"
 
-#: modules/shepherd/service.scm:991
+#: modules/shepherd/service.scm:1003
 #, scheme-format
 msgid "Service ~a depends on ~a."
 msgstr "Tjänst ~a beror på ~a."
 
-#: modules/shepherd/service.scm:1004
+#: modules/shepherd/service.scm:1016
 #, scheme-format
 msgid "Service ~a is currently disabled."
 msgstr "Tjänst ~a är för närvarande inaktiverad."
 
-#: modules/shepherd/service.scm:1026
+#: modules/shepherd/service.scm:1038
 #, scheme-format
 msgid "Service ~a has been started."
 msgstr "Tjänst ~a har startats."
 
-#: modules/shepherd/service.scm:1027
+#: modules/shepherd/service.scm:1039
 #, scheme-format
 msgid "Service ~a could not be started."
 msgstr "Tjänst ~a kunde inte startas."
 
-#: modules/shepherd/service.scm:1049
+#: modules/shepherd/service.scm:1061
 #, scheme-format
 msgid "Service ~a is not running."
 msgstr "Tjänst ~a kör inte."
 
-#: modules/shepherd/service.scm:1085
+#: modules/shepherd/service.scm:1097
 #, scheme-format
 msgid "Transient service ~a unregistered."
 msgstr "Tillfällig tjänst ~a avregistrerad."
 
-#: modules/shepherd/service.scm:1117
+#: modules/shepherd/service.scm:1129
 #, scheme-format
 msgid "Enabled service ~a."
 msgstr "Aktiverade tjänst ~a."
 
-#: modules/shepherd/service.scm:1122
+#: modules/shepherd/service.scm:1134
 #, scheme-format
 msgid "Disabled service ~a."
 msgstr "Inaktiverade tjänst ~a."
 
-#: modules/shepherd/service.scm:1202
+#: modules/shepherd/service.scm:1214
 msgid "Unknown keyword.  Try 'herd help'."
 msgstr "Okänt nyckelord.  Prova 'herd help'."
 
-#: modules/shepherd/service.scm:1289
+#: modules/shepherd/service.scm:1301
 #, scheme-format
 msgid "Cannot unregister service~{ ~a,~} which is still running"
 msgid_plural "Cannot unregister services~{ ~a,~} which are still running"
 msgstr[0] "Kan inte avregistrera tjänst~{ ~a,~} som fortfarande kör"
 msgstr[1] "Kan inte avregistrera tjänster~{ ~a,~} som fortfarande kör"
 
-#: modules/shepherd/service.scm:1318
+#: modules/shepherd/service.scm:1330
 #, scheme-format
 msgid "Essential task ~a exited unexpectedly."
 msgstr "Nödvändig tjänst ~a avslutades oväntat."
 
-#: modules/shepherd/service.scm:1322
+#: modules/shepherd/service.scm:1334
 #, scheme-format
 msgid "Uncaught exception in essential task ~a: ~s"
 msgstr "Ofångat undantag i nödvändig tjänst ~a: ~s"
 
-#: modules/shepherd/service.scm:1380
+#: modules/shepherd/service.scm:1392
 #, scheme-format
 msgid "Service '~a' is unknown and cannot be started."
 msgstr "Tjänst '~a' är okänd och kan inte startas."
 
-#: modules/shepherd/service.scm:1392
+#: modules/shepherd/service.scm:1404
 #, scheme-format
 msgid "Successfully started ~a service in the background."
 msgid_plural "Successfully started ~a services in the background."
 msgstr[0] "Startade ~a tjänst i bakgrunden."
 msgstr[1] "Startade ~a tjänster i bakgrunden."
 
-#: modules/shepherd/service.scm:1398
+#: modules/shepherd/service.scm:1410
 #, scheme-format
 msgid "The following service could not be started in the background:~{ ~a~}."
 msgid_plural "The following services could not be started in the background:~{ ~a~}."
 msgstr[0] "Följande tjänst kunde inte startas i bakgrunden:~{ ~a~}."
 msgstr[1] "Följande tjänster kunde inte startas i bakgrunden:~{ ~a~}."
 
-#: modules/shepherd/service.scm:1642
+#: modules/shepherd/service.scm:1654
 #, scheme-format
 msgid "Failed to run~{ ~s~}: ~a"
 msgstr "Misslyckades med att köra~{ ~s~}: ~a"
 
-#: modules/shepherd/service.scm:1800
+#: modules/shepherd/service.scm:1813
 #, scheme-format
 msgid "PID file '~a' did not show up; terminating process ~a."
 msgstr "PID-fil '~a' dök inte upp; avslutande process ~a."
 
-#: modules/shepherd/service.scm:1987
+#: modules/shepherd/service.scm:2002
 #, scheme-format
 msgid "~a connection still in use after ~a termination."
 msgid_plural "~a connections still in use after ~a termination."
@@ -859,84 +859,89 @@ msgstr[1] "~a anslutningar används fortfarande efter att ~a avslutats."
 #. "rejecting connection from 1.2.3.4" (an IP address) or
 #. "rejecting connection from local process" (when the
 #. client is connecting over a Unix-domain socket).
-#: modules/shepherd/service.scm:2032
+#: modules/shepherd/service.scm:2047
 #, scheme-format
 msgid "Maximum number of ~a clients reached; rejecting connection from ~:[~a~;~*local process~]."
 msgstr "Maximalt antal klienter på ~a uppnått; avvisar anslutning från ~:[~a~;~*lokal process~]."
 
 #. TRANSLATORS: See comment above.
-#: modules/shepherd/service.scm:2042
+#: modules/shepherd/service.scm:2057
 #, scheme-format
 msgid "Accepted connection on ~a from ~:[~a~;~*local process~]."
 msgstr "Accepterade anslutning på ~a från ~:[~a~;~*lokal process~]."
 
-#: modules/shepherd/service.scm:2173
+#: modules/shepherd/service.scm:2188
 #, scheme-format
 msgid "Spawning systemd-style service ~a."
 msgstr "Startar tjänst ~a av systemd-stil."
 
-#: modules/shepherd/service.scm:2523
+#: modules/shepherd/service.scm:2434
+#, scheme-format
+msgid "Awaiting PID ~a, which is already gone."
+msgstr "Väntar på PID ~a, som redan är borta."
+
+#: modules/shepherd/service.scm:2600
 #, scheme-format
 msgid "Grace period of ~a seconds is over; sending ~a SIGKILL."
 msgstr "Anståndsperioden om ~a sekunder är över; skickar ~a SIGKILL."
 
-#: modules/shepherd/service.scm:2557
+#: modules/shepherd/service.scm:2636
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "Startar om ~a."
 
-#: modules/shepherd/service.scm:2562
+#: modules/shepherd/service.scm:2641
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Tjänst ~a har inaktiverats."
 
-#: modules/shepherd/service.scm:2565
+#: modules/shepherd/service.scm:2644
 msgid "  (Respawning too fast.)"
 msgstr "  (Startar om allt för fort.)"
 
-#: modules/shepherd/service.scm:2570
+#: modules/shepherd/service.scm:2649
 #, scheme-format
 msgid "Transient service ~a terminated, now unregistered."
 msgstr "Tillfällig tjänst ~a avslutad, nu avregistrerad."
 
-#: modules/shepherd/service.scm:2640
+#: modules/shepherd/service.scm:2719
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Tar bort tjänst ”~a”…"
 
-#: modules/shepherd/service.scm:2646
+#: modules/shepherd/service.scm:2725
 msgid "Done."
 msgstr "Klar."
 
-#: modules/shepherd/service.scm:2649
+#: modules/shepherd/service.scm:2728
 #, scheme-format
 msgid "Loading ~a."
 msgstr "Läser in ~a."
 
-#: modules/shepherd/service.scm:2678
+#: modules/shepherd/service.scm:2757
 #, scheme-format
 msgid "Ignoring error while stopping ~a: ~s"
 msgstr "Ignorerar fel vid stopp av ~a: ~s"
 
-#: modules/shepherd/service.scm:2684
+#: modules/shepherd/service.scm:2763
 #, scheme-format
 msgid "Ignoring unknown error while stopping ~a: ~s"
 msgstr "Ignorerar okänt fel när ~a: ~s stoppas"
 
-#: modules/shepherd/service.scm:2700
+#: modules/shepherd/service.scm:2779
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "PID ~a (~a) är död!"
 
-#: modules/shepherd/service.scm:2719
+#: modules/shepherd/service.scm:2798
 msgid "The root service is used to operate on shepherd itself."
 msgstr "Rottjänsten används för att styra shepherd själv."
 
-#: modules/shepherd/service.scm:2731
+#: modules/shepherd/service.scm:2810
 msgid "Exiting shepherd..."
 msgstr "Avslutar shepherd…"
 
-#: modules/shepherd/service.scm:2744
+#: modules/shepherd/service.scm:2823
 msgid ""
 "This is the help message for the 'root' service of the Shepherd.  The 'root'\n"
 "service is used to control the Shepherd itself and it supports several\n"
@@ -954,54 +959,54 @@ msgstr ""
 "Prova ”herd doc root list-actions” för att se en lista över tillgängliga åtgärder.\n"
 "Kör ”info shepherd” för att komma åt användarhandboken."
 
-#: modules/shepherd/service.scm:2767
+#: modules/shepherd/service.scm:2846
 msgid "Halting..."
 msgstr "Avslutar…"
 
-#: modules/shepherd/service.scm:2776
+#: modules/shepherd/service.scm:2855
 msgid "Shutting down..."
 msgstr "Stänger ner…"
 
-#: modules/shepherd/service.scm:2784
+#: modules/shepherd/service.scm:2863
 msgid "Rebooting with kexec is not supported; doing nothing."
 msgstr "Att starta om med kexec stöds inte; gör ingenting."
 
-#: modules/shepherd/service.scm:2788
+#: modules/shepherd/service.scm:2867
 msgid "No kexec image loaded; doing nothing."
 msgstr "Ingen kexec avbild laddad; gör ingenting."
 
-#: modules/shepherd/service.scm:2793
+#: modules/shepherd/service.scm:2872
 msgid "Rebooting with kexec..."
 msgstr "Startar om med kexec…"
 
-#: modules/shepherd/service.scm:2799
+#: modules/shepherd/service.scm:2878
 #, scheme-format
 msgid "Failed to reboot with kexec: ~a"
 msgstr "Misslyckades med att starta om med kexec: ~a"
 
-#: modules/shepherd/service.scm:2814
+#: modules/shepherd/service.scm:2893
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Utvärderar användaruttryck ~a."
 
-#: modules/shepherd/service.scm:2842
+#: modules/shepherd/service.scm:2921
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Kör som PID 1, så demoniserar inte."
 
-#: modules/shepherd/service.scm:2849
+#: modules/shepherd/service.scm:2928
 msgid "Services already running, so not daemonizing."
 msgstr "Tjänster kör redan, så demoniserar inte."
 
-#: modules/shepherd/service.scm:2852
+#: modules/shepherd/service.scm:2931
 msgid "Daemonizing..."
 msgstr "Demoniserar…"
 
-#: modules/shepherd/service.scm:2862
+#: modules/shepherd/service.scm:2941
 #, scheme-format
 msgid "Now running as process ~a."
 msgstr "Kör nu som process ~a."
 
-#: modules/shepherd/service.scm:2872
+#: modules/shepherd/service.scm:2951
 msgid "You must be kidding."
 msgstr "Du måste skoja."
 
@@ -1319,108 +1324,112 @@ msgstr "okänd flagga: -~a'"
 msgid "Argument required by `-~a'."
 msgstr "Argument krävs av ”-~a”."
 
-#: modules/shepherd.scm:61
+#: modules/shepherd.scm:62
 #, scheme-format
 msgid "while opening socket '~a': ~a: ~a"
 msgstr "medan du öppnar uttaget '~a': ~a: ~a"
 
-#: modules/shepherd.scm:101
+#: modules/shepherd.scm:102
 #, scheme-format
 msgid "warning: already ~a threads running, disabling 'signalfd' support"
 msgstr "varning: redan ~a trådar som körs, inaktiverar ”signalfd”-stöd"
 
-#: modules/shepherd.scm:110
+#: modules/shepherd.scm:111
 msgid "System lacks support for 'signalfd'; using fallback mechanism."
 msgstr "Systemet saknar stöd för 'signalfd'; använder reservmekanism."
 
-#: modules/shepherd.scm:115
+#: modules/shepherd.scm:116
 msgid "Support for 'signalfd' is disabled."
 msgstr "Stöd för 'signalfd' är inaktiverat."
 
-#: modules/shepherd.scm:164
+#: modules/shepherd.scm:165
 #, scheme-format
 msgid "~s: exception thrown while loading configuration file~%"
 msgstr "~s: undantag kastat vid inläsning av konfigurationsfil~%"
 
-#: modules/shepherd.scm:170
+#: modules/shepherd.scm:171
 #, scheme-format
 msgid "While loading configuration file '~a': ~s"
 msgstr "Vid inläsning av konfigurationsfil '~a': ~s"
 
-#: modules/shepherd.scm:179
+#: modules/shepherd.scm:180
 #, scheme-format
 msgid "action '~a' on service '~a' failed: ~s"
 msgstr "åtgärd ”~a” på tjänst ”~a” misslyckades: ~s"
 
-#: modules/shepherd.scm:192
+#: modules/shepherd.scm:193
 #, scheme-format
 msgid "Error while loading configuration file '~a': ~a"
 msgstr "Fel vid inläsning av konfigurationsfil '~a': ~a"
 
-#: modules/shepherd.scm:196
+#: modules/shepherd.scm:197
 #, scheme-format
 msgid "Uncaught exception while loading configuration file '~a': ~s"
 msgstr "Ofångat undantag vid inläsning av konfigurationsfil ”~a”: ~s"
 
-#: modules/shepherd.scm:201
+#: modules/shepherd.scm:202
 #, scheme-format
 msgid "Configuration successfully loaded from '~a'."
 msgstr "Konfiguration lästes in från ”~a”."
 
-#: modules/shepherd.scm:267
+#: modules/shepherd.scm:268
 msgid "Restarting signal handler."
 msgstr "Startar om signalhanterare."
 
-#: modules/shepherd.scm:419
+#: modules/shepherd.scm:423
 msgid "This is a service manager for Unix and GNU."
 msgstr "Detta är en tjänstehanterare för Unix och GNU."
 
-#: modules/shepherd.scm:424
+#: modules/shepherd.scm:428
 msgid "synonym for --silent"
 msgstr "synonym för --silent"
 
-#: modules/shepherd.scm:430
+#: modules/shepherd.scm:434
 msgid "don't do output to stdout"
 msgstr "mata inte ut till standard ut"
 
-#: modules/shepherd.scm:439
+#: modules/shepherd.scm:443
 msgid "don't ensure that the setup is secure"
 msgstr "säkerställ inte att installationen är säker"
 
-#: modules/shepherd.scm:446
+#: modules/shepherd.scm:450
 msgid "log actions in FILE"
 msgstr "logga åtgärder i FIL"
 
-#: modules/shepherd.scm:453
+#: modules/shepherd.scm:457
 msgid "when ready, write PID to FILE or stdout"
 msgstr "när redo, skriv PID till FIL eller standard ut"
 
-#: modules/shepherd.scm:460
+#: modules/shepherd.scm:464
 msgid "read configuration from FILE"
 msgstr "läs konfiguration från FIL"
 
-#: modules/shepherd.scm:468
+#: modules/shepherd.scm:472
 msgid "get commands from socket FILE or from stdin (-)"
 msgstr "hämta kommandon från uttags-FIL eller från standard in (-)"
 
-#: modules/shepherd.scm:587
+#: modules/shepherd.scm:482
+msgid "log to the system log (syslog) at FILE or /dev/log"
+msgstr "logga till systemloggen (syslog) som FIL eller /dev/log"
+
+#: modules/shepherd.scm:611
 msgid "Rebooting..."
 msgstr "Startar om…"
 
-#: modules/shepherd.scm:590
+#: modules/shepherd.scm:614
 msgid "Exiting."
 msgstr "Avslutar."
 
-#: modules/shepherd.scm:656
+#: modules/shepherd.scm:680
 #, scheme-format
 msgid "Service ~a is already running."
 msgstr "Tjänst ~a kör redan."
 
-#: modules/shepherd.scm:678
+#: modules/shepherd.scm:702
 msgid "Invalid command."
 msgstr "Ogiltigt kommando."
 
-#: modules/shepherd.scm:713
+#: modules/shepherd.scm:737
 msgid "invalid command line"
 msgstr "ogiltig kommandorad"
 

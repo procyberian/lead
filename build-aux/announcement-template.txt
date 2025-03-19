@@ -1,0 +1,40 @@
+Subject: GNU Shepherd @VERSION@ released
+To: guix-devel@gnu.org, guile-sources@gnu.org, guile-user@gnu.org, info-gnu@gnu.org
+Mail-Followup-To: guix-devel@gnu.org
+
+<#secure method=pgpmime mode=sign>
+We are glad to announce version @VERSION@ of the Shepherd, the next
+bug-fix release in the 1.0.x series.
+
+Check out the web site to learn more about the Shepherd 1.0.x series:
+
+  https://gnu.org/software/shepherd/news/2024/12/the-shepherd-1.0.0-released/
+
+• About
+
+  The Shepherd is a service manager written in Guile that looks after
+  the herd of daemons running on the system.  It can be used as an
+  “init” system (PID 1) and also by unprivileged users to manage
+  per-user daemons—e.g., gpg-agent, tor, privoxy.  It supports several
+  daemon startup mechanisms, including inetd, systemd-style socket
+  activation, and timers.  The Shepherd is configured in Guile Scheme
+  and can be extended in the same language.  It builds on a simple
+  memory-safe and callback-free programming model.
+
+  The Shepherd is developed jointly with the Guix project; it is used as
+  the init system of Guix System and service manager of Guix Home.
+
+  https://www.gnu.org/software/shepherd/
+
+• Download
+
+@DOWNLOAD@
+
+• Changes since version @PREVIOUS_VERSION@
+
+@NEWS@
+
+Please report bugs to bug-guix@gnu.org.
+Join guix-devel@gnu.org for discussions.
+
+Ludovic, on behalf of the Shepherd herd.

@@ -89,6 +89,8 @@ CLEANFILES =						\
 
 EXTRA_DIST =					\
   etc/crash-handler.c				\
+  build-aux/announcement-text.scm		\
+  build-aux/announcement-template.txt		\
   build-aux/test-driver.scm			\
   build-aux/xgettext.scm			\
   guix.scm					\

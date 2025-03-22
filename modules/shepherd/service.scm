@@ -1112,11 +1112,15 @@ the action."
     ;; All actions which are handled here might be called even if the
     ;; service is not running, so they have to take this into account.
     (case the-action
-      ;; Restarting is done in the obvious way.
+      ;; Restarting is done in the obvious way.  ARGS is passed to SERVICE
+      ;; only.
       ((restart)
        (lambda (running . args)
          (let ((stopped-services (stop-service service)))
-           (for-each start-service
+           (for-each (lambda (restarting)
+                       (if (eq? restarting service)
+                           (apply start-service restarting args)
+                           (start-service restarting)))
                      (remove transient-service? stopped-services))
            #t)))
       ((status)

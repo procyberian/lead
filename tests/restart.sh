@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test restarting services.
-# Copyright © 2013, 2014, 2016, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2013-2014, 2016, 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
 # This file is part of the GNU Shepherd.
@@ -35,18 +35,18 @@ cat > "$conf"<<EOF
 (register-services
  (list (service
 	 '(test1)
-	 #:start (const #t)
-	 #:stop  (const #t))
+	 #:start (lambda () #t)
+	 #:stop  (const #f))
        (service
 	 '(test2)
 	 #:requirement '(test1)
-	 #:start (const #t)
-	 #:stop  (const #t))
+	 #:start (lambda* (#:optional (value #t)) value)
+	 #:stop  (const #f))
        (service
 	 '(test3)
 	 #:requirement '(test2)
-	 #:start (const #t)
-	 #:stop  (const #t))))
+	 #:start (lambda () #t)
+	 #:stop  (const #f))))
 EOF
 
 rm -f "$pid"
@@ -74,4 +74,14 @@ $herd status test3 | grep running
 $herd restart test1
 $herd status test1 | grep running
 $herd status test2 | grep running
+$herd status test3 | grep running
+
+# Passing too many arguments to 'start'.
+$herd restart test1 a b c d && false
+
+# Restarting with one argument: the argument must be passed to 'test2' but not
+# to its dependent 'test3'.
+$herd start test3
+$herd restart test2 MAGIC	# restart 'test2' and 'test3'
+$herd status test2 | grep MAGIC
 $herd status test3 | grep running

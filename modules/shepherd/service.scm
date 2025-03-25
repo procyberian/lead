@@ -2105,10 +2105,11 @@ rejecting connection from ~:[~a~;~*local process~].")
 
 ;; Representation of an systemd-style service.
 (define-record-type <systemd-service>
-  (systemd-service endpoints sockets)
+  (systemd-service endpoints sockets command)
   systemd-service?
   (endpoints   systemd-service-endpoints)
-  (sockets     systemd-service-sockets))
+  (sockets     systemd-service-sockets)
+  (command     systemd-service-command))
 
 (define-record-type-serializer (systemd-service->sexp
                                 (service <systemd-service>))
@@ -2116,7 +2117,8 @@ rejecting connection from ~:[~a~;~*local process~].")
                     (endpoints
                      ,(map endpoint->sexp (systemd-service-endpoints service)))
                     (sockets
-                     ,(map fileno (systemd-service-sockets service)))))
+                     ,(map fileno (systemd-service-sockets service)))
+                    (command ,(systemd-service-command service))))
 
 (define (wait-for-readable ports)
   "Suspend the current task until one of @var{ports} is available for
@@ -2209,7 +2211,7 @@ This must be paired with @code{make-systemd-destructor}."
              (change-service-value (process pid command))
              (for-each close-port ports))))
 
-        (systemd-service endpoints ports)))))
+        (systemd-service endpoints ports command)))))
 
 (define (make-systemd-destructor)
   "Return a procedure that terminates a systemd-style service as created by

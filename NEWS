@@ -31,6 +31,13 @@ Incidentally, this also means that mistakenly running “herd restart SERVICE1
 SERVICE2” now results in an error because SERVICE2 is interpreted as an
 argument to SERVICE1 and not as a second service to restart.
 
+** Starting a one-shot service concurrently no longer reports failure
+   (<https://issues.guix.gnu.org/77274>)
+
+It used to be that, when trying to start a one-shot service that was already
+starting, ‘herd start’ would wrongfully report failure to start.  This is no
+longer the case.
+
 * Changes in 1.0.3
 
 ** ‘spawn-command’ now honors #:log-file

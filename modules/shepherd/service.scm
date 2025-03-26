@@ -448,6 +448,28 @@ denoting what the service provides."
   ;; Maximum number of service process exit statuses that are recorded.
   10)
 
+;; Futures: values that become available eventually.
+(define-record-type <future>
+  (%future condition value)
+  future?
+  (condition future-condition)
+  (value     future-value set-future-value!))
+
+(define (make-future)
+  "Return a fresh future with unspecified value."
+  (%future (make-condition) *unspecified*))
+
+(define (resolve-future! future value)
+  "Set @var{future}'s value to @var{value}, signaling it to callers of
+@code{touch} currently waiting for its value."
+  (set-future-value! future value)
+  (signal-condition! (future-condition future)))
+
+(define (touch future)
+  "Wait for @var{future}'s value to become available and return it."
+  (wait (future-condition future))
+  (future-value future))
+
 (define (service-controller service channel)
   "Encapsulate @var{service} state and serve requests arriving on
 @var{channel}."
@@ -464,7 +486,7 @@ denoting what the service provides."
 
   (let-loop loop ((status 'stopped)
                   (value #f)
-                  (condition #f)
+                  (future #f)              ;future result of ongoing operation
                   (enabled? #t)
                   (changes                     ;list of status/timestamp pairs
                    (ring-buffer %max-recorded-status-changes))
@@ -516,16 +538,15 @@ denoting what the service provides."
        (if enabled?
            (match status
              ('running
-              ;; SERVICE is already running: send #f on REPLY.
-              (put-message reply #f)
+              ;; SERVICE is already running: send VALUE on REPLY.
+              (put-message reply `(running ,value))
               (loop))
              ('starting
               ;; SERVICE is being started: wait until it has started and
-              ;; then send #f on REPLY.
+              ;; then send VALUE on REPLY.
               (spawn-fiber
                (lambda ()
-                 (wait condition)
-                 (put-message reply #f)))
+                 (put-message reply `(started ,(touch future)))))
               (loop))
              ('stopping
               ;; SERVICE is being stopped: wait until it is stopped, then try
@@ -534,7 +555,7 @@ denoting what the service provides."
                (lambda ()
                  (local-output (l10n "Waiting for ~a to stop...")
                                (service-canonical-name service))
-                 (wait condition)
+                 (touch future)
                  (put-message channel `(start ,reply))))
               (loop))
              ('stopped
@@ -555,7 +576,7 @@ denoting what the service provides."
                 (put-message reply notification)
                 (loop (status 'starting)
                       (changes (update-status-changes 'starting))
-                      (condition (make-condition))))))
+                      (future (make-future))))))
            (begin
              (put-message reply 'disabled)
              (loop))))
@@ -583,14 +604,14 @@ denoting what the service provides."
                                      `(handle-termination ,pid ,status))))))
                   pending-terminations)
 
-        (signal-condition! condition)
+        (resolve-future! future new-value)
         (let ((new-status (if (and new-value (not (one-shot-service? service)))
                               'running
                               'stopped)))
           (loop (status new-status)
                 (value (and (not (one-shot-service? service)) new-value))
                 (changes (update-status-changes new-status))
-                (condition #f)
+                (future #f)
                 (pending-terminations '())
                 (failures (if new-value
                               failures
@@ -616,7 +637,7 @@ denoting what the service provides."
           ;; then send #f on REPLY.
           (spawn-fiber
            (lambda ()
-             (wait condition)
+             (touch future)
              (put-message reply #f)))
           (loop))
          ('stopped
@@ -630,7 +651,7 @@ denoting what the service provides."
            (lambda ()
              (local-output (l10n "Waiting for ~a to start...")
                            (service-canonical-name service))
-             (wait condition)
+             (touch future)
              (put-message channel `(stop ,reply))))
           (loop))
          ('running
@@ -655,17 +676,17 @@ denoting what the service provides."
             (put-message reply notification)
             (loop (status 'stopping)
                   (changes (update-status-changes 'stopping))
-                  (condition (make-condition)))))))
+                  (future (make-future)))))))
       ((? stopped-message?)                       ;no reply
        (local-output (l10n "Service ~a is now stopped.")
                      (service-canonical-name service))
-       (signal-condition! condition)
+       (resolve-future! future #f)
        (when logger
          (put-message logger 'terminate))
 
        (loop (status 'stopped)
              (changes (update-status-changes 'stopped))
-             (value #f) (condition #f) (logger #f)
+             (value #f) (future #f) (logger #f)
              (respawns '())
              (pending-terminations '())
              (failures (ring-buffer %max-recorded-startup-failures))))
@@ -691,12 +712,12 @@ denoting what the service provides."
                    service value exit-status))
                  (when logger
                    (put-message logger 'terminate))))
-               (loop (status 'stopped)
-                     (changes (update-status-changes 'stopped))
-                     (exit-statuses
-                      (ring-buffer-insert (cons exit-status (current-time))
-                                          exit-statuses))
-                     (value #f) (condition #f) (logger #f)))))
+              (loop (status 'stopped)
+                    (changes (update-status-changes 'stopped))
+                    (exit-statuses
+                     (ring-buffer-insert (cons exit-status (current-time))
+                                         exit-statuses))
+                    (value #f) (future #f) (logger #f)))))
 
       (('record-process-exit-status pid status)
        (loop (exit-statuses
@@ -1009,9 +1030,13 @@ found in the service registry."
         (let ((reply (make-channel)))
           (put-message (service-control service) `(start ,reply))
           (match (get-message reply)
-            (#f
-             ;; We lost the race: SERVICE is already running.
-             (service-running-value service))
+            (('running value)
+             ;; SERVICE was already running.
+             value)
+            (('started value)
+             ;; We lost the race: service was started concurrently, leading to
+             ;; VALUE (#f means failure to start).
+             value)
             ('disabled
              (local-output (l10n "Service ~a is currently disabled.")
                            (service-canonical-name service))

@@ -13,11 +13,11 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.4
 
-** ‘herd status’ displays the command of socket-activated services
+** ‘herd status’ displays the command of socket-activated and inetd services
 
-When a service is socket-activated (as per ‘make-systemd-constructor’) and not
-yet spawned, ‘herd status SERVICE’ now displays its command in addition to the
-endpoint(s) it is listening on.
+When a systemd-style or inetd-style service is started and not yet spawned,
+‘herd status SERVICE’ now displays its command in addition to the endpoint(s)
+it is listening on.
 
 ** ‘restart’ action passes extra arguments to the service’s constructor
    (<https://issues.guix.gnu.org/77109>)

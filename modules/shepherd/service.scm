@@ -1883,17 +1883,19 @@ waiting for the shell to terminate."
 
 ;; Representation of an inetd-style service.
 (define-record-type <inetd-service>
-  (inetd-service endpoints sockets)
+  (inetd-service endpoints sockets command)
   inetd-service?
   (endpoints   inetd-service-endpoints)
-  (sockets     inetd-service-sockets))
+  (sockets     inetd-service-sockets)
+  (command     inetd-service-command))
 
 (define-record-type-serializer (inetd-service->sexp (service <inetd-service>))
   `(inetd-service (version 0)
                   (endpoints
                    ,(map endpoint->sexp (inetd-service-endpoints service)))
                   (sockets
-                   ,(map fileno (inetd-service-sockets service)))))
+                   ,(map fileno (inetd-service-sockets service)))
+                  (command ,(inetd-service-command service))))
 
 (define* (make-inetd-forkexec-constructor command connection
                                           #:key
@@ -2090,7 +2092,7 @@ rejecting connection from ~:[~a~;~*local process~].")
                    (accept-clients (endpoint-address endpoint)
                                    socket)))
                 endpoints sockets)
-      (inetd-service endpoints sockets))))
+      (inetd-service endpoints sockets command))))
 
 (define (make-inetd-destructor)
   "Return a procedure that terminates an inetd service."

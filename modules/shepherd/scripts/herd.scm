@@ -422,7 +422,7 @@ calendar event."
                                                 ('name names)
                                                 ('address addresses)
                                                 _ ...) ...))
-                        _ ...)
+                        rest ...)
         ;; TRANSLATORS: "Inetd" refers to a type of service and should be kept
         ;; as-is.
         (format #t (l10n "  Inetd-style service listening on ~a endpoint:~%"
@@ -432,7 +432,13 @@ calendar event."
         (for-each (lambda (address)
                     (format #t "    - ~a~%"
                             (socket-address->string address)))
-                  addresses))
+                  addresses)
+        ;; The 'command' key appeared in version 1.0.4.
+        (match (assoc 'command rest)
+          (#f #t)
+          (('command command)
+           (format #t (l10n "  Command: ~a~%")
+                   (shell-quoted-command command)))))
        (('systemd-service ('version 0)
                           ('endpoints (('endpoint ('version 0)
                                                   ('name names)

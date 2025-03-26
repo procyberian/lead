@@ -122,6 +122,7 @@ converse_with_echo_server ()
 
 $herd status test-inetd | grep "Inetd-style service"
 $herd status test-inetd | grep "127\.0\.0\.1:$PORT"
+$herd status test-inetd | grep "Command:.*$SHELL.*echo hello"
 
 # Initiate a conversation and make sure it creates a transient service with
 # correct process information.

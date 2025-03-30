@@ -38,6 +38,13 @@ It used to be that, when trying to start a one-shot service that was already
 starting, ‘herd start’ would wrongfully report failure to start.  This is no
 longer the case.
 
+** Fix potential deadlock with built-in service logger
+   (<https://issues.guix.gnu.org/77373>)
+
+The built-in service logger (the one used when constructors are not given a
+#:log-file argument) could deadlock under some conditions when the service it
+was logging has just stopped.  This is now fixed.
+
 ** ‘log-rotation’ does not compressed already-compressed log files
 
 Programs such as nginx can compress log files as they write them.  The

@@ -335,6 +335,8 @@ system log file '~a'.")
                   (loop (vhash-cons file port (vhash-delete file ports))
                         messages)
                   (loop ports messages))))))
+        (('set-process-id pid)                    ;ignore
+         (loop ports messages))
         ('terminate
          (local-output (l10n "Closing ~a system log port."
                              "Closing ~a system log ports."

@@ -214,6 +214,8 @@ rotate '~a' (log file is '~a').")
                                    requested-file file)
                      (put-message reply #f)
                      (loop messages service))))
+              (('set-process-id pid)              ;ignore
+               (loop messages service))
               (line
                (let ((now (log-line line output)))
                  (loop (ring-buffer-insert (cons now line)
@@ -308,16 +310,10 @@ to @var{history-size} lines in memory."
         (('rotate _ _ reply)                      ;nothing to rotate
          (put-message reply #f)
          (loop pid messages service))
+        (('set-process-id new-pid)
+         (loop new-pid messages service))
         (line
-         (let* ((pid (or pid
-                         (and service
-                              (eq? 'running (service-status service))
-                              (match (service-running-value service)
-                                ((? process? process)
-                                 (process-id process))
-                                (value
-                                 value)))))
-                (now (current-time))
+         (let* ((now (current-time))
                 ;; Note: 'simple-format' is not suspendable, hence 'put-string'.
                 (line* (if (integer? pid)
                            (simple-format #f "~a[~a] ~a~%" command pid line)
@@ -379,6 +375,8 @@ it's logging for @var{service}."
          (loop messages service))
         (('rotate _ _ reply)                      ;nothing to rotate
          (put-message reply #f)
+         (loop messages service))
+        (('set-process-id pid)                    ;ignore
          (loop messages service))
         (line
          (let ((now (current-time)))

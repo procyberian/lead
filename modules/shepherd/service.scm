@@ -593,7 +593,11 @@ denoting what the service provides."
                               (else new-value))))
         (when new-value
           (local-output (l10n "Service ~a running with value ~s.")
-                        (service-canonical-name service) new-value))
+                        (service-canonical-name service) new-value)
+          (when (and (process? new-value) logger)
+            ;; Tell LOGGER which process messages come from.
+            (put-message logger
+                         `(set-process-id ,(process-id new-value)))))
 
         ;; Handle process terminations that occurred while starting.
         (for-each (match-lambda

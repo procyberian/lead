@@ -46,6 +46,15 @@
   ;; Compressed file extensions.
   '("gz" "bz2" "lz" "lzma" "xz" "zst"))
 
+(define (file-extension file)
+  "Return the extension of @var{file} or @code{#f} if there is none."
+  (let ((dot (string-rindex file #\.)))
+    (and dot (string-drop file (+ 1 dot)))))
+
+(define (compressed-file? file)
+  "Return true if @var{file} denotes a compressed file."
+  (->bool (member (file-extension file) %compression-extensions)))
+
 (define (next-rotated-file-name reference file)
   "Return the file name @var{file} should be renamed to and its rotation
 number (an integer).  Return #f and #f if @var{file} is not rotated from the
@@ -151,7 +160,8 @@ called with @var{file}."
             (let* ((next (string-append file ".1"))
                    (rotated? (rotate-current file next)))
               (when rotated?
-                (compress-file compression next)
+                (unless (compressed-file? file)
+                  (compress-file compression next))
                 (local-output (l10n "Rotated '~a'.") file))))
            (else
             (local-output

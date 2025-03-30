@@ -90,6 +90,9 @@ shepherd_pid="`cat $pid`"
 while ! test -f "$service_pid" ; do sleep 0.3 ; done
 until $herd status test-file-logging | grep running; do sleep 1; done
 
+# Wait until all the messages have been logged.
+until grep "latin1 garbage" "$service_log"; do sleep 0.3; done
+
 cat "$service_log"
 for message in "STARTING" "STARTED" "café" "latin1 garbage: .* alors"
 do
@@ -133,6 +136,10 @@ fi
 
 rm -f "$service_pid"
 $herd start test-builtin-logging
+
+# Wait until all the messages have been logged.
+until grep "latin1 garbage" "$log"; do sleep 0.3; done
+
 for message in "STARTING" "STARTED" "café" "latin1 garbage: .* alors"
 do
     grep -E '^2[0-9]{3}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} \['"$(basename $SHELL)"'\] '"$message" "$log"

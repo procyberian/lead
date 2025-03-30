@@ -44,7 +44,7 @@
 
 (define %compression-extensions
   ;; Compressed file extensions.
-  '("gz" "bz2" "lz" "zst"))
+  '("gz" "bz2" "lz" "lzma" "xz" "zst"))
 
 (define (next-rotated-file-name reference file)
   "Return the file name @var{file} should be renamed to and its rotation

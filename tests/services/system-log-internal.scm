@@ -1,5 +1,5 @@
 ;; GNU Shepherd --- Test the system log service.
-;; Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -20,6 +20,17 @@
   #:use-module (shepherd service system-log)
   #:use-module (srfi srfi-64))
 
+(define (call-with-c-locale thunk)
+  (let ((previous #f))
+    (dynamic-wind
+      (lambda () (set! previous (setlocale LC_ALL "C")))
+      thunk
+      (lambda () (setlocale LC_ALL previous)))))
+
+(define-syntax-rule (with-c-locale exp)
+  (call-with-c-locale (lambda () exp)))
+
+
 (test-begin "system-log-internal")
 
 (test-equal "read-system-log-message, with PID"
@@ -42,6 +53,20 @@ wlp0s20f0u2: CTRL-EVENT-BEACON-LOSS"
 sudo: ludo : TTY=pts/0 ; PWD=/home/ludo ; USER=root ; COMMAND=xyz"
     (lambda (port)
       (let ((message (read-system-log-message port)))
+        (list (system-log-message-facility message)
+              (system-log-message-priority message)
+              (system-log-message-content message))))))
+
+(test-equal "read-system-log-message, with Unicode and C locale"
+  (list (system-log-facility daemon)
+        (system-log-priority debug)
+        "prosody[198]: Ϫ")
+  ;; This used to trigger a bug whereby 'regexp-exec' (in Guile 3.0.9) would
+  ;; incorrectly compute match boundaries when running in a non-Unicode
+  ;; capable locale: <https://issues.guix.gnu.org/77283>.
+  (call-with-input-string "<31>Mar 26 16:41:31 prosody[198]: Ϫ"
+    (lambda (port)
+      (let ((message (with-c-locale (read-system-log-message port))))
         (list (system-log-message-facility message)
               (system-log-message-priority message)
               (system-log-message-content message))))))

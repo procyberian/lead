@@ -61,6 +61,14 @@ would be incorrectly calculated when the event would fall between 02:00am and
 03:00am, leading the timer to trigger many times in a row, unless it had
 #:wait-for-termination? #true.  This is now fixed; next year will be better!
 
+** System log no longer crashes on some Unicode input
+   (<https://issues.guix.gnu.org/77283>)
+
+Due to a bug in Guile’s (ice-9 regex) module, the ‘system-log’ service could
+crash on certain inputs containing non-ASCII Unicode characters, when
+‘shepherd’ is running in a non-Unicode capable locale (which is usually the
+case for PID 1).  This is now fixed by sidestepping the regexp bug entirely.
+
 * Changes in 1.0.3
 
 ** ‘spawn-command’ now honors #:log-file

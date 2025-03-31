@@ -50,6 +50,17 @@ was logging has just stopped.  This is now fixed.
 Programs such as nginx can compress log files as they write them.  The
 ‘log-rotation’ service no longer re-compresses such log files.
 
+** Timers correctly handle winter-to-summer DST change
+   (<https://issues.guix.gnu.org/77401>)
+
+This is a followup to an incomplete fix in
+<https://issues.guix.gnu.org/75622>: during the summer-to-winter daylight
+saving time (DST) change, for example from CET (UTC+1) to CEST (UTC+2) on 30
+March 2025 in Western Europe, the interval between consecutive calendar events
+would be incorrectly calculated when the event would fall between 02:00am and
+03:00am, leading the timer to trigger many times in a row, unless it had
+#:wait-for-termination? #true.  This is now fixed; next year will be better!
+
 * Changes in 1.0.3
 
 ** ‘spawn-command’ now honors #:log-file

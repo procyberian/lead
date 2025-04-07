@@ -69,6 +69,16 @@ crash on certain inputs containing non-ASCII Unicode characters, when
 ‘shepherd’ is running in a non-Unicode capable locale (which is usually the
 case for PID 1).  This is now fixed by sidestepping the regexp bug entirely.
 
+** ‘make-systemd-constructor’ no longer passes O_NONBLOCK sockets
+
+The ‘make-systemd-constructor’ procedure used to pass sockets marked as
+non-blocking (O_NONBLOCK) to the process it spawns, except when using
+#:lazy-start? #f.  It now systematically passes blocking sockets.
+
+This bug would manifest on GNU/Hurd where accept(2) in this child process
+would return EAGAIN, which some daemons did not correctly handle.
+
+
 * Changes in 1.0.3
 
 ** ‘spawn-command’ now honors #:log-file

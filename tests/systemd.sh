@@ -44,12 +44,17 @@ cat > "$conf" <<EOF
       '(begin
          (use-modules (ice-9 match) (ice-9 rdelim))
 
+         (setvbuf (current-output-port) 'line)
+         (setvbuf (current-error-port) 'line)
+
          (display "starting\n")
          (unless (= (string->number (getenv "LISTEN_PID")) (getpid))
            (error "wrong pid!" (getenv "LISTEN_PID")))
          (unless (= (string->number (getenv "LISTEN_FDS")) 1)
            (error "wrong LISTEN_FDS!" (getenv "LISTEN_FDS")))
          (let ((sock (fdopen 3 "r+0")))
+           (unless (zero? (logand O_NONBLOCK (fcntl sock F_GETFL)))
+             (error "socket is non-blocking!" sock))
            (match (accept sock)
              ((connection . peer)
               (format #t "accepting connection from ~s~%" peer)

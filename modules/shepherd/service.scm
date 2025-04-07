@@ -2216,12 +2216,13 @@ This must be paired with @code{make-systemd-destructor}."
         ;; process, once started.
         (spawn-fiber
          (lambda ()
-           (if lazy-start?
-               (wait-for-readable ports)
+           (when lazy-start?
+             (wait-for-readable ports))
 
-               ;; Hand the child process blocking ports: it may not be ready
-               ;; to handle EAGAIN & co.
-               (for-each blocking-port ports))
+           ;; Hand the child process blocking ports: it may not be ready to
+           ;; handle EAGAIN & co.
+           (for-each blocking-port ports)
+
            (local-output (l10n "Spawning systemd-style service ~a.")
                          (match command
                            ((program . _) program)))

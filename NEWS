@@ -70,6 +70,7 @@ crash on certain inputs containing non-ASCII Unicode characters, when
 case for PID 1).  This is now fixed by sidestepping the regexp bug entirely.
 
 ** ‘make-systemd-constructor’ no longer passes O_NONBLOCK sockets
+   (<https://issues.guix.gnu.org/77610>)
 
 The ‘make-systemd-constructor’ procedure used to pass sockets marked as
 non-blocking (O_NONBLOCK) to the process it spawns, except when using

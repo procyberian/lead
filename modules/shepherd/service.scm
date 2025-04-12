@@ -1891,7 +1891,8 @@ process is still running after @var{grace-period} seconds, send it
 This is similar to Guile's @code{system} procedure but does not block while
 waiting for the shell to terminate."
   (spawn-command (list (or (getenv "SHELL") "/bin/sh")
-                       "-c" command)))
+                       "-c" command)
+                 #:directory (getcwd)))
 
 ;; Produce a constructor that executes a command.
 (define (make-system-constructor . command)

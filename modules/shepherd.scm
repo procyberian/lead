@@ -584,7 +584,7 @@ fork in the child process."
                            ;; and thus a continuation barrier.  Replace it.
                            (put-char port #\newline)))
                 (system* (lambda command
-                           (spawn-command command)))
+                           (spawn-command command #:directory (getcwd))))
                 (system spawn-shell-command)
                 (primitive-load primitive-load*)
                 (call-with-input-file call-with-input-file/close-on-exec)

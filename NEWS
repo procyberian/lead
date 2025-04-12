@@ -79,6 +79,12 @@ non-blocking (O_NONBLOCK) to the process it spawns, except when using
 This bug would manifest on GNU/Hurd where accept(2) in this child process
 would return EAGAIN, which some daemons did not correctly handle.
 
+** ‘system*’ and ‘system’ replacements honor current directory
+   (<https://issues.guix.gnu.org/77707>)
+
+The ‘system*’ and ‘system’ replacements in the ‘shepherd’ process now run the
+given command in the current directory rather than under
+(default-service-directory).
 
 * Changes in 1.0.3
 

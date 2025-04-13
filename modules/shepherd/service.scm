@@ -401,7 +401,9 @@ denoting what the service provides."
                    documentation #f))
     (_
      (raise (condition
-             (&message (message "invalid service provision list")))))))
+             (&message
+              (message (format #f (l10n "~s: invalid service provision list")
+                               provision))))))))
 
 (define (service-control service)                 ;internal
   "Return the controlling channel of @var{service}."

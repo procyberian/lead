@@ -86,6 +86,14 @@ The ‘system*’ and ‘system’ replacements in the ‘shepherd’ process no
 given command in the current directory rather than under
 (default-service-directory).
 
+** Refuse to start when another shepherd is listening on the socket
+   (<https://issues.guix.gnu.org/76998>)
+
+Starting an additional ‘shepherd’ as a user used to lead it to take control of
+the socket (by default /run/user/UID/shepherd/socket) even though another
+instance was already running and listening to that socket.  Since that
+behavior is undesirable, ‘shepherd’ now refuses to start in this situation.
+
 * Changes in 1.0.3
 
 ** ‘spawn-command’ now honors #:log-file

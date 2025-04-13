@@ -105,17 +105,39 @@ return the socket."
                  (list errno) rest)))
       sock)))
 
-(define (open-server-socket file-name)
-  "Open a socket at FILE-NAME, and listen for connections there."
+(define* (open-server-socket file-name #:key false-if-in-use?)
+  "Open a socket at @var{file-name}, and listen for connections there.  When
+@var{false-if-in-use?} is true, attempt to connect to @var{file-name} first
+and return #f if the connection was successfully established--meaning a server
+is already listening on @var{file-name}."
   (with-fluids ((%default-port-encoding "UTF-8"))
     (let ((sock    (socket PF_UNIX
                            (logior SOCK_STREAM SOCK_NONBLOCK SOCK_CLOEXEC)
                            0))
           (address (make-socket-address AF_UNIX file-name)))
-      (catch-system-error (delete-file file-name))
-      (bind sock address)
-      (listen sock 10)
-      sock)))
+      (and (or (not false-if-in-use?)
+               ;; Try to connect to ADDRESS and return #f if that works.
+               ;; Since SOCK is non-blocking, retry a few times.
+               (catch 'system-error
+                 (lambda ()
+                   (let loop ((i 0))
+                     (unless (or (connect sock address) ;non-blocking
+                                 (> i 5))
+                       (sleep 1)
+                       (loop (+ 1 i))))
+                   (close-port sock)
+                   #f)
+                 (lambda args
+                   (or (memv (system-error-errno args)
+                             (list ENOENT ECONNREFUSED))
+                       (begin
+                         (close-port sock)
+                         #t)))))
+           (begin
+             (catch-system-error (delete-file file-name))
+             (bind sock address)
+             (listen sock 10)
+             sock)))))
 
 (define (read-command port)
   "Receive a command from PORT; return the command of #f if something went

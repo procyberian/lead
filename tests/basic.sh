@@ -86,6 +86,10 @@ shepherd_pid="`cat $pid`"
 
 kill -0 $shepherd_pid
 test -S "$socket"
+
+# Attempt to reuse $socket should fail.
+shepherd -I -s "$socket" -c "$conf" && false
+
 pristine_status=`$herd status -n 0` # Prep for 'reload' test.
 echo $pristine_status | grep -E '(Start.*root|Stop.*test)'
 

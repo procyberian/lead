@@ -55,7 +55,16 @@
 socket file at FILE-NAME upon exit of PROC.  Return the values of PROC."
   (let ((sock (catch 'system-error
                 (lambda ()
-                  (open-server-socket file-name))
+                  (or (open-server-socket file-name
+                                          #:false-if-in-use?
+                                          (not (= 1 (getpid))))
+                      (begin
+                        ;; Refuse to start when another shepherd is already
+                        ;; listening on FILE-NAME.
+                        (report-error (l10n "shepherd instance already \
+listening on '~a'")
+                                      file-name)
+                        (exit 1))))
                 (lambda args
                   (match args
                     ((key proc . _)

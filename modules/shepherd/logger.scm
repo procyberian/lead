@@ -82,6 +82,7 @@ on @var{channel}."
     (define line
       (make-string %logging-buffer-size))
 
+    (setvbuf port 'block (* 2 %logging-buffer-size))
     (let loop ()
       (match (read-line! line port)
         ((? eof-object? eof)

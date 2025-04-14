@@ -42,7 +42,7 @@ cat > "$conf"<<EOF
           '(log-directory-not-writable)
           #:start (make-forkexec-constructor
                    '("$SHELL" "-c" "while true; do echo logging; sleep 0.2; done")
-                   #:log-file "/proc/1/seriously?.log")
+                   #:log-file "$log_directory/read-only/seriously?.log")
           #:stop (make-kill-destructor))))
 EOF
 
@@ -64,6 +64,7 @@ $herd status log-directory-does-not-exist | grep "$log_directory/service.log"
 grep logging "$log_directory/service.log"
 
 # If the log file cannot be created at all, the service fails to start.
+mkdir -m 0555 "$log_directory/read-only"
 $herd start log-directory-not-writable && false
 $herd status log-directory-not-writable | grep stopped
 grep "Failed to open log file .* for log-directory-not-writable" "$log"

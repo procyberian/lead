@@ -86,7 +86,9 @@ from PORT, which is an input port on the 'NEWS' file."
 
 (define (download+hash url algorithm)
   "Download from @var{url} and return the hash of that for @var{algorithm}."
-  (let ((response port (http-get url #:streaming? #t)))
+  (let ((response port (http-get url
+                                 #:streaming? #t
+                                 #:headers '((user-agent . "GNU Guile")))))
     (unless (= 200 (response-code response))
       (error "download failed" url response))
     (let ((hash (port-hash algorithm port)))

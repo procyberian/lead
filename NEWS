@@ -43,7 +43,8 @@ longer the case.
 
 The built-in service logger (the one used when constructors are not given a
 #:log-file argument) could deadlock under some conditions when the service it
-was logging has just stopped.  This is now fixed.
+was logging has just stopped.  The problem was known to manifest in some cases
+on Guix System upon ‘herd stop nginx’.  This is now fixed.
 
 ** ‘log-rotation’ does not compressed already-compressed log files
 
@@ -93,6 +94,18 @@ Starting an additional ‘shepherd’ as a user used to lead it to take control 
 the socket (by default /run/user/UID/shepherd/socket) even though another
 instance was already running and listening to that socket.  Since that
 behavior is undesirable, ‘shepherd’ now refuses to start in this situation.
+
+** Fixed a couple of test suite failures on the Hurd
+   (<https://issues.guix.gnu.org/77634>)
+
+A couple of tests that used to fail on GNU/Hurd (i586-gnu) have been fixed.
+
+** Translations
+
+This version is fully translated in German, Romanian, Swedish, and Ukrainian;
+it is partially translated in eight other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
 
 * Changes in 1.0.3
 

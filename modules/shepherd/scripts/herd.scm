@@ -543,8 +543,8 @@ to upgrade).~%"))))
     ((time _ ...)
      (format #t (highlight/warn (l10n "  Last respawned on ~a.~%"))
              (time->string time))
-     (match (at-most log-history-size
-                     (live-service-process-exit-statuses service))
+     (match (reverse (at-most log-history-size
+                              (live-service-process-exit-statuses service)))
        (((statuses . times) ...)
         ;; Since SERVICE was respawned, show a log of exit times and statuses.
         (format #t (l10n "  Latest exit:~%"

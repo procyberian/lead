@@ -143,7 +143,10 @@ doc/herd.1: modules/shepherd/scripts/herd.scm configure.ac
 
 doc/%.8: modules/shepherd/scripts/%.scm configure.ac
 	$(gen_man) --section=8 --output="$@"	\
+	--include=$(srcdir)/$@.h2m			\
 	  "$(top_builddir)/`basename "$@" .8`"
+
+EXTRA_DIST += doc/halt.8.h2m doc/reboot.8.h2m
 
 dist_man1_MANS = doc/shepherd.1 doc/herd.1
 dist_man8_MANS = doc/halt.8 doc/reboot.8

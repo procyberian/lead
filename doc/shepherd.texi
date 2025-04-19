@@ -2102,7 +2102,7 @@ Return the system log service (@dfn{syslogd}) with the given
 @var{provision} and @var{requirement} (lists of symbols).  The service accepts
 connections on @var{sources}, a list of @code{<endpoint>} objects; optionally
 it also reads messages from @code{#:kernel-log-file}, which defaults to
-@file{/proc/kmsg} when running as root.
+@file{/proc/kmsg} (Linux) or @file{/dev/klog} (the Hurd) when running as root.
 
 Log messages are passed to @var{message-destination}, a one-argument procedure
 that must return the list of files to write it to.  Write a mark to log files
@@ -2122,7 +2122,7 @@ default destination to log it to.
 
 @defvar kernel-log-file
 This SRFI-39 parameter denotes the location of the kernel log file,
-@file{/proc/kmsg} by default.
+by default @file{/proc/kmsg} on Linux and @file{/dev/klog} on the Hurd.
 @end defvar
 
 @defvar default-max-silent-time

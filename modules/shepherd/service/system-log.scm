@@ -392,9 +392,17 @@ default destination to log it to."
                 '())))
       (const (list (in-vicinity %user-log-dir "syslog")))))
 
+(define %default-kernel-log-file
+  (cond ((string-contains %host-type "linux")     ;Linux
+         "/proc/kmsg")
+        ((string-suffix? "-gnu" %host-type)
+         "/dev/klog")                             ;GNU/Hurd
+        (else
+         #f)))
+
 (define kernel-log-file
   ;; File to read to get kernel messages.
-  (make-parameter "/proc/kmsg"))
+  (make-parameter %default-kernel-log-file))
 
 (define default-max-silent-time
   ;; Maximum number of seconds during which syslogd should remain silent.
@@ -437,7 +445,7 @@ default destination to log it to."
 @var{provision} and @var{requirement} (lists of symbols).  The service accepts
 connections on @var{sources}, a list of @code{<endpoint>} objects; optionally
 it also reads messages from @code{#:kernel-log-file}, which defaults to
-@file{/proc/kmsg} when running as root.
+@file{/proc/kmsg} (Linux) or @file{/dev/klog} (the Hurd) when running as root.
 
 Log messages are passed to @var{message-destination}, a one-argument procedure
 that must return the list of files to write it to.  Write a mark to log files

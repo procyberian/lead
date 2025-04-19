@@ -1,5 +1,5 @@
 ;;; shepherd-package.scm -- Build the Shepherd with GNU Guix.
-;;; Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
+;;; Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
 ;;;
 ;;; This file is part of the GNU Shepherd.
 ;;;
@@ -116,12 +116,18 @@
                              inputs
                              (string-append "/share/guile/site/"
                                             (target-guile-effective-version)
-                                            "/fibers.scm"))))
+                                            "/fibers.scm")))
+                           (fibers-go
+                            (search-input-file
+                             inputs
+                             (string-append "/lib/guile/"
+                                            (target-guile-effective-version)
+                                            "/site-ccache/fibers.go"))))
                        (substitute* '("herd.in" "shepherd.in")
                          (("%FIBERS_SOURCE_DIRECTORY%")
                           (dirname fibers))
                          (("%FIBERS_OBJECT_DIRECTORY%")
-                          (dirname fibers)))))))
+                          (dirname fibers-go)))))))
                (add-after 'check 'check-without-signalfd
                  (lambda* (#:key target tests? #:allow-other-keys)
                    ;; On Linux, test without 'signalfd' support.

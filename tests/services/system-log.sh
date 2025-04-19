@@ -176,6 +176,10 @@ do
     cat "$file"
 done
 
+# The 'status' command should display the socket and kernel log file.
+$herd status system-log | grep "$syslog_socket"
+$herd status system-log | grep "$kmsg"
+
 for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
 			   "$syslog_remote_file"
 do

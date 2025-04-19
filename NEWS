@@ -13,6 +13,11 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.5
 
+** ‘herd status system-log’ now displays the socket and kernel log file
+
+When using the ‘system-log’ service, ‘herd status system-log’ now shows the
+socket(s) it is listening to and the kernel log file it is reading (if any).
+
 ** ‘system-log’ service reads /dev/klog on the Hurd
    (<https://issues.guix.gnu.org/77634>)
 

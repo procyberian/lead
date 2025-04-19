@@ -26,7 +26,8 @@
                                   open-log-file
                                   log-line
                                   rotate-and-reopen-log-file)
-  #:autoload   (shepherd comm) (system-log-file)
+  #:autoload   (shepherd comm) (system-log-file
+                                define-record-type-serializer)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-9 gnu)
@@ -419,17 +420,32 @@ default destination to log it to."
 
 ;; Running system log.
 (define-record-type <system-log>
-  (system-log channel ports dispatcher)
+  (system-log channel ports dispatcher endpoints kernel-log-file)
   system-log?
   (channel    system-log-channel)
   (ports      system-log-ports)
-  (dispatcher system-log-dispatcher))
+  (dispatcher system-log-dispatcher)
+
+  ;; The following fields are informational.
+  (endpoints  system-log-endpoints)               ;list of <endpoint>
+  (kernel-log-file system-log-kernel-log-file))   ;#f | file name
 
 (define (print-system-log log port)
   (simple-format port "#<system-log ~a>"
                  (number->string (object-address log) 16)))
 
 (set-record-type-printer! <system-log> print-system-log)
+
+(define-record-type-serializer (system-log->sexp (system-log <system-log>))
+  `(system-log (version 0)
+               (endpoints
+                ,(map endpoint->sexp (system-log-endpoints system-log)))
+               (kernel-log-file ,(system-log-kernel-log-file system-log))
+               (sockets ,(filter-map (lambda (port)
+                                       (and (not (port-closed? port))
+                                            (file-port? port)
+                                            (fileno port)))
+                                     (system-log-ports system-log)))))
 
 (define (file->endpoint file)
   "Return a endpoint for Unix-domain socket @var{file}."
@@ -488,7 +504,8 @@ users to view recent messages without opening various files."
                          (spawn-fiber
                           (lambda ()
                             (run-system-log channel ports dispatcher)))
-                         (system-log channel ports dispatcher)))
+                         (system-log channel ports dispatcher
+                                     sources kernel-log-file)))
              #:stop (lambda (system-log)
                       (let ((reply (make-channel)))
                         (put-message (system-log-channel system-log)

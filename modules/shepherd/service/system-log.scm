@@ -163,8 +163,12 @@ or @code{#f}) as its sender."
 will be printed."
   (string-append (or (and=> (system-log-message-sender message)
                             (lambda (address)
-                              (string-append (socket-address->string address)
-                                             " ")))
+                              ;; On the Hurd, accept(2) returns a socket
+                              ;; address with the empty string for incoming
+                              ;; AF_UNIX connections.  Ignore it.
+                              (and (not (= AF_UNIX (sockaddr:fam address)))
+                                   (string-append (socket-address->string address)
+                                                  " "))))
                      "localhost ")
                  (if (= (system-log-message-facility message)
                         (system-log-facility kernel))

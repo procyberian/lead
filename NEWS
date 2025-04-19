@@ -20,6 +20,15 @@ The ‘system-log’ service would unconditionally read kernel messages from
 /proc/kmsg, which is Linux-specific and nonexistent on the Hurd.  It now reads
 from /dev/klog on the Hurd.
 
+** Fix bug that would cause a system-log test failure on the Hurd
+   (<https://issues.guix.gnu.org/77634>)
+
+A bug would cause ‘system-log’ to keep polling the file passed as
+#:kernel-log-file after it has reached end-of-file; this would significantly
+slow down ‘shepherd’ on the Hurd, leading ‘tests/service/system-log.sh’ to
+fail.  This bug had no impact in real use where #:kernel-log-file points to an
+“endless” file such as /proc/kmsg.
+
 * Changes in 1.0.4
 
 ** ‘herd status’ displays the command of socket-activated and inetd services

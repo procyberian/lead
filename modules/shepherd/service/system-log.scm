@@ -233,18 +233,23 @@ and passing them to @var{dispatcher}."
         (and (input-port? obj)
              (not (memq obj non-socket))))))
 
-  (let loop ()
+  (let loop ((ports ports))
     (match (wait-for-input-or-message ports channel)
       ((? socket-port? socket)                    ;socket such as /dev/log
        (match (recvfrom! socket buffer)
          ((0 . _) #t)
          ((bytes . sender) (log-bytes buffer bytes sender)))
-       (loop))
+       (loop ports))
       ((? input-port? port)                      ;regular file like /proc/kmsg
        (match (read-line port)
-         ((? eof-object?) #t)
-         (line (put-message dispatcher (parse-system-log-message line))))
-       (loop))
+         ((? eof-object?)
+          (local-output (l10n "Closing system log input file ~s on end-of-file.")
+                        (or (port-filename port) (fileno port)))
+          (close-port port)
+          (loop (delq port ports)))
+         (line
+          (put-message dispatcher (parse-system-log-message line))
+          (loop ports))))
       (('terminate reply)
        ;; Close all of PORTS.  DISPATCHER itself is registered as a logger and
        ;; thus shut down separately, by the service itself.

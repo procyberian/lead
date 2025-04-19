@@ -188,6 +188,10 @@ $herd status system-log -n 12 | grep "sudo: pam_unix"
 $herd status system-log -n 12 | grep "USB disconnect"
 $herd status system-log -n 12 | grep "mtp-probe: "
 
+# End of file has been reached on $kmsg so it should be closed and no longer
+# be polled.
+until grep "Closing .*$kmsg" "$log"; do sleep 0.2; done
+
 # Ensure logs can be rotated.
 $herd start log-rotation
 $herd trigger log-rotation

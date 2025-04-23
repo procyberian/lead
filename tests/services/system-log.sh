@@ -47,7 +47,11 @@ cat > "$conf" <<EOF
 
 (define (message-destination message)
   (pk 'message-destination->
-      (cond ((system-log-message-sender message)
+      (cond ((and=> (system-log-message-sender message)
+                    (lambda (address)
+                      ;; On the Hurd, 'sender' is set even for
+                      ;; AF_UNIX connections.
+                      (not (= AF_UNIX (sockaddr:fam address)))))
              (list "$syslog_remote_file"))
             ((= (system-log-message-facility message)
 		(system-log-facility authorization/private))

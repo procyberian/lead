@@ -481,31 +481,43 @@ for a format identical to that of traditional syslogd implementations.
 
 Keep up to @var{history-size} messages in memory for the purposes of allowing
 users to view recent messages without opening various files."
+  (define (maybe-kernel-log-port)
+    (catch 'system-error
+      (lambda ()
+        (open kernel-log-file
+              (logior O_RDONLY O_NONBLOCK O_CLOEXEC)))
+      (lambda args
+        ;; If KERNEL-LOG-FILE cannot be opened, dismiss it instead of failing
+        ;; to start since that could prevent many system services from
+        ;; starting (useful for example in Linux containers where /proc/kmsg
+        ;; is not accessible).
+        (local-output (l10n "Dismissing kernel log '~a': ~a.")
+                      kernel-log-file
+                      (strerror (system-error-errno args)))
+        #f)))
+
   (define this-system-log
     (service provision
              #:requirement requirement
              #:start (lambda ()
-                       (let ((channel (make-channel))
-                             (ports (append (open-sockets sources)
-                                            (if kernel-log-file
-                                                (list (open kernel-log-file
-                                                            (logior O_RDONLY
-                                                                    O_NONBLOCK
-                                                                    O_CLOEXEC)))
-                                                '())))
-                             (dispatcher (spawn-log-dispatcher message-destination
-                                                               #:max-silent-time
-                                                               max-silent-time
-                                                               #:history-size
-                                                               history-size
-                                                               #:date-format
-                                                               date-format)))
+                       (let* ((channel (make-channel))
+                              (klog (and kernel-log-file
+                                         (maybe-kernel-log-port)))
+                              (ports (append (open-sockets sources)
+                                             (if klog (list klog) '())))
+                              (dispatcher (spawn-log-dispatcher message-destination
+                                                                #:max-silent-time
+                                                                max-silent-time
+                                                                #:history-size
+                                                                history-size
+                                                                #:date-format
+                                                                date-format)))
                          (register-service-logger this-system-log dispatcher)
                          (spawn-fiber
                           (lambda ()
                             (run-system-log channel ports dispatcher)))
                          (system-log channel ports dispatcher
-                                     sources kernel-log-file)))
+                                     sources (and klog kernel-log-file))))
              #:stop (lambda (system-log)
                       (let ((reply (make-channel)))
                         (put-message (system-log-channel system-log)

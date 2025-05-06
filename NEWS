@@ -18,6 +18,17 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 When using the ‘system-log’ service, ‘herd status system-log’ now shows the
 socket(s) it is listening to and the kernel log file it is reading (if any).
 
+** ‘system-log’ starts even if #:kernel-log-file is inaccessible
+   (<https://issues.guix.gnu.org/77578>)
+
+It used to be that ‘system-log’ would fail to start if the file specified as
+#:kernel-log-file was inaccessible.  This was unwise because that would then
+typically prevent most system services from starting; also, on Linux, the
+default #:kernel-log-file is /proc/kmsg, and that is inaccessible within
+containers.
+
+Failure to open #:kernel-log-file is now logged but is non-fatal.
+
 ** ‘system-log’ service reads /dev/klog on the Hurd
    (<https://issues.guix.gnu.org/77634>)
 

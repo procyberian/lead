@@ -248,6 +248,31 @@ do
     test -f "$file"
 done
 
+$herd stop system-log
+
+# Check that an inaccessible #:kernel-log-file does not prevent 'system-log'
+# from starting.
+
+cat > "$conf" <<EOF
+(use-modules (shepherd service system-log)
+             (shepherd endpoints)
+             (srfi srfi-19))
+
+(define %endpoints
+  (list (endpoint (make-socket-address AF_UNIX "$syslog_socket")
+                  #:style SOCK_DGRAM)))
+
+(register-services
+  (list (system-log-service %endpoints
+                            #:kernel-log-file "/does/not/exist")))
+EOF
+
+$herd load root "$conf"
+$herd start system-log
+$herd status system-log | grep "$syslog_socket"
+if $herd status system-log | grep "/does/not/exist"; then false; else true; fi
+grep "Dismissing kernel log.*/does/not/exist" "$log"
+
 $herd stop root
 
 # Local Variables:

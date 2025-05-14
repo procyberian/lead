@@ -42,7 +42,7 @@ The Shepherd repository can be used as a Guix “channel”.  To do that, change
 
   (append (list (channel
 		 (name 'shepherd)
-		 (url "https://git.savannah.gnu.org/git/shepherd.git")
+		 (url "https://codeberg.org/shepherd/shepherd.git")
 		 (branch "main")
 		 (introduction
 		  (make-channel-introduction
@@ -79,7 +79,7 @@ be found in the file `NEWS'.
 See the Git version control history for a list of people who contributed to
 this software in the form of changes to the code:
 
-  https://git.savannah.gnu.org/cgit/shepherd.git/log
+  https://codeberg.org/shepherd/shepherd/commits/branch/main
 
 This program can be distributed under the terms of the GNU General
 Public License, version 3 or any later version, see the file `COPYING'

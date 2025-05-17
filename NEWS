@@ -45,6 +45,13 @@ slow down ‘shepherd’ on the Hurd, leading ‘tests/service/system-log.sh’ 
 fail.  This bug had no impact in real use where #:kernel-log-file points to an
 “endless” file such as /proc/kmsg.
 
+** Adjust ‘tests/pid-file.sh’ for systems where unlink(2) returns EROFS on /
+   (<https://issues.guix.gnu.org/77548>)
+
+This test used to assume that removing a nonexistent file on the root file
+system would return ENOENT, which is not the case on Linux when it is mounted
+read-only.  Adjust to cope with that.
+
 * Changes in 1.0.4
 
 ** ‘herd status’ displays the command of socket-activated and inetd services

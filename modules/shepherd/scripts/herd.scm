@@ -475,9 +475,8 @@ calendar event."
                     (format #t "    - ~a (~s)~%"
                             (socket-address->string address) name))
                   names addresses)
-        (when kernel-log-file
-          (format #t "    - kernel log file: ~a~%"
-                  kernel-log-file)))
+        (format #t "  Kernel log file: ~a~%"
+                (or kernel-log-file "-")))
        (('timer ('version 0)
                 ('event event) ('action action)
                 ('processes processes) _ ...)

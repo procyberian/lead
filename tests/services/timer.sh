@@ -72,6 +72,18 @@ cat > "$conf" <<EOF
                           #:max-duration 1)
                  #:stop (make-timer-destructor)
                  #:actions (list timer-trigger-action))
+        (service '(timer-that-resists)   ;ignores SIGTERM
+                 #:start (make-timer-constructor
+                          (calendar-event
+                            #:months
+                            (if (<= (date-month (current-date)) 6)
+                                '(12)
+                                '(1)))
+                          (command (quote ("sh" "-c"
+                                           "trap 'echo \$\$ eats SIGTERM' TERM; while true; do sleep 1; done")))
+                          #:max-duration 1)
+                 #:stop (make-timer-destructor)
+                 #:actions (list timer-trigger-action))
         (service '(timer-with-two-occurrences)
                  #:start (make-timer-constructor
                           (calendar-event #:seconds (iota 60))
@@ -149,6 +161,21 @@ do
     test $(grep "Terminating.*timer-that-takes-too-long.*after maximum duration" "$log" | wc -l) \
 	 -eq $i
 done
+
+# Start several timer processes, all of which exceed #:max-duration and
+# ignore SIGTERM.  They should eventually get SIGKILL just fine.
+# See <https://codeberg.org/shepherd/shepherd/issues/2>.
+$herd start timer-that-resists
+for i in $(seq 1 10)
+do
+    $herd trigger timer-that-resists
+done
+until test $(grep "Terminating.*timer-that-resists.*after maximum duration" "$log" | wc -l) \
+	  -eq $i; do sleep 0.3; done
+until test $($herd status timer-that-resists -n 20 | \
+		 grep "terminated with signal 9" | wc -l) -eq $i; do sleep 0.3; done
+if $herd status timer-that-resists | grep "Child process"
+then false; else true; fi
 
 $herd start timer-with-two-occurrences
 until $herd status timer-with-two-occurrences | grep stopped; do sleep 0.3; done

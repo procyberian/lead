@@ -45,6 +45,15 @@ slow down ‘shepherd’ on the Hurd, leading ‘tests/service/system-log.sh’ 
 fail.  This bug had no impact in real use where #:kernel-log-file points to an
 “endless” file such as /proc/kmsg.
 
+** Fix possible deadlock with timers hitting #:max-duration
+   (<https://codeberg.org/shepherd/shepherd/issues/2>)
+
+A deadlock could occur when using a timer with #:max-duration that would
+result in shepherd being unable to handle process creation and termination.
+The bug could happen only when #:max-duration is specified for the timer, the
+timer’s process exceeds #:max-duration, and the timer’s process does not
+terminate within 5 seconds after being sent SIGTERM by shepherd.
+
 ** Adjust ‘tests/pid-file.sh’ for systems where unlink(2) returns EROFS on /
    (<https://issues.guix.gnu.org/77548>)
 

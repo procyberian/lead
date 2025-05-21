@@ -2423,7 +2423,12 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
       (('handle-process-termination pid status)
        ;; Notify any waiters.
        (vhash-foldv* (lambda (waiter _)
-                       (put-message waiter status)
+                       ;; There might be dependencies among WAITERS.  To avoid
+                       ;; a deadlock, since we cannot be sure we'd be waking
+                       ;; them up in the right order, run 'put' in a fiber.
+                       (spawn-fiber
+                        (lambda ()
+                          (put-message waiter status)))
                        #t)
                      #t pid waiters)
 

@@ -451,25 +451,24 @@ denoting what the service provides."
   ;; Maximum number of service process exit statuses that are recorded.
   10)
 
-;; Futures: values that become available eventually.
+;; Bespoke futures: computations whose result may or may not be available yet.
 (define-record-type <future>
   (%future condition value)
   future?
   (condition future-condition)
-  (value     future-value set-future-value!))
+  (value     future-value %set-future-value!))
 
 (define (make-future)
-  "Return a fresh future with unspecified value."
+  "Return a future whose value is yet unknown."
   (%future (make-condition) *unspecified*))
 
-(define (resolve-future! future value)
-  "Set @var{future}'s value to @var{value}, signaling it to callers of
-@code{touch} currently waiting for its value."
-  (set-future-value! future value)
+(define (complete-future! future value)
+  "Set the value of @var{future} to @var{value}."
+  (%set-future-value! future value)
   (signal-condition! (future-condition future)))
 
 (define (touch future)
-  "Wait for @var{future}'s value to become available and return it."
+  "Wait for the value of @var{future} to become available and return it."
   (wait (future-condition future))
   (future-value future))
 
@@ -611,7 +610,7 @@ denoting what the service provides."
                                      `(handle-termination ,pid ,status))))))
                   pending-terminations)
 
-        (resolve-future! future new-value)
+        (complete-future! future new-value)
         (let ((new-status (if (and new-value (not (one-shot-service? service)))
                               'running
                               'stopped)))
@@ -687,7 +686,7 @@ denoting what the service provides."
       ((? stopped-message?)                       ;no reply
        (local-output (l10n "Service ~a is now stopped.")
                      (service-canonical-name service))
-       (resolve-future! future #f)
+       (complete-future! future #f)
        (when logger
          (put-message logger 'terminate))
 
@@ -934,27 +933,6 @@ symbols)."
 (define %one-shot-services-started
   ;; Bookkeeping of one-shot services already started.
   (make-parameter #f))                            ;#f | hash table
-
-;; Bespoke futures: computations whose result may or may not be available yet.
-(define-record-type <future>
-  (%future condition value)
-  future?
-  (condition future-condition)
-  (value     future-value %set-future-value!))
-
-(define (make-future)
-  "Return a future whose value is yet unknown."
-  (%future (make-condition) *unspecified*))
-
-(define (complete-future! future value)
-  "Set the value of @var{future} to @var{value}."
-  (%set-future-value! future value)
-  (signal-condition! (future-condition future)))
-
-(define (touch future)
-  "Wait for the value of @var{future} to become available and return it."
-  (wait (future-condition future))
-  (future-value future))
 
 (define (start-in-parallel services)
   "Start @var{services} in parallel--i.e., without waiting for each one to be

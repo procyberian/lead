@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test timed services.
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -136,13 +136,19 @@ kill -0 $(cat "$service_pid") && false
 grep "Process $(cat "$service_pid") of timer 'endless-timer' terminated" "$log"
 
 $herd start timer-that-takes-too-long
-$herd trigger timer-that-takes-too-long
-$herd status timer-that-takes-too-long | \
-    grep "[0-9][0-9]:[0-9][0-9] Sleeping" # recent messages
-sleep 2
-$herd status timer-that-takes-too-long | \
-    grep "terminated with signal 15" # recent runs
-grep "Terminating.*after maximum duration" "$log"
+for i in $(seq 3)
+do
+    $herd trigger timer-that-takes-too-long
+    # Check "recent messages" and "recent runs" in the output of 'herd status'.
+    until $herd status timer-that-takes-too-long | \
+	    grep "[0-9][0-9]:[0-9][0-9] Sleeping"; do sleep 0.3; done
+    until test $($herd status timer-that-takes-too-long | \
+	    grep "terminated with signal 15" | wc -l) -eq $i; do sleep 0.3; done
+    if $herd status timer-that-takes-too-long | grep "Child process"
+    then false; else true; fi
+    test $(grep "Terminating.*timer-that-takes-too-long.*after maximum duration" "$log" | wc -l) \
+	 -eq $i
+done
 
 $herd start timer-with-two-occurrences
 until $herd status timer-with-two-occurrences | grep stopped; do sleep 0.3; done

@@ -121,5 +121,9 @@ automatically authenticate it.
 
 ** Reporting bugs
 
-Send bug reports to <bug-guix@gnu.org>, with "Shepherd" and the version
-number in the Subject line.
+Please report bugs on Codeberg:
+
+  https://codeberg.org/shepherd/shepherd/issues
+
+Alternatively, you can send bug reports by email to <bug-guix@gnu.org>, with
+"Shepherd" and the version number in the Subject line.

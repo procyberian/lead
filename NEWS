@@ -61,6 +61,13 @@ This test used to assume that removing a nonexistent file on the root file
 system would return ENOENT, which is not the case on Linux when it is mounted
 read-only.  Adjust to cope with that.
 
+** Translations
+
+This version is fully translated in French, German, Romanian, Serbian, Slovak,
+Swedish, and Ukrainian; it is partially translated in several other languages.
+Check out https://translationproject.org/domain/shepherd.html to help
+translate it into your language!
+
 * Changes in 1.0.4
 
 ** ‘herd status’ displays the command of socket-activated and inetd services

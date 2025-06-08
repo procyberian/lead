@@ -19,7 +19,7 @@
 shepherd --version
 herd --version
 
-case "$(guile -c '(display (version))'):${SHEPHERD_DISABLE_SIGNALFD:-0}:$(uname)" in
+case "$("$GUILE" -c '(display (version))'):${SHEPHERD_DISABLE_SIGNALFD:-0}:$(uname)" in
     *:0:Linux)
 	# Assuming 'signalfd' support: all is good.
 	;;

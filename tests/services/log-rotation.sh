@@ -132,7 +132,7 @@ test -f "$service_log2.1.gz" && false
 until test -f "$external_log.1.gz"; do sleep 0.5; done
 gunzip < "$external_log.1.gz" | grep "external log file"
 test -f "$external_log"
-guile -c "(exit (zero? (stat:size (stat \"$external_log\"))))"
+"$GUILE" -c "(exit (zero? (stat:size (stat \"$external_log\"))))"
 
 zgrep "Not rotating .*$invalid_external_log" "$log"* # not a regular file
 

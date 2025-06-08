@@ -39,7 +39,7 @@ trap "cat $log || true; rm -r $service_socket_dir $socket $conf $log;
 cat > "$conf" <<EOF
 (define %command
   ;; Simple echo server.
-  (quasiquote ("guile" "-c"
+  (quasiquote ("$GUILE" "-c"
     ,(object->string
       '(begin
          (use-modules (ice-9 match) (ice-9 rdelim))
@@ -94,12 +94,12 @@ shepherd_pid="`cat $pid`"
 
 file_permissions ()
 {
-    guile -c "(display (number->string (stat:perms (stat \"$1\")) 8))"
+    "$GUILE" -c "(display (number->string (stat:perms (stat \"$1\")) 8))"
 }
 
 converse_with_echo_server ()
 {
-    guile -c "(use-modules (ice-9 match) (ice-9 rdelim))
+    "$GUILE" -c "(use-modules (ice-9 match) (ice-9 rdelim))
       (define address $1)
       (define sock (socket (sockaddr:fam address) SOCK_STREAM 0))
       (connect sock address)
@@ -116,7 +116,7 @@ test $($herd status | grep '\+' | wc -l) -eq 2
 
 $herd status test-systemd-unix | grep "Systemd-style"
 $herd status test-systemd-unix | grep "$service_socket"
-$herd status test-systemd-unix | grep "Command: guile.*begin.*LISTEN_PID"
+$herd status test-systemd-unix | grep "Command: $GUILE.*begin.*LISTEN_PID"
 
 test "$(file_permissions "$service_socket_dir")" = "700"
 test "$(file_permissions "$service_socket")" = "666"

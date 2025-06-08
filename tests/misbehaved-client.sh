@@ -105,7 +105,7 @@ cat > "$client" <<EOF
   (close-port sock))
 EOF
 
-guile --no-auto-compile "$client"
+"$GUILE" --no-auto-compile "$client"
 $herd status
 
 cat "$log"

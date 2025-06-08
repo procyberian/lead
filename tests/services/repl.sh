@@ -50,7 +50,7 @@ $herd status repl | grep running
 $herd status
 test $($herd status | grep '^ ' | wc -l) -eq 2
 
-guile -c '(let ((sock (socket AF_UNIX SOCK_STREAM 0)))
+"$GUILE" -c '(let ((sock (socket AF_UNIX SOCK_STREAM 0)))
             (connect sock PF_UNIX "'$repl_socket'")
             (sleep 10))' &
 child_pid=$!
@@ -66,7 +66,7 @@ kill $child_pid
 while test $($herd status | grep '^ ' | wc -l) -ne 2; do $herd status && sleep 1 ;done
 $herd status repl-client-1 && false
 
-guile -c '
+"$GUILE" -c '
 (use-modules (ice-9 rdelim))
 
 (setvbuf (current-output-port) (string->symbol "none"))
@@ -93,7 +93,7 @@ guile -c '
 while test $($herd status | grep '^ ' | wc -l) -ne 2; do $herd status && sleep 1; done
 
 # Register and start a service from the REPL.
-guile -c '
+"$GUILE" -c '
 (alarm 10)
 (let ((sock (socket AF_UNIX SOCK_STREAM 0)))
   (connect sock PF_UNIX "'$repl_socket'")
@@ -126,7 +126,7 @@ $herd log monitoring | grep "heap:"
 # due to non-suspendable continuations:
 # <https://lists.gnu.org/archive/html/guix-devel/2024-01/msg00064.html>.
 rm -f "$witness"
-guile -c '
+"$GUILE" -c '
 (alarm 10)
 (let ((sock (socket AF_UNIX SOCK_STREAM 0)))
   (connect sock PF_UNIX "'$repl_socket'")
@@ -150,6 +150,6 @@ $herd stop repl
 $herd status repl | grep "stopped"
 
 # Now we can't connect anymore.
-if guile -c '(let ((sock (socket AF_UNIX SOCK_STREAM 0)))
+if "$GUILE" -c '(let ((sock (socket AF_UNIX SOCK_STREAM 0)))
                 (connect sock PF_UNIX "'$repl_socket'"))'
 then false; else true; fi

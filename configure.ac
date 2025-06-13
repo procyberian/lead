@@ -210,7 +210,7 @@ esac
 AC_MSG_RESULT([$build_crash_handler])
 AM_CONDITIONAL([BUILD_CRASH_HANDLER], [test "x$build_crash_handler" = "xyes"])
 
-dnl Bash completion file.
+dnl Shell completions.
 
 AC_ARG_WITH([bash-completion-dir],
   AS_HELP_STRING([--with-bash-completion-dir=DIR],
@@ -218,6 +218,13 @@ AC_ARG_WITH([bash-completion-dir],
   [bashcompletiondir="$withval"],
   [bashcompletiondir='${sysconfdir}/bash_completion.d'])
 AC_SUBST([bashcompletiondir])
+
+AC_ARG_WITH([fish-completion-dir],
+  AS_HELP_STRING([--with-fish-completion-dir=DIR],
+    [name of the Fish completion directory]),
+  [fishcompletiondir="$withval"],
+  [fishcompletiondir='${datadir}/fish/vendor_completions.d'])
+AC_SUBST([fishcompletiondir])
 
 dnl Manual pages.
 AM_MISSING_PROG([HELP2MAN], [help2man])

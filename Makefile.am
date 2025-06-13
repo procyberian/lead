@@ -151,8 +151,9 @@ EXTRA_DIST += doc/halt.8.h2m doc/reboot.8.h2m
 dist_man1_MANS = doc/shepherd.1 doc/herd.1
 dist_man8_MANS = doc/halt.8 doc/reboot.8
 
-# Bash completion file.
+# Shell completion files.
 dist_bashcompletion_DATA = etc/completion/bash/herd
+dist_fishcompletion_DATA = etc/completion/fish/herd.fish
 
 # Things not automatically included in the distribution.
 EXTRA_DIST +=					\

@@ -488,8 +488,14 @@ fork in the child process."
                                 (system-log-file file))
                               (set! syslog-requested? #t))))
     ;; We do this early so that we can abort early if necessary.
-    (and socket-file
-         (verify-dir (dirname socket-file) #:secure? secure))
+    (when socket-file
+      (catch 'system-error
+        (lambda ()
+          (verify-dir (dirname socket-file) #:secure? secure))
+        (lambda args
+          (report-error (l10n "cannot access directory of socket '~a': ~a")
+                        socket-file (strerror (system-error-errno args)))
+          (exit 1))))
 
     (define syslog?
       ;; Is shepherd logging to /dev/log?

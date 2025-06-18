@@ -13,6 +13,16 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.6
 
+
+** ‘herd status’ shows clearer information for timers
+   (<https://codeberg.org/shepherd/shepherd/issues/6>)
+
+Previously, the output of ‘herd status TIMER’ would start with “It is running
+since…”, as is the case with other services.  This message could be
+misinterpreted as meaning that the timer’s action is currently running, when
+it in fact referred to the fact that the timer was “active”, possibly just
+awaiting the next alarm.
+
 ** New Fish completion
 
 This version comes with completion of the ‘herd’ command for the Fish shell.

@@ -397,11 +397,27 @@ calendar event."
     ('running
      (match (live-service-status-changes service)
        ((('running . time) . _)
-        (if (live-service-transient? service)
-            (format #t (l10n "  It is transient, running since ~a.~%")
-                    (time->string time))
-            (format #t (l10n "  It is running since ~a.~%")
-                    (time->string time))))
+        (cond ((live-service-timer? service)
+               (format #t (l10n "  Timed service.~%"))
+               (match (live-service-running-value service)
+                 (('timer ('version 0) properties ...)
+                  (alist-let* properties (processes)
+                    (if (null? processes)
+                        (format #t (l10n "  Awaiting next timer alarm; \
+service active since ~a.~%")
+                                (time->string time))
+                        (match processes
+                          (((pids . start-times) ...)
+                           (let ((start-time (reduce min 0 start-times)))
+                             (format #t (l10n "  Executing timer action \
+since ~a.~%")
+                                     (time->string start-time))))))))))
+              ((live-service-transient? service)
+               (format #t (l10n "  It is transient, running since ~a.~%")
+                       (time->string time)))
+              (else
+               (format #t (l10n "  It is running since ~a.~%")
+                       (time->string time)))))
        (_
         ;; Shepherd 0.9.x did not provide status change times.
         (if (live-service-transient? service)
@@ -480,7 +496,6 @@ calendar event."
        (('timer ('version 0)
                 ('event event) ('action action)
                 ('processes processes) _ ...)
-        (format #t (l10n "  Timed service.~%"))
         (match (or (sexp->command action) action)
           ((? command? command)
            (if (command-user command)

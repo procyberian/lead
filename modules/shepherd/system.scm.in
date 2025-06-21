@@ -38,7 +38,6 @@
             PR_SET_CHILD_SUBREAPER
             getpgid
             ipv6-only
-            pipe2
             SFD_CLOEXEC
             SFD_NONBLOCK
             signalfd
@@ -199,30 +198,6 @@ only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
          (begin
            (module-define! (current-module) 'variable value)
            (module-export! (current-module) '(variable)))))))
-
-(define pipe2
-  ;; Note: Guile 3.0.9 added an optional argument to 'pipe'.  Remove this
-  ;; procedure when requiring 3.0.9+.
-  (let ((proc (syscall->procedure int "pipe2" `(* ,int))))
-    (lambda* (#:optional (flags 0))
-      "Return a newly created pipe: a pair of ports linked together on the
-local machine.  The car is the input port, and the cdr is the output port.
-
-The difference compared to 'pipe' is that is the optional FLAGS argument."
-      (let* ((bv  (make-bytevector (* (sizeof int) 2)))
-             (ptr (bytevector->pointer bv)))
-        (let ((result err (proc ptr flags)))
-          (if (zero? result)
-              (let ((in  (bytevector-sint-ref bv 0
-                                              (native-endianness)
-                                              (sizeof int)))
-                    (out (bytevector-sint-ref bv (sizeof int)
-                                              (native-endianness)
-                                              (sizeof int))))
-                (cons (fdopen in "r0") (fdopen out "w0")))
-              (throw 'system-error "pipe2" "~A"
-                     (list (strerror err))
-                     (list err))))))))
 
 (define (allocate-sigset)
   (bytevector->pointer (make-bytevector @SIZEOF_SIGSET_T@)))

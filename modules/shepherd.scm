@@ -234,8 +234,10 @@ configuration file '~a': ~s")
         ;; a deadlock.  To address that, the handler writes to a "self pipe";
         ;; a fiber reads from the pipe and invokes the actual handler from
         ;; there.
-        (match (pipe2 (logior O_NONBLOCK O_CLOEXEC))
+        (match (pipe (logior O_NONBLOCK O_CLOEXEC))
           ((input . output)
+           (setvbuf input 'none)
+           (setvbuf output 'none)
            (let ((handler (lambda (signal)
                             (put-u8 output signal))))
              (for-each (lambda (signal)
@@ -402,9 +404,10 @@ fork in the child process."
 
   (define log-input+output
     ;; Pipe used to send output to the logger of the 'root' service.
-    (match (pipe2 (logior O_NONBLOCK O_CLOEXEC))
+    (match (pipe (logior O_NONBLOCK O_CLOEXEC))
       ((input . output)
        (let ((init! (lambda (port)
+                      (setvbuf port 'none)
                       (set-port-encoding! port "UTF-8")
                       (set-port-conversion-strategy! port 'substitute))))
          (init! input)

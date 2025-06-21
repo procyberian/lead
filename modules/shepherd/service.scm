@@ -1748,7 +1748,7 @@ environment variable used for systemd-style \"socket activation\"."
   ;; handler, which stops shepherd, is called.  To avoid this, block signals
   ;; so that the child process never executes those handlers.
   (with-blocked-signals %precious-signals
-    (match (pipe2 O_CLOEXEC)
+    (match (pipe O_CLOEXEC)
       ((log-input . log-output)
        (let* ((pid (fork/monitor (child-thunk log-input log-output)))
               (log-input (non-blocking-port log-input)))

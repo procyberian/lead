@@ -182,8 +182,7 @@ socket option) and return PORT.
 
 This is useful when willing to make a listening socket that operates on IPv6
 only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
-  ;; As of Guile 3.0.8, IPPROTO_IPV6 and IPV6_V6ONLY are not exported.
-  (setsockopt port @IPPROTO_IPV6@ @IPV6_V6ONLY@ 1)
+  (setsockopt port IPPROTO_IPV6 IPV6_V6ONLY 1)
   port)
 
 (define-syntax define-as-needed             ;copied from (guix build syscalls)

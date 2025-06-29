@@ -273,6 +273,7 @@ TESTS =						\
   tests/starting-status.sh			\
   tests/stopping-status.sh			\
   tests/startup-failure.sh			\
+  tests/socket-deletion.sh			\
   tests/replacement.sh				\
   tests/respawn.sh				\
   tests/respawn-inhibition.sh			\

@@ -14,6 +14,17 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 * Changes in 1.0.6
 
 
+** ‘shepherd’ reacts to deletion of its listening socket
+   (<https://issues.guix.gnu.org/76998>)
+
+If the listening socket of ‘shepherd’ is deleted, it becomes impossible to
+control it.  Thus, upon deletion, ‘shepherd’ tries to reopen it (when running
+as PID 1) or stops itself (when running as an unprivileged user).
+
+The latter behavior is useful when the listening socket is under /run/user/UID
+(the default) since that directory is usually deleted as soon as the user
+session terminates.
+
 ** ‘herd status’ shows clearer information for timers
    (<https://codeberg.org/shepherd/shepherd/issues/6>)
 

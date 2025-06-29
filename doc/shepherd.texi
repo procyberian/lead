@@ -396,8 +396,10 @@ to the standard output if @var{file} is omitted.
 @item -s @var{file}
 @itemx --socket=@var{file}
 @cindex socket special file
+Receive further commands on the socket special file @var{file}.
+
 @vindex XDG_RUNTIME_DIR
-Receive further commands on the socket special file @var{file}.  If this
+If this
 option is not specified, @file{@var{localstatedir}/run/shepherd/socket} is
 taken when running as @code{root}; when running as an unprivileged
 user, @command{shepherd} listens to @file{/run/user/@var{uid}/shepherd/socket},
@@ -406,6 +408,17 @@ where @var{uid} is the user's numerical ID@footnote{On GNU/Linux, the
 systemd, which are available in most distributions.}, or to
 @file{$XDG_RUNTIME_DIR/shepherd} when the @code{XDG_RUNTIME_DIR}
 environment variable is defined.
+
+@quotation Note
+If the listening socket is deleted, it becomes impossible to control
+@command{shepherd}.  Thus, upon deletion, @command{shepherd} tries to
+reopen the socket (when running as PID@tie{}1) or shuts down (when
+running as an unprivileged user).
+
+The latter behavior is useful when the listening socket is under
+@file{/run/user/@var{uid}} (the default) since that directory is usually
+deleted as soon as the user session terminates.
+@end quotation
 
 If @code{-} is specified as file name, commands will be read from
 standard input, one per line, as would be passed on a @command{herd}

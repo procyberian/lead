@@ -190,6 +190,26 @@ AC_SUBST([SIG_BLOCK])
 AC_SUBST([SIG_UNBLOCK])
 AC_SUBST([SIG_SETMASK])
 
+
+AC_MSG_CHECKING([<sys/inotify.h> constants])
+AC_COMPUTE_INT([IN_NONBLOCK], [IN_NONBLOCK], [#include <sys/inotify.h>])
+AC_COMPUTE_INT([IN_CLOEXEC], [IN_CLOEXEC], [#include <sys/inotify.h>])
+AC_COMPUTE_INT([IN_DELETE_SELF], [IN_DELETE_SELF], [#include <sys/inotify.h>])
+AC_COMPUTE_INT([IN_ATTRIB], [IN_ATTRIB], [#include <sys/inotify.h>])
+
+dnl The inotify interface is a Linux feature; set these variables to a
+dnl non-empty string on other systems.
+test -z "$IN_NONBLOCK" && IN_NONBLOCK=0
+test -z "$IN_CLOEXEC" && IN_CLOEXEC=0
+test -z "$IN_DELETE_SELF" && IN_DELETE_SELF=0
+test -z "$IN_ATTRIB" && IN_ATTRIB=0
+
+AC_SUBST([IN_NONBLOCK])
+AC_SUBST([IN_CLOEXEC])
+AC_SUBST([IN_DELETE_SELF])
+AC_SUBST([IN_ATTRIB])
+AC_MSG_RESULT([done])
+
 AC_MSG_CHECKING([whether to build crash handler])
 case "$host_os" in
   linux-gnu*)  build_crash_handler=yes;;

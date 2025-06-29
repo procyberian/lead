@@ -22,6 +22,7 @@
 (define-module (shepherd system)
   #:use-module (system foreign)
   #:use-module (ice-9 binary-ports)
+  #:use-module (ice-9 match)
   #:autoload   (ice-9 textual-ports) (get-string-all)
   #:use-module (rnrs bytevectors)
   #:use-module (srfi srfi-71)
@@ -310,14 +311,85 @@ current thread."
 ;;; File monitoring.
 ;;;
 
-(define (wait-for-file-deletion file)
-  "Wait for the deletion of @var{file} and return."
-  (let loop ()                          ;naive implementation, without inotify
-    (if (file-exists? file)
-        (begin
-          (sleep 60)
-          (loop))
-        #t)))
+(define IN_NONBLOCK @IN_NONBLOCK@)
+(define IN_CLOEXEC @IN_CLOEXEC@)
+
+(define IN_DELETE_SELF @IN_DELETE_SELF@)
+(define IN_ATTRIB @IN_ATTRIB@)
+
+(define inotify-init
+  (let ((proc (syscall->procedure int "inotify_init1" (list int))))
+    (lambda* (#:optional (flags (logior IN_NONBLOCK IN_CLOEXEC)))
+      "Return an input port for an inotify instance with the given
+@var{flags}, a bitwise or of @code{IN_} constants."
+      (fdopen (proc flags) "r0"))))
+
+(define inotify-add-watch
+  (let ((proc (syscall->procedure int "inotify_add_watch"
+                                  (list int '* uint32))))
+    (lambda (port file mask)
+      "Add to @var{port}, a port as returned by @code{inotify-init}, the
+given @var{file} to watch.  The set of events to monitor is specified by
+@var{mask}, a bitwise or of @code{IN_} constants.  Return a @dfn{watch
+descriptor} for @var{file}, a non-negative integer."
+      (proc (fileno port)
+            (string->pointer file)
+            mask))))
+
+(define %inotify-event-struct
+  (list int                                       ;wd
+        uint32                                    ;mask
+        uint32                                    ;cookie
+        uint32))                                  ;len
+
+(define (read-inotify-event port)
+  "Read an @code{inotify_event} struct from @var{port}.  Return true or the
+end-of-file object."
+  (let ((bv (get-bytevector-n port (sizeof %inotify-event-struct))))
+    (if (eof-object? bv)
+        bv
+        (match (parse-c-struct (bytevector->pointer bv) %inotify-event-struct)
+          ((wd mask cookie name-length)
+           (when (> name-length 0)
+             (get-bytevector-n port name-length))
+           #t)))))
+
+(define wait-for-file-deletion
+  (cond ((string-contains %host-type "linux")
+         (lambda (file)
+           "Wait for the deletion of @var{file} and return.  This implementation uses
+inotify."
+           ;; Since IN_DELETE_SELF events won't fire as long as there exists
+           ;; an open file descriptor on FILE (which is the case for
+           ;; shepherd's listening socket), watch IN_ATTRIB as well and check
+           ;; whether FILE still exists when it fires.
+           (let* ((port (inotify-init))
+                  (watch (catch 'system-error
+                           (lambda ()
+                             (inotify-add-watch port file
+                                                (logior IN_ATTRIB
+                                                        IN_DELETE_SELF)))
+                           (lambda args
+                             (if (= ENOENT (system-error-errno args))
+                                 #f
+                                 (apply throw args))))))
+             (when watch
+               (let loop ()
+                 (read-inotify-event port)
+                 (when (file-exists? file)
+                   (loop))))
+             (close-port port)
+             #t)))
+        ;; TODO: Implement with 'dir_notice_changes' on GNU/Hurd.
+        (else
+         (lambda (file)
+           "Wait for the deletion of @var{file} and return."
+           (let loop ()                 ;naive implementation, without inotify
+             (if (file-exists? file)
+                 (begin
+                   (sleep 60)
+                   (loop))
+                 #t))))))
 
 
 ;;;

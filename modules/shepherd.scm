@@ -460,7 +460,7 @@ fork in the child process."
 
   (let ((config-file #f)
         (syslog-requested? #f)
-	(socket-file default-socket-file)
+	(socket-file (current-socket-file))
         (pid-file    #f)
         (secure      #t)
         (silent?     #f)

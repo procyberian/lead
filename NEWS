@@ -25,6 +25,14 @@ The latter behavior is useful when the listening socket is under /run/user/UID
 (the default) since that directory is usually deleted as soon as the user
 session terminates.
 
+** ‘shepherd’ and ‘herd’ honor the ‘SHEPHERD_SOCKET’ environment variable
+   (<https://codeberg.org/shepherd/shepherd/issues/11>)
+
+Both ‘shepherd’ and ‘herd’ now honor the new ‘SHEPHERD_SOCKET’ environment
+variable, which specifies the socket file to listen to or to connect to when
+the ‘--socket’ option is omitted.  The ‘reboot’ and ‘halt’ commands do not
+honor it as this usually makes little sense.
+
 ** ‘herd status’ shows clearer information for timers
    (<https://codeberg.org/shepherd/shepherd/issues/6>)
 

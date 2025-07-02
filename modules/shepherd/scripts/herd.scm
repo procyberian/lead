@@ -966,7 +966,7 @@ talking to shepherd"))
   (initialize-cli)
 
   (parameterize ((program-name "herd"))
-    (let ((socket-file default-socket-file)
+    (let ((socket-file (current-socket-file))
           (command-args '())
           (log-history-size %default-log-history-size)
 

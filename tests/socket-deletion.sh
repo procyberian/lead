@@ -19,28 +19,28 @@
 shepherd --version
 herd --version
 
-socket="t-socket-$$"
+SHEPHERD_SOCKET="t-socket-$$"
+export SHEPHERD_SOCKET
+
 log="t-log-$$"
 pid="t-pid-$$"
 
-herd="herd -s $socket"
-
-trap "cat $log || true; rm -f $socket $log;
+trap "cat $log || true; rm -f $SHEPHERD_SOCKET $log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c /dev/null -l "$log" --pid="$pid" &
+shepherd -I -c /dev/null -l "$log" --pid="$pid" &
 
 until test -f "$pid"; do sleep 0.3; done
 
 kill -0 $(cat "$pid")
-$herd status
+herd status
 
-rm "$socket"
+rm "$SHEPHERD_SOCKET"
 
 # Removing the socket should cause 'shepherd' to exit.
 while kill -0 $(cat "$pid"); do sleep 1; done
 
-if $herd status; then false; else true; fi
+if herd status; then false; else true; fi
 
-grep "Socket '$socket' deleted" "$log"
+grep "Socket '$SHEPHERD_SOCKET' deleted" "$log"

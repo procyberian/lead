@@ -66,6 +66,7 @@
             default-config-file
             default-socket-dir
             default-socket-file
+            current-socket-file
             %system-socket-file
 
             primitive-load*
@@ -490,6 +491,11 @@ create a template configuration file if non exists."
 ;; Unix domain socket for receiving commands in shepherd.
 (define default-socket-file
   (string-append default-socket-dir "/socket"))
+
+(define current-socket-file
+  ;; The current socket file listened to by 'shepherd'.
+  (make-parameter (or (getenv "SHEPHERD_SOCKET")
+                      default-socket-file)))
 
 ;; Location of the socket of the system's instance (PID 1).
 (define %system-socket-file

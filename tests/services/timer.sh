@@ -133,7 +133,7 @@ grep "Hello from procedure" "$log"
 
 $herd start timer-that-throws
 $herd trigger timer-that-throws
-grep "Throwing" "$log"
+until grep "Throwing" "$log"; do sleep 0.3; done
 $herd status timer-that-throws | grep "Exception thrown.*mkdir" # recent runs
 
 rm -f "$service_pid"

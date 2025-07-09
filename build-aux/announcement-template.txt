@@ -34,7 +34,7 @@ Check out the web site to learn more about the Shepherd 1.0.x series:
 
 @NEWS@
 
-Please report bugs to bug-guix@gnu.org.
+Please report bugs to <https://codeberg.org/shepherd/shepherd/issues>.
 Join guix-devel@gnu.org for discussions.
 
 Many thanks to everyone who reported bugs or contributed patches!

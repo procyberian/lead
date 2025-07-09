@@ -1761,7 +1761,13 @@ environment variable used for systemd-style \"socket activation\"."
          (set-port-conversion-strategy! log-input 'substitute)
 
          (if log-file
-             (spawn-service-file-logger log-file log-input)
+             (catch 'system-error
+               (lambda ()
+                 (spawn-service-file-logger log-file log-input))
+               (lambda args
+                 ;; LOG-FILE could not be created so terminate PID.
+                 (terminate-process pid SIGTERM)
+                 (apply throw args)))
              (spawn-service-builtin-logger (match command
                                              ((command . _)
                                               (basename command)))

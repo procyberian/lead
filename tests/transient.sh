@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test transient services.
-# Copyright © 2022, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2022, 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -34,10 +34,12 @@ cat > "$conf"<<EOF
  (list (service
 	 '(transient-test1)
 	 #:start (make-forkexec-constructor '("sleep" "600"))
+         #:stop (make-kill-destructor)
 	 #:transient? #t)
        (service
 	 '(transient-test2)
 	 #:start (make-forkexec-constructor '("sleep" "600"))
+         #:stop (make-kill-destructor)
 	 #:transient? #t)))
 EOF
 

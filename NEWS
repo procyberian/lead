@@ -46,6 +46,13 @@ awaiting the next alarm.
 
 This version comes with completion of the ‘herd’ command for the Fish shell.
 
+** Translations
+
+This version is fully translated in German, Romanian, Swedish, and Ukrainian;
+it is partially translated in several other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
+
 * Changes in 1.0.5
 
 ** ‘herd status system-log’ now displays the socket and kernel log file

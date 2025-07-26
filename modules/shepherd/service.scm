@@ -1707,6 +1707,7 @@ attempting to report it and exiting with a non-zero code."
                             (group #f)
                             (supplementary-groups '())
                             (log-file #f)
+                            (input-port #f)
                             (log-encoding "UTF-8")
                             (extra-ports '())
                             (directory (default-service-directory))
@@ -1737,6 +1738,7 @@ environment variable used for systemd-style \"socket activation\"."
                       #:group group
                       #:supplementary-groups supplementary-groups
                       #:log-port log-output
+                      #:input-port input-port
                       #:extra-ports extra-ports
                       #:directory directory
                       #:file-creation-mask file-creation-mask
@@ -1799,6 +1801,7 @@ environment variable used for systemd-style \"socket activation\"."
                                     (group #f)
                                     (supplementary-groups '())
                                     (log-file #f)
+                                    (input-port #f)
                                     (directory (default-service-directory))
                                     (file-creation-mask #f)
                                     (create-session? #t)
@@ -1815,6 +1818,8 @@ the current directory to @var{directory}, sets the umask to
 @var{environment-variables} (using the @code{environ} procedure), sets the
 current user to @var{user} and the current group to @var{group} unless they
 are @code{#f}, and executes @var{command} (a list of strings.)  When
+@var{input-port} is set, it refers to a port that is used as the standard input
+of the created child process (@file{/dev/null} is used by default).  When
 @var{create-session?} is true, the child process creates a new session with
 @code{setsid} and becomes its leader.  The result of the procedure will be the
 @code{<process>} record representing the child process.
@@ -1845,6 +1850,7 @@ start."
                                   #:group group
                                   #:supplementary-groups supplementary-groups
                                   #:log-file log-file
+                                  #:input-port input-port
                                   #:directory directory
                                   #:file-creation-mask file-creation-mask
                                   #:create-session? create-session?

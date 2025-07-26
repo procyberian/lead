@@ -1094,6 +1094,7 @@ timely fashion.
   [#:group #f] @
   [#:supplementary-groups '()] @
   [#:pid-file #f] [#:pid-file-timeout (default-pid-file-timeout)] @
+  [#:input-port #f] @
   [#:log-file #f] @
   [#:directory (default-service-directory)] @
   [#:file-creation-mask #f] [#:create-session? #t] @
@@ -1108,6 +1109,8 @@ sets the current user to @var{user} the current group to @var{group}
 unless they are @code{#f} and supplementary groups to
 @var{supplementary-groups} unless they are @code{'()}, and executes
 @var{command} (a list of strings.)  When
+@var{input-port} is set, it refers to a port that is used as the standard input
+of the created child process (@file{/dev/null} is used by default).  When
 @var{create-session?} is true, the child process creates a new session with
 @code{setsid} and becomes its leader.  The result of the procedure will be the
 @code{<process>} record representing the child process.
@@ -1170,6 +1173,7 @@ procedures.
   [#:user #f] @
   [#:group #f] @
   [#:supplementary-groups '()] @
+  [#:input-port #f] @
   [#:log-file #f] [#:log-encoding "UTF-8"] @
   [#:directory (default-service-directory)] @
   [#:file-creation-mask #f] [#:create-session? #t] @

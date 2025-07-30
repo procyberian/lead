@@ -4,6 +4,7 @@
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2016 Mathieu Lirzin <mthl@gnu.org>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
+;; Copyright (C) 2025 David Thompson <dave@spritely.institute>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -84,8 +85,49 @@
             %user-config-dir
             %user-runtime-dir
 
-            verify-dir))
+            verify-dir)
+  #:replace (make-hook
+             hook?
+             add-hook!
+             run-hook))
 
+
+;;;
+;;; Hooks.
+;;;
+
+;; Below is a subset of Guile's hook interface that the Shepherd uses.  It is
+;; necessary because as of Guile 3.0.9, hooks in Guile are implemented in C
+;; and thus form a continuation barrier.
+
+(define-record-type <hook>
+  (%make-hook arity procs)
+  hook?
+  (arity hook-arity)
+  (procs hook-procs set-hook-procs!))
+
+(define* (make-hook #:optional (arity 0))
+  (unless (and (exact-integer? arity) (>= arity 0))
+    (error "arity must be a non-negative exact integer" arity))
+  (%make-hook arity '()))
+
+(define* (add-hook! hook proc #:optional append?)
+  (match hook
+    (($ <hook> _ procs)
+     (set-hook-procs! hook (if append?
+                               (append procs (list proc))
+                               (cons proc procs))))))
+
+(define (run-hook hook . args)
+  (match hook
+    (($ <hook> arity procs)
+     (unless (= (length args) arity)
+       (error (format #f "hook requires ~a arguments, got ~a"
+                      arity (length args))
+              hook))
+     (for-each (lambda (proc) (apply proc args)) procs))))
+
+
 (define exception-with-kind-and-args?
   ;; This procedure is missing as of Guile 3.0.9.
   (exception-predicate &exception-with-kind-and-args))

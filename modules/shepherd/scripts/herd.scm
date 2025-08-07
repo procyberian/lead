@@ -835,7 +835,7 @@ fontcolor = ~a, style = ~a];~%"
     (lambda (service)
       (memq service names))))
 
-(define* (run-command socket-file action service args
+(define* (run-command sock action service args
                       #:key
                       (log-history-size %default-log-history-size)
                       (timer-history-size %default-timer-history-size))
@@ -844,8 +844,7 @@ result.  If @var{service} is @code{#f}, perform @var{action} on the root
 service but display a generic overview rather than information about
 @code{root} itself.  Connect to the daemon via @var{socket-file}."
   (with-system-error-handling
-   (let ((sock    (open-connection socket-file))
-         (action* (if (and (memq action '(detailed-status log graph))
+   (let ((action* (if (and (memq action '(detailed-status log graph))
                            (or (not service)
                                (root-service? service)))
                       'status
@@ -953,9 +952,7 @@ supported actions.")
                      (memq service '(root shepherd)))
           (report-error (l10n "premature end-of-file while \
 talking to shepherd"))
-          (exit 1))))
-
-     (close-port sock))))
+          (exit 1)))))))
 
 
 ;; Main program.
@@ -1067,8 +1064,10 @@ ENVIRONMENT")
       (match (reverse command-args)
         (((and action
                (or "status" "detailed-status" "help" "log" "graph"))) ;one argument
-         (run-command socket-file (string->symbol action) #f '()
-                      #:log-history-size log-history-size))
+         (let ((sock (open-connection socket-file)))
+           (run-command sock (string->symbol action) #f '()
+                        #:log-history-size log-history-size)
+           (close-port sock)))
         ((action service args ...)
          ;; Prepare keyword arguments that are understood by actions such as
          ;; 'schedule timer' and 'spawn transient'.
@@ -1087,12 +1086,14 @@ ENVIRONMENT")
                              `(#:log-file ,log-file)
                              '())
                        ,@(if user `(#:user ,user) '())
-                       ,@(if group `(#:group ,group) '()))))
-           (run-command socket-file
+                       ,@(if group `(#:group ,group) '())))
+               (sock (open-connection socket-file)))
+           (run-command sock
                         (string->symbol action)
                         (string->symbol service) args
                         #:log-history-size log-history-size
-                        #:timer-history-size log-history-size))) ;approximation
+                        #:timer-history-size log-history-size) ;approximation
+           (close-port sock)))
         (_
          (format (current-error-port)
                  (l10n "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"))

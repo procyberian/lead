@@ -763,14 +763,13 @@ while evaluating @var{command}."
   "Process client connection SOCK, reading and processing commands."
   (catch 'system-error
     (lambda ()
-      (match (read-command sock)
-        ((? shepherd-command? command)
-         (process-command command sock))
-        (#f                                    ;failed to read a valid command
-         #f))
-
-      ;; Currently we assume one command per connection.
-      (false-if-exception (close sock)))
+      (let loop ()
+        (match (read-command sock)
+          ((? shepherd-command? command)
+           (process-command command sock)
+           (loop))
+          (#f                                     ;EOF or invalid command
+           (close sock)))))
     (lambda args
       ;; Maybe we got EPIPE while writing to SOCK, or something like that.
       (false-if-exception (close sock)))))

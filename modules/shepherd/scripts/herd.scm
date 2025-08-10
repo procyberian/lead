@@ -962,6 +962,9 @@ talking to shepherd"))
 
   (initialize-cli)
 
+  ;; Ignore SIGPIPE and instead get EPIPE when a connection is closed.
+  (sigaction SIGPIPE SIG_IGN)
+
   (parameterize ((program-name "herd"))
     (let ((socket-file (current-socket-file))
           (command-args '())

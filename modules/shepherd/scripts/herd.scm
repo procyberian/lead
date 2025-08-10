@@ -968,6 +968,7 @@ talking to shepherd"))
   (parameterize ((program-name "herd"))
     (let ((socket-file (current-socket-file))
           (command-args '())
+          (batch? #f)
           (log-history-size %default-log-history-size)
 
           ;; Options for programs started by 'timer'.
@@ -991,6 +992,13 @@ SERVICE with the ARGs.")
                       #:description (l10n "send commands to FILE")
                       #:action (lambda (file)
                                  (set! socket-file file)))
+                    (option
+                     #:long-name "batch" #:short-name #\B
+                     #:takes-argument? #f
+                     #:description (l10n "Perform ACTION on all the given \
+services")
+                     #:action (lambda _
+                                (set! batch? #t)))
                     (option
                      #:long-name "log-history" #:short-name #\n
                      #:takes-argument? #t #:argument-is-optional? #f
@@ -1074,7 +1082,10 @@ ENVIRONMENT")
         ((action service args ...)
          ;; Prepare keyword arguments that are understood by actions such as
          ;; 'schedule timer' and 'spawn transient'.
-         (let ((args `(,@args
+         (let ((services (if batch?
+                             (cons service args)
+                             (list service)))
+               (args `(,@(if batch? '()  args)
                        ,@(if service-name
                              `(#:name ,service-name)
                              '())
@@ -1091,11 +1102,13 @@ ENVIRONMENT")
                        ,@(if user `(#:user ,user) '())
                        ,@(if group `(#:group ,group) '())))
                (sock (open-connection socket-file)))
-           (run-command sock
-                        (string->symbol action)
-                        (string->symbol service) args
-                        #:log-history-size log-history-size
-                        #:timer-history-size log-history-size) ;approximation
+           (for-each (lambda (service)
+                       (run-command sock
+                                    (string->symbol action)
+                                    (string->symbol service) args
+                                    #:log-history-size log-history-size
+                                    #:timer-history-size log-history-size)) ;approximation
+                     services)
            (close-port sock)))
         (_
          (format (current-error-port)

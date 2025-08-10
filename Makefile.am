@@ -301,6 +301,7 @@ TESTS =						\
   tests/syslog-slow-output.sh			\
   tests/terminate-before-running.sh		\
   tests/unload.sh				\
+  tests/batch.sh				\
   tests/service.scm				\
   tests/services/monitoring.sh			\
   tests/services/repl.sh			\

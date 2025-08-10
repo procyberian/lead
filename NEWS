@@ -13,6 +13,14 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.1.0 (unreleased)
 
+** New features
+
+*** New ‘--batch’ option for ‘herd’
+
+The new ‘--batch’ (or ‘-B’) option of ‘herd’ lets you perform an action on
+several services at once.  For example, ‘herd --batch start one two’ starts
+services ‘one’ and ‘two’, passing zero arguments to their constructor.
+
 ** Incompatible changes compared to 1.0.x
 
 *** One must always specify #:start and #:stop for ‘service’
@@ -1338,3 +1346,9 @@ halt the machine.
 
 * Version -0.9.9
 ** Initial release.
+
+* COMMENT Emacs variables
+
+Local Variables:
+jinx-languages: "en_US"
+End:

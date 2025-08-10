@@ -476,10 +476,32 @@ inadvertently typing @code{herd stop} would stop all the services, which
 could be pretty annoying.} (@pxref{The root Service}, for
 more information on the @code{root} service.)
 
-For each action, you should pass the appropriate @var{arg}s.  Actions
+For each action, you should pass the appropriate @var{arg}s---many
+common actions take zero arguments but an action can require one or more
+arguments.  Actions
 that are available for every service are @code{start}, @code{stop},
 @code{restart}, @code{status}, @code{enable}, @code{disable}, and
 @code{doc}.
+
+To execute invoke the same zero-argument action on a set of services,
+use @option{--batch}, or @option{-B}.  The example below shows how to
+restart three services, @code{a}, @code{b}, and @code{c}:
+
+@example
+herd --batch restart a b c
+@end example
+
+@quotation Warning
+Consider the same command @emph{without} @option{--batch}:
+
+@example
+herd restart a b c
+@end example
+
+Its meaning is to restart @emph{only} service @code{a}, with @code{b}
+and @code{c} as arguments to its @code{restart} action---maybe not what
+you want!
+@end quotation
 
 If you pass a file name as an @var{arg}, it will be passed as-is to
 the Shepherd, thus if it is not an absolute name, it is local to the current

@@ -21,6 +21,14 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 running.  This is now fixed: the process is terminated when its log file could
 not be created.
 
+** Service being replaced does not leak control fiber upon respawn
+   (<https://codeberg.org/shepherd/shepherd/issues/28>)
+
+When a service with a previously-registered replacement was respawned, it
+would previously leave behind it a controlling fiber that would no longer be
+used.  This would constitute a (small) memory leak, which could be noticeable
+on systems with long uptimes.
+
 * Changes in 1.0.6
 
 

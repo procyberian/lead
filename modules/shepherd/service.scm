@@ -2683,6 +2683,10 @@ then disable it."
                  (lambda (new)
                    (local-output (l10n "Respawning ~a.")
                                  (service-canonical-name serv))
+                   (unless (eq? serv new)
+                     ;; Terminate the controller of SERV since it's now
+                     ;; unregistered and replaced.
+                     (terminate-service-controller serv))
                    (record-service-respawn-time new)
                    (start-service new))))
         (begin

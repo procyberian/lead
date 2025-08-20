@@ -415,6 +415,14 @@ denoting what the service provides."
         (set-service-control! service control)
         control)))
 
+(define (terminate-service-controller service)
+  "Ensure the controlling fiber of @var{service} is terminated (this procedure
+is idempotent)."
+  (when (%service-control service)
+    ;; The controller sets '%service-control' to #f when it receives this
+    ;; message.
+    (put-message (%service-control service) 'terminate)))
+
 (define current-service
   ;; Service currently operating.  This parameter is used to communicate the
   ;; service handle to its 'start' and 'stop' methods and to its actions.
@@ -1268,9 +1276,7 @@ requests arriving on @var{channel}."
     (define (unregister services)
       ;; Terminate the controller of each of SERVICES and return REGISTERED
       ;; minus SERVICES.
-      (for-each (lambda (service)
-                  (put-message (service-control service) 'terminate))
-                services)
+      (for-each terminate-service-controller services)
       (vhash-fold (lambda (name service result)
                     (if (memq service services)
                         result

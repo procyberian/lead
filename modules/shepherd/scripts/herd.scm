@@ -409,8 +409,8 @@ service active since ~a.~%")
                         (match processes
                           (((pids . start-times) ...)
                            (let ((start-time (reduce min 0 start-times)))
-                             (format #t (l10n "  Executing timer action \
-since ~a.~%")
+                             (format #t (highlight (l10n "  Executing \
+timer action since ~a.~%"))
                                      (time->string start-time))))))))))
               ((live-service-transient? service)
                (format #t (l10n "  It is transient, running since ~a.~%")

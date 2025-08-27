@@ -359,7 +359,7 @@ to 'quit."
           (#t (display (getpid)))
           (_  #t))
 
-        (assert (string? socket-file))
+        (check-argument-types (string? socket-file))
         (spawn-fiber (socket-monitor socket-file on-socket-deletion))
 
         (serve socket))))

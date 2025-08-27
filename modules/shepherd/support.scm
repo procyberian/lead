@@ -31,6 +31,7 @@
              (define/current-binding . define*))
   #:export (exception-with-kind-and-args?
             assert
+            check-argument-types
             let-loop
 
             ring-buffer
@@ -332,6 +333,27 @@ given MODE."
   (begin
     (format #t format-string args ...)
     (newline)))
+
+(define (report-wrong-type-argument proc argument value predicate)
+  "Report the given argument type mismatch in call to @var{proc}."
+  (local-output (l10n "In call to '~a', value ~S of argument '~a' has the \
+wrong type (it should match '~a').")
+                proc value argument predicate)
+
+  ;; Also throw the usual 'wrong-type-arg' exception.
+  (throw 'wrong-type-arg proc
+         "Wrong type for argument '~a': ~S"
+         (list argument value)
+         (list value)))
+
+(define-syntax-rule (check-argument-types (predicate argument) ...)
+  "Check that each of the @var{argument}s matches the corresponding type
+@var{predicate}.  Report type mismatches in a comprehensible way."
+  (begin
+    (unless (predicate argument)
+      (report-wrong-type-argument current-binding
+                                  'argument argument 'predicate))
+    ...))
 
 (define* (display-version #:optional (program-name (program-name)))
   (local-output "~a (~a) ~a" program-name package-name Version)

@@ -2782,16 +2782,6 @@ requested to be removed."
   ;; here.  FIXME: What about `quit'?
   (load-in-user-module file-name))
 
-;;; Tests for validity of the slots of <service> objects.
-
-;; Test if OBJ is a list that only contains symbols.
-(define (list-of-symbols? obj)
-  (cond ((null? obj) #t)
-	((and (pair? obj)
-	      (symbol? (car obj)))
-	 (list-of-symbols? (cdr obj)))
-	(else #f)))
-
 
 
 ;; The 'root' service.

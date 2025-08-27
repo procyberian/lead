@@ -31,7 +31,11 @@
              (define/current-binding . define*))
   #:export (exception-with-kind-and-args?
             assert
+
             check-argument-types
+            list-predicate
+            list-of-symbols?
+
             let-loop
 
             ring-buffer
@@ -354,6 +358,20 @@ wrong type (it should match '~a').")
       (report-wrong-type-argument current-binding
                                   'argument argument 'predicate))
     ...))
+
+(define (list-predicate predicate)
+  "Return a predicate that returns true when passed a list where each element
+matches @var{predicate}."
+  (define (matches? obj)
+    (match obj
+      ((head . tail)
+       (and (predicate head) (matches? tail)))
+      (() #t)
+      (_ #f)))
+
+  matches?)
+
+(define list-of-symbols? (list-predicate symbol?))
 
 (define* (display-version #:optional (program-name (program-name)))
   (local-output "~a (~a) ~a" program-name package-name Version)

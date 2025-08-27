@@ -29,6 +29,14 @@ would previously leave behind it a controlling fiber that would no longer be
 used.  This would constitute a (small) memory leak, which could be noticeable
 on systems with long uptimes.
 
+** Improve error reporting for wrong-type arguments
+   (<https://codeberg.org/shepherd/shepherd/issues/30>)
+
+It is not uncommon to mistakenly pass arguments of the wrong type to public
+procedures such as ‘make-forkexec-constructor’.  They are now more nicely
+reported, both in the ‘shepherd’ log and on the output of the ‘herd’ command
+when applicable.
+
 * Changes in 1.0.6
 
 

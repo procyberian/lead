@@ -379,6 +379,7 @@ Log abnormal termination reported by @var{status}."
 
 (set-record-type-printer! <service> print-service)
 
+(define list-of-strings? (list-predicate string?))
 (define list-of-actions? (list-predicate action?))
 
 (define* (service provision
@@ -1748,6 +1749,9 @@ environment variable used for systemd-style \"socket activation\"."
                           environment-variables)
                       #:resource-limits resource-limits))))
 
+  (check-argument-types (list-of-strings? command)
+                        (list-of-strings? environment-variables))
+
   ;; Child processes inherit signal handlers until they exec.  If one of
   ;; %PRECIOUS-SIGNALS is received by the child before it execs, the installed
   ;; handler, which stops shepherd, is called.  To avoid this, block signals
@@ -1820,6 +1824,10 @@ the process being launched; the return value is the PID read from that file,
 once that file has been created.  If @var{pid-file} does not show up in less
 than @var{pid-file-timeout} seconds, the service is considered as failing to
 start."
+  ;; Type-check upfront for early error reporting.
+  (check-argument-types (list-of-strings? command)
+                        (list-of-strings? environment-variables))
+
   (lambda args
     (define (clean-up file)
       (when file

@@ -27,6 +27,8 @@
   #:use-module (ice-9 format)
   #:autoload   (srfi srfi-1) (take)
   #:use-module (srfi srfi-9)
+  #:replace ((define/current-binding . define)
+             (define/current-binding . define*))
   #:export (exception-with-kind-and-args?
             assert
             let-loop
@@ -83,6 +85,23 @@
   ;; This procedure is missing as of Guile 3.0.9.
   (exception-predicate &exception-with-kind-and-args))
 
+(define-syntax-parameter current-binding
+  ;; Binding currently being defined.
+  (identifier-syntax #f))
+
+(define-syntax define/current-binding
+  (syntax-rules ()
+    "Like 'define' and 'define*', but set 'current-binding' to the binding
+being defined, as a symbol."
+    ((_ (name . parameters) body ...)
+     (define/current-binding name
+       (lambda* parameters
+         body ...)))
+    ((_ name exp)
+     (define name
+       (syntax-parameterize ((current-binding (identifier-syntax 'name)))
+         exp)))))
+
 (define-syntax assert
   (lambda (s)
     "Assert that expression @var{exp} does not evaluate to @code{#f}."
@@ -97,8 +116,11 @@
                                                      (number->string line))
                                       "<unknown-location>"))))))
          #`(unless exp
-             (local-output (l10n "~a: Assertion ~s failed.")
-                           #,location 'exp)
+             (if current-binding
+                 (local-output (l10n "~a: Assertion ~s failed in procedure '~a'.")
+                               #,location 'exp current-binding)
+                 (local-output (l10n "~a: Assertion ~s failed.")
+                               #,location 'exp))
              (throw 'assertion-failed)))))))
 
 (define-syntax-rule (let-loop loop ((variable value) ...)

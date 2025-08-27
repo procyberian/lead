@@ -379,6 +379,8 @@ Log abnormal termination reported by @var{status}."
 
 (set-record-type-printer! <service> print-service)
 
+(define list-of-actions? (list-predicate action?))
+
 (define* (service provision
                   #:key
                   (requirement '())
@@ -394,17 +396,17 @@ Log abnormal termination reported by @var{status}."
                   (documentation (l10n "[No description].")))
   "Return a new service with the given @var{provision}, a list of symbols
 denoting what the service provides."
-  (match provision
-    (((? symbol?) ..1)
-     (make-service provision requirement one-shot? transient?
-                   respawn? respawn-limit respawn-delay
-                   start stop actions termination-handler
-                   documentation #f))
-    (_
-     (raise (condition
-             (&message
-              (message (format #f (l10n "~s: invalid service provision list")
-                               provision))))))))
+  (check-argument-types (list-of-symbols? provision)
+                        (list-of-symbols? requirement)
+                        (procedure? start)
+                        (procedure? stop)
+                        (list-of-actions? actions)
+                        (boolean? respawn?))
+
+  (make-service provision requirement one-shot? transient?
+                respawn? respawn-limit respawn-delay
+                start stop actions termination-handler
+                documentation #f))
 
 (define (service-control service)                 ;internal
   "Return the controlling channel of @var{service}."
@@ -2718,11 +2720,6 @@ Each name uniquely identifies one service.  If a service with a given name has
 already been registered, arrange to have it replaced when it is next stopped.
 If it is currently stopped, replace it immediately."
       (define (register-single-service new)
-        ;; Sanity-checks first.
-        (assert (list-of-symbols? (service-provision new)))
-        (assert (list-of-symbols? (service-requirement new)))
-        (assert (boolean? (respawn-service? new)))
-
         (put-message (current-registry-channel) `(register ,new)))
 
       (let ((services (if (service? services)

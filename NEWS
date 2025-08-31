@@ -37,6 +37,12 @@ procedures such as ‘make-forkexec-constructor’.  They are now more nicely
 reported, both in the ‘shepherd’ log and on the output of the ‘herd’ command
 when applicable.
 
+** Avoid Bash-specific idiom in ‘./configure’ and in tests
+   (<https://codeberg.org/shepherd/shepherd/issues/31>)
+
+Use of ‘type -P’, which shells such as Dash do not support, has been replaced
+by the POSIXy ‘command -v’ in ./configure and in the test suite.
+
 * Changes in 1.0.6
 
 

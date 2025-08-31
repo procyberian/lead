@@ -25,21 +25,27 @@ dnl Compression programs.
 AC_ARG_WITH([gzip],
   AS_HELP_STRING([--with-gzip=PROGRAM],
     [gzip program to use for log file compression]),
-  [GZIP="$withval"],
-  [GZIP="$(type -P gzip || echo gzip)"])
+  [GZIP="$withval"])
 
-AC_MSG_CHECKING([for gzip])
-AC_MSG_RESULT([$GZIP])
+if test -z "$GZIP"; then
+  AC_PATH_PROG([GZIP], [gzip], [gzip])
+else
+  AC_MSG_CHECKING([for gzip])
+  AC_MSG_RESULT([$GZIP])
+fi
 AC_SUBST([GZIP])
 
 AC_ARG_WITH([zstd],
   AS_HELP_STRING([--with-zstd=PROGRAM],
     [zstd program to use for log file compression]),
-  [ZSTD="$withval"],
-  [ZSTD="$(type -P zstd || echo zstd)"])
+  [ZSTD="$withval"])
 
-AC_MSG_CHECKING([for zstd])
-AC_MSG_RESULT([$ZSTD])
+if test -z "$ZSTD"; then
+  AC_PATH_PROG([ZSTD], [zstd], [zstd])
+else
+  AC_MSG_CHECKING([for zstd])
+  AC_MSG_RESULT([$ZSTD])
+fi
 AC_SUBST([ZSTD])
 
 dnl The 'timeout' program, introduced in GNU Coreutils 7.0 (2008).

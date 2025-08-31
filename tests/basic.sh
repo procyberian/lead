@@ -243,7 +243,7 @@ $herd unload root test-loaded
 cat > "$confdir/some-conf.scm" <<EOF
 (register-services
  (list (service '(test-run-from-nonexistent-directory)
-	 #:start (make-forkexec-constructor '("$(type -P pwd)")
+	 #:start (make-forkexec-constructor '("pwd")
                                             #:directory "/does-not-exist")
 	 #:stop (make-kill-destructor)
          #:respawn? #f)))

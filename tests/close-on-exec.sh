@@ -103,7 +103,7 @@ cat > "$conf" <<EOF
 	 #:one-shot? #t)
        (service
 	 '(forkexec-ctor)
-	 #:start (make-forkexec-constructor '("$(type -P sleep)" "100"))
+	 #:start (make-forkexec-constructor '("sleep" "100"))
 	 #:stop (make-kill-destructor))
        (service
 	 '(inetd-ctor)

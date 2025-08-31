@@ -1,5 +1,5 @@
 # GNU Shepherd --- Ensure replacing services works properly
-# Copyright © 2014, 2016, 2023-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2014, 2016, 2023-2025 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
 # This file is part of the GNU Shepherd.
@@ -69,7 +69,7 @@ cat > "$rconf"<<EOF
 	 '(test)
 	 #:start (lambda _
                    (display "The replacement is starting.\n")
-                   (fork+exec-command '("$(type -P sleep)" "300")))
+                   (fork+exec-command '("sleep" "300")))
          #:stop (make-kill-destructor)
 	 #:actions (actions
 		    (say-goodbye (lambda _

@@ -68,7 +68,7 @@ cat > "$conf" <<EOF
 		   (list "$SHELL" "-cex"
 			 "[ ! -f $PWD/$stamp ] ; touch $PWD/$stamp ; sleep 60"))
 	 #:stop  (lambda (process)
-		   (and (zero? (system* "$(type -P kill)"
+		   (and (zero? (system* "kill"
                                         (number->string (process-id process))))
 			(begin
 			  (delete-file "$stamp")

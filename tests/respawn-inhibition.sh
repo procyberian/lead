@@ -67,7 +67,7 @@ cat > "$conf"<<EOF
                (service
                 (list name)
                 #:start (make-forkexec-constructor
-                         '("$(type -P sleep)" "180"))
+                         '("sleep" "180"))
                 #:stop (make-kill-destructor)
                 #:respawn? #t))
              other-service-names)))

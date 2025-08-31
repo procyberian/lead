@@ -13,6 +13,12 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.7
 
+** New #:input-port parameter for ‘make-forkexec-constructor’
+
+This allows users to specify what standard input to use for the new process
+instead of the default /dev/null.  This is similar to the ‘StandardInput=’
+directive in systemd unit files.
+
 ** ‘make-forkexec-constructor’ terminates process when log is not created
    (<https://codeberg.org/shepherd/shepherd/issues/25>)
 

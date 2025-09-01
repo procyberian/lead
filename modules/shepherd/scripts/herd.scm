@@ -546,7 +546,7 @@ timer action since ~a.~%"))
      (let ((highlight (highlight-if-long-transient-status service)))
        (format #t (highlight (l10n "  It is being stopped.~%")))))
     (x
-     (format #t (l10n "  Unknown status '~a'~%.") x)))
+     (format #t (l10n "  Unknown status '~a'.~%") x)))
 
   (if (live-service-enabled? service)
       (format #t (l10n "  It is enabled.~%"))

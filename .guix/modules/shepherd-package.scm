@@ -72,14 +72,14 @@
 
 (define-public guile-fibers-on-libevent
   ;; Fibers running on the libevent backend.
-  (package/inherit guile-fibers-1.3
+  (package/inherit guile-fibers
     (name "guile-fibers-on-libevent")
     (arguments
-     (substitute-keyword-arguments (package-arguments guile-fibers-1.3)
+     (substitute-keyword-arguments (package-arguments guile-fibers)
        ((#:configure-flags flags #~'())
         ;; Disable native epoll support to force use of the libevent backend.
         #~(cons "ac_cv_func_epoll_wait=no" #$flags))))
-    (inputs (modify-inputs (package-inputs guile-fibers-1.3)
+    (inputs (modify-inputs (package-inputs guile-fibers)
               (prepend libevent)))))
 
 (define-public shepherd
@@ -143,8 +143,8 @@
      ;; development tools.
      (append (map specification->package development-packages)
              (list pkg-config guile-3.0-latest
-                   guile-fibers-1.3)))            ;for cross-compilation
-    (inputs (list guile-3.0-latest guile-fibers-1.3 gzip zstd))
+                   guile-fibers)))            ;for cross-compilation
+    (inputs (list guile-3.0-latest guile-fibers gzip zstd))
     (synopsis "System service manager")
     (description
      "The GNU Shepherd is a daemon-managing daemon, meaning that it supervises

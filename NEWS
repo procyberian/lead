@@ -49,6 +49,13 @@ when applicable.
 Use of ‘type -P’, which shells such as Dash do not support, has been replaced
 by the POSIXy ‘command -v’ in ./configure and in the test suite.
 
+** Translations
+
+This version is fully translated in French, German, Romanian, Slovak, Swedish,
+and Ukrainian; it is partially translated in several other languages.  Check
+out https://translationproject.org/domain/shepherd.html to help translate it
+into your language!
+
 * Changes in 1.0.6
 
 

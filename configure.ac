@@ -216,6 +216,22 @@ AC_SUBST([IN_DELETE_SELF])
 AC_SUBST([IN_ATTRIB])
 AC_MSG_RESULT([done])
 
+
+dnl The GNU libc declares 'close_range' and its constants in <unistd.h>, both
+dnl for Linux and for the Hurd, provided '_GNU_SOURCE' is defined.
+AC_MSG_CHECKING(['close_range' constants])
+old_CPPFLAGS="$CPPFLAGS"
+CPPFLAGS="-D_GNU_SOURCE $CPPFLAGS"
+AC_COMPUTE_INT([CLOSE_RANGE_CLOEXEC], [CLOSE_RANGE_CLOEXEC],
+  [#include <unistd.h>])
+CPPFLAGS="$old_CPPFLAGS"
+
+test -z "$CLOSE_RANGE_CLOEXEC" && CLOSE_RANGE_CLOEXEC=0
+
+AC_SUBST([CLOSE_RANGE_CLOEXEC])
+AC_MSG_RESULT([done])
+
+
 AC_MSG_CHECKING([whether to build crash handler])
 case "$host_os" in
   linux-gnu*)  build_crash_handler=yes;;

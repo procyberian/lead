@@ -20,6 +20,7 @@
 ;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
 
 (define-module (shepherd system)
+  #:autoload   (shepherd support) (catch-system-error)
   #:use-module (system foreign)
   #:use-module (ice-9 binary-ports)
   #:use-module (ice-9 match)
@@ -236,8 +237,10 @@ only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
 sigset pointer."
       (filter (cut sigismember set <>) all-signals))))
 
-(define (mark-as-close-on-exec)
-  "Mark all the open file descriptors as close-on-exec."
+(define (mark-as-close-on-exec/portable)
+  "Mark all the open file descriptors except standard input, standard output,
+and standard error (that is, 3 and above) as close-on-exec---slow but portable
+version."
   (define max-fd
     (max-file-descriptors))
 
@@ -248,6 +251,39 @@ sigset pointer."
          (when (zero? (logand flags FD_CLOEXEC))
            (fcntl fd F_SETFD (logior FD_CLOEXEC flags)))))
       (loop (+ fd 1)))))
+
+(define CLOSE_RANGE_CLOEXEC @CLOSE_RANGE_CLOEXEC@)
+
+(define max-unsigned-int
+  ;; Maximum value for C 'unsigned int'.
+  (- (expt 2 (* 8 (sizeof unsigned-int)))
+     1))
+
+(define close-range
+  (let ((proc (syscall->procedure int "close_range"
+                                  (list unsigned-int unsigned-int
+                                        unsigned-int))))
+    (lambda* (#:optional
+              (first 0)
+              (last max-unsigned-int)
+              (flags CLOSE_RANGE_CLOEXEC))
+      "Close or mark as close-on-exec (depending on @var{flags}) all open
+file descriptors from @var{first} to @var{last}."
+      (proc first last flags))))
+
+(define mark-as-close-on-exec
+  (if (= 0 CLOSE_RANGE_CLOEXEC)                   ;to be on the safe side
+      mark-as-close-on-exec/portable
+      (lambda ()
+        "Mark all the open file descriptors except standard input, standard
+output, and standard error (that is, 3 and above) as close-on-exec."
+        (catch 'system-error
+          (lambda ()
+            (close-range 3))
+          (lambda args
+            (if (= ENOSYS (system-error-errno args))
+                (mark-as-close-on-exec/portable)
+                (apply throw args)))))))
 
 (define %sizeof-struct-signalfd-siginfo
   ;; Size of 'struct signalfd_siginfo' or zero if it doesn't exist, as is the

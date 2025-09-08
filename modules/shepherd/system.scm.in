@@ -39,6 +39,7 @@
             PR_SET_CHILD_SUBREAPER
             getpgid
             ipv6-only
+            mark-as-close-on-exec
             SFD_CLOEXEC
             SFD_NONBLOCK
             signalfd
@@ -234,6 +235,19 @@ only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
       "Return the list of integers (signal numbers) corresponding to SET, a
 sigset pointer."
       (filter (cut sigismember set <>) all-signals))))
+
+(define (mark-as-close-on-exec)
+  "Mark all the open file descriptors as close-on-exec."
+  (define max-fd
+    (max-file-descriptors))
+
+  (let loop ((fd 3))
+    (when (< fd max-fd)
+      (catch-system-error
+       (let ((flags (fcntl fd F_GETFD)))
+         (when (zero? (logand flags FD_CLOEXEC))
+           (fcntl fd F_SETFD (logior FD_CLOEXEC flags)))))
+      (loop (+ fd 1)))))
 
 (define %sizeof-struct-signalfd-siginfo
   ;; Size of 'struct signalfd_siginfo' or zero if it doesn't exist, as is the

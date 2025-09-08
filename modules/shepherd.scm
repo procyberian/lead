@@ -151,19 +151,6 @@ using fallback mechanism."))
     ((signal-handler signal))))
 
 
-(define (mark-as-close-on-exec)
-  "Mark all the open file descriptors as close-on-exec."
-  (define max-fd
-    (max-file-descriptors))
-
-  (let loop ((fd 3))
-    (when (< fd max-fd)
-      (catch-system-error
-       (let ((flags (fcntl fd F_GETFD)))
-         (when (zero? (logand flags FD_CLOEXEC))
-           (fcntl fd F_SETFD (logior FD_CLOEXEC flags)))))
-      (loop (+ fd 1)))))
-
 (define (configuration-file-loader file)
   "Return a thunk that loads @var{file}, the user's configuration file."
   (define (failure)

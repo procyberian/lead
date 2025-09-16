@@ -46,7 +46,7 @@ while ! test -f "$pid" ; do sleep 0.3 ; done
 
 shepherd_pid="`cat $pid`"
 
-function soonish
+soonish ()
 {
     "$GUILE" -c '(use-modules (srfi srfi-19))
 (let* ((now (current-time time-utc))

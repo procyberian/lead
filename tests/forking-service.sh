@@ -31,7 +31,7 @@ service2_started="t-service2-starts-$$"
 
 herd="herd -s $socket"
 
-function cleanup
+cleanup ()
 {
     cat $log || true
     rm -f $socket $conf $log $service2_started $service_nofiles
@@ -43,7 +43,7 @@ function cleanup
     rm -f $service2_pid
 }
 
-function within_seconds
+within_seconds ()
 {
     seconds=$1
     while [ $seconds -gt 0 ]
@@ -100,7 +100,7 @@ cat > "$conf"<<EOF
 	 #:respawn? #t)))
 
 (define %command4
-  '("$SHELL" "-c" "trap 'echo ignoring SIGTERM' SIGTERM; while true ; do : ; done"))
+  '("$SHELL" "-c" "trap 'echo ignoring SIGTERM' TERM; while true ; do : ; done"))
 
 (register-services
  (list (service

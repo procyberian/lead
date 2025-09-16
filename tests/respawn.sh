@@ -36,7 +36,7 @@ trap "cat $log || true ;
   test -f $service2_pid && kill \`cat $service2_pid\` || true ;
   rm -f $service1_pid $service2_pid" EXIT
 
-function wait_for_file
+wait_for_file ()
 {
     i=0
     while ! test -f "$1" && test $i -lt 20
@@ -47,7 +47,7 @@ function wait_for_file
     test -f "$1"
 }
 
-function assert_killed_service_is_respawned
+assert_killed_service_is_respawned ()
 {
     old_pid="`cat "$1"`"
     rm "$1"

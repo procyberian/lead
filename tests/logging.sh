@@ -45,7 +45,7 @@ cat > "$conf"<<EOF
 (use-modules (ice-9 match))
 
 (define %command
-  '("$SHELL" "$service_script"))
+  '("$SHELL" "$PWD/$service_script"))
 
 (register-services
  (list (service

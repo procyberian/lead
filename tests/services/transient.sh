@@ -43,7 +43,7 @@ until test -f "$pid" ; do sleep 0.3 ; done
 
 shepherd_pid="`cat $pid`"
 
-function insist
+insist ()
 {
     "$@" || { sleep 0.5; insist "$@"; }
 }

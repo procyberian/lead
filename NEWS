@@ -19,6 +19,11 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 The startup time of ‘shepherd’ has been reduced by using close_range(2) on
 systems that support it.
 
+** Remove more Bash-specific idioms from tests
+   (<https://codeberg.org/shepherd/shepherd/pulls/44>)
+
+The test suite has now been tested with Dash, the default shell on Debian.
+
 * Changes in 1.0.7
 
 ** New #:input-port parameter for ‘make-forkexec-constructor’

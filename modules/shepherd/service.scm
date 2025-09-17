@@ -775,6 +775,10 @@ is idempotent)."
            (begin
              ;; Exit the loop, terminating this fiber.
              (set-service-control! service #f)
+
+             ;; LOGGER should have been terminated before.
+             (assert (not logger))
+
              #t)
            (begin
              ;; Oops, that shouldn't happen!

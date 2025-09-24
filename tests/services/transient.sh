@@ -72,7 +72,7 @@ $herd status sleeper && false
 
 $herd spawn transient -E "LINE=Where's the newline?" \
       -- "$SHELL" -c 'echo -n "$LINE"'
-until $herd status root | grep "Where's the newline"; do sleep 0.3; done
+until $herd status root -n 10 | grep "Where's the newline"; do sleep 0.3; done
 grep "Where's the newline" "$log"
 
 $herd stop root

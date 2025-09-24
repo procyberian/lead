@@ -676,6 +676,10 @@ while evaluating @var{command}."
       (open-output-string)))
 
   (define (get-messages)
+    ;; Since the port returned by 'make-shepherd-output-port' is buffered,
+    ;; flush before retrieve messages.
+    (force-output)
+
     (let* ((str (get-output-string message-port))
            (lst (string-split str #\newline)))
       ;; 'string-tokenize' swallows empty lines, which is not great,

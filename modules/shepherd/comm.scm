@@ -344,66 +344,74 @@ mechanism."
 ;; sometimes.
 (define* (make-shepherd-output-port
           #:optional (original-output-port (current-output-port)))
-  (make-soft-port
-   (vector
+  (define port
+    (make-soft-port
+     (vector
 
-    ;; One character for output.
-    (lambda (char)
-      (put-string original-output-port (string char)))
+      ;; One character for output.
+      (lambda (char)
+        (put-string original-output-port (string char)))
 
-    ;; A string for output.
-    (let ((buffer '())) ;; List of unwritten output strings.
-      (lambda (str)
-        ;; When herd is connected, send it the output; otherwise, in the
-        ;; unlikely case nobody is listening, send to the standard output.
-        (if (%current-client-socket)
-            (catch-system-error
-             (put-string (%current-client-socket) str))
-            (put-string original-output-port str))
+      ;; A string for output.
+      (let ((buffer '())) ;; List of unwritten output strings.
+        (lambda (str)
+          ;; When herd is connected, send it the output; otherwise, in the
+          ;; unlikely case nobody is listening, send to the standard output.
+          (if (%current-client-socket)
+              (catch-system-error
+               (put-string (%current-client-socket) str))
+              (put-string original-output-port str))
 
-        ;; Logfile, buffer line-wise and output time for each
-        ;; completed line.
-        (if (not (string-index str #\newline))
-            (set! buffer (cons str buffer))
-            (let ((str (string-concatenate-reverse (cons str buffer))))
-              (let/ec return
-                ;; Replace Fibers' default write waiter because this
-                ;; continuation cannot be suspended: as of Guile 3.0.9, soft
-                ;; ports are implemented in C and are a continuation barrier.
-                ;; Thus, if PORT is not ready for writing, simply bail out and
-                ;; keep the output for later.
-                ;; TODO: Rewrite using 'make-custom-port' in Guile >= 3.0.10.
-                (parameterize ((current-write-waiter
-                                (lambda (_)
-                                  (return #t))))
-                  ;; Note: We want to render as many newlines as present in
-                  ;; STR, so neither 'string-split' nor 'string-tokenize'
-                  ;; helps.
-                  (let loop ((str str))
-                    (let* ((index (string-index str #\newline))
-                           (line  (if index (string-take str (+ 1 index)) str)))
-                      (unless (string-null? str)
-                        ;; Make exactly one 'put-string' call per line to make
-                        ;; sure we don't create several entries for each line.
-                        (put-string (log-output-port) line)
-                        (when index
-                          (loop (string-drop str (+ index 1)))))))
+          ;; Logfile, buffer line-wise and output time for each
+          ;; completed line.
+          (if (not (string-index str #\newline))
+              (set! buffer (cons str buffer))
+              (let ((str (string-concatenate-reverse (cons str buffer))))
+                (let/ec return
+                  ;; Replace Fibers' default write waiter because this
+                  ;; continuation cannot be suspended: as of Guile 3.0.9, soft
+                  ;; ports are implemented in C and are a continuation barrier.
+                  ;; Thus, if PORT is not ready for writing, simply bail out and
+                  ;; keep the output for later.
+                  ;; TODO: Rewrite using 'make-custom-port' in Guile >= 3.0.10.
+                  (parameterize ((current-write-waiter
+                                  (lambda (_)
+                                    (return #t))))
+                    ;; Note: We want to render as many newlines as present in
+                    ;; STR, so neither 'string-split' nor 'string-tokenize'
+                    ;; helps.
+                    (let loop ((str str))
+                      (let* ((index (string-index str #\newline))
+                             (line  (if index (string-take str (+ 1 index)) str)))
+                        (unless (string-null? str)
+                          ;; Make exactly one 'put-string' call per line to make
+                          ;; sure we don't create several entries for each line.
+                          (put-string (log-output-port) line)
+                          (when index
+                            (loop (string-drop str (+ index 1)))))))
 
-                  (set! buffer '())))))))
+                    (set! buffer '())))))))
 
-    ;; Flush output.
-    (lambda ()
-      ;; FIXME: Do we need to do something?  Flush the logfile buffer?
-      #t)
+      ;; Flush output.
+      (lambda ()
+        ;; FIXME: Do we need to do something?  Flush the logfile buffer?
+        #t)
 
-    ;; Get a character (unused).
-    #f
+      ;; Get a character (unused).
+      #f
 
-    ;; Close the port.
-    (lambda () #t))
+      ;; Close the port.
+      (lambda () #t))
 
-   ;; It's an output-only port.
-   "w"))
+     ;; It's an output-only port.
+     "w"))
+
+  ;; In Guile 3.0, "soft ports" are unbuffered by default; they also have a
+  ;; "natural buffer size" of one byte, so a larger buffer size must
+  ;; explicitly be passed to 'setvbuf'.  Failing that, the write method above
+  ;; is called for each individual character or object being displayed.
+  (setvbuf port 'line 512)
+  port)
 
 (define %current-service-output-port
   ;; The output port that services should write to.

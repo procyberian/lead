@@ -164,8 +164,8 @@ $herd status test-builtin-logging | \
 $herd start test-logging-without-newline
 until $herd status test-logging-without-newline | grep stopped; do sleep 0.3; done
 
-$herd status root | grep aaaaa
-$herd status root | grep bbbbb
+$herd status root -n 10 | grep aaaaa
+$herd status root -n 10 | grep bbbbb
 grep aaaaa "$log"
 grep bbbbb "$log"
 

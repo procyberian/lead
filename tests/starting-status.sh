@@ -60,7 +60,7 @@ $herd start test &
 herd_pid=$!
 
 $herd status
-$herd status | grep ' ^ test'
+until $herd status | grep ' ^ test' ; do sleep 0.3 ; done
 $herd status test
 $herd status test | grep starting
 

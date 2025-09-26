@@ -146,8 +146,11 @@ case "$host_os" in
   *)
     # What is this?  GNU/kFreeBSD?
     AC_MSG_WARN([not sure how to halt the system on '$host_os'])
-    AC_COMPUTE_INT([RB_HALT_SYSTEM], [RB_HALT_SYSTEM], [#include <sys/reboot.h>])
-    AC_COMPUTE_INT([RB_POWER_OFF], [RB_HALT_SYSTEM], [#include <sys/reboot.h>])
+    AC_COMPUTE_INT([RB_HALT_SYSTEM], [RB_HALT], [#include <sys/reboot.h>])
+    AC_COMPUTE_INT([RB_POWER_OFF], [RB_POWEROFF], [#include <sys/reboot.h>])
+    if test -z "$RB_POWER_OFF"; then
+       AC_COMPUTE_INT([RB_POWER_OFF], [RB_HALT], [#include <sys/reboot.h>])
+    fi
     RB_DISABLE_CAD="#f"
     RB_KEXEC="#f"
     ;;

@@ -1565,10 +1565,10 @@ seconds, the timer's process is forcefully terminated with signal
 
 @deffn {Procedure} make-timer-destructor
 Return a procedure for the @code{stop} method of a service whose
-constructor was given by @code{make-timer-destructor}.
+constructor was given by @code{make-timer-constructor}.
 @end deffn
 
-As we have seen above, @code{make-timer-destructor} can be passed a
+As we have seen above, @code{make-timer-constructor} can be passed a
 command to execute.  Those are specified using the @code{command}
 procedure below.
 

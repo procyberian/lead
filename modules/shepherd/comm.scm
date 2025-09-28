@@ -344,6 +344,12 @@ mechanism."
 ;; sometimes.
 (define* (make-shepherd-output-port
           #:optional (original-output-port (current-output-port)))
+  (define max-backlog
+    ;; Maximum size of the backlog of strings to log.  Anything beyond that is
+    ;; lost.  The backlog is only used for strings lacking a newline so in
+    ;; practice only very long lines would be truncated.
+    20)
+
   (define port
     (make-soft-port
      (vector
@@ -353,7 +359,7 @@ mechanism."
         (put-string original-output-port (string char)))
 
       ;; A string for output.
-      (let ((buffer '())) ;; List of unwritten output strings.
+      (let ((buffer (ring-buffer max-backlog)))    ;buffer of unwritten strings
         (lambda (str)
           ;; When herd is connected, send it the output; otherwise, in the
           ;; unlikely case nobody is listening, send to the standard output.
@@ -362,11 +368,12 @@ mechanism."
                (put-string (%current-client-socket) str))
               (put-string original-output-port str))
 
-          ;; Logfile, buffer line-wise and output time for each
-          ;; completed line.
+          ;; If STR lacks a newline, which should be rare, buffer it and
+          ;; output a whole line later.
           (if (not (string-index str #\newline))
-              (set! buffer (cons str buffer))
-              (let ((str (string-concatenate-reverse (cons str buffer))))
+              (set! buffer (ring-buffer-insert str buffer))
+              (let ((str (string-concatenate-reverse
+                          (cons str (ring-buffer->list buffer)))))
                 (let/ec return
                   ;; Replace Fibers' default write waiter because this
                   ;; continuation cannot be suspended: as of Guile 3.0.9, soft
@@ -390,7 +397,7 @@ mechanism."
                           (when index
                             (loop (string-drop str (+ index 1)))))))
 
-                    (set! buffer '())))))))
+                    (set! buffer (ring-buffer max-backlog))))))))
 
       ;; Flush output.
       (lambda ()

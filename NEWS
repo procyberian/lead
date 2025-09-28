@@ -24,6 +24,20 @@ systems that support it.
 
 The test suite has now been tested with Dash, the default shell on Debian.
 
+** Better support ‘halt’ and ‘poweroff’ on non-GNU systems
+   (<https://codeberg.org/shepherd/shepherd/pulls/49>)
+
+The ‘configure’ script now guesses more appropriate values to halt and to
+power off the system on FreeBSD, OpenBSD, NetBSD, illumos, and Darwin.
+
+** Avoid potential memory leak when logging internally at a high rate
+   (<https://codeberg.org/shepherd/shepherd/issues/40>)
+
+When ‘shepherd’ itself is logging messages very quickly, as can happen for
+instance when it keeps spawning inetd services in response to a high rate of
+incoming connections, a memory leak could be triggered.  We believe this is
+now fixed.
+
 * Changes in 1.0.7
 
 ** New #:input-port parameter for ‘make-forkexec-constructor’

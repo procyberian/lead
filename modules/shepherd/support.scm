@@ -23,6 +23,9 @@
 (define-module (shepherd support)
   #:use-module (shepherd config)
   #:autoload   (shepherd colors) (color-output? color colorize-string)
+  #:use-module (fibers channels)
+  #:use-module (fibers operations)
+  #:use-module (fibers timers)
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
   #:autoload   (srfi srfi-1) (take)
@@ -37,6 +40,8 @@
             list-of-symbols?
 
             let-loop
+
+            get-message*
 
             ring-buffer
             ring-buffer?
@@ -164,6 +169,44 @@ That reduces the amount of boilerplate for loops with many variables."
                               (extract-value variable (args (... ...)))
                               ...)))))
       body ...)))
+
+
+;;;
+;;; Fibers utilities.
+;;;
+
+(define (sleep-operation/check seconds timeout overslept)
+  "Make an operation that returns @var{timeout} when @var{seconds} have
+elapsed and @var{overslept} when many more seconds have elapsed--this can
+happen if the machine is suspended or put into hibernation mode."
+  (define max-delay
+    ;; Time after which we consider that we missed the deadline.  Tolerate a
+    ;; slight drift, which can happen occasionally (XXX).
+    (max (min (/ seconds 10.) 120) 2))
+
+  (let ((expiry (+ (get-internal-real-time)
+                   (inexact->exact
+                    (round (* seconds internal-time-units-per-second))))))
+    (wrap-operation (timer-operation expiry)
+                    (lambda ()
+                      (let* ((now (get-internal-real-time))
+                             (delta (- now expiry)))
+                        (if (> delta (* max-delay internal-time-units-per-second))
+                            overslept
+                            timeout))))))
+
+(define* (get-message* channel timeout
+                       #:optional default (overslept default))
+  "Receive a message from @var{channel} and return it, or, if the message hasn't
+arrived before @var{timeout} seconds, return @var{default}; return
+@var{overslept} if more than @var{timeout} seconds expired, for instance
+because the machine hibernated."
+  (perform-operation
+   (choice-operation (get-operation channel)
+                     (sleep-operation/check timeout default overslept))))
+
+
+;;; Ring Buffer Type
 
 ;; The poor developer's persistent "ring buffer": it holds between N and 2N
 ;; elements, but has O(1) insertion.

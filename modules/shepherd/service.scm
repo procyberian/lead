@@ -173,7 +173,6 @@
 
             condition->sexp
 
-            get-message*                      ;XXX: for lack of a better place
             essential-task-thunk))
 
 
@@ -2637,36 +2636,6 @@ Return the PID of the new process."
 (define default-process-termination-grace-period
   ;; Default process termination "grace period" before we send SIGKILL.
   (make-parameter 5))
-
-(define (sleep-operation/check seconds timeout overslept)
-  "Make an operation that returns @var{timeout} when @var{seconds} have
-elapsed and @var{overslept} when many more seconds have elapsed--this can
-happen if the machine is suspended or put into hibernation mode."
-  (define max-delay
-    ;; Time after which we consider that we missed the deadline.  Tolerate a
-    ;; slight drift, which can happen occasionally (XXX).
-    (max (min (/ seconds 10.) 120) 2))
-
-  (let ((expiry (+ (get-internal-real-time)
-                   (inexact->exact
-                    (round (* seconds internal-time-units-per-second))))))
-    (wrap-operation (timer-operation expiry)
-                    (lambda ()
-                      (let* ((now (get-internal-real-time))
-                             (delta (- now expiry)))
-                        (if (> delta (* max-delay internal-time-units-per-second))
-                            overslept
-                            timeout))))))
-
-(define* (get-message* channel timeout
-                       #:optional default (overslept default))
-  "Receive a message from @var{channel} and return it, or, if the message hasn't
-arrived before @var{timeout} seconds, return @var{default}; return
-@var{overslept} if more than @var{timeout} seconds expired, for instance
-because the machine hibernated."
-  (perform-operation
-   (choice-operation (get-operation channel)
-                     (sleep-operation/check timeout default overslept))))
 
 (define* (terminate-process pid signal
                             #:key (grace-period

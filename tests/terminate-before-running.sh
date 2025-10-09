@@ -30,6 +30,8 @@ trap "cat $log || true; rm -f $socket $conf $log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
+(use-modules (fibers))
+
 (register-services
   (list (service
           '(stops-early)
@@ -46,6 +48,30 @@ cat > "$conf" <<EOF
 
                       ;; Return PID, which is already gone.
                       pid))
+          #:stop (make-kill-destructor)
+          #:respawn? #f)
+        (service
+          '(stops-early-callback)
+          ;; Update the running value in a callback like a systemd service.
+          ;; Use a bespoke actor to introduce a delay.
+          #:start (lambda ()
+                    (lambda (update-value)
+                      (spawn-fiber
+                       (lambda ()
+                         (let ((pid (fork+exec-command
+                                     '("$SHELL" "-c" "echo \$\$ done; exit 42"))))
+
+                           ;; Wait until PID is gone.
+                           (let loop ()
+                             (when (false-if-exception (begin (kill pid 0) #t))
+                               (sleep 0.5)
+                               (loop)))
+
+                           ;; Update to PID, which is already gone.
+                           ;; In practice, we would not want to make this
+                           ;; call if the process were gone.
+                           (update-value pid))))
+                      'not-a-process))
           #:stop (make-kill-destructor)
           #:respawn? #f)))
 EOF
@@ -64,3 +90,9 @@ $herd start stops-early
 # the exit status that is reported should be correct.
 until $herd status stops-early | grep stopped; do sleep 0.2; done
 $herd status stops-early | grep 'exited with code 42'
+
+$herd start stops-early-callback
+
+# Like above, but now we update the running value with a callback.
+until $herd status stops-early-callback | grep stopped; do sleep 0.2; done
+$herd status stops-early-callback | grep 'exited with code 42'

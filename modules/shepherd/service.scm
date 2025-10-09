@@ -715,10 +715,20 @@ is idempotent)."
               (loop (pending-terminations
                      (alist-cons pid exit-status pending-terminations))))
              ((or (memq status '(stopping stopped))
-                  (not (process? value))
-                  (not (= (process-id value) pid)))
-              ;; Ignore it (this happens with notifications of processes
-              ;; terminated while stopping the service or shortly after).
+                  (and (process? value)
+                       (not (= (process-id value) pid))))
+              ;; Ignore termination while stopping because we are likely
+              ;; terminating the process ourselves.  Ignore it while stopped
+              ;; because we don't expect the process to be running then anyway.
+              ;; Ignore it if our running value refers to a different process
+              ;; because that means we were previously associated with this
+              ;; process but are now associated with a different one.  Don't
+              ;; ignore it if we aren't associated with a process because it
+              ;; probably means our running value will be set by a callback
+              ;; that hasn't fired yet.  We can assume this because a given
+              ;; service is informed of a given process termination at most
+              ;; once, and a service will only ever be notified of the
+              ;; termination of an associated process.
               (loop))
              (else
               ;; Call the termination handler, which might respawn it.
@@ -2265,7 +2275,10 @@ This must be paired with @code{make-systemd-destructor}."
                                          (append variables environment-variables)
                                          #:listen-pid-variable? #t
                                          #:resource-limits resource-limits)))
-             (change-service-value (process pid command))
+             ;; The process may have terminated already, so check before
+             ;; updating service value.
+             (when (catch-system-error (kill pid 0))
+               (change-service-value (process pid command)))
              (for-each close-port ports))))
 
         (systemd-service endpoints ports command)))))

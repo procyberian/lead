@@ -24,11 +24,12 @@ socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
 stamp="t-stamp-$$"
+config_stamp="t-config-stamp-$$"
 pid="t-pid-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $stamp $log;
+trap "cat $log || true; rm -f $socket $conf $stamp $log $config_stamp;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf"<<EOF
@@ -48,14 +49,20 @@ cat > "$conf"<<EOF
                    #f)
 	 #:respawn? #f)))
 (start-service (lookup-service 'test))
+
+;; Note that the config file has been evaluated.
+(call-with-output-file "$PWD/$config_stamp" (const #t))
 EOF
 
 for signal in INT TERM HUP; do
 
-  rm -f "$pid" "$stamp" "$socket"
+  rm -f "$pid" "$stamp" "$socket" "$config_stamp"
   shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
   while [ ! -f "$pid" ] ; do sleep 0.5 ; done
+
+  # The config file is evaluated asynchronously, so wait until it's been loaded.
+  until test -f "$config_stamp" ; do sleep 0.3 ; done
 
   # Send signal to shepherd.
   kill -$signal "`cat "$pid"`"

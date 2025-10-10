@@ -2105,39 +2105,43 @@ The remaining arguments are as for @code{make-forkexec-constructor}."
     ;; Return a thunk that accepts client connections from SOCK.
     (lambda ()
       (let loop ()
-        (match (accept sock SOCK_CLOEXEC)
-          ((connection . client-address)
-           (if (>= connection-count max-connections)
-               (begin
-                 (local-output
-                  ;; TRANSLATORS: The string below will be rendered as
-                  ;; "rejecting connection from 1.2.3.4" (an IP address) or
-                  ;; "rejecting connection from local process" (when the
-                  ;; client is connecting over a Unix-domain socket).
-                  (l10n "Maximum number of ~a clients reached; \
+        ;; When 'spawn-child-service' is called, another fiber can be
+        ;; scheduled; if that fiber stops this service, SOCK gets closed by
+        ;; the time a new iteration of the loop starts.
+        (unless (port-closed? sock)
+          (match (accept sock SOCK_CLOEXEC)
+            ((connection . client-address)
+             (if (>= connection-count max-connections)
+                 (begin
+                   (local-output
+                    ;; TRANSLATORS: The string below will be rendered as
+                    ;; "rejecting connection from 1.2.3.4" (an IP address) or
+                    ;; "rejecting connection from local process" (when the
+                    ;; client is connecting over a Unix-domain socket).
+                    (l10n "Maximum number of ~a clients reached; \
 rejecting connection from ~:[~a~;~*local process~].")
-                  (socket-address->string server-address)
-                  (= AF_UNIX (sockaddr:fam client-address))
-                  (socket-address->string client-address))
-                 (close-port connection))
-               (begin
-                 (set! connection-count (+ 1 connection-count))
-                 (local-output
-                  ;; TRANSLATORS: See comment above.
-                  (l10n "Accepted connection on ~a from ~:[~a~;~*local process~].")
-                  (socket-address->string server-address)
-                  (= AF_UNIX (sockaddr:fam client-address))
-                  (socket-address->string client-address))
+                    (socket-address->string server-address)
+                    (= AF_UNIX (sockaddr:fam client-address))
+                    (socket-address->string client-address))
+                   (close-port connection))
+                 (begin
+                   (set! connection-count (+ 1 connection-count))
+                   (local-output
+                    ;; TRANSLATORS: See comment above.
+                    (l10n "Accepted connection on ~a from ~:[~a~;~*local process~].")
+                    (socket-address->string server-address)
+                    (= AF_UNIX (sockaddr:fam client-address))
+                    (socket-address->string client-address))
 
-                 ;; On the Hurd, the file descriptor returned by 'accept4'
-                 ;; inherits O_NONBLOCK from SOCK.  Clear it so the server
-                 ;; gets a blocking socket (it doesn't hurt on Linux).
-                 (fcntl connection F_SETFL
-                        (logand (fcntl connection F_GETFL)
-                                (lognot O_NONBLOCK)))
+                   ;; On the Hurd, the file descriptor returned by 'accept4'
+                   ;; inherits O_NONBLOCK from SOCK.  Clear it so the server
+                   ;; gets a blocking socket (it doesn't hurt on Linux).
+                   (fcntl connection F_SETFL
+                          (logand (fcntl connection F_GETFL)
+                                  (lognot O_NONBLOCK)))
 
-                 (spawn-child-service connection
-                                      server-address client-address)))))
+                   (spawn-child-service connection
+                                        server-address client-address))))))
         (loop))))
 
   (lambda args

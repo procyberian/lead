@@ -13,6 +13,12 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.8
 
+** Avoid potential race condition in callback running value updates
+   (https://codeberg.org/shepherd/shepherd/issues/54)
+
+A potential race condition when updating a service's running value via
+callback, such as when using SystemD-style services, has been fixed.
+
 ** Reduced ‘shepherd’ startup time by using ‘close_range’
    (<https://codeberg.org/shepherd/shepherd/issues/41>)
 

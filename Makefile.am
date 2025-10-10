@@ -200,7 +200,7 @@ download-po-files:
 # Install 'shutdown' as a symlink to 'halt; XXX: someday we'll do
 # better.
 install-executable-symlinks:
-	cd $(DESTDIR)$(sbindir); ln -s halt shutdown
+	cd $(DESTDIR)$(sbindir); ln -sf halt shutdown
 
 # Remove the 'shutdown' symlink and 'crash-handler.so'.
 uninstall-hook:

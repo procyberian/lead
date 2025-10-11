@@ -37,6 +37,7 @@ cat > "$conf"<<EOF
  (list (service
 	 '(always-fail)
 	 #:start (const #f)
+	 #:stop (const #f)
 	 #:one-shot? #t)
        (service
 	 '(test)
@@ -44,6 +45,7 @@ cat > "$conf"<<EOF
 		   (call-with-output-file "$stamp"
 		     (cut display "foo" <>))
 		   #t)
+	 #:stop (const #f)
 	 #:one-shot? #t)
        (service
 	 '(test-2)
@@ -60,19 +62,23 @@ cat > "$conf"<<EOF
        (service
 	 '(one-shotty)
 	 #:start (const #t)
+	 #:stop (const #f)
 	 #:one-shot? #t)
        (service
 	 '(a)
 	 #:requirement '(one-shotty)
-	 #:start (const #t))
+	 #:start (const #t)
+	 #:stop (const #f))
        (service
 	 '(b)
 	 #:requirement '(a one-shotty)
-	 #:start (const #t))
+	 #:start (const #t)
+	 #:stop (const #f))
        (service
 	 '(c)
 	 #:requirement '(a b one-shotty)
-	 #:start (const #t))))
+	 #:start (const #t)
+	 #:stop (const #f))))
 
 (start-in-the-background '(a b c))
 EOF
@@ -149,7 +155,8 @@ cat > "$conf" <<EOF
                    (sleep 1)
                    (call-with-output-file "$stamp"
                      (cut display "first" <>))
-                   #t))
+                   #t)
+	 #:stop (const #f))
        (service
 	 '(second)
          #:one-shot? #t
@@ -163,7 +170,8 @@ cat > "$conf" <<EOF
                    (sleep 1)
                    (call-with-output-file "$stamp"
                      (cut display "second" <>))
-                   #t))
+                   #t)
+	 #:stop (const #f))
        (service
 	 '(third)
          #:one-shot? #t
@@ -176,12 +184,14 @@ cat > "$conf" <<EOF
                    (delete-file "$stamp")
                    (call-with-output-file "$stamp"
                      (cut display "third" <>))
-                   #t))
+                   #t)
+	 #:stop (const #f))
        (service
          '(fourth)
          #:one-shot? #t
          #:requirement '(always-fail)
-         #:start (const #t))))
+         #:start (const #t)
+	 #:stop (const #f))))
 
 ;; Cause services to be started potentially in parallel.  In this case,
 ;; they should be started one after another due to dependencies.
@@ -210,7 +220,8 @@ cat > "$conf" <<EOF
                       (unless (file-exists? "$stamp")
                         (sleep 0.5)
                         (loop)))
-                    #t))))
+                    #t)
+	 #:stop (const #f))))
 EOF
 
 $herd load root "$conf"

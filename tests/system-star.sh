@@ -61,6 +61,7 @@ cat > "$conf" <<EOF
 	 #:start (lambda _
 		   (with-directory-excursion "${TMPDIR:-/tmp}"
                      (zero? (system "echo CWD: \$PWD"))))
+	 #:stop (const #f)
 	 #:respawn? #f)
        (service
 	 '(test-with-respawn)

@@ -44,6 +44,7 @@ cat > "$conf"<<EOF
 			 (error "Already started once!\n"))
                        (set! started? #t)
 		       first-time?)))
+         #:stop (const #f)
 	 #:actions (actions
 		    (say-hello (lambda _
 				(call-with-output-file "$stamp"

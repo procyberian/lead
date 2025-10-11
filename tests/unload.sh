@@ -1,5 +1,5 @@
 # GNU Shepherd --- Ensure enloading a service works.
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024, 2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -33,7 +33,8 @@ cat > "$conf" <<EOF
 (register-services
  (list (service
 	 '(a)
-	 #:start (const #t))))
+	 #:start (const #t)
+	 #:stop (const #f))))
 
 (start-service (lookup-service 'a))
 EOF

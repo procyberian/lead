@@ -690,7 +690,7 @@ procedure and its optional keyword arguments.
 
 @deffn {Procedure} service @var{provision} @
   [#:requirement '()] [#:one-shot? #f] [#:transient? #f] @
-  [#:respawn? #f] [#:start (const #t)] [#:stop (const #f)] @
+  [#:respawn? #f] [#:start *unspecified*] [#:stop *unspecified*] @
   [#:actions (actions)] @
   [#:termination-handler default-service-termination-handler] @
   [#:documentation #f]

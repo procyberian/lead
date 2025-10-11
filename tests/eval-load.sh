@@ -1,5 +1,5 @@
 # GNU Shepherd --- Check whether config can be loaded with 'primitive-load'
-# Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -34,10 +34,12 @@ cat > "$conf" <<EOF
  (list (service
 	 '(a)
 	 #:start (const #t)
+	 #:stop (const #f)
 	 #:respawn? #f)
        (service
 	 '(b)
 	 #:start (const #t)
+	 #:stop (const #f)
 	 #:respawn? #f)))
 EOF
 

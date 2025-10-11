@@ -1,5 +1,5 @@
 # GNU Shepherd --- Check service startup failure reporting
-# Copyright © 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -36,6 +36,7 @@ cat > "$conf" <<EOF
 	 '(may-fail)
 	 #:start (lambda _
 		   (file-exists? "$PWD/$stamp"))
+         #:stop (const #f)
 	 #:respawn? #f)))
 EOF
 

@@ -152,7 +152,7 @@ the execution of system services, replacing similar functionality found in
 typical init systems.  It provides dependency-handling through a convenient
 interface and is based on GNU Guile.")
     (license license:gpl3+)
-    (home-page "https://www.gnu.org/software/shepherd/")))
+    (home-page "https://shepherding.services/")))
 
 (define-public shepherd/libevent
   (package

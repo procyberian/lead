@@ -1158,7 +1158,7 @@ been deprecated since 0.1.
 ** GNU dmd becomes the GNU Shepherd
 
 The GNU Shepherd herds your daemons!
-See http://www.gnu.org/software/shepherd/#history for details.
+See http://shepherding.services/#history for details.
 As a side effect, many incompatible changes were made:
 
   - The ‘dmd’ command was renamed to ‘shepherd’.

@@ -300,7 +300,7 @@ to 'quit."
   ;; We might have file descriptors inherited from our parent, as well as file
   ;; descriptors wrongfully opened by Guile or Fibers (see
   ;; <https://bugs.gnu.org/57567> and
-  ;; <https://github.com/wingo/fibers/commit/1f834cb81126dea2fd47d3d7ebb2d21f798a3c8b>);
+  ;; <https://codeberg.org/fibers/fibers/commit/1f834cb81126dea2fd47d3d7ebb2d21f798a3c8b>);
   ;; mark them all as FD_CLOEXEC so child processes do not inherit them.
   (mark-as-close-on-exec)
 

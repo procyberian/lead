@@ -625,10 +625,13 @@ is idempotent)."
         (let ((new-status (if (and new-value (not (one-shot-service? service)))
                               'running
                               'stopped)))
+          (when (and logger (eq? 'stopped new-status))
+            (put-message logger 'terminate))
           (loop (status new-status)
                 (value (and (not (one-shot-service? service)) new-value))
                 (changes (update-status-changes new-status))
                 (future #f)
+                (logger (and (not (eq? 'stopped new-status)) logger))
                 (pending-terminations '())
                 (failures (if new-value
                               failures

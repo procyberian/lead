@@ -36,6 +36,15 @@ The test suite has now been tested with Dash, the default shell on Debian.
 The ‘configure’ script now guesses more appropriate values to halt and to
 power off the system on FreeBSD, OpenBSD, NetBSD, illumos, and Darwin.
 
+** Fix memory leak associated with one-shot services
+   (<https://codeberg.org/shepherd/shepherd/issues/63>)
+
+One-shot services would never terminate their “logger”—the fiber responsible
+for logging their output.  Consequently, each time a one-shot service is
+started or replaced, a small amount of memory would be leaked, which could
+contribute to unbounded heap growth on long-running systems.  This is now
+fixed.
+
 ** Avoid potential memory leak when logging internally at a high rate
    (<https://codeberg.org/shepherd/shepherd/issues/40>)
 

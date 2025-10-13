@@ -228,4 +228,25 @@ touch "$stamp"			# trigger starting->running transition
 wait $herd_start_pid1
 wait $herd_start_pid2
 
+# Check the logger: stopping the service should terminate its logger too.  If
+# not, an assertion failure in 'service-controller' is logged.
+# See <https://codeberg.org/shepherd/shepherd/issues/63>.
+
+cat > "$conf" <<EOF
+(register-services
+  (list (service
+          '(sixth)
+          #:one-shot? #t
+          #:start (lambda ()
+                    (zero? (system* "$SHELL" "-c" "echo ONE; echo SHOT")))
+          #:stop (const #f))))
+EOF
+
+$herd load root "$conf"
+
+$herd start sixth
+$herd stop sixth
+$herd unload root sixth
+
 $herd stop root
+if grep -i "Assertion .*failed" "$log"; then false; else true; fi

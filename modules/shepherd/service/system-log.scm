@@ -248,6 +248,8 @@ and passing them to @var{dispatcher}."
                         (or (port-filename port) (fileno port)))
           (close-port port)
           (loop (delq port ports)))
+         (""                                     ;ignore empty lines
+          (loop ports))
          (line
           (put-message dispatcher (parse-system-log-message line))
           (loop ports))))

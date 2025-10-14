@@ -61,6 +61,12 @@ endpoints, internal startup code for the service could sometimes fire several
 times, leading to a harmless backtrace with ‘fcntl’ reporting:
 “Wrong type (expecting exact integer): #<closed: file …>”.  This is now fixed.
 
+** ‘system-log’ service ignores empty lines read from the kernel log
+   (<https://codeberg.org/shepherd/shepherd/issues/46>)
+
+The ‘system-log’ service no longer logs empty lines read from the kernel log,
+as can be seen with /dev/kmsg on the Hurd.
+
 * Changes in 1.0.7
 
 ** New #:input-port parameter for ‘make-forkexec-constructor’

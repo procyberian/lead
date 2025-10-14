@@ -129,7 +129,9 @@ EOF
 
 chmod +x "$logger"
 
+# The empty line is intentional to test that it is ignored
 cat > "$kmsg" <<EOF
+
 <6>[370383.514474] usb 1-2: USB disconnect, device number 57
 EOF
 
@@ -172,7 +174,7 @@ grep "latin1 garbage: .*alors.*trange" "$syslog_file"
 test $(wc -l < "$syslog_auth_file") -eq 3
 test $(wc -l < "$syslog_debug_file") -eq 2
 test $(wc -l < "$syslog_remote_file") -eq 1
-test $(wc -l < "$syslog_file") -eq 6
+test $(wc -l < "$syslog_file") -eq 6 # empty line from kmsg is ignored
 
 for file in "$syslog_file" "$syslog_auth_file" "$syslog_debug_file" \
 			   "$syslog_remote_file"

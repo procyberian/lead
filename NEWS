@@ -65,7 +65,15 @@ times, leading to a harmless backtrace with ‘fcntl’ reporting:
    (<https://codeberg.org/shepherd/shepherd/issues/46>)
 
 The ‘system-log’ service no longer logs empty lines read from the kernel log,
-as can be seen with /dev/kmsg on the Hurd.
+as can be seen with /dev/klog on the Hurd.
+
+**  ‘system-log’ service correctly identifies messages form the kernel log
+   (<https://codeberg.org/shepherd/shepherd/issues/46>)
+
+When the ‘system-log’ service encounters a message without facility
+information from the kernel log, it now treats it as a kernel message and
+prefixes it as such in the log file(s).  This is the case with kernel messages
+from /dev/klog on the Hurd.
 
 * Changes in 1.0.7
 

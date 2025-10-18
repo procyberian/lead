@@ -75,6 +75,12 @@ information from the kernel log, it now treats it as a kernel message and
 prefixes it as such in the log file(s).  This is the case with kernel messages
 from /dev/klog on the Hurd.
 
+** ‘--socket’ option of shepherd no longer accepts ‘-’
+
+While ‘shepherd’ was documented as being able to read commands from standard
+input when started with ‘--socket=-’, this (dubious) feature had actually been
+unsupported throughout the 1.0.x series.  It is now officially dropped.
+
 * Changes in 1.0.7
 
 ** New #:input-port parameter for ‘make-forkexec-constructor’

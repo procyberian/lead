@@ -41,6 +41,26 @@ shepherd_pid="`cat $pid`"
 "$GUILE" -c "
 (use-modules (shepherd comm))
 
+(sigaction SIGPIPE
+  (lambda _
+    ;; Got SIGPIPE as expected.
+    (format #t \"client ~a got SIGPIPE!~%\" (getpid))
+    (primitive-exit 0)))
+
+;; Keep a connection opened without using it.  The connection
+;; should be closed eventually by shepherd.
+(let ((sock (open-connection \"$socket\")))
+  (sleep 10)  ;should be more than '%command-timeout'
+  (write-command (shepherd-command 'status 'root)
+                 sock)  ;trigger SIGPIPE
+
+  ;; If this is reached, the connection wasn't dropped.
+  (exit 1))" &
+silent_client_pid=$!
+
+"$GUILE" -c "
+(use-modules (shepherd comm))
+
 ;; Close without even talking.
 (close-port (open-connection \"$socket\"))"
 
@@ -107,5 +127,8 @@ EOF
 
 "$GUILE" --no-auto-compile "$client"
 $herd status
+
+# Check that this client's connection has been dropped.
+wait $silent_client_pid
 
 cat "$log"

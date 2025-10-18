@@ -26,6 +26,11 @@
   #:use-module (ice-9 match)
   #:autoload   (ice-9 suspendable-ports) (current-write-waiter)
   #:autoload   (ice-9 textual-ports) (put-string)
+  #:autoload   (fibers operations) (choice-operation
+                                    perform-operation
+                                    wrap-operation)
+  #:autoload   (fibers io-wakeup) (wait-until-port-readable-operation)
+  #:autoload   (fibers timers) (sleep-operation)
   #:export (open-connection
             open-server-socket
 
@@ -139,14 +144,27 @@ is already listening on @var{file-name}."
              (listen sock 10)
              sock)))))
 
-(define (read-command port)
-  "Receive a command from PORT; return the command of #f if something went
-wrong---premature end-of-file, invalid sexp, etc."
+(define* (read-command port #:optional timeout)
+  "Receive a command from @var{port}; return the command of #f if something
+went wrong---premature end-of-file, invalid sexp, etc.  When @var{timeout} is
+true, it is the number of seconds after which #f is returned if no command was
+read in time."
+  (define read*
+    (if timeout
+        (lambda (port)
+          (perform-operation
+           (choice-operation
+            (wrap-operation (wait-until-port-readable-operation port)
+                            (lambda () (read port)))
+            (wrap-operation (sleep-operation timeout)
+                            (const #f)))))
+        read))
+
   (catch 'read-error
     (lambda ()
       (match (catch 'decoding-error
                (lambda ()
-                 (read port))
+                 (read* port))
                (const #f))
         (('shepherd-command ('version version ...)
                             ('action action)

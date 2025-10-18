@@ -759,16 +759,21 @@ while evaluating @var{command}."
     (_
      (local-output (l10n "Invalid command.")))))
 
+(define %command-timeout
+  ;; Maximum duration (seconds) after which an inactive client command port is
+  ;; closed.
+  5)
+
 (define (process-connection sock)
   "Process client connection SOCK, reading and processing commands."
   (catch 'system-error
     (lambda ()
       (let loop ()
-        (match (read-command sock)
+        (match (read-command sock %command-timeout)
           ((? shepherd-command? command)
            (process-command command sock)
            (loop))
-          (#f                                     ;EOF or invalid command
+          (#f                                ;EOF, invalid command, or timeout
            (close sock)))))
     (lambda args
       ;; Maybe we got EPIPE while writing to SOCK, or something like that.

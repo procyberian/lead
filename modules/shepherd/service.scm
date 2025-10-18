@@ -583,7 +583,8 @@ is idempotent)."
                          (local-output (l10n "Service ~a failed to start.")
                                        (service-canonical-name service)))
                      (put-message channel
-                                  (list *service-started* running)))))
+                                  (list *service-started* running))
+                     (put-message notification 'started)))) ;notify completion
                 (local-output (l10n "Starting service ~a...")
                               (service-canonical-name service))
                 (put-message reply notification)
@@ -690,7 +691,8 @@ is idempotent)."
                      (local-output
                       (l10n "Service ~a might have failed to stop.")
                       (service-canonical-name service)))
-                 (put-message channel *service-stopped*))))
+                 (put-message channel *service-stopped*)
+                 (put-message notification 'stopped)))) ;notify completion
             (local-output (l10n "Stopping service ~a...")
                           (service-canonical-name service))
             (put-message reply notification)
@@ -1072,6 +1074,10 @@ found in the service registry."
                         (put-message notification #f)
                         (report-exception 'start service key args)))))
                (put-message notification running)
+
+               ;; Wait until the state of SERVICE has been updated.
+               (get-message notification)
+
                (local-output (if running
 			         (l10n "Service ~a has been started.")
                                  (l10n "Service ~a could not be started."))
@@ -1127,7 +1133,10 @@ in a list."
                       (eq? key 'quit)
                       (apply quit args))
                  (put-message notification #f)
-                 (report-exception 'stop service key args))))))
+                 (report-exception 'stop service key args)))
+
+             ;; Wait until the state of SERVICE is 'stopped.
+             (get-message notification))))
 
         (when (transient-service? service)
           (put-message (current-registry-channel)

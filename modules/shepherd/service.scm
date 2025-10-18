@@ -30,7 +30,8 @@
   #:use-module (fibers channels)
   #:use-module (fibers operations)
   #:use-module (fibers conditions)
-  #:use-module (fibers scheduler)
+  #:use-module ((fibers scheduler) #:select (yield-current-task))
+  #:use-module (fibers io-wakeup)
   #:use-module (fibers timers)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
@@ -42,7 +43,6 @@
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
   #:use-module (ice-9 vlist)
-  #:autoload   (ice-9 ports internal) (port-read-wait-fd)
   #:autoload   (ice-9 pretty-print) (truncated-print)
   #:use-module (shepherd support)
   #:use-module (shepherd comm)
@@ -2205,13 +2205,9 @@ rejecting connection from ~:[~a~;~*local process~].")
 (define (wait-for-readable ports)
   "Suspend the current task until one of @var{ports} is available for
 reading."
-  (suspend-current-task
-   (lambda (sched k)
-     (for-each (lambda (port)
-                 (schedule-task-when-fd-readable sched
-                                                 (port-read-wait-fd port)
-                                                 k))
-               ports))))
+  (perform-operation
+   (apply choice-operation
+          (map wait-until-port-readable-operation ports))))
 
 (define* (make-systemd-constructor command endpoints
                                    #:key

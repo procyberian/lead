@@ -53,6 +53,14 @@ instance when it keeps spawning inetd services in response to a high rate of
 incoming connections, a memory leak could be triggered.  We believe this is
 now fixed.
 
+** Fix misbehavior when starting systemd services with several endpoints
+   (<https://codeberg.org/shepherd/shepherd/issues/47>)
+
+When starting a service that uses ‘make-systemd-constructor’ with multiple
+endpoints, internal startup code for the service could sometimes fire several
+times, leading to a harmless backtrace with ‘fcntl’ reporting:
+“Wrong type (expecting exact integer): #<closed: file …>”.  This is now fixed.
+
 * Changes in 1.0.7
 
 ** New #:input-port parameter for ‘make-forkexec-constructor’

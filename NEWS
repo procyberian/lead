@@ -13,6 +13,10 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 * Changes in 1.0.8
 
+** The Shepherd has a new home!
+
+The Shepherd’s web site is now available at https://shepherding.services.
+
 ** Avoid potential race condition in callback running value updates
    (https://codeberg.org/shepherd/shepherd/issues/54)
 
@@ -80,6 +84,13 @@ from /dev/klog on the Hurd.
 While ‘shepherd’ was documented as being able to read commands from standard
 input when started with ‘--socket=-’, this (dubious) feature had actually been
 unsupported throughout the 1.0.x series.  It is now officially dropped.
+
+** Translations
+
+This version is fully translated in German, Romanian, Swedish, and Ukrainian;
+it is partially translated in several other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
 
 * Changes in 1.0.7
 

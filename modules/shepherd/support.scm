@@ -19,7 +19,7 @@
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (shepherd support)
   #:use-module (shepherd config)
@@ -420,7 +420,7 @@ matches @var{predicate}."
   ;; TRANSLATORS: '~a' is a placeholder for the copyright year.
   (local-output (l10n "Copyright (C) ~a the Shepherd authors") 2025)
   (local-output (l10n "\
-License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.")))
 

@@ -14,7 +14,7 @@
 ;;; GNU General Public License for more details.
 ;;;
 ;;; You should have received a copy of the GNU General Public License
-;;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+;;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 ;; This file defines a Guix package.  It can be used to spawn an
 ;; interactive development environment:

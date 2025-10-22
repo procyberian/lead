@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: shepherd 1.0.6rc1\n"
+"Project-Id-Version: shepherd 1.0.7rc1\n"
 "Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
-"POT-Creation-Date: 2025-07-05 16:43:10 +0200\n"
-"PO-Revision-Date: 2025-08-31 08:12+0200\n"
+"POT-Creation-Date: 2025-08-31 22:30:20 +0200\n"
+"PO-Revision-Date: 2025-09-09 05:43+0200\n"
 "Last-Translator: Мирослав Николић <miroslavnikolic@rocketmail.com>\n"
 "Language-Team: Serbian <(nothing)>\n"
 "Language: sr\n"
@@ -623,18 +623,28 @@ msgstr "Коришћење: herd РАДЊА [УСЛУГА [ОПЦИЈЕ...]]~%"
 msgid "Reboot the system."
 msgstr "Поново подиже систем."
 
-#: modules/shepherd/support.scm:100
+#: modules/shepherd/support.scm:125
+#, scheme-format
+msgid "~a: Assertion ~s failed in procedure '~a'."
+msgstr "~a: Потврђивање „~s“ није успело у поступку „~a“."
+
+#: modules/shepherd/support.scm:127
 #, scheme-format
 msgid "~a: Assertion ~s failed."
 msgstr "~a: Потврђивање „~s“ није успело."
 
+#: modules/shepherd/support.scm:343
+#, scheme-format
+msgid "In call to '~a', value ~S of argument '~a' has the wrong type (it should match '~a')."
+msgstr "У позиву за „~a“, вредност ~S аргумента „~a“ има погрешну врсту (треба да одговара „~a“)."
+
 #. TRANSLATORS: '~a' is a placeholder for the copyright year.
-#: modules/shepherd/support.scm:317
+#: modules/shepherd/support.scm:379
 #, scheme-format
 msgid "Copyright (C) ~a the Shepherd authors"
 msgstr "Ауторска права © ~a аутори Шеферда"
 
-#: modules/shepherd/support.scm:318
+#: modules/shepherd/support.scm:380
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n"
 "This is free software: you are free to change and redistribute it.\n"
@@ -644,17 +654,17 @@ msgstr ""
 "Ово је слободан софтвер: можете да га мењате и расподељујете.\n"
 "Нема НИКАКВЕ ГАРАНЦИЈЕ, у складу са законом."
 
-#: modules/shepherd/support.scm:342
+#: modules/shepherd/support.scm:404
 msgid "error"
 msgstr "грешка"
 
-#: modules/shepherd/support.scm:346
+#: modules/shepherd/support.scm:408
 msgid "hint"
 msgstr "погодак"
 
 #. TRANSLATORS: There's actually nothing to translate here.  This msgid
 #. exists solely because the error-reporting procedure requires it.
-#: modules/shepherd/support.scm:367
+#: modules/shepherd/support.scm:429
 #, scheme-format
 msgid "~a"
 msgstr "~a"
@@ -662,11 +672,11 @@ msgstr "~a"
 #. TRANSLATORS: Please keep double semicolons at the beginning of each
 #. line: they introduce comments in the Scheme language.  Also, keep
 #. "shepherd" untranslated.  Thank you!  :-)
-#: modules/shepherd/support.scm:436
+#: modules/shepherd/support.scm:498
 msgid ";; init.scm -- default shepherd configuration file.\n"
 msgstr ";; init.scm -- основна датотека подешавања шеферда.\n"
 
-#: modules/shepherd/support.scm:438
+#: modules/shepherd/support.scm:500
 msgid ""
 ";; Services known to shepherd:\n"
 ";; Add new services (defined using 'service') to shepherd here by\n"
@@ -676,11 +686,11 @@ msgstr ""
 ";; Додаје нове услуге (одређене коришћењем „service“) шеферду овде\n"
 ";; тако што их обезбеђује као списак за „register-services“.\n"
 
-#: modules/shepherd/support.scm:443
+#: modules/shepherd/support.scm:505
 msgid ";; Send shepherd into the background.\n"
 msgstr ";; Шаље шеферд у позадину.\n"
 
-#: modules/shepherd/support.scm:446
+#: modules/shepherd/support.scm:508
 msgid ""
 ";; Services to start when shepherd starts:\n"
 ";; Add the name of each service that should be started to the list\n"
@@ -690,7 +700,7 @@ msgstr ""
 ";; Додајте назив сваке услуге која треба да се покрене на\n"
 ";; списак испод прослеђен на „for-each“.\n"
 
-#: modules/shepherd/support.scm:560
+#: modules/shepherd/support.scm:622
 #, scheme-format
 msgid "~a: socket directory has insecure permissions"
 msgstr "~a: директоријум прикључнице има небезбедна овлашћења"
@@ -710,135 +720,130 @@ msgstr "Услуга „~a“ (ПИД ~a) је окончана сигналом
 msgid "Service ~a (PID ~a) stopped with signal ~a."
 msgstr "Услуга „~a“ (ПИД ~a) је заустављена сигналом „~a“."
 
-#: modules/shepherd/service.scm:394
+#: modules/shepherd/service.scm:397
 msgid "[No description]."
 msgstr "[Нема описа]."
 
-#: modules/shepherd/service.scm:406
-#, scheme-format
-msgid "~s: invalid service provision list"
-msgstr "~s: неисправан списак пружања услуге"
-
-#: modules/shepherd/service.scm:558
+#: modules/shepherd/service.scm:569
 #, scheme-format
 msgid "Waiting for ~a to stop..."
 msgstr "Чњкам на „~a“ да се заустави..."
 
-#: modules/shepherd/service.scm:570
+#: modules/shepherd/service.scm:581
 #, scheme-format
 msgid "Service ~a started."
 msgstr "Услуга „~a“ је покренута."
 
-#: modules/shepherd/service.scm:572
+#: modules/shepherd/service.scm:583
 #, scheme-format
 msgid "Service ~a failed to start."
 msgstr "Услуга „~a“ није успела да се покрене."
 
-#: modules/shepherd/service.scm:576
+#: modules/shepherd/service.scm:587
 #, scheme-format
 msgid "Starting service ~a..."
 msgstr "Покрећем услугу „~a“..."
 
-#: modules/shepherd/service.scm:597
+#: modules/shepherd/service.scm:608
 #, scheme-format
 msgid "Service ~a running with value ~s."
 msgstr "Услуга „~a“ ради са вредношћу „~s“."
 
-#: modules/shepherd/service.scm:631
+#: modules/shepherd/service.scm:642
 #, scheme-format
 msgid "Running value of service ~a changed to ~s."
 msgstr "Радна вредност услуге „~a“ је промењена на „~s“."
 
-#: modules/shepherd/service.scm:658
+#: modules/shepherd/service.scm:669
 #, scheme-format
 msgid "Waiting for ~a to start..."
 msgstr "Чњкам на „~a“ да се покрене..."
 
-#: modules/shepherd/service.scm:674
+#: modules/shepherd/service.scm:685
 #, scheme-format
 msgid "Service ~a stopped."
 msgstr "Услуга „~a“ је заустављена."
 
-#: modules/shepherd/service.scm:677
+#: modules/shepherd/service.scm:688
 #, scheme-format
 msgid "Service ~a might have failed to stop."
 msgstr "Услуга „~a“ можда није успела да се заустави."
 
-#: modules/shepherd/service.scm:680
+#: modules/shepherd/service.scm:691
 #, scheme-format
 msgid "Stopping service ~a..."
 msgstr "Заустављам услугу „~a“..."
 
-#: modules/shepherd/service.scm:687
+#: modules/shepherd/service.scm:698
 #, scheme-format
 msgid "Service ~a is now stopped."
 msgstr "Услуга „~a“ је сада заустављена."
 
-#: modules/shepherd/service.scm:739
+#: modules/shepherd/service.scm:750
 #, scheme-format
 msgid "Recording replacement for ~a."
 msgstr "Снимам замену за „~a“."
 
-#: modules/shepherd/service.scm:754
+#: modules/shepherd/service.scm:765
 #, scheme-format
 msgid "Registering new logger for ~a."
 msgstr "Региструјем новог дневничара за „~a“."
 
-#: modules/shepherd/service.scm:771
+#: modules/shepherd/service.scm:782
 #, scheme-format
 msgid "Attempt to terminate controller of ~a in ~a state!"
 msgstr "Покушај укидања контролера „~a“ у „~a“ стању!"
 
-#: modules/shepherd/service.scm:957
+#: modules/shepherd/service.scm:968
 #, scheme-format
 msgid "Exception caught while starting ~a: ~s"
 msgstr "Ухватих изузетак приликом покретања „~a“: ~s"
 
-#: modules/shepherd/service.scm:1009
+#: modules/shepherd/service.scm:1020
 #, scheme-format
 msgid "Service ~a depends on ~a."
 msgstr "Услуга „~a“ зависи од „~a“."
 
-#: modules/shepherd/service.scm:1026
+#: modules/shepherd/service.scm:1037
 #, scheme-format
 msgid "Service ~a is currently disabled."
 msgstr "Услуга „~a“ је тренутно искључена."
 
-#: modules/shepherd/service.scm:1048
+#: modules/shepherd/service.scm:1059
 #, scheme-format
 msgid "Service ~a has been started."
 msgstr "Услуга „~a“ је покренута."
 
-#: modules/shepherd/service.scm:1049
+#: modules/shepherd/service.scm:1060
 #, scheme-format
 msgid "Service ~a could not be started."
 msgstr "Услуга „~a“ се не може покренути."
 
-#: modules/shepherd/service.scm:1071
+#: modules/shepherd/service.scm:1082
 #, scheme-format
 msgid "Service ~a is not running."
 msgstr "Услуга „~a“ није покренута."
 
-#: modules/shepherd/service.scm:1107
+#: modules/shepherd/service.scm:1118
 #, scheme-format
 msgid "Transient service ~a unregistered."
 msgstr "Прелазна услуга „~a“ није регистрована."
 
-#: modules/shepherd/service.scm:1143
+#: modules/shepherd/service.scm:1154
 #, scheme-format
 msgid "Enabled service ~a."
 msgstr "Укључих услугу „~a“."
 
-#: modules/shepherd/service.scm:1148
+#: modules/shepherd/service.scm:1159
 #, scheme-format
 msgid "Disabled service ~a."
 msgstr "Искључих услугу „~a“."
 
-#: modules/shepherd/service.scm:1228
+#: modules/shepherd/service.scm:1239
 msgid "Unknown keyword.  Try 'herd help'."
 msgstr "Непозната кључна реч.  Покушајте „herd help“."
 
-#: modules/shepherd/service.scm:1315
+#: modules/shepherd/service.scm:1324
 #, scheme-format
 msgid "Cannot unregister service~{ ~a,~} which is still running"
 msgid_plural "Cannot unregister services~{ ~a,~} which are still running"
@@ -846,22 +851,22 @@ msgstr[0] "Не могу да поништим регистрацију услу
 msgstr[1] "Не могу да поништим регистрације услуга „~{ ~a,~}“ које још увек раде"
 msgstr[2] "Не могу да поништим регистрације услуга „~{ ~a,~}“ које још увек раде"
 
-#: modules/shepherd/service.scm:1344
+#: modules/shepherd/service.scm:1353
 #, scheme-format
 msgid "Essential task ~a exited unexpectedly."
 msgstr "Основни задатак „~a“ је неочекивано изашао."
 
-#: modules/shepherd/service.scm:1348
+#: modules/shepherd/service.scm:1357
 #, scheme-format
 msgid "Uncaught exception in essential task ~a: ~s"
 msgstr "Неухваћен изузетак у основном задатку „~a“: ~s"
 
-#: modules/shepherd/service.scm:1406
+#: modules/shepherd/service.scm:1415
 #, scheme-format
 msgid "Service '~a' is unknown and cannot be started."
 msgstr "Услуга „~a“ је непозната и не може се покренути."
 
-#: modules/shepherd/service.scm:1418
+#: modules/shepherd/service.scm:1427
 #, scheme-format
 msgid "Successfully started ~a service in the background."
 msgid_plural "Successfully started ~a services in the background."
@@ -869,7 +874,7 @@ msgstr[0] "Успешно сам покренуо ~a услугу у позад�
 msgstr[1] "Успешно сам покренуо ~a услуге у позадини."
 msgstr[2] "Успешно сам покренуо ~a услуга у позадини."
 
-#: modules/shepherd/service.scm:1424
+#: modules/shepherd/service.scm:1433
 #, scheme-format
 msgid "The following service could not be started in the background:~{ ~a~}."
 msgid_plural "The following services could not be started in the background:~{ ~a~}."
@@ -877,17 +882,17 @@ msgstr[0] "Следећа услуга се не може покренути у 
 msgstr[1] "Следеће услуге се не могу покренути у позадини:~{ ~a~}."
 msgstr[2] "Следеће услуге се не могу покренути у позадини:~{ ~a~}."
 
-#: modules/shepherd/service.scm:1682
+#: modules/shepherd/service.scm:1688
 #, scheme-format
 msgid "Failed to run~{ ~s~}: ~a"
 msgstr "Нисам успео да извршим~{ ~s~}: ~a"
 
-#: modules/shepherd/service.scm:1841
+#: modules/shepherd/service.scm:1866
 #, scheme-format
 msgid "PID file '~a' did not show up; terminating process ~a."
 msgstr "ПИД датотека „~a“ се није показала; окончавам процес „~a“."
 
-#: modules/shepherd/service.scm:2033
+#: modules/shepherd/service.scm:2058
 #, scheme-format
 msgid "~a connection still in use after ~a termination."
 msgid_plural "~a connections still in use after ~a termination."
@@ -899,89 +904,89 @@ msgstr[2] "~a веза је још у употреби након „~a“ ок�
 #. "rejecting connection from 1.2.3.4" (an IP address) or
 #. "rejecting connection from local process" (when the
 #. client is connecting over a Unix-domain socket).
-#: modules/shepherd/service.scm:2078
+#: modules/shepherd/service.scm:2103
 #, scheme-format
 msgid "Maximum number of ~a clients reached; rejecting connection from ~:[~a~;~*local process~]."
 msgstr "Највећи број „~a“ клијената је достигнут; одбијам везу од „~:[~a~;~*local процес~]“."
 
 #. TRANSLATORS: See comment above.
-#: modules/shepherd/service.scm:2088
+#: modules/shepherd/service.scm:2113
 #, scheme-format
 msgid "Accepted connection on ~a from ~:[~a~;~*local process~]."
 msgstr "Прихваћена је веза на „~a“ од „~:[~a~;~*local процес~]“."
 
-#: modules/shepherd/service.scm:2222
+#: modules/shepherd/service.scm:2247
 #, scheme-format
 msgid "Spawning systemd-style service ~a."
 msgstr "Израђам услугу „~a“ „systemd-стила“."
 
-#: modules/shepherd/service.scm:2473
+#: modules/shepherd/service.scm:2498
 #, scheme-format
 msgid "Awaiting PID ~a, which is already gone."
 msgstr "Очекујем ПИД ~a, који је већ отишао."
 
-#: modules/shepherd/service.scm:2639
+#: modules/shepherd/service.scm:2664
 #, scheme-format
 msgid "Grace period of ~a seconds is over; sending ~a SIGKILL."
 msgstr "Грејс период од ~a секунде је завршен; шаљем „~a“ SIGKILL."
 
-#: modules/shepherd/service.scm:2675
+#: modules/shepherd/service.scm:2700
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "Поново израђам „~a“."
 
-#: modules/shepherd/service.scm:2680
+#: modules/shepherd/service.scm:2709
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Услуга „~a“ је искључена."
 
-#: modules/shepherd/service.scm:2683
+#: modules/shepherd/service.scm:2712
 msgid "  (Respawning too fast.)"
 msgstr "  (Поновно израђање је пребрзо.)"
 
-#: modules/shepherd/service.scm:2688
+#: modules/shepherd/service.scm:2717
 #, scheme-format
 msgid "Transient service ~a terminated, now unregistered."
 msgstr "Прелазна услуга „~a“ је окончана, сада нерегистрована."
 
-#: modules/shepherd/service.scm:2758
+#: modules/shepherd/service.scm:2782
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Уклањам услугу „~a“..."
 
-#: modules/shepherd/service.scm:2764
+#: modules/shepherd/service.scm:2788
 msgid "Done."
 msgstr "Готово."
 
-#: modules/shepherd/service.scm:2767
+#: modules/shepherd/service.scm:2791
 #, scheme-format
 msgid "Loading ~a."
 msgstr "Учитавам „~a“."
 
-#: modules/shepherd/service.scm:2796
+#: modules/shepherd/service.scm:2810
 #, scheme-format
 msgid "Ignoring error while stopping ~a: ~s"
 msgstr "Занемарујем грешке док заустављам „~a“: ~s"
 
-#: modules/shepherd/service.scm:2802
+#: modules/shepherd/service.scm:2816
 #, scheme-format
 msgid "Ignoring unknown error while stopping ~a: ~s"
 msgstr "Занемарујем непознату грешку приликом заустављања „~a“: ~s"
 
-#: modules/shepherd/service.scm:2818
+#: modules/shepherd/service.scm:2832
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "ПИБ „~a“ (~a) је мртав!"
 
-#: modules/shepherd/service.scm:2839
+#: modules/shepherd/service.scm:2853
 msgid "The root service is used to operate on shepherd itself."
 msgstr "Корена услуга је коришћена за рад на самом шеферду."
 
-#: modules/shepherd/service.scm:2851
+#: modules/shepherd/service.scm:2865
 msgid "Exiting shepherd..."
 msgstr "Излазим из шеферда..."
 
-#: modules/shepherd/service.scm:2864
+#: modules/shepherd/service.scm:2878
 msgid ""
 "This is the help message for the 'root' service of the Shepherd.  The 'root'\n"
 "service is used to control the Shepherd itself and it supports several\n"
@@ -999,94 +1004,99 @@ msgstr ""
 "Пробајте „herd doc root list-actions“ да видите списак доступних радњи.\n"
 "Покрените „info shepherd“ да приступите корисничком приручнику."
 
-#: modules/shepherd/service.scm:2887
+#: modules/shepherd/service.scm:2901
 msgid "Halting..."
 msgstr "Заустављам..."
 
-#: modules/shepherd/service.scm:2896
+#: modules/shepherd/service.scm:2910
 msgid "Shutting down..."
 msgstr "Гасим..."
 
-#: modules/shepherd/service.scm:2904
+#: modules/shepherd/service.scm:2918
 msgid "Rebooting with kexec is not supported; doing nothing."
 msgstr "Поновно покретање са „kexec“ није подржано; одох на кафицу."
 
-#: modules/shepherd/service.scm:2908
+#: modules/shepherd/service.scm:2922
 msgid "No kexec image loaded; doing nothing."
 msgstr "Није учитана „kexec“ слика; не радим ништа."
 
-#: modules/shepherd/service.scm:2913
+#: modules/shepherd/service.scm:2927
 msgid "Rebooting with kexec..."
 msgstr "Поново покрећем систем са „kexec“..."
 
-#: modules/shepherd/service.scm:2919
+#: modules/shepherd/service.scm:2933
 #, scheme-format
 msgid "Failed to reboot with kexec: ~a"
 msgstr "Нисам успео поново да покренем са „kexec“: ~a"
 
-#: modules/shepherd/service.scm:2934
+#: modules/shepherd/service.scm:2948
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Процењујем корисников израз „~a“."
 
-#: modules/shepherd/service.scm:2962
+#: modules/shepherd/service.scm:2976
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Ради као ПИБ 1, тако да не демонизујем."
 
-#: modules/shepherd/service.scm:2969
+#: modules/shepherd/service.scm:2983
 msgid "Services already running, so not daemonizing."
 msgstr "Услуга је већ покренута, тако да је не демонизујем."
 
-#: modules/shepherd/service.scm:2972
+#: modules/shepherd/service.scm:2986
 msgid "Daemonizing..."
 msgstr "Демонизујем..."
 
-#: modules/shepherd/service.scm:2982
+#: modules/shepherd/service.scm:2996
 #, scheme-format
 msgid "Now running as process ~a."
 msgstr "Сад ради као процес „~a“."
 
-#: modules/shepherd/service.scm:2992
+#: modules/shepherd/service.scm:3006
 msgid "You must be kidding."
 msgstr "Мора да се шалите."
 
-#: modules/shepherd/service/log-rotation.scm:148
+#: modules/shepherd/service/log-rotation.scm:133
+#, scheme-format
+msgid "Compression command~{ ~s~} failed with status ~a."
+msgstr "Наредба запакивања~{ ~s~} није успела са стањем „~a“."
+
+#: modules/shepherd/service/log-rotation.scm:157
 #, scheme-format
 msgid "Log file '~a' is inaccessible; not rotating."
 msgstr "Датотека дневника „~a“ није приступива; не заокрећем."
 
-#: modules/shepherd/service/log-rotation.scm:154
+#: modules/shepherd/service/log-rotation.scm:163
 #, scheme-format
 msgid "Not rotating '~a', which is not a regular file."
 msgstr "Не заокрећем „~a“, која није обична датотека."
 
-#: modules/shepherd/service/log-rotation.scm:165
+#: modules/shepherd/service/log-rotation.scm:174
 #, scheme-format
 msgid "Rotated '~a'."
 msgstr "Заокренух „~a“."
 
-#: modules/shepherd/service/log-rotation.scm:168
+#: modules/shepherd/service/log-rotation.scm:177
 #, scheme-format
 msgid "Not rotating '~a', which is below the ~a B threshold."
 msgstr "Не заокрећем „~a“, која је испод ~a B прага."
 
-#: modules/shepherd/service/log-rotation.scm:265
+#: modules/shepherd/service/log-rotation.scm:274
 #, scheme-format
 msgid "Deleting old log file '~a'."
 msgstr "Бришем стару датотеку дневника „~a“."
 
 #. TRANSLATORS: "External" here refers to "external
 #. log files".
-#: modules/shepherd/service/log-rotation.scm:295
+#: modules/shepherd/service/log-rotation.scm:304
 #, scheme-format
 msgid "~a\t(external)~%"
 msgstr "~a\t(спољно)~%"
 
-#: modules/shepherd/service/log-rotation.scm:298
+#: modules/shepherd/service/log-rotation.scm:307
 msgid "List the log files subject to rotation."
 msgstr "Исписује субјекат датотека дневника за заокретање."
 
-#: modules/shepherd/service/log-rotation.scm:305
+#: modules/shepherd/service/log-rotation.scm:314
 msgid "Periodically rotate the log files of services."
 msgstr "Повремено заокреће датотеке дневника услга."
 
@@ -1510,6 +1520,10 @@ msgstr "Неисправна наредба."
 #: modules/shepherd.scm:795
 msgid "invalid command line"
 msgstr "неисправна линија наредби"
+
+#, scheme-format
+#~ msgid "~s: invalid service provision list"
+#~ msgstr "~s: неисправан списак пружања услуге"
 
 #, scheme-format
 #~ msgid "Address ~a is in use; retrying to bind it in one second."

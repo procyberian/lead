@@ -28,7 +28,8 @@ kmsg="$PWD/t-syslog-kmsg-$$"
 syslog_file="$PWD/t-syslog-$$"
 syslog_auth_file="$PWD/t-syslog-auth-$$"
 syslog_debug_file="$PWD/t-syslog-debug-$$"
-syslog_remote_file="$PWD/t-syslog-remote-$$"
+syslog_dir="$PWD/$t-syslog-dir-$$"
+syslog_remote_file="$syslog_dir/t-syslog-remote-$$"
 syslog_socket="$PWD/t-syslog-socket-$$"
 
 herd="herd -s $socket"
@@ -36,6 +37,7 @@ herd="herd -s $socket"
 trap "zcat $log.* || true; cat $log || true;
       rm -f $socket $conf $log* $logger $kmsg $syslog_socket;
       rm -f $syslog_file* $syslog_auth_file* $syslog_debug_file* $syslog_remote_file*;
+      rmdir $syslog_dir;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -157,6 +159,9 @@ $herd start logger
 until $herd status logger | grep stopped; do sleep 0.3; done
 
 grep "starting logger" "$log"
+
+# Parent directories of log files should be created if needed.
+test -d "$syslog_dir"
 
 grep "sudo:.* session opened" "$syslog_auth_file"
 grep "sudo:.* authentication failure" "$syslog_auth_file"

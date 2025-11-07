@@ -2477,25 +2477,25 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
        ;; Atomically fork and register TERMINATION-HANDLER for the new
        ;; process.  Run CHILD-THUNK in the child process.  Send the result
        ;; (success and a PID, or exception) to REPLY.
-       (catch 'system-error
-         (lambda ()
-           (match (primitive-fork)
-             (0
-              (dynamic-wind
-                (const #t)
-                child-thunk
-                (lambda ()
-                  (primitive-exit 127))))
-             (pid
-              (put-message reply `(success (,pid)))
-              (let ((termination (make-channel)))
-                (spawn-fiber
-                 (lambda ()
-                   (termination-handler pid (get-message termination))))
-                (loop (vhash-consv pid termination waiters))))))
-         (lambda args
-           (put-message reply `(exception ,args))
-           (loop waiters))))
+       (loop (catch 'system-error
+               (lambda ()
+                 (match (primitive-fork)
+                   (0
+                    (dynamic-wind
+                      (const #t)
+                      child-thunk
+                      (lambda ()
+                        (primitive-exit 127))))
+                   (pid
+                    (put-message reply `(success (,pid)))
+                    (let ((termination (make-channel)))
+                      (spawn-fiber
+                       (lambda ()
+                         (termination-handler pid (get-message termination))))
+                      (vhash-consv pid termination waiters)))))
+               (lambda args
+                 (put-message reply `(exception ,args))
+                 waiters))))
 
       (('spawn arguments service reply)
        ;; Spawn the command as specified by ARGUMENTS; send the spawn result

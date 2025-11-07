@@ -21,6 +21,14 @@ whose parent directories do not exist, ‘system-log’ will now create them
 instead of merely reporting “No such file or directory” as it tries to open
 the log file.
 
+** Fix memory leak in process monitor’s ‘fork/monitor’
+   (<https://codeberg.org/shepherd/shepherd/issues/40>)
+
+The ‘process-monitor’ event loop was recurring from inside a ‘catch’
+expression in the ‘fork/monitor’ case, leaking memory associated with the
+exception handler.  In the case of inetd services, this would cause a
+per-connection leak as new transient service instances were spawned.
+
 * Changes in 1.0.8
 
 ** The Shepherd has a new home!

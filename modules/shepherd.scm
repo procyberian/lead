@@ -17,7 +17,7 @@
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (shepherd)
   #:use-module ((fibers)
@@ -300,7 +300,7 @@ to 'quit."
   ;; We might have file descriptors inherited from our parent, as well as file
   ;; descriptors wrongfully opened by Guile or Fibers (see
   ;; <https://bugs.gnu.org/57567> and
-  ;; <https://github.com/wingo/fibers/commit/1f834cb81126dea2fd47d3d7ebb2d21f798a3c8b>);
+  ;; <https://codeberg.org/fibers/fibers/commit/1f834cb81126dea2fd47d3d7ebb2d21f798a3c8b>);
   ;; mark them all as FD_CLOEXEC so child processes do not inherit them.
   (mark-as-close-on-exec)
 
@@ -332,24 +332,20 @@ to 'quit."
   ;; prematurely.
   (sigaction SIGPIPE SIG_IGN)
 
-  (if (not socket)
-      ;; Get commands from the standard input port.
-      (process-textual-commands (current-input-port))
-      ;; Process the data arriving at a socket.
-      (begin
-        ;; Possibly write out our PID, which means we're ready to accept
-        ;; connections.
-        (match pid-file
-          ((? string? file)
-           (with-atomic-file-output pid-file
-             (cute display (getpid) <>)))
-          (#t (display (getpid)))
-          (_  #t))
+  ;; Possibly write out our PID, which means we're ready to accept
+  ;; connections.
+  (match pid-file
+    ((? string? file)
+     (with-atomic-file-output pid-file
+       (cute display (getpid) <>)))
+    (#t (display (getpid)))
+    (_  #t))
 
-        (check-argument-types (string? socket-file))
-        (spawn-fiber (socket-monitor socket-file on-socket-deletion))
+  (check-argument-types (string? socket-file)
+                        (port? socket))
+  (spawn-fiber (socket-monitor socket-file on-socket-deletion))
 
-        (serve socket))))
+  (serve socket))
 
 ;; In Guile 3.0.x, 'call-with-input-file' & co. do not open their files as
 ;; O_CLOEXEC.  The two procedures below address that.
@@ -512,11 +508,9 @@ fork in the child process."
 		    #:takes-argument? #t #:argument-is-optional? #f
                     #:argument-name (l10n "FILE")
 		    #:description
-		    (l10n "get commands from socket FILE or from stdin (-)")
+		    (l10n "get commands from socket FILE")
 		    #:action (lambda (file)
-			       (set! socket-file
-				     (and (not (string=? file "-"))
-					  file))))
+			       (set! socket-file file)))
                   (option
                    #:long-name "syslog"
                    #:takes-argument? #t #:argument-is-optional? #t
@@ -527,15 +521,16 @@ fork in the child process."
                               (when file
                                 (system-log-file file))
                               (set! syslog-requested? #t))))
+    (assert (string? socket-file))
+
     ;; We do this early so that we can abort early if necessary.
-    (when socket-file
-      (catch 'system-error
-        (lambda ()
-          (verify-dir (dirname socket-file) #:secure? secure))
-        (lambda args
-          (report-error (l10n "cannot access directory of socket '~a': ~a")
-                        socket-file (strerror (system-error-errno args)))
-          (exit 1))))
+    (catch 'system-error
+      (lambda ()
+        (verify-dir (dirname socket-file) #:secure? secure))
+      (lambda args
+        (report-error (l10n "cannot access directory of socket '~a': ~a")
+                      socket-file (strerror (system-error-errno args)))
+        (exit 1)))
 
     (define syslog?
       ;; Is shepherd logging to /dev/log?
@@ -778,26 +773,6 @@ while evaluating @var{command}."
     (lambda args
       ;; Maybe we got EPIPE while writing to SOCK, or something like that.
       (false-if-exception (close sock)))))
-
-(define (process-textual-commands port)
-  "Process textual commands from PORT.  'Textual' means that they're as you
-would write them on the 'herd' command line."
-  (let loop ((line (read-line port)))
-    (if (eof-object? line)
-
-        ;; Exit on `C-d'.
-        (stop-service root-service)
-
-        (begin
-          (match (string-tokenize line)
-            ((action service arguments ...)
-             (process-command (shepherd-command (string->symbol action)
-                                                (string->symbol service)
-                                                #:arguments arguments)
-                              (current-output-port)))
-            (_
-             (local-output (l10n "invalid command line") line)))
-          (loop (read-line port))))))
 
 ;; Local Variables:
 ;; eval: (put 'with-command-message-port 'scheme-indent-function 2)

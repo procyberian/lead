@@ -14,7 +14,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 shepherd --version
 herd --version
@@ -69,6 +69,13 @@ mkdir -m 0555 "$log_directory/read-only"
 $herd start log-directory-not-writable && false
 $herd status log-directory-not-writable | grep stopped
 grep "Failed to open log file .* for log-directory-not-writable" "$log"
-while kill -0 "$(cat "$service_pid")"; do sleep 0.3; done
+
+# It's possible that the process for 'log-directory-not-writable' started and
+# wrote its PID before the logger was created (and failed).  If it did, check
+# whether that process terminated.
+if test -s "$service_pid"
+then
+    while kill -0 "$(cat "$service_pid")"; do sleep 0.3; done
+fi
 
 $herd status

@@ -22,7 +22,7 @@
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (shepherd service)
   #:use-module ((fibers)
@@ -30,7 +30,8 @@
   #:use-module (fibers channels)
   #:use-module (fibers operations)
   #:use-module (fibers conditions)
-  #:use-module (fibers scheduler)
+  #:use-module ((fibers scheduler) #:select (yield-current-task))
+  #:use-module (fibers io-wakeup)
   #:use-module (fibers timers)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
@@ -42,7 +43,6 @@
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
   #:use-module (ice-9 vlist)
-  #:autoload   (ice-9 ports internal) (port-read-wait-fd)
   #:autoload   (ice-9 pretty-print) (truncated-print)
   #:use-module (shepherd support)
   #:use-module (shepherd comm)
@@ -582,7 +582,8 @@ is idempotent)."
                          (local-output (l10n "Service ~a failed to start.")
                                        (service-canonical-name service)))
                      (put-message channel
-                                  (list *service-started* running)))))
+                                  (list *service-started* running))
+                     (put-message notification 'started)))) ;notify completion
                 (local-output (l10n "Starting service ~a...")
                               (service-canonical-name service))
                 (put-message reply notification)
@@ -624,10 +625,13 @@ is idempotent)."
         (let ((new-status (if (and new-value (not (one-shot-service? service)))
                               'running
                               'stopped)))
+          (when (and logger (eq? 'stopped new-status))
+            (put-message logger 'terminate))
           (loop (status new-status)
                 (value (and (not (one-shot-service? service)) new-value))
                 (changes (update-status-changes new-status))
                 (future #f)
+                (logger (and (not (eq? 'stopped new-status)) logger))
                 (pending-terminations '())
                 (failures (if new-value
                               failures
@@ -686,7 +690,8 @@ is idempotent)."
                      (local-output
                       (l10n "Service ~a might have failed to stop.")
                       (service-canonical-name service)))
-                 (put-message channel *service-stopped*))))
+                 (put-message channel *service-stopped*)
+                 (put-message notification 'stopped)))) ;notify completion
             (local-output (l10n "Stopping service ~a...")
                           (service-canonical-name service))
             (put-message reply notification)
@@ -1068,6 +1073,10 @@ found in the service registry."
                         (put-message notification #f)
                         (report-exception 'start service key args)))))
                (put-message notification running)
+
+               ;; Wait until the state of SERVICE has been updated.
+               (get-message notification)
+
                (local-output (if running
 			         (l10n "Service ~a has been started.")
                                  (l10n "Service ~a could not be started."))
@@ -1123,7 +1132,10 @@ in a list."
                       (eq? key 'quit)
                       (apply quit args))
                  (put-message notification #f)
-                 (report-exception 'stop service key args))))))
+                 (report-exception 'stop service key args)))
+
+             ;; Wait until the state of SERVICE is 'stopped.
+             (get-message notification))))
 
         (when (transient-service? service)
           (put-message (current-registry-channel)
@@ -2192,13 +2204,9 @@ rejecting connection from ~:[~a~;~*local process~].")
 (define (wait-for-readable ports)
   "Suspend the current task until one of @var{ports} is available for
 reading."
-  (suspend-current-task
-   (lambda (sched k)
-     (for-each (lambda (port)
-                 (schedule-task-when-fd-readable sched
-                                                 (port-read-wait-fd port)
-                                                 k))
-               ports))))
+  (perform-operation
+   (apply choice-operation
+          (map wait-until-port-readable-operation ports))))
 
 (define* (make-systemd-constructor command endpoints
                                    #:key
@@ -2468,25 +2476,25 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
        ;; Atomically fork and register TERMINATION-HANDLER for the new
        ;; process.  Run CHILD-THUNK in the child process.  Send the result
        ;; (success and a PID, or exception) to REPLY.
-       (catch 'system-error
-         (lambda ()
-           (match (primitive-fork)
-             (0
-              (dynamic-wind
-                (const #t)
-                child-thunk
-                (lambda ()
-                  (primitive-exit 127))))
-             (pid
-              (put-message reply `(success (,pid)))
-              (let ((termination (make-channel)))
-                (spawn-fiber
-                 (lambda ()
-                   (termination-handler pid (get-message termination))))
-                (loop (vhash-consv pid termination waiters))))))
-         (lambda args
-           (put-message reply `(exception ,args))
-           (loop waiters))))
+       (loop (catch 'system-error
+               (lambda ()
+                 (match (primitive-fork)
+                   (0
+                    (dynamic-wind
+                      (const #t)
+                      child-thunk
+                      (lambda ()
+                        (primitive-exit 127))))
+                   (pid
+                    (put-message reply `(success (,pid)))
+                    (let ((termination (make-channel)))
+                      (spawn-fiber
+                       (lambda ()
+                         (termination-handler pid (get-message termination))))
+                      (vhash-consv pid termination waiters)))))
+               (lambda args
+                 (put-message reply `(exception ,args))
+                 waiters))))
 
       (('spawn arguments service reply)
        ;; Spawn the command as specified by ARGUMENTS; send the spawn result

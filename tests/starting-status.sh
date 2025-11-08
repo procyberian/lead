@@ -14,7 +14,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 shepherd --version
 herd --version
@@ -60,7 +60,7 @@ $herd start test &
 herd_pid=$!
 
 $herd status
-$herd status | grep ' ^ test'
+until $herd status | grep ' ^ test' ; do sleep 0.3 ; done
 $herd status test
 $herd status test | grep starting
 

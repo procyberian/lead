@@ -17,7 +17,7 @@ daemon-managing daemon.
 The GNU Shepherd depends on the following pieces of software:
 
   - GNU Guile 3.0.x, https://gnu.org/software/guile
-  - Fibers 1.1.0 or later, https://github.com/wingo/fibers
+  - Fibers 1.1.0 or later, https://codeberg.org/fibers/fibers
 
 ** Getting started
 
@@ -92,7 +92,7 @@ year in that closed interval.
 
 The GNU Shepherd home page is at:
 
-  http://www.gnu.org/software/shepherd/
+  https://shepherding.services/
 
 The GNU Shepherd is developed jointly with the GNU Guix project.  Both
 are essential components in putting the pieces together to build the GNU

@@ -14,7 +14,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 shepherd --version
 herd --version
@@ -190,7 +190,7 @@ if "$GUILE" -c '(socket AF_INET6 SOCK_STREAM 0)'; then
 	"(make-socket-address AF_INET INADDR_LOOPBACK $PORT)"
 
     # Note: The following test below would hang with Fibers 1.1.0, due to
-    # <https://github.com/wingo/fibers/pull/57>.
+    # <https://codeberg.org/fibers/fibers/pulls/57>.
 fi
 
 # Now test inetd on a Unix-domain socket.

@@ -14,7 +14,7 @@
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (test-system-log-internal)
   #:use-module (shepherd service system-log)
@@ -91,6 +91,18 @@ sudo: ludo : TTY=pts/0 ; PWD=/home/ludo ; USER=root ; COMMAND=xyz"
       "<6>[370383.514474] usb 1-2: USB disconnect, device number 57"
     (lambda (port)
       (let ((message (read-system-log-message port)))
+        (list (system-log-message-facility message)
+              (system-log-message-priority message)
+              (system-log-message-content message))))))
+
+(test-equal "read-system-log-message, raw kernel"
+  (list (system-log-facility kernel)
+        (system-log-priority notice)
+        "[370383.514474] usb 1-2: USB disconnect, device number 57")
+  (call-with-input-string
+      "[370383.514474] usb 1-2: USB disconnect, device number 57"
+    (lambda (port)
+      (let ((message (read-system-log-message port #:kernel? #t)))
         (list (system-log-message-facility message)
               (system-log-message-priority message)
               (system-log-message-content message))))))

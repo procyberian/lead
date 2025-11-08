@@ -14,7 +14,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <http://www.gnu.org/licenses/>.
+# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 shepherd --version
 herd --version
@@ -164,8 +164,8 @@ $herd status test-builtin-logging | \
 $herd start test-logging-without-newline
 until $herd status test-logging-without-newline | grep stopped; do sleep 0.3; done
 
-$herd status root | grep aaaaa
-$herd status root | grep bbbbb
+$herd status root -n 10 | grep aaaaa
+$herd status root -n 10 | grep bbbbb
 grep aaaaa "$log"
 grep bbbbb "$log"
 

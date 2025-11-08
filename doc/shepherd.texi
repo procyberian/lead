@@ -422,10 +422,6 @@ The latter behavior is useful when the listening socket is under
 deleted as soon as the user session terminates.
 @end quotation
 
-If @code{-} is specified as file name, commands will be read from
-standard input, one per line, as would be passed on a @command{herd}
-command line (@pxref{Invoking herd}).
-
 @item -S
 @itemx --silent
 Don't do output to stdout.

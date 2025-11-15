@@ -123,7 +123,8 @@
                              (string-append "/lib/guile/"
                                             (target-guile-effective-version)
                                             "/site-ccache/fibers.go"))))
-                       (substitute* '("herd.in" "shepherd.in")
+                       (substitute* '("herd.in" "shepherd.in"
+                                      "halt.in" "reboot.in")
                          (("%FIBERS_SOURCE_DIRECTORY%")
                           (dirname fibers))
                          (("%FIBERS_OBJECT_DIRECTORY%")

@@ -29,6 +29,21 @@ expression in the ‘fork/monitor’ case, leaking memory associated with the
 exception handler.  In the case of inetd services, this would cause a
 per-connection leak as new transient service instances were spawned.
 
+** Fix bug that lead to service's stop procedure not being called if a dependent threw an error
+   (<https://codeberg.org/shepherd/shepherd/pulls/89>)
+
+Stopping of dependents inside of stop-services didn't guard against
+errors coming from stop-service of dependents. This meant that
+if a service X tries to stop its dependent A and A throws an error,
+the stop of X is aborted completely and the shutdown-services logic
+reports that there has been an error when stopping X, instead of
+reporting that A has thrown an error. X's stop procedure is
+never called. This could have undesirable consequences on Guix System,
+such as causing file systems to not be properly unmounted in some cases.
+
+From now on, every shepherd service's stop procedure should get called
+even if dependents throw an error.
+
 * Changes in 1.0.8
 
 ** The Shepherd has a new home!

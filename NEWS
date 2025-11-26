@@ -44,6 +44,13 @@ such as causing file systems to not be properly unmounted in some cases.
 From now on, every shepherd service's stop procedure should get called
 even if dependents throw an error.
 
+** Stopping a timer stops its entire process group
+   (<https://codeberg.org/shepherd/shepherd/issues/83>)
+
+Running ‘herd stop TIMER’ now terminates the entire process group of any
+commands TIMER spawned and that are currently running.  Previously, it would
+only terminate the main process, possibly leaving child processes behind.
+
 * Changes in 1.0.8
 
 ** The Shepherd has a new home!

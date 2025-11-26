@@ -696,7 +696,7 @@ seconds, the timer's process is forcefully terminated with signal
                name (length processes))
               (for-each (match-lambda
                           ((pid . _)
-                           (terminate-process pid termination-signal)))
+                           (terminate-process (- pid) termination-signal)))
                         processes)
               ;; If there are processes left, keep going until they're gone.
               (if (pair? processes)

@@ -3,7 +3,7 @@ dnl Process this file with autoconf to produce a configure script.
 AC_PREREQ(2.69)
 
 dnl Initialization
-AC_INIT([GNU Shepherd], [1.0.8],
+AC_INIT([GNU Shepherd], [1.0.9rc1],
   [https://codeberg.org/shepherd/shepherd/issues],
   [shepherd], [https://shepherding.services])
 

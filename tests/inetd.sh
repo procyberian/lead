@@ -190,7 +190,7 @@ if "$GUILE" -c '(socket AF_INET6 SOCK_STREAM 0)'; then
 	"(make-socket-address AF_INET INADDR_LOOPBACK $PORT)"
 
     # Note: The following test below would hang with Fibers 1.1.0, due to
-    # <https://codeberg.org/fibers/fibers/pulls/57>.
+    # <https://codeberg.org/guile/fibers/pulls/57>.
 fi
 
 # Now test inetd on a Unix-domain socket.

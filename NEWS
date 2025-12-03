@@ -57,6 +57,13 @@ only terminate the main process, possibly leaving child processes behind.
 There used to be a race condition that could lead ‘exec-command’ to leak an
 open file descriptor to /dev/null in child processes.  This is now fixed.
 
+** Translations
+
+This version is fully translated in French, German, Romanian, Swedish, and
+Ukrainian; it is partially translated in several other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
+
 * Changes in 1.0.8
 
 ** The Shepherd has a new home!

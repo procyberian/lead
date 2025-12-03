@@ -1642,8 +1642,6 @@ false."
        (catch #t
          (lambda ()
            ;; Redirect stout and stderr to use LOG-FILE.
-           (catch-system-error (close-fdes 1))
-           (catch-system-error (close-fdes 2))
            (dup2 (if log-file
                      (open-fdes log-file (logior O_CREAT O_WRONLY O_APPEND)
                                 #o640)
@@ -1658,7 +1656,6 @@ false."
              (match ports
                (() #t)
                ((port rest ...)
-                (catch-system-error (close-fdes fd))
                 (dup2 (fileno port) fd)
                 (loop (+ 1 fd) rest)))))
 

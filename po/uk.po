@@ -5,10 +5,10 @@
 # Yuri Chornoivan <yurchor@ukr.net>, 2018-2025.
 msgid ""
 msgstr ""
-"Project-Id-Version: shepherd 1.0.8rc1\n"
+"Project-Id-Version: shepherd 1.0.9rc1\n"
 "Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
-"POT-Creation-Date: 2025-10-19 09:53:01 +0200\n"
-"PO-Revision-Date: 2025-10-19 13:20+0300\n"
+"POT-Creation-Date: 2025-11-30 11:35:49 +0100\n"
+"PO-Revision-Date: 2025-11-30 18:00+0200\n"
 "Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
 "Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
 "Language: uk\n"
@@ -568,8 +568,8 @@ msgid "Apply ACTION (start, stop, status, etc.) on SERVICE with the ARGs."
 msgstr "Застосувати дію ДІЯ (start, stop, status тощо) до служби СЛУЖБА з параметрами АРГУМЕНТИ."
 
 #: modules/shepherd/scripts/herd.scm:990 modules/shepherd/scripts/herd.scm:1023
-#: modules/shepherd.scm:492 modules/shepherd.scm:499 modules/shepherd.scm:506
-#: modules/shepherd.scm:513 modules/shepherd.scm:523
+#: modules/shepherd.scm:488 modules/shepherd.scm:495 modules/shepherd.scm:502
+#: modules/shepherd.scm:509 modules/shepherd.scm:517
 msgid "FILE"
 msgstr "ФАЙЛ"
 
@@ -643,48 +643,48 @@ msgstr "Користування: herd ДІЯ [СЛУЖБА [ПАРАМЕТРИ.
 msgid "Reboot the system."
 msgstr "Перезавантажити систему."
 
-#: modules/shepherd/support.scm:125
+#: modules/shepherd/support.scm:167
 #, scheme-format
 msgid "~a: Assertion ~s failed in procedure '~a'."
 msgstr "~a: не пройдено оцінку ~s у процедурі «~a»."
 
-#: modules/shepherd/support.scm:127
+#: modules/shepherd/support.scm:169
 #, scheme-format
 msgid "~a: Assertion ~s failed."
 msgstr "~a: не пройдено перевірку ~s."
 
-#: modules/shepherd/support.scm:343
+#: modules/shepherd/support.scm:385
 #, scheme-format
 msgid "In call to '~a', value ~S of argument '~a' has the wrong type (it should match '~a')."
 msgstr "У виклику «~a» значення ~S аргументу «~a» належить до помилкового типу (має відповідати «~a»)."
 
 #. TRANSLATORS: '~a' is a placeholder for the copyright year.
-#: modules/shepherd/support.scm:379
+#: modules/shepherd/support.scm:421
 #, scheme-format
 msgid "Copyright (C) ~a the Shepherd authors"
 msgstr "© Розробники Shepherd, ~a"
 
-#: modules/shepherd/support.scm:380
+#: modules/shepherd/support.scm:422
 msgid ""
-"License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n"
+"License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>\n"
 "This is free software: you are free to change and redistribute it.\n"
 "There is NO WARRANTY, to the extent permitted by law."
 msgstr ""
-"Умови ліцензування викладено у GPLv3+: GNU GPL версії 3 або новішій, <http://gnuorg/licenses/gplhtml>\n"
+"Умови ліцензування викладено у GPLv3+: GNU GPL версії 3 або новішій, <https://gnuorg/licenses/gplhtml>\n"
 "Це вільне програмне забезпечення: ви можете вільно змінювати і поширювати його.\n"
 "Вам не надається ЖОДНИХ ГАРАНТІЙ, окрім гарантій передбачених законодавством."
 
-#: modules/shepherd/support.scm:404
+#: modules/shepherd/support.scm:446
 msgid "error"
 msgstr "помилка"
 
-#: modules/shepherd/support.scm:408
+#: modules/shepherd/support.scm:450
 msgid "hint"
 msgstr "підказка"
 
 #. TRANSLATORS: There's actually nothing to translate here.  This msgid
 #. exists solely because the error-reporting procedure requires it.
-#: modules/shepherd/support.scm:429
+#: modules/shepherd/support.scm:471
 #, scheme-format
 msgid "~a"
 msgstr "~a"
@@ -692,11 +692,11 @@ msgstr "~a"
 #. TRANSLATORS: Please keep double semicolons at the beginning of each
 #. line: they introduce comments in the Scheme language.  Also, keep
 #. "shepherd" untranslated.  Thank you!  :-)
-#: modules/shepherd/support.scm:498
+#: modules/shepherd/support.scm:540
 msgid ";; init.scm -- default shepherd configuration file.\n"
 msgstr ";; init.scm — типовий файл налаштувань shepherd.\n"
 
-#: modules/shepherd/support.scm:500
+#: modules/shepherd/support.scm:542
 msgid ""
 ";; Services known to shepherd:\n"
 ";; Add new services (defined using 'service') to shepherd here by\n"
@@ -706,11 +706,11 @@ msgstr ""
 ";; Тут можна додати нові служби shepherd (визначаються за допомогою «service»)\n"
 ";; шляхом надання їх як списку «register-services».\n"
 
-#: modules/shepherd/support.scm:505
+#: modules/shepherd/support.scm:547
 msgid ";; Send shepherd into the background.\n"
 msgstr ";; Надіслати shepherd у фоновий режим.\n"
 
-#: modules/shepherd/support.scm:508
+#: modules/shepherd/support.scm:550
 msgid ""
 ";; Services to start when shepherd starts:\n"
 ";; Add the name of each service that should be started to the list\n"
@@ -720,7 +720,7 @@ msgstr ""
 ";; Додайте назви усіх служб, які слід запустити, до наведеного\n"
 ";; нижче списку, який буде передано «for-each».\n"
 
-#: modules/shepherd/support.scm:622
+#: modules/shepherd/support.scm:664
 #, scheme-format
 msgid "~a: socket directory has insecure permissions"
 msgstr "~a: права доступу до каталогу сокетів не є безпечними"
@@ -844,26 +844,26 @@ msgstr "Не вдалося запустити службу ~a."
 msgid "Service ~a is not running."
 msgstr "Службу ~a не запущено."
 
-#: modules/shepherd/service.scm:1144
+#: modules/shepherd/service.scm:1147
 #, scheme-format
 msgid "Transient service ~a unregistered."
 msgstr "Скасовано реєстрацію проміжної служби ~a."
 
-#: modules/shepherd/service.scm:1180
+#: modules/shepherd/service.scm:1183
 #, scheme-format
 msgid "Enabled service ~a."
 msgstr "Увімкнено службу ~a."
 
-#: modules/shepherd/service.scm:1185
+#: modules/shepherd/service.scm:1188
 #, scheme-format
 msgid "Disabled service ~a."
 msgstr "Вимкнено службу ~a."
 
-#: modules/shepherd/service.scm:1265
+#: modules/shepherd/service.scm:1268
 msgid "Unknown keyword.  Try 'herd help'."
 msgstr "Невідоме ключове слово. Спробуйте скористатися командою «herd help»."
 
-#: modules/shepherd/service.scm:1350
+#: modules/shepherd/service.scm:1353
 #, scheme-format
 msgid "Cannot unregister service~{ ~a,~} which is still running"
 msgid_plural "Cannot unregister services~{ ~a,~} which are still running"
@@ -872,22 +872,22 @@ msgstr[1] "Не вдалося скасувати реєстрацію~{ ~a,~} �
 msgstr[2] "Не вдалося скасувати реєстрацію~{ ~a,~} служб, які усе ще працюють"
 msgstr[3] "Не вдалося скасувати реєстрацію служби~{ ~a,~}, яка усе ще працює"
 
-#: modules/shepherd/service.scm:1379
+#: modules/shepherd/service.scm:1382
 #, scheme-format
 msgid "Essential task ~a exited unexpectedly."
 msgstr "Критичне завдання ~a несподівано завершило роботу."
 
-#: modules/shepherd/service.scm:1383
+#: modules/shepherd/service.scm:1386
 #, scheme-format
 msgid "Uncaught exception in essential task ~a: ~s"
 msgstr "Невідстежуване виключення у критичному завданні ~a: ~s"
 
-#: modules/shepherd/service.scm:1441
+#: modules/shepherd/service.scm:1444
 #, scheme-format
 msgid "Service '~a' is unknown and cannot be started."
 msgstr "Служба «~a» є невідомою, її не можна запустити."
 
-#: modules/shepherd/service.scm:1453
+#: modules/shepherd/service.scm:1456
 #, scheme-format
 msgid "Successfully started ~a service in the background."
 msgid_plural "Successfully started ~a services in the background."
@@ -896,7 +896,7 @@ msgstr[1] "Успішно запущено ~a служби у фоновому �
 msgstr[2] "Успішно запущено ~a служб у фоновому режимі."
 msgstr[3] "Успішно запущено ~a службу у фоновому режимі."
 
-#: modules/shepherd/service.scm:1459
+#: modules/shepherd/service.scm:1462
 #, scheme-format
 msgid "The following service could not be started in the background:~{ ~a~}."
 msgid_plural "The following services could not be started in the background:~{ ~a~}."
@@ -905,17 +905,17 @@ msgstr[1] "Ці служби не вдалося запустити у фоно�
 msgstr[2] "Ці служби не вдалося запустити у фоновому режимі:~{ ~a~}."
 msgstr[3] "Цю службу не вдалося запустити у фоновому режимі:~{ ~a~}."
 
-#: modules/shepherd/service.scm:1714
+#: modules/shepherd/service.scm:1717
 #, scheme-format
 msgid "Failed to run~{ ~s~}: ~a"
 msgstr "Не вдалося запустити~{ ~s~}: ~a"
 
-#: modules/shepherd/service.scm:1892
+#: modules/shepherd/service.scm:1895
 #, scheme-format
 msgid "PID file '~a' did not show up; terminating process ~a."
 msgstr "Файл «~a» не з'явився; перериваємо процес ~a."
 
-#: modules/shepherd/service.scm:2084
+#: modules/shepherd/service.scm:2087
 #, scheme-format
 msgid "~a connection still in use after ~a termination."
 msgid_plural "~a connections still in use after ~a termination."
@@ -928,89 +928,89 @@ msgstr[3] "Використання з'єднання ~a продовжуєть�
 #. "rejecting connection from 1.2.3.4" (an IP address) or
 #. "rejecting connection from local process" (when the
 #. client is connecting over a Unix-domain socket).
-#: modules/shepherd/service.scm:2133
+#: modules/shepherd/service.scm:2136
 #, scheme-format
 msgid "Maximum number of ~a clients reached; rejecting connection from ~:[~a~;~*local process~]."
 msgstr "Досягнуто максимальної кількості клієнтів, ~a; у з'єднання від ~:[~a~;~*local process~] відмовлено."
 
 #. TRANSLATORS: See comment above.
-#: modules/shepherd/service.scm:2143
+#: modules/shepherd/service.scm:2146
 #, scheme-format
 msgid "Accepted connection on ~a from ~:[~a~;~*local process~]."
 msgstr "Прийнято з'єднання на ~a від ~:[~a~;~*local process~]."
 
-#: modules/shepherd/service.scm:2273
+#: modules/shepherd/service.scm:2276
 #, scheme-format
 msgid "Spawning systemd-style service ~a."
 msgstr "Запускаємо службу у стилі systemd ~a."
 
-#: modules/shepherd/service.scm:2527
+#: modules/shepherd/service.scm:2530
 #, scheme-format
 msgid "Awaiting PID ~a, which is already gone."
 msgstr "Очікування на PID ~a, роботу якого вже завершено."
 
-#: modules/shepherd/service.scm:2693
+#: modules/shepherd/service.scm:2696
 #, scheme-format
 msgid "Grace period of ~a seconds is over; sending ~a SIGKILL."
 msgstr "Період лояльності у ~a секунд завершено; надсилаємо ~a SIGKILL."
 
-#: modules/shepherd/service.scm:2729
+#: modules/shepherd/service.scm:2732
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "Відновлюємо ~a."
 
-#: modules/shepherd/service.scm:2738
+#: modules/shepherd/service.scm:2741
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Службу ~a вимкнено."
 
-#: modules/shepherd/service.scm:2741
+#: modules/shepherd/service.scm:2744
 msgid "  (Respawning too fast.)"
 msgstr "  (Надто швидке відновлення.)"
 
-#: modules/shepherd/service.scm:2746
+#: modules/shepherd/service.scm:2749
 #, scheme-format
 msgid "Transient service ~a terminated, now unregistered."
 msgstr "Роботу проміжної служби ~a перервано, зараз реєстрацію скасовано."
 
-#: modules/shepherd/service.scm:2811
+#: modules/shepherd/service.scm:2814
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Вилучаємо службу «~a»…"
 
-#: modules/shepherd/service.scm:2817
+#: modules/shepherd/service.scm:2820
 msgid "Done."
 msgstr "Виконано."
 
-#: modules/shepherd/service.scm:2820
+#: modules/shepherd/service.scm:2823
 #, scheme-format
 msgid "Loading ~a."
 msgstr "Завантажуємо ~a."
 
-#: modules/shepherd/service.scm:2839
+#: modules/shepherd/service.scm:2837
 #, scheme-format
 msgid "Ignoring error while stopping ~a: ~s"
 msgstr "Ігноруємо помилку під час спроби зупинити ~a: ~s"
 
-#: modules/shepherd/service.scm:2845
+#: modules/shepherd/service.scm:2844
 #, scheme-format
 msgid "Ignoring unknown error while stopping ~a: ~s"
 msgstr "Ігноруємо невідому помилку під час спроби зупинити ~a: ~s"
 
-#: modules/shepherd/service.scm:2861
+#: modules/shepherd/service.scm:2867
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "PID ~a (~a) є непрацездатним!"
 
-#: modules/shepherd/service.scm:2882
+#: modules/shepherd/service.scm:2888
 msgid "The root service is used to operate on shepherd itself."
 msgstr "Коренева служба слугує для керування самим shepherd."
 
-#: modules/shepherd/service.scm:2894
+#: modules/shepherd/service.scm:2900
 msgid "Exiting shepherd..."
 msgstr "Виходимо з shepher…"
 
-#: modules/shepherd/service.scm:2907
+#: modules/shepherd/service.scm:2913
 msgid ""
 "This is the help message for the 'root' service of the Shepherd.  The 'root'\n"
 "service is used to control the Shepherd itself and it supports several\n"
@@ -1029,54 +1029,54 @@ msgstr ""
 "доступних дій. Скористайтеся командою «info shepherd, щоб ознайомитися\n"
 "з підручником користувача."
 
-#: modules/shepherd/service.scm:2930
+#: modules/shepherd/service.scm:2936
 msgid "Halting..."
 msgstr "Перериваємо роботу…"
 
-#: modules/shepherd/service.scm:2939
+#: modules/shepherd/service.scm:2945
 msgid "Shutting down..."
 msgstr "Вимикаємося…"
 
-#: modules/shepherd/service.scm:2947
+#: modules/shepherd/service.scm:2953
 msgid "Rebooting with kexec is not supported; doing nothing."
 msgstr "Підтримки перезавантаження з kexec не передбачено; ніяких дій виконано не буде."
 
-#: modules/shepherd/service.scm:2951
+#: modules/shepherd/service.scm:2957
 msgid "No kexec image loaded; doing nothing."
 msgstr "Не завантажено образу з kexec; ніякий дій виконано не буде."
 
-#: modules/shepherd/service.scm:2956
+#: modules/shepherd/service.scm:2962
 msgid "Rebooting with kexec..."
 msgstr "Перезавантаження з kexec..."
 
-#: modules/shepherd/service.scm:2962
+#: modules/shepherd/service.scm:2968
 #, scheme-format
 msgid "Failed to reboot with kexec: ~a"
 msgstr "Не вдалося перезавантажити з kexec: ~a"
 
-#: modules/shepherd/service.scm:2977
+#: modules/shepherd/service.scm:2983
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Обробляємо наданий користувачем вираз ~a."
 
-#: modules/shepherd/service.scm:3005
+#: modules/shepherd/service.scm:3011
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Працюємо як PID 1, отже, не переходимо у фоновий режим."
 
-#: modules/shepherd/service.scm:3012
+#: modules/shepherd/service.scm:3018
 msgid "Services already running, so not daemonizing."
 msgstr "Служби вже запущено, тому не переводимо роботу у режим фонової служби."
 
-#: modules/shepherd/service.scm:3015
+#: modules/shepherd/service.scm:3021
 msgid "Daemonizing..."
 msgstr "Переводимо у фоновий режим…"
 
-#: modules/shepherd/service.scm:3025
+#: modules/shepherd/service.scm:3031
 #, scheme-format
 msgid "Now running as process ~a."
 msgstr "Тепер працює як процес ~a."
 
-#: modules/shepherd/service.scm:3035
+#: modules/shepherd/service.scm:3041
 msgid "You must be kidding."
 msgstr "Ви, мабуть, жартуєте."
 
@@ -1166,30 +1166,30 @@ msgstr "Невідстежуване виключення REPL: ~s."
 msgid "Run a read-eval-print loop (REPL)."
 msgstr "Запустити цикл читання-обробка-виведення (REPL)."
 
-#: modules/shepherd/service/system-log.scm:247
+#: modules/shepherd/service/system-log.scm:261
 #, scheme-format
 msgid "Closing system log input file ~s on end-of-file."
 msgstr "Закриваємо вхідний файл журналу системи ~s на символі кінця файла."
 
-#: modules/shepherd/service/system-log.scm:259
+#: modules/shepherd/service/system-log.scm:275
 msgid "Terminating system log service."
 msgstr "Перериваємо роботу служби ведення журналу системи."
 
-#: modules/shepherd/service/system-log.scm:293
+#: modules/shepherd/service/system-log.scm:309
 msgid "Uncaught exception in message destination procedure: "
 msgstr "Невідстежуване виключення у процедурі визначення призначення повідомлення: "
 
-#: modules/shepherd/service/system-log.scm:309
+#: modules/shepherd/service/system-log.scm:325
 #, scheme-format
 msgid "Failed to open log file '~a': ~a"
 msgstr "Не вдалося відкрити файл журналу «~a»: ~a"
 
-#: modules/shepherd/service/system-log.scm:339
+#: modules/shepherd/service/system-log.scm:355
 #, scheme-format
 msgid "Ignoring request to rotate unknown system log file '~a'."
 msgstr "Ігноруємо запит щодо ротації невідомого файла журналу системи «~a»."
 
-#: modules/shepherd/service/system-log.scm:355
+#: modules/shepherd/service/system-log.scm:371
 #, scheme-format
 msgid "Closing ~a system log port."
 msgid_plural "Closing ~a system log ports."
@@ -1198,12 +1198,12 @@ msgstr[1] "Закриваємо ~a порти журналу системи."
 msgstr[2] "Закриваємо ~a портів журналу системи."
 msgstr[3] "Закриваємо ~a порт журналу системи."
 
-#: modules/shepherd/service/system-log.scm:497
+#: modules/shepherd/service/system-log.scm:513
 #, scheme-format
 msgid "Dismissing kernel log '~a': ~a."
 msgstr "Відкидаємо журнал ядра «~a»: ~a."
 
-#: modules/shepherd/service/system-log.scm:531
+#: modules/shepherd/service/system-log.scm:548
 msgid ""
 "Listen for syslogd-style messages from\n"
 "applications, by default on /dev/log, and log them to files."
@@ -1489,67 +1489,66 @@ msgstr "Сокет «~a» вилучено; зупиняємо обробку."
 msgid "Restarting signal handler."
 msgstr "Перезапускаємо обробник сигналів."
 
-#: modules/shepherd.scm:466
+#: modules/shepherd.scm:462
 msgid "This is a service manager for Unix and GNU."
 msgstr "Це засіб для керування службами для Unix і GNU."
 
-#: modules/shepherd.scm:471
+#: modules/shepherd.scm:467
 msgid "synonym for --silent"
 msgstr "синонім до --silent"
 
-#: modules/shepherd.scm:477
+#: modules/shepherd.scm:473
 msgid "don't do output to stdout"
 msgstr "не виводити дані до stdout"
 
-#: modules/shepherd.scm:486
+#: modules/shepherd.scm:482
 msgid "don't ensure that the setup is secure"
 msgstr "не перейматися тим, чи є налаштування безпечними"
 
-#: modules/shepherd.scm:493
+#: modules/shepherd.scm:489
 msgid "log actions in FILE"
 msgstr "записувати журнал дій до файла ФАЙЛ"
 
-#: modules/shepherd.scm:500
+#: modules/shepherd.scm:496
 msgid "when ready, write PID to FILE or stdout"
 msgstr "за готовності записати PID до файла ФАЙЛ або до stdout"
 
-#: modules/shepherd.scm:507
+#: modules/shepherd.scm:503
 msgid "read configuration from FILE"
 msgstr "прочитати налаштування з файла ФАЙЛ"
 
-#: modules/shepherd.scm:515
-msgid "get commands from socket FILE or from stdin (-)"
-msgstr "отримати команди з сокета ФАЙЛ або зі stdin (-)"
+#: modules/shepherd.scm:511
+msgid "get commands from socket FILE"
+msgstr "отримати команди з сокета ФАЙЛ"
 
-#: modules/shepherd.scm:525
+#: modules/shepherd.scm:519
 msgid "log to the system log (syslog) at FILE or /dev/log"
 msgstr "записувати до журналу системи (syslog) у ФАЙЛі або /dev/log"
 
-#: modules/shepherd.scm:536
+#: modules/shepherd.scm:531
 #, scheme-format
 msgid "cannot access directory of socket '~a': ~a"
 msgstr "не вдалося отримати доступ до каталогу сокета «~a»: ~a"
 
-#: modules/shepherd.scm:665
+#: modules/shepherd.scm:660
 msgid "Rebooting..."
 msgstr "Перезавантажуємо систему…"
 
-#: modules/shepherd.scm:668
+#: modules/shepherd.scm:663
 msgid "Exiting."
 msgstr "Завершуємо роботу."
 
-#: modules/shepherd.scm:738
+#: modules/shepherd.scm:733
 #, scheme-format
 msgid "Service ~a is already running."
 msgstr "Службу ~a вже запущено."
 
-#: modules/shepherd.scm:760
+#: modules/shepherd.scm:755
 msgid "Invalid command."
 msgstr "Некоректна команда."
 
-#: modules/shepherd.scm:795
-msgid "invalid command line"
-msgstr "некоректний рядок команди"
+#~ msgid "invalid command line"
+#~ msgstr "некоректний рядок команди"
 
 #, scheme-format
 #~ msgid "~s: invalid service provision list"

@@ -1629,13 +1629,14 @@ false."
      (environ environment-variables)
 
      ;; Redirect stdin.
-     (catch-system-error (close-fdes 0))
      ;; Make sure file descriptor zero is used, so we don't end up reusing
      ;; it for something unrelated, which can confuse some packages.
-     (dup2 (if input-port
-               (fileno input-port)
-               (open-fdes "/dev/null" O_RDONLY))
-           0)
+     (let ((stdin (if input-port
+                      (fileno input-port)
+                      (open-fdes "/dev/null" O_RDONLY))))
+       (dup2 stdin 0)
+       (unless (or input-port (= 0 stdin))
+         (close-fdes stdin)))
 
      (when (or log-port log-file)
        (catch #t

@@ -51,6 +51,12 @@ Running ‘herd stop TIMER’ now terminates the entire process group of any
 commands TIMER spawned and that are currently running.  Previously, it would
 only terminate the main process, possibly leaving child processes behind.
 
+** ‘exec-command’ no longer leaks /dev/null file descriptor
+   (<https://codeberg.org/shepherd/shepherd/issues/19>)
+
+There used to be a race condition that could lead ‘exec-command’ to leak an
+open file descriptor to /dev/null in child processes.  This is now fixed.
+
 * Changes in 1.0.8
 
 ** The Shepherd has a new home!

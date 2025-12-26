@@ -1559,7 +1559,7 @@ Services}).
 
 @deffn {Procedure} make-timer-constructor @var{event} @var{action} @
   [#:occurrences +inf.0] [#:log-file #f] [#:max-duration #f] @
-  [#:wait-for-termination? #f]
+  [#:wait-for-termination? #t]
 Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} for @var{occurrences} iterations of
 @code{event}, a calendar event as returned by @code{calendar-event}.

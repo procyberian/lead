@@ -640,7 +640,7 @@ list, to be executed as @var{user} and @var{group}, with the given
                                  log-file
                                  max-duration
                                  (termination-signal SIGTERM)
-                                 wait-for-termination?)
+                                 (wait-for-termination? #t))
   "Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} for @var{occurrences} iterations of
 @code{event}, a calendar event as returned by @code{calendar-event}.

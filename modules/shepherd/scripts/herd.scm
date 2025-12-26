@@ -68,6 +68,15 @@
   (log-files        live-service-log-files)        ;list of strings
   (pending-replacement? live-service-pending-replacement?))     ;Boolean
 
+(define-syntax alist-let*
+  (syntax-rules ()
+    "Bind the given KEYs in EXP to the corresponding items in ALIST.  ALIST
+is assumed to be a list of two-element tuples rather than a traditional list
+of pairs."
+    ((_ alist (key ...) exp ...)
+     (let ((key (and=> (assoc-ref alist 'key) car)) ...)
+       exp ...))))
+
 (define (live-service-canonical-name service)
   "Return the 'canonical name' of @var{service}."
   (first (live-service-provision service)))
@@ -76,6 +85,18 @@
   "Return true if @var{service}'s value is a timer."
   (match (live-service-running-value service)
     (('timer . _) #t)
+    (_ #f)))
+
+(define (live-service-failing-timer? service)
+  "Return true if @var{service}'s value is a timer and if the last occurrence
+failed (exited with a non-zero code)."
+  (match (live-service-running-value service)
+    (('timer ('version 0) properties ...)
+     (alist-let* properties (past-runs)
+       (match past-runs
+         (((status end start) _ ...)
+          (not (zero? status)))
+         (_ #f))))
     (_ #f)))
 
 (define (live-service-failing? service)
@@ -101,15 +122,6 @@
 @var{status}."
   (lambda (service)
     (eq? status (live-service-status service))))
-
-(define-syntax alist-let*
-  (syntax-rules ()
-    "Bind the given KEYs in EXP to the corresponding items in ALIST.  ALIST
-is assumed to be a list of two-element tuples rather than a traditional list
-of pairs."
-    ((_ alist (key ...) exp ...)
-     (let ((key (and=> (assoc-ref alist 'key) car)) ...)
-       exp ...))))
 
 (define (sexp->live-service sexp)
   "Turn @var{sexp}, the wire representation of a service returned by shepherd,
@@ -157,7 +169,9 @@ transient status for too long."
       (display header)
       (for-each (lambda (service)
                   (define maybe-highlight
-                    (cond ((live-service-pending-replacement? service)
+                    (cond ((live-service-failing-timer? service)
+                           highlight/error)
+                          ((live-service-pending-replacement? service)
                            highlight)
                           ((live-service-transient? service)
                            dim)

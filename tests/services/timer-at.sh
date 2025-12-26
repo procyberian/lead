@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -42,7 +44,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
@@ -57,7 +59,7 @@ soonish ()
 $herd schedule timer at $(soonish) -- \
       sh -c "echo TIMER; echo success > $PWD/$witness"
 
-until test -f "$witness"; do sleep 0.5; done
+wait_for_file "$witness"
 grep "sh.*TIMER" "$log"
 
 rm -f "$witness"
@@ -66,7 +68,7 @@ $herd schedule timer at $(soonish)				\
       --log-file="$service_log"					\
       -d "$PWD" -E "MESSAGE=TIMER2" --				\
       sh -c "echo message: \$MESSAGE; pwd > $PWD/$witness"
-until test -f "$witness"; do sleep 0.5; done
+wait_for_file "$witness"
 grep "message: TIMER2" "$service_log"
 grep "timer-with-many-options started" "$log"
 

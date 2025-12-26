@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -42,7 +44,7 @@ EOF
 rm -f "$pid" "$socket"
 shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
-while ! test -f "$pid"; do sleep 0.5 ; done
+wait_for_file "$pid"
 
 $herd status
 $herd status a | grep enabled

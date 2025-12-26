@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -31,17 +33,6 @@ herd="herd -s $socket"
 trap "cat $log || true;
       rm -f $socket $conf $log $service_log $service_new_file;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
-
-wait_for_file ()
-{
-    i=0
-    while ! test -f "$1" && test $i -lt 20
-    do
-	sleep 0.3
-	i=`expr $i + 1`
-    done
-    test -f "$1"
-}
 
 cat > "$conf"<<EOF
 (define %command

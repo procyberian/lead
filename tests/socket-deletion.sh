@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 SHEPHERD_SOCKET="t-socket-$$"
 export SHEPHERD_SOCKET
 
@@ -31,7 +33,7 @@ trap "cat $log || true; rm -f $SHEPHERD_SOCKET $log;
 rm -f "$pid"
 shepherd -I -c /dev/null -l "$log" --pid="$pid" &
 
-until test -f "$pid"; do sleep 0.3; done
+wait_for_file "$pid"
 
 kill -0 $(cat "$pid")
 herd status
@@ -39,7 +41,7 @@ herd status
 rm "$SHEPHERD_SOCKET"
 
 # Removing the socket should cause 'shepherd' to exit.
-while kill -0 $(cat "$pid"); do sleep 1; done
+wait $(cat "$pid")
 
 if herd status; then false; else true; fi
 

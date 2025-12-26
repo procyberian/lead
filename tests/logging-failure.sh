@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 log_directory="$PWD/t-log-directory-$$"
 socket="t-socket-$$"
 conf="t-conf-$$"
@@ -53,7 +55,7 @@ shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 main_pid=$!
 
 # Wait till it's ready.
-until test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 $herd status
 

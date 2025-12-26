@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 pid="t-pid-$$"
@@ -59,7 +61,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" --syslog="$syslog_socket" --pid="$pid" &
 
 # Wait till it's ready.
-until test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 $herd start system-log
 $herd status system-log | grep running
@@ -72,7 +74,7 @@ logger_pid="$($herd status logger | grep "PID: [0-9]\+" \
   | sed -e's/^.* \([0-9]\+\)$/\1/g')"
 kill -0 "$logger_pid"
 
-until grep "logging from $logger_pid" "$syslog_file"; do sleep 0.2; done
+eventually "grep 'logging from $logger_pid' '$syslog_file'"
 
 # Check that what shepherd logs internally is saved as UTF-8.
 cat >> "$conf" <<EOF
@@ -80,7 +82,7 @@ cat >> "$conf" <<EOF
 (display "Party time! 🥳\n")
 EOF
 $herd load root "$conf"
-until grep "Party time" "$syslog_file"; do sleep 0.3; done
+eventually "grep 'Party time' '$syslog_file'"
 grep "🥳" "$syslog_file"
 
 $herd stop root

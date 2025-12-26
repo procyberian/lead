@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -80,7 +82,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
 # Wait till it's ready.
-until test -f "$pid"; do sleep 0.3; done
+wait_for_file "$pid"
 
 $herd status
 $herd start stops-early
@@ -88,11 +90,11 @@ $herd start stops-early
 # The process associated with 'stops-early' terminated while the service was
 # still in 'starting' state; yet the service should be marked as stopped and
 # the exit status that is reported should be correct.
-until $herd status stops-early | grep stopped; do sleep 0.2; done
+eventually "$herd status stops-early | grep stopped"
 $herd status stops-early | grep 'exited with code 42'
 
 $herd start stops-early-callback
 
 # Like above, but now we update the running value with a callback.
-until $herd status stops-early-callback | grep stopped; do sleep 0.2; done
+eventually "$herd status stops-early-callback | grep stopped"
 $herd status stops-early-callback | grep 'exited with code 42'

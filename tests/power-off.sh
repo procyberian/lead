@@ -1,5 +1,5 @@
 # GNU Shepherd --- Check whether 'halt' works.
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -18,6 +18,8 @@
 
 shepherd --version
 herd --version
+
+. lib.sh
 
 socket="t-socket-$$"
 conf="t-conf-$$"
@@ -49,7 +51,7 @@ EOF
 rm -f "$pid" "$socket"
 shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
-while ! test -f "$pid"; do sleep 0.5 ; done
+wait_for_file "$pid"
 
 $herd start b
 $herd status
@@ -71,4 +73,4 @@ halt -s "$socket"
 
 kill -0 "$service_pid" && false
 test -f "$witness"
-while kill -0 "$(cat "$pid")"; do sleep 1; done
+wait $(cat "$pid")

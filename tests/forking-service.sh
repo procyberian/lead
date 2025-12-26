@@ -20,6 +20,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -41,18 +43,6 @@ cleanup ()
     rm -f $service_pid
     test -f $service2_pid && kill "`cat $service2_pid`" || true
     rm -f $service2_pid
-}
-
-within_seconds ()
-{
-    seconds=$1
-    while [ $seconds -gt 0 ]
-    do
-	"$SHELL" -c "$2" && break
-	sleep 1
-	seconds="$(expr $seconds - 1)"
-    done
-    [ $seconds -gt 0 ] || "$SHELL" -c "$2"
 }
 
 trap cleanup EXIT
@@ -116,7 +106,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
@@ -125,7 +115,7 @@ $herd start test
 $herd start test2
 
 # make sure "test" is started
-until $herd status test | grep running; do sleep 0.3; done
+eventually "$herd status test | grep running"
 test -f "$service_pid"
 service_pid_value="`cat $service_pid`"
 # now kill it
@@ -137,7 +127,7 @@ within_seconds 10 "$herd status test | grep stopped"
 
 
 # make sure "test2" has started
-until $herd status test2 | grep running; do sleep 0.3; done
+eventually "$herd status test2 | grep running"
 test -f "$service2_pid"
 service2_pid_value="`cat $service2_pid`"
 test "`cat $PWD/$service2_started`" = "started"

@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -114,7 +116,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
@@ -133,7 +135,7 @@ grep "Hello from procedure" "$log"
 
 $herd start timer-that-throws
 $herd trigger timer-that-throws
-until grep "Throwing" "$log"; do sleep 0.3; done
+eventually "grep 'Throwing' '$log'"
 $herd status timer-that-throws | grep "Exception thrown.*mkdir" # recent runs
 
 rm -f "$service_pid"
@@ -179,7 +181,7 @@ if $herd status timer-that-resists | grep "Child process"
 then false; else true; fi
 
 $herd start timer-with-two-occurrences
-until $herd status timer-with-two-occurrences | grep stopped; do sleep 0.3; done
+eventually "$herd status timer-with-two-occurrences | grep stopped"
 test $(grep "limited number of occurrences" "$log" | wc -l) -eq 2
 
 $herd start timer-without-matching-events && false
@@ -188,11 +190,11 @@ $herd status timer-without-matching-events | grep "stopped.*failing"
 $herd start never-timer
 grep "Triggered from $PWD" "$log" && false
 $herd trigger never-timer
-until grep "Triggered from $PWD" "$log"; do sleep 0.3; done
+eventually "grep 'Triggered from $PWD' '$log'"
 
 $herd stop root
 
-while kill -0 "$(cat $pid)" ; do sleep 0.2; done
+wait "$(cat $pid)"
 
 # Check error reports when config is invalid.
 cat > "$conf" <<EOF
@@ -202,6 +204,6 @@ cat > "$conf" <<EOF
 EOF
 rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
-until grep "invalid day of week" "$log"; do sleep 0.2; done
+eventually "grep 'invalid day of week' '$log'"
 
 $herd stop root

@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 pid="t-pid-$$"
@@ -103,7 +105,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" --syslog="$syslog_socket" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 $herd start logger
 $herd status
@@ -111,5 +113,5 @@ $herd status logger
 $herd eval root '(display "hello!\n")'
 $herd status root | grep aaaaaaaaaaa
 $herd status
-until grep -q "aaaaaaaaaaaaaaa" "$syslog_file"; do sleep 0.5; done
+eventually "grep -q aaaaaaaaaaaaaaa \"$syslog_file\""
 $herd stop root

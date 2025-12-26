@@ -316,12 +316,12 @@ TESTS =						\
   tests/services/transient.sh
 
 TEST_EXTENSIONS = .sh .scm
-EXTRA_DIST += $(TESTS)
+EXTRA_DIST += tests/lib.sh $(TESTS)
 
 AM_TESTS_ENVIRONMENT =				\
   unset XDG_CONFIG_HOME; unset LANGUAGE;	\
   LC_ALL=C LC_MESSAGES=C			\
-  PATH="$(abs_top_builddir):$$PATH"		\
+  PATH="$(abs_top_builddir):$(abs_top_srcdir)/tests:$$PATH"	\
   SHELL="$(SHELL)" GUILE="$(GUILE)" CC="$(CC)"	\
   GUILE_LOAD_PATH="$(abs_top_srcdir)/modules:$(abs_top_builddir)/modules:$$GUILE_LOAD_PATH" \
   GUILE_LOAD_COMPILED_PATH="$(abs_top_srcdir)/modules:$(abs_top_builddir)/modules:$$GUILE_LOAD_COMPILED_PATH"

@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -146,7 +148,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 # Trigger startup of the finalizer thread, which creates a couple of pipes.
 # That way, those extra file descriptors won't influence the comparison with
@@ -156,7 +158,7 @@ $herd eval root '(gc)'
 initial_fd_count=$(file_descriptor_count)
 
 $herd start logger
-until $herd status logger | grep stopped; do sleep 0.3; done
+eventually "$herd status logger | grep stopped"
 
 grep "starting logger" "$log"
 
@@ -205,7 +207,7 @@ $herd status system-log -n 12 | grep "mtp-probe: "
 
 # End of file has been reached on $kmsg so it should be closed and no longer
 # be polled.
-until grep "Closing .*$kmsg" "$log"; do sleep 0.2; done
+eventually "grep 'Closing .*$kmsg' '$log'"
 
 # Ensure logs can be rotated.
 $herd start log-rotation
@@ -216,7 +218,7 @@ do
     $herd files log-rotation | grep "$file"
 
     # Rotation happens asynchronously so wait for a while.
-    until test -f "$file.1.gz"; do sleep 0.2; done
+    wait_for_file "$file.1.gz"
     gunzip < "$file.1.gz"
     rm "$file.1.gz"
     test -f "$file"		# this one should have been recreated

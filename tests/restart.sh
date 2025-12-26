@@ -20,6 +20,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -52,7 +54,7 @@ EOF
 rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 # Start some test services, and make sure they behave how we expect
 $herd start test1

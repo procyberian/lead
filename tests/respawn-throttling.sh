@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test respawn throttling.
-# Copyright © 2016, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2016, 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -18,6 +18,8 @@
 
 shepherd --version
 herd --version
+
+. lib.sh
 
 socket="t-socket-$$"
 conf="t-conf-$$"
@@ -43,7 +45,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 shepherd_pid="`cat $pid`"
 
 kill -0 $shepherd_pid

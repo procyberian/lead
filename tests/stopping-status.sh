@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test the "stopping" status.
-# Copyright © 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -18,6 +18,8 @@
 
 shepherd --version
 herd --version
+
+. lib.sh
 
 socket="t-socket-$$"
 conf="t-conf-$$"
@@ -54,7 +56,7 @@ rm -f "$pid" "$stamp"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
@@ -78,29 +80,11 @@ kill -0 "$herd_pid2"
 touch "$stamp"
 
 # Make sure the service is marked as "stopped" shortly after.
-n=0
-while : ; do
-    if $herd status test | grep stopped
-    then break
-    else n=$(expr $n + 1)
-    fi
-
-    test $n -le 10
-    sleep 1
-done
+within_seconds 10 "$herd status test | grep stopped"
 
 # Make sure the 'herd' processes terminated.
-n=0
-while : ; do
-    if kill -0 "$herd_pid" || kill -0 "$herd_pid2"
-    then
-	n=$(expr $n + 1)
-	test $n -le 10
-	sleep 1
-    else
-	break
-    fi
-done
+wait $herd_pid
+wait $herd_pid2
 
 $herd stop test
 test -f "$stamp" && false
@@ -118,7 +102,7 @@ $herd status test | grep running
 $herd stop test &
 herd_stop_pid=$!
 
-while ! $herd status test | grep "being stopped"; do sleep 0.5; done
+eventually "$herd status test | grep 'being stopped'"
 
 $herd start test &
 herd_start_pid1=$!
@@ -133,15 +117,15 @@ done
 grep "Waiting for test to stop" "$log"
 
 touch "$stamp"			# trigger stopping->stopped transition
-while kill -0 $herd_stop_pid; do sleep 0.5; done
-while kill -0 $herd_start_pid1; do sleep 0.5; done
-while kill -0 $herd_start_pid2; do sleep 0.5; done
+wait $herd_stop_pid
+wait $herd_start_pid1
+wait $herd_start_pid2
 $herd status test | grep running
 
 $herd stop test &
 herd_stop_pid=$!
 touch "$stamp"
-while kill -0 $herd_stop_pid; do sleep 0.5; done
+wait $herd_stop_pid
 
 $herd status test | grep stopped
 

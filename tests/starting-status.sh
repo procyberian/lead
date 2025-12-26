@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 confdir="t-confdir-$$"
@@ -52,7 +54,7 @@ rm -f "$pid" "$stamp"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
@@ -60,7 +62,7 @@ $herd start test &
 herd_pid=$!
 
 $herd status
-until $herd status | grep ' ^ test' ; do sleep 0.3 ; done
+eventually "$herd status | grep ' ^ test'"
 $herd status test
 $herd status test | grep starting
 
@@ -74,29 +76,11 @@ kill -0 "$herd_pid2"
 touch "$stamp"
 
 # Make sure the service is marked as "started" soon shortly after.
-n=0
-while : ; do
-    if $herd status test | grep running
-    then break
-    else n=$(expr $n + 1)
-    fi
-
-    test $n -le 10
-    sleep 1
-done
+within_seconds 10 "$herd status test | grep running"
 
 # Make sure the 'herd' processes terminated.
-n=0
-while : ; do
-    if kill -0 "$herd_pid" || kill -0 "$herd_pid2"
-    then
-	n=$(expr $n + 1)
-	test $n -le 10
-	sleep 1
-    else
-	break
-    fi
-done
+wait "$herd_pid"
+wait "$herd_pid2"
 
 $herd stop test
 test -f "$stamp" && false
@@ -112,7 +96,7 @@ echo "Now trying to stop a service in 'starting' state."
 $herd start test &
 herd_start_pid=$!
 
-while ! $herd status test | grep starting; do sleep 0.5; done
+eventually "$herd status test | grep starting"
 
 $herd stop test &
 herd_stop_pid1=$!

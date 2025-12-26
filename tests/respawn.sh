@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -35,17 +37,6 @@ trap "cat $log || true ;
   test -f $service1_pid && kill \`cat $service1_pid\` || true ;
   test -f $service2_pid && kill \`cat $service2_pid\` || true ;
   rm -f $service1_pid $service2_pid" EXIT
-
-wait_for_file ()
-{
-    i=0
-    while ! test -f "$1" && test $i -lt 20
-    do
-	sleep 0.3
-	i=`expr $i + 1`
-    done
-    test -f "$1"
-}
 
 assert_killed_service_is_respawned ()
 {
@@ -137,10 +128,10 @@ kill -0 "$pid" && false
 $herd enable test1
 $herd start test1
 $herd disable test1
-until test -f "$service1_pid"; do sleep 0.3 ; done
+wait_for_file "$service1_pid"
 kill "$(cat "$service1_pid")"
 $herd status test1 | grep disabled
-until $herd status test1 | grep stopped; do sleep 0.3; done
+eventually "$herd status test1 | grep stopped"
 
 cat $service2_pid
 
@@ -165,8 +156,8 @@ cat > "$conf" <<EOF
 EOF
 
 $herd load root "$conf"
-until grep "Respawning test3" "$log"; do sleep 0.2; done
-until $herd status test3 | grep "running"; do sleep 0.2; done
+eventually "grep \"Respawning test3\" \"$log\""
+eventually "$herd status test3 | grep running"
 grep "test3 v1" "$log"
 
 # Load a replacement.  This should break the respawn loop by starting the
@@ -182,7 +173,7 @@ cat > "$conf" <<EOF
 EOF
 $herd load root "$conf"
 
-until grep "test3 v2" "$log"; do sleep 0.2; done
+eventually "grep \"test3 v2\" \"$log\""
 $herd status test3-v1 && false
 $herd status test3-v2 | grep "running"
 $herd status test3 | grep "Will not be respawned"

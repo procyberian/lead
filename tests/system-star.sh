@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -85,14 +87,14 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
 kill -0 $shepherd_pid
 
 # Did the 'test-system-destructor' start?
-until $herd status test-system-constructor | grep running; do sleep 0.3; done
+eventually "$herd status test-system-constructor | grep running"
 grep SYSTEM-START "$log"
 $herd stop test-system-constructor
 $herd status test-system-constructor | grep stopped
@@ -108,18 +110,7 @@ $herd status test | grep -E "(starting|stopped)"
 # after that.
 echo 123 > "$stamp"
 
-n=0
-while [ $n -lt 20 ]
-do
-    if $herd status test | grep running
-    then
-	break
-    else
-	n=$(expr $n + 1)
-	sleep 1
-    fi
-done
-$herd status test | grep running
+eventually "$herd status test | grep running"
 $herd status test | grep "exit-code 123"
 
 $herd stop test

@@ -1,5 +1,5 @@
 # GNU Shepherd --- Make sure SIGINT, SIGTERM, and SIGHUP are correctly handled.
-# Copyright © 2014, 2016, 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2014, 2016, 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
 # This file is part of the GNU Shepherd.
@@ -19,6 +19,8 @@
 
 shepherd --version
 herd --version
+
+. lib.sh
 
 socket="t-socket-$$"
 conf="t-conf-$$"
@@ -59,14 +61,14 @@ for signal in INT TERM HUP; do
   rm -f "$pid" "$stamp" "$socket" "$config_stamp"
   shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
-  while [ ! -f "$pid" ] ; do sleep 0.5 ; done
+  wait_for_file "$pid"
 
   # The config file is evaluated asynchronously, so wait until it's been loaded.
-  until test -f "$config_stamp" ; do sleep 0.3 ; done
+  wait_for_file "$config_stamp"
 
   # Send signal to shepherd.
   kill -$signal "`cat "$pid"`"
-  while kill -0 "`cat "$pid"`" ; do sleep 0.5 ; done
+  wait $(cat "$pid")
 
   # Make sure the service's 'stop' method was called.
   test -f "$stamp"

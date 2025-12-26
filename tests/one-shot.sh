@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 confdir="t-confdir-$$"
@@ -87,7 +89,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
@@ -201,7 +203,7 @@ EOF
 rm -f "$stamp"
 $herd load root "$conf"
 
-until grep "Service third started" "$log"; do sleep 0.5; done
+eventually "grep \"Service third started\" \"$log\""
 test "$(cat "$stamp")" = "third"
 
 $herd start fourth && false
@@ -232,7 +234,7 @@ $herd start fifth &
 herd_start_pid1=$!
 $herd start fifth &
 herd_start_pid2=$!
-until $herd status fifth | grep starting; do sleep 0.5; done
+eventually "$herd status fifth | grep starting"
 touch "$stamp"			# trigger starting->running transition
 
 # Both 'herd start' processes should have succeeded.

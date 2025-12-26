@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -43,7 +45,7 @@ EOF
 rm -f "$pid" "$stamp" "$socket"
 shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
-while ! test -f "$pid"; do sleep 0.5 ; done
+wait_for_file "$pid"
 
 # When the service fails to start, 'herd status' should display that.
 if $herd start may-fail; then false; else true; fi

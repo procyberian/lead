@@ -21,6 +21,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 confdir="t-confdir-$$"
@@ -80,7 +82,7 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
@@ -254,9 +256,8 @@ $herd load root "$confdir/some-conf.scm"
 # 'start' succeeds (because fork(2) does) but it should stop immediately after
 # with the process marked as having failed.
 $herd start test-run-from-nonexistent-directory
-until $herd status test-run-from-nonexistent-directory | \
-	grep 'exited with code 127'
-do sleep 0.5; done
+eventually "$herd status test-run-from-nonexistent-directory | \
+	grep 'exited with code 127'"
 
 # Check that we're still talking to the same shepherd process: it used to be
 # that 'fork+exec-command' would leave the faulty child process behind it when
@@ -359,7 +360,7 @@ rm -f "$pid" "$socket"
 shepherd -I -s "$socket" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 # Launch a service from $confdir/shepherd/init.scm.
 $herd start test

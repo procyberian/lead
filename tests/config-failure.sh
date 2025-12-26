@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test shepherd behavior when config file errors out.
-# Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -18,6 +18,8 @@
 
 shepherd --version
 herd --version
+
+. lib.sh
 
 socket="t-socket-$$"
 conf="t-conf-$$"
@@ -64,15 +66,15 @@ rm -f "$pid" "$stamp"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # The 'succeeding' service should be up and running.
-while ! test -f "$child_pid" ; do sleep 0.3 ; done
+wait_for_file "$child_pid"
 kill -0 "$(cat "$child_pid")"
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 shepherd_pid="$(cat $pid)"
 
 # Then the 'failing' service should fail.
-while ! test -f "$stamp" ; do sleep 0.3 ; done
+wait_for_file "$stamp"
 
 # Despite the failure while loading $conf, shepherd must be up and running.
 $herd status failing | grep "stopped"
@@ -85,7 +87,7 @@ $herd start nonexistent-dependencies 2>&1 | \
 
 $herd stop root
 
-while kill -0 "$shepherd_pid" ; do sleep 0.3 ; done
+wait $shepherd_pid
 if kill -0 "$(cat "$child_pid")"; then false; else true; fi
 
 # Bogus configuration that throws when it's loaded.
@@ -96,13 +98,12 @@ EOF
 rm -f "$pid" "$stamp" "$log"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
-until test -f "$pid"; do sleep 0.3; done
+wait_for_file "$pid"
 shepherd_pid="$(cat $pid)"
-until grep "While loading configuration.* this-is-an-unbound-variable" "$log";
-do sleep 0.3; done
+eventually "grep \"While loading configuration.* this-is-an-unbound-variable\" \"$log\""
 
 # It should still be possible to communicate with shepherd.
 $herd status
 $herd stop root
 
-while kill -0 "$shepherd_pid" ; do sleep 0.3 ; done
+wait $shepherd_pid

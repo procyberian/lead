@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -81,9 +83,9 @@ shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 main_pid=$!
 
 # Wait till it's ready.
-until test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
-until $herd status terminator | grep running; do sleep 0.3; done
+eventually "$herd status terminator | grep running"
 $herd status
 
 # Shut down.  This also stops 'terminator', which terminates all the processes
@@ -91,7 +93,7 @@ $herd status
 $herd stop root
 
 # Wait until shepherd is really gone.
-while kill -0 $main_pid; do sleep 0.2; done
+wait $main_pid
 
 # Processes were indeed terminated but respawning was inhibited since shepherd
 # was shutting down.

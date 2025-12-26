@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -90,15 +92,15 @@ rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-while ! test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 
-while ! test -f "$service_pid" ; do sleep 0.3 ; done
-until $herd status test-file-logging | grep running; do sleep 1; done
+wait_for_file "$service_pid"
+eventually "$herd status test-file-logging | grep running"
 
 # Wait until all the messages have been logged.
-until grep "latin1 garbage" "$service_log"; do sleep 0.3; done
+eventually "grep \"latin1 garbage\" \"$service_log\""
 
 cat "$service_log"
 for message in "STARTING" "STARTED" "café" "latin1 garbage: .* alors"
@@ -145,7 +147,7 @@ rm -f "$service_pid"
 $herd start test-builtin-logging
 
 # Wait until all the messages have been logged.
-until grep "latin1 garbage" "$log"; do sleep 0.3; done
+eventually "grep \"latin1 garbage\" \"$log\""
 
 for message in "STARTING" "STARTED" "café" "latin1 garbage: .* alors"
 do
@@ -162,7 +164,7 @@ $herd status test-builtin-logging | \
 
 # Check what happens when logging without a newline.
 $herd start test-logging-without-newline
-until $herd status test-logging-without-newline | grep stopped; do sleep 0.3; done
+eventually "$herd status test-logging-without-newline | grep stopped"
 
 $herd status root -n 10 | grep aaaaa
 $herd status root -n 10 | grep bbbbb

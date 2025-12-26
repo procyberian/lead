@@ -19,6 +19,8 @@
 shepherd --version
 herd --version
 
+. lib.sh
+
 case "$("$GUILE" -c '(display (version))'):${SHEPHERD_DISABLE_SIGNALFD:-0}:$(uname)" in
     *:0:Linux)
 	# Assuming 'signalfd' support: all is good.
@@ -57,10 +59,10 @@ EOF
 rm -f "$pid" "$socket"
 shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log"
 
-until test -f "$pid"; do sleep 0.5; done
+wait_for_file "$pid"
 
 # Wait until it has daemonized.
-until grep "Now running as process [0-9]" "$log"; do sleep 0.2; done
+eventually "grep \"Now running as process [0-9]\" \"$log\""
 
 # This command should display shepherd's own PID, post-daemonize.
 new_pid="$($herd eval root '(getpid)' | tail -1)"
@@ -68,7 +70,7 @@ kill -0 "$new_pid"
 $herd status root | grep "PID: $new_pid"
 
 $herd status
-until $herd status a | grep running; do sleep 0.3; done
+eventually "$herd status a | grep running"
 
 # Were the non-blocking bindings for 'sleep', 'system*', etc. preserved after
 # daemonization?  Check the 'sleep' binding.

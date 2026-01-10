@@ -235,14 +235,14 @@ happen if the machine is suspended or put into hibernation mode."
     ;; slight drift, which can happen occasionally (XXX).
     (max (min (/ seconds 10.) 120) 2))
 
-  (let ((expiry (+ (get-internal-real-time)
-                   (inexact->exact
-                    (round (* seconds internal-time-units-per-second))))))
-    (wrap-operation (timer-operation expiry)
+  (let ((before (get-internal-real-time)))
+    (wrap-operation (sleep-operation seconds)
                     (lambda ()
                       (let* ((now (get-internal-real-time))
-                             (delta (- now expiry)))
-                        (if (> delta (* max-delay internal-time-units-per-second))
+                             (elapsed (/ (- now before 0.)
+                                         internal-time-units-per-second))
+                             (delta (- elapsed seconds)))
+                        (if (> delta max-delay)
                             overslept
                             timeout))))))
 

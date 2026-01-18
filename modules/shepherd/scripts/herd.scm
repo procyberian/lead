@@ -1,5 +1,5 @@
 ;; herd.scm -- The program to herd the Shepherd.
-;; Copyright (C) 2013-2014, 2016, 2018-2019, 2021-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2019, 2021-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;;
 ;; This file is part of the GNU Shepherd.
@@ -95,7 +95,13 @@ failed (exited with a non-zero code)."
      (alist-let* properties (past-runs)
        (match past-runs
          (((status end start) _ ...)
-          (not (zero? status)))
+          (match status
+            ((? integer?)
+             (not (zero? status)))
+            ('success
+             #f)
+            (('exception key args ...)
+             #t)))
          (_ #f))))
     (_ #f)))
 

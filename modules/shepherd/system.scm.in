@@ -239,12 +239,16 @@ only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
 
 (define sigset->list
   (let ((all-signals
-         (filter integer?
+         (filter identity
                  (module-map (lambda (symbol variable)
-                               (let ((str (symbol->string symbol)))
+                               (let ((str (symbol->string symbol))
+                                     (value (variable-ref variable)))
                                  (and (string-prefix? "SIG" str)
                                       (not (string-prefix? "SIG_" str))
-                                      (variable-ref variable))))
+                                      (integer? value)
+                                      ;; SIGSTKSZ is not a signal.
+                                      (< value NSIG)
+                                      value)))
                              (resolve-interface '(guile))))))
     (lambda (set)
       "Return the list of integers (signal numbers) corresponding to SET, a

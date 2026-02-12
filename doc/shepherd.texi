@@ -2049,7 +2049,7 @@ they are written---can be configured by passing a procedure as the
                  (list (system-log-priority emergency)
                        (system-log-priority alert)))
          ;; Important messages go both to a file and to the console.
-         '("/dev/console" "/var/log/messages))
+         '("/dev/console" "/var/log/messages"))
         ((string-prefix? "sudo" (system-log-message-content message))
          ;; Messages coming from sudo go to a dedicated file.
          '("/var/log/sudo"))

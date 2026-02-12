@@ -97,6 +97,7 @@
             %user-state-dir
             %user-log-dir
             %user-config-dir
+            %user-cache-dir
             %user-runtime-dir
 
             verify-dir)
@@ -590,6 +591,12 @@ turned into user error messages."
       ;; unavailable.  Gracefully handle that.
       (false-if-exception (passwd:dir (getpwuid (getuid))))
       "/"))
+
+(define %user-cache-dir
+  ;; Default cache directory if shepherd is run as a normal user.
+  (string-append (or (getenv "XDG_CACHE_HOME")
+                     (string-append user-homedir "/.cache"))
+                 "/shepherd"))
 
 (define %user-config-dir
   ;; Default config directory if shepherd is run as a normal user.

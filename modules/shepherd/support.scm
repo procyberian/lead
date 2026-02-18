@@ -47,6 +47,8 @@
             ring-buffer
             ring-buffer?
             ring-buffer-limit
+            ring-buffer-empty?
+            ring-buffer-head
             ring-buffer-insert
             ring-buffer->list
             at-most
@@ -263,6 +265,19 @@ because the machine hibernated."
 (define (ring-buffer size)
   "Return an ring buffer that can hold @var{size} elements."
   (%ring-buffer size 0 '() '()))
+
+(define-inlinable (ring-buffer-empty? buffer)
+  "Return true if @var{buffer} is empty."
+  (match buffer
+    (($ <ring-buffer> limit front-length front rear)
+     (and (null? front) (null? rear)))))
+
+(define-inlinable (ring-buffer-head buffer)
+  "Return the most-recently inserted element from @var{buffer}.  An error is
+raised if @var{buffer} is empty."
+  (match buffer
+    (($ <ring-buffer> limit front-length (head . _) rear)
+     head)))
 
 (define-inlinable (ring-buffer-insert element buffer)
   "Insert @var{element} to the front of @var{buffer}.  If @var{buffer} is

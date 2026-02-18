@@ -1,5 +1,5 @@
 ;; timer.scm -- Timer service.
-;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -44,6 +44,7 @@
 
             next-calendar-event
             seconds-to-wait
+            missed-previous-event?
 
             command
             command?
@@ -634,13 +635,29 @@ list, to be executed as @var{user} and @var{group}, with the given
 (define (command-or-thunk? obj)
   (or (command? obj) (procedure? obj)))
 
+(define* (missed-previous-event? event past-runs
+                                 #:optional (now ((@ (guile) current-time))))
+  "Return true if @var{past-runs}, the ring buffer of past timer runs where
+each run is a status/end/start tuple, shows that one or more occurrences of
+@var{event} were missed."
+  (if (ring-buffer-empty? past-runs)
+      #f
+      (match (ring-buffer-head past-runs)
+        ((status end-time start-time)
+         (let* ((latest (time-utc->date
+                         (make-time time-utc 0 start-time)))
+                (next (next-calendar-event event latest)))
+           (< (time-second (date->time-utc next))
+              now))))))
+
 (define* (make-timer-constructor event action
                                  #:key
                                  (occurrences +inf.0)
                                  log-file
                                  max-duration
                                  (termination-signal SIGTERM)
-                                 (wait-for-termination? #t))
+                                 (wait-for-termination? #t)
+                                 (catch-up? #f))
   "Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} for @var{occurrences} iterations of
 @code{event}, a calendar event as returned by @code{calendar-event}.
@@ -655,6 +672,9 @@ When @var{wait-for-termination?} is true, wait until @var{action} has finished
 before considering executing it again; otherwise, perform @var{action}
 strictly on every occurrence of @var{event}, at the risk of having multiple
 instances running concurrently.
+
+When @var{catch-up?} is true, fire @var{action} if one or more occurrences of
+@var{event} were missed--e.g., when resuming from hibernation.
 
 When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}
@@ -680,12 +700,20 @@ seconds, the timer's process is forcefully terminated with signal
                          (occurrences occurrences)
                          (termination #f))
 
-           (match (if (or termination
-                          (zero? occurrences)
-                          (and (pair? processes) wait-for-termination?))
-                      (get-message channel)
-                      (get-message* channel (seconds-to-wait event)
-                                    'timeout 'overslept))
+           (match (cond ((or termination
+                             (zero? occurrences)
+                             (and (pair? processes) wait-for-termination?))
+                         (get-message channel))
+                        ((and catch-up?
+                              (missed-previous-event? event past-runs))
+                         (local-output
+                          (l10n "Timer '~a' missed previous event; \
+catching up.")
+                          name)
+                         'timeout)
+                        (else
+                         (get-message* channel (seconds-to-wait event)
+                                       'timeout 'overslept)))
              (('terminate reply)
               ;; Terminate this timer and its processes.  Send #t on REPLY
               ;; when we're done.

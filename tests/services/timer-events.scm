@@ -1,5 +1,5 @@
 ;; GNU Shepherd --- Test timer service.
-;; Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -18,6 +18,7 @@
 
 (define-module (test-timer)
   #:use-module ((shepherd service) #:select (default-environment-variables))
+  #:use-module ((shepherd support) #:select (ring-buffer ring-buffer-insert))
   #:use-module (shepherd service timer)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-19)
@@ -332,6 +333,20 @@
                   (+ 1 n)
                   (cons seconds result)))
           (reverse result)))))
+
+(test-equal "missed-previous-event?, no"
+  #f
+  (missed-previous-event? (calendar-event #:minutes '(0))
+                          (ring-buffer-insert (list 0 123 0)
+                                              (ring-buffer 10))
+                          3000))
+
+(test-equal "missed-previous-event?, yes"
+  #t
+  (missed-previous-event? (calendar-event #:minutes '(0))
+                          (ring-buffer-insert (list 0 123 0)
+                                              (ring-buffer 10))
+                          (* 3600 3)))
 
 (let-syntax ((test-cron (syntax-rules ()
                           ((_ str calendar)

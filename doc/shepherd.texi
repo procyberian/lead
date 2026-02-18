@@ -1575,6 +1575,9 @@ before considering executing it again; otherwise, perform @var{action}
 strictly on every occurrence of @var{event}, at the risk of having multiple
 instances running concurrently.
 
+When @var{catch-up?} is true, fire @var{action} if one or more occurrences of
+@var{event} were missed--e.g., when resuming from hibernation.
+
 When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}
 seconds, the timer's process is forcefully terminated with signal

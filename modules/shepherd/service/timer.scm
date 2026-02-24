@@ -17,6 +17,7 @@
 ;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (shepherd service timer)
+  #:use-module ((shepherd config) #:select (%localstatedir))
   #:use-module (shepherd service)
   #:use-module (shepherd support)
   #:use-module (shepherd comm)
@@ -650,6 +651,84 @@ each run is a status/end/start tuple, shows that one or more occurrences of
            (< (time-second (date->time-utc next))
               now))))))
 
+(define (timer-persistent-state-file name)
+  "Return the name of the persistent state file for @var{name}, a service name."
+  (in-vicinity (if (zero? (getuid))
+                   (in-vicinity %localstatedir "shepherd/timers")
+                   (in-vicinity %user-state-dir "timers"))
+               (symbol->string name)))
+
+(define (timer-state->sexp #:key
+                           (occurrences +inf.0)
+                           (past-runs (ring-buffer %past-run-log-size)))
+  "Serialize @var{occurrences} and @var{past-runs} as an sexp."
+  `(timer (version 0)
+          (past-runs ,(ring-buffer->list past-runs))
+          (remaining-occurrences ,occurrences)))
+
+(define (sexp->timer-state sexp)
+  "Deserialize @var{sexp} and return two values: a ring buffer of past runs,
+and the remaining number of timer occurrences, or @code{#f} if this
+information was missing."
+  (match sexp
+    (('timer ('version 0)
+             ('past-runs runs)
+             ('remaining-occurrences occurrences)
+             _ ...)
+     (values (list->ring-buffer runs %past-run-log-size)
+             occurrences))
+    (_
+     (values (ring-buffer %past-run-log-size) #f))))
+
+(define (timer-persistent-state name)
+  "Return two values read from persistent memory: the list of past runs of
+@var{service}, as a ring buffer, and the number of remaining occurrences of
+that service (or @code{#f} if it could not be loaded)."
+  (let ((file (timer-persistent-state-file name)))
+    (catch 'system-error
+      (lambda ()
+        (call-with-input-file file
+          (lambda (port)
+            (delete-file file)
+            (sexp->timer-state (read port)))))
+      (lambda args
+        (let ((errno (system-error-errno args)))
+          (unless (= ENOENT errno)
+            (local-output (l10n "Failed to load state of '~a' from '~a': ~a.~%")
+                          (service-canonical-name service)
+                          file (strerror errno)))
+          (values (ring-buffer %past-run-log-size) #f))))))
+
+(define* (save-timer-state name
+                           #:key
+                           (occurrences +inf.0)
+                           (past-runs (ring-buffer %past-run-log-size)))
+  "Save to disk the state of timer @var{name}, which comprises
+@var{occurrences} and @var{past-runs}.  Failure to write to disk is not an
+error."
+  (check-argument-types (symbol? name)
+                        (infinite-or-positive-integer? occurrences)
+                        (ring-buffer? past-runs))
+  (unless (zero? occurrences)
+    (let ((file (timer-persistent-state-file name)))
+      (catch 'system-error
+        (lambda ()
+          (let ((pivot (string-append file ".tmp")))
+            (mkdir-p (dirname file))
+            (call-with-output-file pivot
+              (lambda (port)
+                (write (timer-state->sexp #:occurrences occurrences
+                                          #:past-runs past-runs)
+                       port)))
+            (rename-file pivot file)
+            (local-output (l10n "Saved state of timer '~a' to '~a'.")
+                          name file)))
+        (lambda args
+          ;; This is non fatal.
+          (local-output (l10n "Failed to save state of timer '~a' to '~a': ~a.")
+                        (service-canonical-name service)
+                        file (strerror (system-error-errno args))))))))
+
 (define* (make-timer-constructor event action
                                  #:key
                                  (occurrences +inf.0)
@@ -657,6 +736,7 @@ each run is a status/end/start tuple, shows that one or more occurrences of
                                  max-duration
                                  (termination-signal SIGTERM)
                                  (wait-for-termination? #t)
+                                 (persistent? #f)
                                  (catch-up? #f))
   "Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} for @var{occurrences} iterations of
@@ -674,7 +754,9 @@ strictly on every occurrence of @var{event}, at the risk of having multiple
 instances running concurrently.
 
 When @var{catch-up?} is true, fire @var{action} if one or more occurrences of
-@var{event} were missed--e.g., when resuming from hibernation.
+@var{event} were missed--e.g., when resuming from hibernation.  When
+@var{persistent?} is true, the time of past runs is persistent across
+restarts, which is useful when combined with @var{catch-up?}.
 
 When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}
@@ -691,13 +773,14 @@ seconds, the timer's process is forcefully terminated with signal
          (stop-service self)))))
 
   (define (run-timer)
-    (let ((channel (make-channel))
-          (name (service-canonical-name (current-service))))
+    (let* ((channel (make-channel))
+           (name (service-canonical-name (current-service)))
+           (past-runs occurrences-left (timer-persistent-state name)))
       (spawn-fiber
        (lambda ()
          (let-loop loop ((processes '())          ;PID/start time
-                         (past-runs (ring-buffer %past-run-log-size))
-                         (occurrences occurrences)
+                         (past-runs past-runs)
+                         (occurrences (or occurrences-left occurrences))
                          (termination #f))
 
            (match (cond ((or termination
@@ -729,7 +812,12 @@ catching up.")
               ;; If there are processes left, keep going until they're gone.
               (if (pair? processes)
                   (loop (termination reply))
-                  (put-message reply #t)))
+                  (begin
+                    (when persistent?
+                      (save-timer-state name
+                                        #:occurrences occurrences
+                                        #:past-runs past-runs))
+                    (put-message reply #t))))
              (('process-terminated pid status)
               ;; Process PID completed.
               (let* ((start-time (assoc-ref processes pid))
@@ -745,7 +833,12 @@ after ~a seconds."
                  pid name status
                  duration)
                 (if (and termination (null? remaining))
-                    (put-message termination #t) ;done
+                    (begin
+                      (when persistent?
+                        (save-timer-state name
+                                          #:occurrences occurrences
+                                          #:past-runs past-runs))
+                      (put-message termination #t)) ;done
                     (begin
                       (when (zero? occurrences)
                         (stop-self))

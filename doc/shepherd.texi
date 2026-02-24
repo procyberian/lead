@@ -1576,7 +1576,9 @@ strictly on every occurrence of @var{event}, at the risk of having multiple
 instances running concurrently.
 
 When @var{catch-up?} is true, fire @var{action} if one or more occurrences of
-@var{event} were missed--e.g., when resuming from hibernation.
+@var{event} were missed--e.g., when resuming from hibernation.  When
+@var{persistent?} is true, the time of past runs is persistent across
+restarts, which is useful when combined with @var{catch-up?}.
 
 When @var{max-duration} is true, it is the maximum duration in seconds that a
 run may last, provided @var{action} is a command.  Past @var{max-duration}

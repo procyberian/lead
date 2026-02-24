@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test timed services.
-# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -21,6 +21,9 @@ herd --version
 
 . lib.sh
 
+XDG_STATE_HOME="$PWD/t-state-$$"
+export XDG_STATE_HOME
+
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
@@ -31,13 +34,23 @@ service_log="t-service-log-$$"
 herd="herd -s $socket"
 
 trap "cat $log || true; rm -f $socket $conf $log $service_pid $service_log;
+      rm -r $XDG_STATE_HOME;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
+
+mkdir -p "$XDG_STATE_HOME"
 
 cat > "$conf" <<EOF
 (use-modules (shepherd service timer) (srfi srfi-19))
 
 (define endless
   "echo Started endless timer.; echo \$\$ > $PWD/$service_pid; sleep 500")
+
+(define rare-event
+  (calendar-event
+    #:months
+    (if (<= (date-month (current-date)) 6)
+        '(12)
+        '(1))))
 
 (define timers
   (list (service '(timer-with-command)
@@ -97,13 +110,17 @@ cat > "$conf" <<EOF
                           (calendar-event #:seconds '())  ;broken event!
                           (lambda () (display "What?!\n")))
                  #:stop (make-timer-destructor))
+        (service '(persistent-timer)
+                 #:start (make-timer-constructor
+                          rare-event
+                          (lambda () (display "I am persistent.\n"))
+                          #:persistent? #t
+                          #:catch-up? #t)
+                 #:stop (make-timer-destructor)
+                 #:actions (list timer-trigger-action))
         (service '(never-timer)
                  #:start (make-timer-constructor
-                          (calendar-event
-                            #:months
-                            (if (<= (date-month (current-date)) 6)
-                                '(12)
-                                '(1)))
+                          rare-event
                           (command (quote ("sh" "-c" "echo Triggered from \$PWD."))
                                    #:directory "$PWD"))
                  #:stop (make-timer-destructor)
@@ -192,8 +209,33 @@ grep "Triggered from $PWD" "$log" && false
 $herd trigger never-timer
 eventually "grep 'Triggered from $PWD' '$log'"
 
+$herd start persistent-timer
+$herd trigger persistent-timer
+eventually "grep 'I am persistent' '$log'"
+$herd status persistent-timer | grep "Completed in" # recent runs
+
 $herd stop root
 
+wait "$(cat $pid)"
+
+# Now amend the persistent state of the timer to pretend the last occurrence
+# was a long time ago and check that shepherd catches up on missed events when
+# started afresh.
+cat "$XDG_STATE_HOME/shepherd/timers/persistent-timer"
+sed -i "$XDG_STATE_HOME/shepherd/timers/persistent-timer" \
+    -e 's/(past-runs ((success \([0-9]\+\) \([0-9]\+\)/(past-runs ((success 1234 1230/g'
+cat "$XDG_STATE_HOME/shepherd/timers/persistent-timer"
+rm "$pid"
+shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+wait_for_file "$pid"
+
+$herd status persistent-timer | grep stopped
+$herd start persistent-timer
+eventually "grep 'persistent-timer.*catching up' '$log'"
+eventually "$herd status persistent-timer | grep Awaiting"
+test $($herd status persistent-timer | grep "Completed"| wc -l) -eq 2
+
+$herd stop root
 wait "$(cat $pid)"
 
 # Check error reports when config is invalid.

@@ -29,7 +29,7 @@
   #:use-module (fibers timers)
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
-  #:autoload   (srfi srfi-1) (take)
+  #:autoload   (srfi srfi-1) (take fold-right)
   #:use-module (srfi srfi-9)
   #:replace ((define/current-binding . define)
              (define/current-binding . define*))
@@ -51,6 +51,7 @@
             ring-buffer-head
             ring-buffer-insert
             ring-buffer->list
+            list->ring-buffer
             at-most
 
             buffering
@@ -301,6 +302,13 @@ already full, its oldest element is removed."
      (if (= limit front-length)
          front
          (append front (at-most (- limit front-length) rear))))))
+
+(define (list->ring-buffer lst size)
+  "Return a ring buffer with capacity @var{size} containing @var{lst}.  The
+first @var{size} elements of @var{lst} actually make it it in the ring buffer."
+  (fold-right ring-buffer-insert
+              (ring-buffer size)
+              lst))
 
 (define (at-most max-length lst)
   "If @var{lst} is shorter than @var{max-length}, return it and the empty list;

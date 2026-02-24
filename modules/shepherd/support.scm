@@ -89,6 +89,7 @@
             load-in-user-module
             eval-in-user-module
 
+            %user-state-dir
             %user-log-dir
             %user-config-dir
             %user-runtime-dir
@@ -581,11 +582,15 @@ turned into user error messages."
                      (string-append user-homedir "/.config"))
                  "/shepherd"))
 
-(define %user-log-dir
-  ;; Default log directory if shepherd is run as a normal user.
+(define %user-state-dir
+  ;; Default state directory if shepherd is run as a normal user.
   (string-append (or (getenv "XDG_STATE_HOME")
                      (string-append user-homedir "/.local/state"))
                  "/shepherd"))
+
+(define %user-log-dir
+  ;; Default log directory if shepherd is run as a normal user.
+  %user-state-dir)
 
 (define %user-runtime-dir
   ;; Default runtime directory if shepherd is run as a normal user.

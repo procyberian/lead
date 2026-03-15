@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test log rotation.
-# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -76,6 +76,7 @@ cat > "$conf" <<EOF
                                 '(1)))
                           (command '("sh" "-c" "echo Timer triggered from \$PWD.")
 	                           #:directory "$PWD")
+                          #:persistent? #f
                           #:log-file "$service_log3")
                  #:stop (make-timer-destructor)
                  #:actions (list timer-trigger-action))

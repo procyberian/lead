@@ -1084,6 +1084,7 @@ invalid."
                                                  (list (string-append "HOME=" home)))
                                          variables)))
                           #:occurrences 1
+                          #:persistent? #f
                           #:log-file log-file)
                          #:stop (make-timer-destructor)
                          #:actions (list timer-trigger-action)

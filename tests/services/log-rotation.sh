@@ -151,7 +151,7 @@ test -f "$service_log2.1.gz" && false
 # Third rotation, with deletion of old log file.  Wait until "$service_log1"
 # is non-empty since we want it to be rotated.
 touch -d "2017-10-01" "$service_log1.2.gz"
-wait_for_file "$service_log1"
+eventually "test -s '$service_log1'"
 $herd trigger log-rotation
 
 # The "Deleting ..." message might end up in the current $log or in $log.1.gz,

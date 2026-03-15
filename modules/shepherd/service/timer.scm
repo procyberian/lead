@@ -703,12 +703,9 @@ that service (or @code{#f} if it could not be loaded)."
                            #:key
                            (occurrences +inf.0)
                            (past-runs (ring-buffer %past-run-log-size)))
-  "Save to disk the state of timer @var{name}, which comprises
+  "Save to disk the state of timer @var{name} (a symbol), which comprises
 @var{occurrences} and @var{past-runs}.  Failure to write to disk is not an
 error."
-  (check-argument-types (symbol? name)
-                        (infinite-or-positive-integer? occurrences)
-                        (ring-buffer? past-runs))
   (unless (zero? occurrences)
     (let ((file (timer-persistent-state-file name)))
       (catch 'system-error

@@ -736,7 +736,7 @@ error."
                                  max-duration
                                  (termination-signal SIGTERM)
                                  (wait-for-termination? #t)
-                                 (persistent? #f)
+                                 (persistent? #t)
                                  (catch-up? #f))
   "Return a procedure for use as the @code{start} method of a service.  The
 procedure will perform @var{action} for @var{occurrences} iterations of

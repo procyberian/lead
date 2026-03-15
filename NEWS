@@ -29,10 +29,10 @@ its calendar event.
 
 *** New ‘#:persistent?’ argument for ‘make-timer-constructor’
 
-When passing ‘#:persistent? #t’ to ‘make-timer-constructor’, the resulting
-timer has information about past runs saved to disk when it is stopped and
-loaded back when it is started.  This is especially useful when combined with
-‘#:catch-up? #t’.
+When passing ‘#:persistent? #t’ to ‘make-timer-constructor’ (which is now the
+default), the resulting timer has information about past runs saved to disk
+when it is stopped and loaded back when it is started.  This is especially
+useful when combined with ‘#:catch-up? #t’.
 
 ** Incompatible changes compared to 1.0.x
 

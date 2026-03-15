@@ -654,7 +654,7 @@ each run is a status/end/start tuple, shows that one or more occurrences of
 (define (timer-persistent-state-file name)
   "Return the name of the persistent state file for @var{name}, a service name."
   (in-vicinity (if (zero? (getuid))
-                   (in-vicinity %localstatedir "shepherd/timers")
+                   (in-vicinity %localstatedir "lib/shepherd/timers")
                    (in-vicinity %user-state-dir "timers"))
                (symbol->string name)))
 

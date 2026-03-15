@@ -723,7 +723,7 @@ error."
         (lambda args
           ;; This is non fatal.
           (local-output (l10n "Failed to save state of timer '~a' to '~a': ~a.")
-                        (service-canonical-name service)
+                        name
                         file (strerror (system-error-errno args))))))))
 
 (define* (make-timer-constructor event action

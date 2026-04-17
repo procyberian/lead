@@ -39,9 +39,9 @@ cat > "$conf" <<EOF
 (register-services
  (list (service
 	 '(succeeding)
-	 #:start (make-forkexec-constructor
+	 #:start (make-process-constructor
                    '("$SHELL" "-c" "echo \$\$ > $PWD/$child_pid; exec sleep 300"))
-	 #:stop (make-kill-destructor)
+	 #:stop (make-process-destructor)
 	 #:respawn? #f)
        (service
 	 '(failing)

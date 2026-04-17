@@ -40,8 +40,8 @@ cat > "$conf" <<EOF
 (register-services
   (list (service
           '(logger)
-          #:start (make-forkexec-constructor '("$logger"))
-          #:stop (make-kill-destructor)
+          #:start (make-process-constructor '("$logger"))
+          #:stop (make-process-destructor)
           #:respawn? #f)))
 EOF
 

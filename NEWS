@@ -57,6 +57,19 @@ determines whether to wait for previous timer instances to complete before
 launching a new one, now defaults to #true.  This seems like a more suitable
 default value.
 
+** Deprecation
+
+*** ‘make-forkexec-constructor’ deprecated in favor of ‘make-process-constructor’
+
+The old name, ‘make-forkexec-constructor’, remains available for an indefinite
+amount of time (a deprecation warning is logged) but new code should use
+‘make-process-constructor’.  The arguments are unchanged.
+
+*** ‘make-kill-destructor’ deprecated in favor of ‘make-process-destructor’
+
+Likewise, the ‘make-kill-destructor’ name remains available but new code
+should use ‘make-process-destructor’.
+
 * Changes in 1.0.9
 
 **  ‘system-log’ creates parent directories of log files

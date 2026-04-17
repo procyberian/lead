@@ -46,7 +46,7 @@
           (service (list name)
                    #:requirement requirement
                    #:start
-                   (make-forkexec-constructor
+                   (make-process-constructor
                     command
                     #:log-file log-file
                     #:user user
@@ -62,7 +62,7 @@
                           (append variables
                                   (list (string-append "HOME=" home)))
                           variables)))
-                   #:stop (make-kill-destructor)
+                   #:stop (make-process-destructor)
                    #:transient? #t
                    #:respawn? #f)))
     (register-services (list service))

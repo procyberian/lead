@@ -1,4 +1,4 @@
-# GNU Shepherd --- Test the logging capabilities of 'make-forkexec-constructor'.
+# GNU Shepherd --- Test the logging capabilities of 'make-process-constructor'.
 # Copyright © 2022-2025 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
@@ -53,35 +53,35 @@ cat > "$conf"<<EOF
  (list (service
 	 ;; Service with built-in logging.
 	 '(test-builtin-logging)
-	 #:start (make-forkexec-constructor %command
+	 #:start (make-process-constructor %command
 					    #:pid-file "$PWD/$service_pid")
-	 #:stop  (make-kill-destructor)
+	 #:stop  (make-process-destructor)
 	 #:respawn? #f)
 
        (service
          ;; Service with built-in logging, not emitting a newline in its log.
          '(test-logging-without-newline)
-         #:start (make-forkexec-constructor
+         #:start (make-process-constructor
                   '("$SHELL" "-c" "echo \$first; echo -n \$second")
                   #:environment-variables
                   '("first=aaaaa" "second=bbbbb"))
-         #:stop (make-kill-destructor)
+         #:stop (make-process-destructor)
          #:respawn? #f)
 
        (service
          '(test-logging-upon-stop)
-         #:start (make-forkexec-constructor
+         #:start (make-process-constructor
                   '("$SHELL" "-c" "trap 'while true; do echo refusing to leave; done' TERM; sleep 300"))
-         #:stop (make-kill-destructor #:grace-period 3) ;don't wait too long
+         #:stop (make-process-destructor #:grace-period 3) ;don't wait too long
          #:respawn? #f)
 
        (service
 	 ;; Service with built-in logging.
 	 '(test-file-logging)
-	 #:start (make-forkexec-constructor %command
+	 #:start (make-process-constructor %command
 					    #:log-file "$PWD/$service_log"
 					    #:pid-file "$PWD/$service_pid")
-	 #:stop  (make-kill-destructor)
+	 #:stop  (make-process-destructor)
 	 #:respawn? #f)))
 
 ;; Start it upfront to make sure the logging fiber works.

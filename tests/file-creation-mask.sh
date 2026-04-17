@@ -1,4 +1,4 @@
-# GNU Shepherd --- Test the #:file-creation-mask option of 'make-forkexec-constructor'.
+# GNU Shepherd --- Test the #:file-creation-mask option of 'make-process-constructor'.
 # Copyright © 2020 Diego N. Barbato <dnbarbato@posteo.de>
 #
 # This file is part of the GNU Shepherd.
@@ -41,12 +41,12 @@ cat > "$conf"<<EOF
 (register-services
  (list (service
 	 '(test)
-	 #:start (make-forkexec-constructor %command
+	 #:start (make-process-constructor %command
 					    #:log-file "$PWD/$service_log"
 					    ;; Set the umask such that file
 					    ;; permissions are #o600.
 					    #:file-creation-mask #o177)
-	 #:stop (make-kill-destructor)
+	 #:stop (make-process-destructor)
 	 #:respawn? #f)))
 EOF
 

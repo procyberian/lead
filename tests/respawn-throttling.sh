@@ -36,8 +36,8 @@ cat > "$conf"<<EOF
 (register-services
  (list (service
 	 '(keeps-respawning)
-	 #:start (make-forkexec-constructor '("false"))
-	 #:stop  (make-kill-destructor)
+	 #:start (make-process-constructor '("false"))
+	 #:stop  (make-process-destructor)
 	 #:respawn? #t)))
 EOF
 

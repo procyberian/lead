@@ -58,15 +58,15 @@ cat > "$conf" <<EOF
 
 (define services
   (list (service '(one)
-		 #:start (make-forkexec-constructor
+		 #:start (make-process-constructor
                           logging-command
                           #:log-file "$service_log1")
-		 #:stop (make-kill-destructor))
+		 #:stop (make-process-destructor))
         (service '(two)
-		 #:start (make-forkexec-constructor
+		 #:start (make-process-constructor
                           '("sleep" "600")
                           #:log-file "$service_log2")
-		 #:stop (make-kill-destructor))
+		 #:stop (make-process-destructor))
         (service '(three)
                  #:start (make-timer-constructor
                           (calendar-event

@@ -48,9 +48,9 @@ cat > "$conf" <<EOF
         (service
           '(logger)
           #:requirement '(syslogd)
-          #:start (make-forkexec-constructor
+          #:start (make-process-constructor
                    '("$SHELL" "-c" "while true; do echo logging from \$\$; sleep 0.2; done"))
-          #:stop (make-kill-destructor)
+          #:stop (make-process-destructor)
           #:respawn? #f)))
 EOF
 

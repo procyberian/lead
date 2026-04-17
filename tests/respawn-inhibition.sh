@@ -68,9 +68,9 @@ cat > "$conf"<<EOF
         (map (lambda (name)
                (service
                 (list name)
-                #:start (make-forkexec-constructor
+                #:start (make-process-constructor
                          '("sleep" "180"))
-                #:stop (make-kill-destructor)
+                #:stop (make-process-destructor)
                 #:respawn? #t))
              other-service-names)))
 

@@ -50,7 +50,7 @@ cat > "$conf" <<EOF
 
                       ;; Return PID, which is already gone.
                       pid))
-          #:stop (make-kill-destructor)
+          #:stop (make-process-destructor)
           #:respawn? #f)
         (service
           '(stops-early-callback)
@@ -74,7 +74,7 @@ cat > "$conf" <<EOF
                            ;; call if the process were gone.
                            (update-value pid))))
                       'not-a-process))
-          #:stop (make-kill-destructor)
+          #:stop (make-process-destructor)
           #:respawn? #f)))
 EOF
 

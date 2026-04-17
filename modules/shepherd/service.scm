@@ -1,5 +1,5 @@
 ;; service.scm -- Representation of services.
-;; Copyright (C) 2013-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Järling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2014 Alex Sassmannshausen <alex.sassmannshausen@gmail.com>
 ;; Copyright (C) 2016 Alex Kost <alezost@gmail.com>
@@ -134,8 +134,10 @@
             default-environment-variables
             user-environment-variables
             default-service-directory
-            make-forkexec-constructor
-            make-kill-destructor
+            make-process-constructor
+            make-process-destructor
+            make-forkexec-constructor             ;deprecated in 1.1
+            make-kill-destructor                  ;deprecated in 1.1
             default-process-termination-grace-period
             exec-command
             fork+exec-command
@@ -1781,23 +1783,23 @@ environment variable used for systemd-style \"socket activation\"."
                  `(record-process-exit-status ,pid ,status))
     #t))
 
-(define* (make-forkexec-constructor command
-                                    #:key
-                                    (user #f)
-                                    (group #f)
-                                    (supplementary-groups '())
-                                    (log-file #f)
-                                    (input-port #f)
-                                    (directory (default-service-directory))
-                                    (file-creation-mask #f)
-                                    (create-session? #t)
-                                    (environment-variables
-                                     (default-environment-variables))
-                                    (resource-limits '())
-                                    (pid-file #f)
-                                    (pid-file-timeout
-                                     (default-pid-file-timeout)))
-  "Return a procedure that forks a child process, closes all file
+(define* (make-process-constructor command
+                                   #:key
+                                   (user #f)
+                                   (group #f)
+                                   (supplementary-groups '())
+                                   (log-file #f)
+                                   (input-port #f)
+                                   (directory (default-service-directory))
+                                   (file-creation-mask #f)
+                                   (create-session? #t)
+                                   (environment-variables
+                                    (default-environment-variables))
+                                   (resource-limits '())
+                                   (pid-file #f)
+                                   (pid-file-timeout
+                                    (default-pid-file-timeout)))
+  "Return a procedure that creates a child process, closes all file
 descriptors except the standard output and standard error descriptors, sets
 the current directory to @var{directory}, sets the umask to
 @var{file-creation-mask} unless it is @code{#f}, changes the environment to
@@ -1862,9 +1864,15 @@ terminating process ~a.")
              (process actual-pid command)))
           (process pid command)))))
 
-(define* (make-kill-destructor #:optional (signal SIGTERM)
-                               #:key (grace-period
-                                      (default-process-termination-grace-period)))
+(define (make-forkexec-constructor command . rest)
+  "Deprecated alias for @code{make-process-constructor}."
+  (issue-deprecation-warning "The 'make-forkexec-constructor' procedure is \
+deprecated; use 'make-process-constructor' instead.")
+  (apply make-process-constructor command rest))
+
+(define* (make-process-destructor #:optional (signal SIGTERM)
+                                  #:key (grace-period
+                                         (default-process-termination-grace-period)))
   "Return a procedure that sends @var{signal} to the process group of the PID
 given as argument, where @var{signal} defaults to @code{SIGTERM}.  If the
 process is still running after @var{grace-period} seconds, send it
@@ -1890,6 +1898,11 @@ process is still running after @var{grace-period} seconds, send it
                                           #:grace-period grace-period))))
       (record-process-exit-status pid status)
       #f)))
+
+(define (make-kill-destructor . args)
+  (issue-deprecation-warning "The 'make-kill-destructor' procedure is \
+deprecated; use 'make-process-destructor' instead.")
+  (apply make-process-destructor args))
 
 (define (spawn-shell-command command)
   "Spawn @var{command} (a string) using the shell.
@@ -2069,7 +2082,7 @@ The remaining arguments are as for @code{make-forkexec-constructor}."
                                    environment-variables)
                                #:resource-limits resource-limits)
                       #:termination-handler handle-child-termination
-                      #:stop (make-kill-destructor))))
+                      #:stop (make-process-destructor))))
       (register-services (list service))
       (start-service service)))
 
@@ -2258,7 +2271,7 @@ This must be paired with @code{make-systemd-destructor}."
 (define (make-systemd-destructor)
   "Return a procedure that terminates a systemd-style service as created by
 @code{make-systemd-constructor}."
-  (let ((destroy (make-kill-destructor)))
+  (let ((destroy (make-process-destructor)))
     (match-lambda
       ((? process? process)
        (destroy process))

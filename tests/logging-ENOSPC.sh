@@ -50,9 +50,9 @@ cat > "$conf"<<EOF
 (register-services
   (list (service
           '(test)
-          #:start (make-forkexec-constructor
+          #:start (make-process-constructor
                    '("$SHELL" "-c" "while true; do df -h $log_directory; sleep 0.1; done"))
-          #:stop (make-kill-destructor))))
+          #:stop (make-process-destructor))))
 EOF
 
 rm -f "$pid"

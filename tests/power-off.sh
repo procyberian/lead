@@ -41,10 +41,10 @@ cat > "$conf" <<EOF
        (service
 	 '(b)
          #:requirement '(a)
-	 #:start (make-forkexec-constructor
+	 #:start (make-process-constructor
                   '("$SHELL" "-c"
                     "trap 'echo ignoring SIGTERM' SIGTERM; while true; do sleep 1; done"))
-         #:stop (make-kill-destructor #:grace-period 0.5)
+         #:stop (make-process-destructor #:grace-period 0.5)
 	 #:respawn? #t)))
 EOF
 

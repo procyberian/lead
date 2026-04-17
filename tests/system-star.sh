@@ -67,7 +67,7 @@ cat > "$conf" <<EOF
 	 #:respawn? #f)
        (service
 	 '(test-with-respawn)
-	 #:start (make-forkexec-constructor
+	 #:start (make-process-constructor
 		   (list "$SHELL" "-cex"
 			 "[ ! -f $PWD/$stamp ] ; touch $PWD/$stamp ; sleep 60"))
 	 #:stop  (lambda (process)

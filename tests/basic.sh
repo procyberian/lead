@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test basic communication capabilities.
-# Copyright © 2013-2014, 2016-2019, 2022-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2013-2014, 2016-2019, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2016 Mathieu Lirzin <mthl@gnu.org>
 # Copyright © 2014 Alex Sassmannshausen <alex.sassmannshausen@gmail.com>
 #
@@ -245,13 +245,16 @@ $herd unload root test-loaded
 cat > "$confdir/some-conf.scm" <<EOF
 (register-services
  (list (service '(test-run-from-nonexistent-directory)
-	 #:start (make-forkexec-constructor '("pwd")
+	 #:start (make-forkexec-constructor '("pwd")  ;deprecated
                                             #:directory "/does-not-exist")
-	 #:stop (make-kill-destructor)
+	 #:stop (make-kill-destructor)                ;deprecated
          #:respawn? #f)))
 EOF
 
 $herd load root "$confdir/some-conf.scm"
+
+# Did we get a deprecation warning?
+grep "make-forkexec-constructor.*deprecated" "$log"
 
 # 'start' succeeds (because fork(2) does) but it should stop immediately after
 # with the process marked as having failed.

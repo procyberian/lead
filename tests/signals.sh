@@ -42,7 +42,7 @@ cat > "$conf"<<EOF
          ;; Use a real process to exhibit the scenario where
          ;; the signal handler needs to send a message to
          ;; the process monitor and/or service registry.
-	 #:start (make-forkexec-constructor '("sleep" "100"))
+	 #:start (make-process-constructor '("sleep" "100"))
 	 #:stop  (lambda (process)
                    (kill (process-id process) SIGKILL)
 		   (call-with-output-file "$stamp"

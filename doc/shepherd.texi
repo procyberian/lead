@@ -689,10 +689,10 @@ configuration file), as in this example:
 @lisp
 (service
   '(sshd ssh-daemon)  ;for convenience, give it two names
-  #:start (make-forkexec-constructor
+  #:start (make-process-constructor
            '("/usr/sbin/sshd" "-D")
            #:pid-file "/etc/ssh/sshd.pid")
-  #:stop (make-kill-destructor)
+  #:stop (make-process-destructor)
   #:respawn? #t)
 @end lisp
 
@@ -767,8 +767,8 @@ Consider the service below:
 
 @lisp
 (service '(xyz)
-         #:start (make-forkexec-constructor @dots{})
-         #:stop (make-kill-destructor)
+         #:start (make-process-constructor @dots{})
+         #:stop (make-process-destructor)
          #:respawn? #t
          #:respawn-limit '(3 . 5))
 @end lisp
@@ -1107,7 +1107,8 @@ may be used as service constructors and destructors.  They are flexible
 enough to cover most use cases and carefully written to complete in a
 timely fashion.
 
-@deffn {Procedure} make-forkexec-constructor @var{command} @
+@findex make-forkexec-constructor
+@deffn {Procedure} make-process-constructor @var{command} @
   [#:user #f] @
   [#:group #f] @
   [#:supplementary-groups '()] @
@@ -1160,9 +1161,15 @@ Guile's @code{setrlimit} procedure is applied on the entries in
 '((nproc 10 100)         ;number of processes
   (nofile 4096 4096))    ;number of open file descriptors
 @end lisp
+
+@quotation Compatibility Note
+In version 1.0 and earlier, this procedure was known as
+@code{make-forkexec-constructor}.
+@end quotation
 @end deffn
 
-@deffn {Procedure} make-kill-destructor [@var{signal}] @
+@findex make-kill-destructor
+@deffn {Procedure} make-process-destructor [@var{signal}] @
   [#:grace-period (default-process-termination-grace-period)]
 Return a procedure that sends @var{signal} to the process group of the PID
 given as argument, where @var{signal} defaults to @code{SIGTERM}.  If the
@@ -1172,10 +1179,15 @@ process is still running after @var{grace-period} seconds, send it
 This @emph{does} work together with respawning services,
 because in that case the @code{stop} method of the @code{<service>}
 arranges so that the service is not respawned.
+
+@quotation Compatibility Note
+In version 1.0 and earlier, this procedure was known as
+@code{make-kill-destructor}.
+@end quotation
 @end deffn
 
 @anchor{exec-command}
-The @code{make-forkexec-constructor} procedure builds upon the following
+The @code{make-process-constructor} procedure builds upon the following
 procedures.
 
 @deffn {Procedure} exec-command @var{command} @
@@ -1373,7 +1385,7 @@ spawned.  Only up to @var{max-connections} simultaneous connections are
 accepted; when that threshold is reached, new connections are immediately
 closed.
 
-The remaining arguments are as for @code{make-forkexec-constructor}.
+The remaining arguments are as for @code{make-process-constructor}.
 @end deffn
 
 @deffn {Procedure} make-inetd-destructor
@@ -1442,8 +1454,8 @@ Return a procedure that terminates a systemd-style service as created by
 @end deffn
 
 The following constructor/destructor pair is also available for your
-convenience, but we recommend using @code{make-forkexec-constructor} and
-@code{make-kill-destructor} instead (this is typically more robust than
+convenience, but we recommend using @code{make-process-constructor} and
+@code{make-process-destructor} instead (this is typically more robust than
 going through the shell):
 
 @deffn {Procedure} make-system-constructor @var{command}@dots{}
@@ -1792,8 +1804,8 @@ for this one service:
   (service
     '(mcron)
     ;; Run /usr/bin/mcron without any command-line arguments.
-    #:start (make-forkexec-constructor '("/usr/bin/mcron"))
-    #:stop (make-kill-destructor)
+    #:start (make-process-constructor '("/usr/bin/mcron"))
+    #:stop (make-process-destructor)
     #:respawn? #t))
 
 (register-services (list mcron))
@@ -1829,10 +1841,10 @@ has started and is ready to accept connections:
 (define sshd
   (service
     '(sshd ssh-daemon)  ;for convenience, give it two names
-    #:start (make-forkexec-constructor
+    #:start (make-process-constructor
              '("/usr/sbin/sshd" "-D")
              #:pid-file "/etc/ssh/sshd.pid")
-    #:stop (make-kill-destructor)
+    #:stop (make-process-destructor)
     #:respawn? #t))
 
 (register-services (list sshd))
@@ -1880,7 +1892,7 @@ client connections.
 The example below---a service for the @url{https://nginx.org,nginx} web
 server---illustrates a situation where a service constructor and
 destructor work by invoking a program with @code{system*} instead of the
-usual @code{make-forkexec-constructor} and @code{make-kill-destructor}.
+usual @code{make-process-constructor} and @code{make-process-destructor}.
 
 @lisp
 (service
@@ -2002,7 +2014,7 @@ Then, individual user services can be put in
                 (fork+exec-command
                  `("ssh-agent" "-D" "-a" ,(string-append socket-dir "/socket"))
                  #:log-file (string-append %user-log-dir "/ssh-agent.log"))))
-    #:stop (make-kill-destructor)
+    #:stop (make-process-destructor)
     #:respawn? #t))
 
 (register-services (list ssh-agent))

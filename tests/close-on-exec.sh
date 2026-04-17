@@ -105,8 +105,8 @@ cat > "$conf" <<EOF
 	 #:one-shot? #t)
        (service
 	 '(forkexec-ctor)
-	 #:start (make-forkexec-constructor '("sleep" "100"))
-	 #:stop (make-kill-destructor))
+	 #:start (make-process-constructor '("sleep" "100"))
+	 #:stop (make-process-destructor))
        (service
 	 '(inetd-ctor)
 	 #:start (make-inetd-constructor '("$exe")
@@ -152,7 +152,7 @@ wait_for_file "$fd_count"
 # mapping all of shepherd's internal-use file descriptors as O_CLOEXEC.
 test $(cat "$fd_count") -eq 4
 
-# Same test, this time with a process started with 'make-forkexec-constructor'
+# Same test, this time with a process started with 'make-process-constructor'
 # and thus 'exec-command'.
 $herd start forkexec-ctor
 $herd status forkexec-ctor

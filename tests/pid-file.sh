@@ -1,5 +1,5 @@
-# GNU Shepherd --- Test the #:pid-file option of 'make-forkexec-constructor'.
-# Copyright © 2016, 2019-2020, 2022-2025 Ludovic Courtès <ludo@gnu.org>
+# GNU Shepherd --- Test the #:pid-file option of 'make-process-constructor'.
+# Copyright © 2016, 2019-2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -76,7 +76,7 @@ cat > "$conf"<<EOF
     ;; A service that never produces its PID file, yet leaves a process
     ;; behind it.
     '(test)
-    #:start (make-forkexec-constructor %command
+    #:start (make-process-constructor %command
 				       #:pid-file nonexistent-pid-file
 
 				       ;; Low-end ARMv7 machines are
@@ -84,26 +84,26 @@ cat > "$conf"<<EOF
 				       ;; $service_pid could take
 				       ;; up to 4 seconds or so.
 				       #:pid-file-timeout 6)
-    #:stop  (make-kill-destructor)
+    #:stop  (make-process-destructor)
     #:respawn? #f)
 
   (service
     ;; Same one, but actually produces the PID file.
     '(test-works)
-    #:start (make-forkexec-constructor %daemon-command-successful
+    #:start (make-process-constructor %daemon-command-successful
 				       #:pid-file "$PWD/$service_pid"
 				       #:pid-file-timeout 6)
-    #:stop  (make-kill-destructor)
+    #:stop  (make-process-destructor)
     #:respawn? #f)
 
   (service
     ;; This one "daemonizes", fails to create a PID file, but leaves
     ;; a child process behind it.
     '(test-daemonizes)
-    #:start (make-forkexec-constructor %daemon-command
+    #:start (make-process-constructor %daemon-command
 				       #:pid-file nonexistent-pid-file
 				       #:pid-file-timeout 6)
-    #:stop  (make-kill-destructor)
+    #:stop  (make-process-destructor)
     #:respawn? #f)))
 
 ;; Start it upfront.  This ensures the whole machinery works even

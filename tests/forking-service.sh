@@ -58,11 +58,11 @@ cat > "$conf"<<EOF
  (list (service
 	 ;; A service that forks into a different process.
 	 '(test)
-	 #:start (make-forkexec-constructor
+	 #:start (make-process-constructor
                    %command
                    #:pid-file "$PWD/$service_pid"
                    #:resource-limits '((nofile 1567 1567)))
-	 #:stop  (make-kill-destructor)
+	 #:stop  (make-process-destructor)
 	 #:respawn? #f)))
 
 (define %command2
@@ -72,9 +72,9 @@ cat > "$conf"<<EOF
  (list (service
 	 ;; A service that forks into a different process.
 	 '(test2)
-	 #:start (make-forkexec-constructor %command2
+	 #:start (make-process-constructor %command2
 					    #:pid-file "$PWD/$service2_pid")
-	 #:stop  (make-kill-destructor)
+	 #:stop  (make-process-destructor)
          #:respawn-delay 0
 	 #:respawn? #t)))
 
@@ -85,8 +85,8 @@ cat > "$conf"<<EOF
  (list (service
 	 ;; A service that forks into a different process.
 	 '(test3)
-	 #:start (make-forkexec-constructor %command3)
-	 #:stop  (make-kill-destructor)
+	 #:start (make-process-constructor %command3)
+	 #:stop  (make-process-destructor)
 	 #:respawn? #t)))
 
 (define %command4
@@ -97,8 +97,8 @@ cat > "$conf"<<EOF
 	 ;; A service that ignores SIGTERM.
 	 '(test4)
 	 #:requirement '(test3)
-	 #:start (make-forkexec-constructor %command4)
-	 #:stop  (make-kill-destructor SIGTERM #:grace-period 3))))
+	 #:start (make-process-constructor %command4)
+	 #:stop  (make-process-destructor SIGTERM #:grace-period 3))))
 EOF
 cat $conf
 

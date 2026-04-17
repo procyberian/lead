@@ -71,7 +71,7 @@ cat > "$rconf"<<EOF
 	 #:start (lambda _
                    (display "The replacement is starting.\n")
                    (fork+exec-command '("sleep" "300")))
-         #:stop (make-kill-destructor)
+         #:stop (make-process-destructor)
 	 #:actions (actions
 		    (say-goodbye (lambda _
 				   (call-with-output-file "$stamp"

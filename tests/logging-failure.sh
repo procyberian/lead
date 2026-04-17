@@ -37,16 +37,16 @@ cat > "$conf"<<EOF
 (register-services
   (list (service
           '(log-directory-does-not-exist)
-          #:start (make-forkexec-constructor
+          #:start (make-process-constructor
                    '("$SHELL" "-c" "while true; do echo logging; sleep 0.2; done")
                    #:log-file "$log_directory/service.log")
-          #:stop (make-kill-destructor))
+          #:stop (make-process-destructor))
         (service
           '(log-directory-not-writable)
-          #:start (make-forkexec-constructor
+          #:start (make-process-constructor
                    '("$SHELL" "-c" "echo \$\$ > $service_pid; while true; do echo trying to log; sleep 0.2; done")
                    #:log-file "$log_directory/read-only/seriously?.log")
-          #:stop (make-kill-destructor))))
+          #:stop (make-process-destructor))))
 EOF
 
 rm -f "$pid"

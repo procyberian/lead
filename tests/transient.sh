@@ -35,13 +35,13 @@ cat > "$conf"<<EOF
 (register-services
  (list (service
 	 '(transient-test1)
-	 #:start (make-forkexec-constructor '("sleep" "600"))
-         #:stop (make-kill-destructor)
+	 #:start (make-process-constructor '("sleep" "600"))
+         #:stop (make-process-destructor)
 	 #:transient? #t)
        (service
 	 '(transient-test2)
-	 #:start (make-forkexec-constructor '("sleep" "600"))
-         #:stop (make-kill-destructor)
+	 #:start (make-process-constructor '("sleep" "600"))
+         #:stop (make-process-destructor)
 	 #:transient? #t)))
 EOF
 

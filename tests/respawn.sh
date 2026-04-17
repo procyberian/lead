@@ -63,21 +63,21 @@ cat > "$conf"<<EOF
  (list
   (service
     '(test1)
-    #:start (make-forkexec-constructor
+    #:start (make-process-constructor
 	     '("$SHELL" "-c"
 	       "echo \$\$ > $PWD/$service1_pid ; while true ; do sleep 1 ; done"))
-    #:stop  (make-kill-destructor)
+    #:stop  (make-process-destructor)
     #:respawn? #t)
   (service
     '(test2)
-    #:start (make-forkexec-constructor
+    #:start (make-process-constructor
 	     ;; The 'sleep' below is just to make it more likely
 	     ;; that synchronization issues in handling #:pid-file
 	     ;; would be caught.
 	     '("$SHELL" "-c"
 	       "sleep 0.7 ; echo \$\$ > $PWD/$service2_pid ; while true ; do sleep 1 ; done")
 	     #:pid-file "$PWD/$service2_pid")
-    #:stop  (make-kill-destructor)
+    #:stop  (make-process-destructor)
     #:respawn? #t)))
 (start-service (lookup-service 'test1))
 EOF
@@ -145,10 +145,10 @@ cat > "$conf" <<EOF
 (register-services
  (list (service
 	 '(test3 test3-v1)
-	 #:start (make-forkexec-constructor
+	 #:start (make-process-constructor
 		  ;; Exit normally after a short delay.
 		  '("$SHELL" "-c" "echo test3 v1... ; sleep 0.2"))
-	 #:stop  (make-kill-destructor)
+	 #:stop  (make-process-destructor)
          #:respawn-limit '(+inf.0 . 1)  ;disable respawn throttling
 	 #:respawn? #t)))
 
@@ -166,9 +166,9 @@ cat > "$conf" <<EOF
 (register-services
  (list (service
 	 '(test3 test3-v2)
-	 #:start (make-forkexec-constructor
+	 #:start (make-process-constructor
 		  '("$SHELL" "-c" "echo test3 v2... ; sleep 180"))
-	 #:stop  (make-kill-destructor)
+	 #:stop  (make-process-destructor)
 	 #:respawn? #f)))
 EOF
 $herd load root "$conf"

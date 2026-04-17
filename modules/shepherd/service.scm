@@ -50,6 +50,7 @@
   #:use-module (shepherd logger)
   #:use-module (shepherd system)
   #:use-module (shepherd endpoints)
+  #:use-module (shepherd process)
   #:re-export (endpoint                           ;compatibility with 0.10.x
                endpoint?
                endpoint-name
@@ -60,7 +61,11 @@
                endpoint-socket-group
                endpoint-socket-directory-permissions
                endpoint-bind-attempts
-               default-bind-attempts)
+               default-bind-attempts
+
+               process?                           ;compatibility with 1.0.x
+               process-id
+               process-command)
   #:export (service
             service?
             service-provision
@@ -142,10 +147,6 @@
             make-inetd-constructor
             make-inetd-destructor
 
-            process?
-            process-id
-            process-command
-
             make-systemd-constructor
             make-systemd-destructor
 
@@ -177,46 +178,6 @@
 
 
 (define sleep (@ (fibers) sleep))
-
-;; A process, as started by 'make-forkexec-constructor'.
-(define-record-type <process>
-  (process id command)
-  process?
-  (id      process-id)                            ;integer
-  (command process-initial-command))              ;list of strings | #f
-
-(define (pid->process pid)
-  "Return a @code{<process>} record for @var{pid}."
-  ;; PID is typically the result of a 'fork+exec-command' call.  There's a
-  ;; possibility that that process has not called 'exec' yet, so reading
-  ;; /proc/PID/cmdline right now would give the wrong result (the command line
-  ;; of the parent process).  Instead, set the command to #f to delay /proc
-  ;; access.
-  (process pid #f))
-
-(define (pid-command-line pid)
-  "Return the command line of @var{pid} as a list of strings, or the empty list
-if it could not be obtained."
-  (catch 'system-error
-    (lambda ()
-      (call-with-input-file (string-append "/proc/"
-                                           (number->string pid)
-                                           "/cmdline")
-        (lambda (port)
-          (string-tokenize (get-string-all port)
-                           (char-set-complement (char-set #\nul))))))
-    (const '())))
-
-(define (process-command process)
-  "Return the command @var{process} is running."
-  (or (process-initial-command process)
-      (pid-command-line (process-id process))))
-
-(define-record-type-serializer (process->sexp (process <process>))
-  ;; Serialize all of PROCESS so clients can display more info.
-  `(process (version 0)
-            (id ,(process-id process))
-            (command ,(process-command process))))
 
 ;; Type of service actions.
 (define-record-type <action>
@@ -2408,44 +2369,6 @@ otherwise by updating its state."
      (apply values vals))
     (('exception args)
      (apply throw args))))
-
-(define (linux-process-flags pid)
-  "Return the process flags of @var{pid} (or'd @code{PF_} constants), assuming
-the Linux /proc file system is mounted; raise a @code{system-error} exception
-otherwise."
-  (call-with-input-file (string-append "/proc/" (number->string pid)
-                                       "/stat")
-    (lambda (port)
-      (define line
-        (get-string-all port))
-
-      ;; Parse like systemd's 'is_kernel_thread' function.
-      (let ((offset (string-index line #\))))     ;offset past 'tcomm' field
-        (match (and offset
-                    (string-tokenize (string-drop line (+ offset 1))))
-          ((state ppid pgrp sid tty-nr tty-pgrp flags . _)
-           (or (string->number flags) 0))
-          (_
-           0))))))
-
-;; Per-process flag defined in <linux/sched.h>.
-(define PF_KTHREAD #x00200000)                    ;I am a kernel thread
-
-(define (linux-kernel-thread? pid)
-  "Return true if @var{pid} is a Linux kernel thread."
-  (= PF_KTHREAD (logand (linux-process-flags pid) PF_KTHREAD)))
-
-(define pseudo-process?
-  (if (string-contains %host-type "linux")
-      (lambda (pid)
-        "Return true if @var{pid} denotes a \"pseudo-process\" such as a Linux
-kernel thread rather than a \"regular\" process.  A pseudo-process is one that
-may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
-        (catch 'system-error
-          (lambda ()
-            (linux-kernel-thread? pid))
-          (const #f)))
-      (const #f)))
 
 (define (process-monitor channel)
   "Run a process monitor that handles requests received over @var{channel}."

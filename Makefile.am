@@ -1,6 +1,6 @@
 # Makefile.am -- How to build and install the Shepherd.
 # Copyright © 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
-# Copyright © 2013-2016, 2018-2020, 2022-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2013-2016, 2018-2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 # Copyright © 2023 Oleg Pykhalov <go.wigust@gmail.com>
 #
@@ -43,6 +43,7 @@ dist_shepherdsub_DATA =				\
   modules/shepherd/colors.scm			\
   modules/shepherd/endpoints.scm		\
   modules/shepherd/logger.scm			\
+  modules/shepherd/process.scm			\
   modules/shepherd/service.scm			\
   modules/shepherd/support.scm			\
   modules/shepherd/comm.scm

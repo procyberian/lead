@@ -1,5 +1,5 @@
 ;; logger.scm -- Logging service output.
-;; Copyright (C) 2022-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2022-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -23,12 +23,12 @@
   #:use-module (fibers operations)
   #:use-module (shepherd comm)
   #:autoload   (shepherd service) (current-service
-                                   process?
-                                   process-id
                                    register-service-logger
                                    service-canonical-name
                                    service-running-value
                                    service-status)
+  #:autoload   (shepherd process) (process?
+                                   process-id)
   #:use-module (shepherd support)
   #:use-module (ice-9 textual-ports)
   #:use-module (ice-9 match)

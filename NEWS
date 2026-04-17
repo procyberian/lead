@@ -34,6 +34,11 @@ default), the resulting timer has information about past runs saved to disk
 when it is stopped and loaded back when it is started.  This is especially
 useful when combined with ‘#:catch-up? #t’.
 
+*** ‘herd status SERVICE’ displays process memory usage
+
+When applicable, ‘herd status SERVICE’ now displays information on the memory
+usage of the service’s main process.
+
 ** Incompatible changes compared to 1.0.x
 
 *** One must always specify #:start and #:stop for ‘service’

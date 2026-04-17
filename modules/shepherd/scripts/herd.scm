@@ -23,6 +23,9 @@
   #:use-module (shepherd args)
   #:use-module (shepherd comm)
   #:use-module (shepherd colors)
+  #:autoload   (shepherd process) (process-statistics
+                                   process-statistics-virtual-memory-size
+                                   process-statistics-resident-set-size)
   #:autoload   (shepherd service timer) (sexp->command
                                          command?
                                          command-arguments
@@ -392,6 +395,8 @@ calendar event."
                               now))
         (loop (+ n 1) next)))))
 
+(define MiB (expt 2 20))
+
 (define* (display-service-status service
                                  #:key
                                  (show-recent-messages? #t)
@@ -452,7 +457,16 @@ timer action since ~a.~%"))
         (format #t (l10n "  Main PID: ~a~%")
                 (highlight (number->string pid)))
         (format #t (l10n "  Command: ~a~%")
-                (shell-quoted-command command)))
+                (shell-quoted-command command))
+        (let ((stats (catch-system-error (process-statistics pid))))
+          (when stats
+            (format #t (l10n "  Memory: ~h MiB (resident: ~h MiB)~%")
+                    (inexact->exact
+                     (quotient (process-statistics-virtual-memory-size stats)
+                               MiB))
+                    (inexact->exact
+                     (quotient (process-statistics-resident-set-size stats)
+                               MiB))))))
        (('inetd-service ('version 0)
                         ('endpoints (('endpoint ('version 0)
                                                 ('name names)

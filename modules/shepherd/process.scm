@@ -19,15 +19,24 @@
 (define-module (shepherd process)
   #:use-module ((shepherd comm)
                 #:select (define-record-type-serializer))
+  #:autoload   (shepherd support) (let-loop)
   #:use-module (srfi srfi-9)
   #:autoload   (rnrs io ports) (get-string-all)
   #:use-module (ice-9 match)
+  #:autoload   (ice-9 rdelim) (read-line)
   #:export (process
             process?
             pid->process
             process-id
             process-command
-            pseudo-process?))
+            pseudo-process?
+
+            process-statistics
+            process-statistics?
+            process-statistics-id
+            process-statistics-virtual-memory-size
+            process-statistics-virtual-memory-peak
+            process-statistics-resident-set-size))
 
 ;;; Commentary:
 ;;;
@@ -119,3 +128,54 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
             (linux-kernel-thread? pid))
           (const #f)))
       (const #f)))
+
+
+;;;
+;;; Memory usage.
+;;;
+
+(define-record-type <process-statistics>
+  (%process-statistics pid vm-size vm-peak resident-size)
+  process-statistics?
+  (pid               process-statistics-id)
+  (vm-size           process-statistics-virtual-memory-size)
+  (vm-peak           process-statistics-virtual-memory-peak)
+  (resident-size     process-statistics-resident-set-size))
+
+(define (size->bytes str)
+  (and (string-suffix? " kB" str)
+       (* 1024 (string->number (string-drop-right str 3)))))
+
+(define-syntax define-statistics-gathering
+  (syntax-rules ()
+    "Define @code{name} as a procedure that parses @file{/proc/PID/status} and
+returns a @code{process-statistics} record."
+    ((_ name (field binding str->value) ...)
+     (define (name pid)
+       (define not-colon
+         (char-set-complement (char-set #\:)))
+
+       (call-with-input-file (string-append "/proc/" (number->string pid)
+                                            "/status")
+         (lambda (port)
+           (let-loop loop ((binding #f) ...)
+             (match (read-line port)
+               ((? eof-object?)
+                (%process-statistics binding ...))
+               (line
+                (match (string-tokenize line not-colon)
+                  ((field str)
+                   (loop (binding (str->value (string-trim str)))))
+                  ...
+                  (_
+                   (loop))))))))))))
+
+;; This set of /proc/PID/status fields is known to be provided by procfs on
+;; both Linux and the Hurd.
+(define-statistics-gathering process-statistics
+  ("Pid"    pid     string->number)
+  ("VmSize" vm-size size->bytes)
+  ("VmPeak" vm-peak size->bytes)
+  ("VmRSS"  vm-rss  size->bytes))
+
+;; TODO: Complete with CPU usage info from getrusage(2).

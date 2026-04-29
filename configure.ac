@@ -166,62 +166,25 @@ AC_SUBST([RB_POWER_OFF])
 AC_SUBST([RB_KEXEC])
 AC_MSG_RESULT([done])
 
-AC_MSG_CHECKING([<sys/prctl.h> constants])
-AC_COMPUTE_INT([PR_SET_CHILD_SUBREAPER], [PR_SET_CHILD_SUBREAPER], [#include <sys/prctl.h>])
-AC_SUBST([PR_SET_CHILD_SUBREAPER])
-AC_MSG_RESULT([done])
+SHEPHERD_COMPUTE_C_CONSTANTS([<sys/prctl.h>], [PR_SET_CHILD_SUBREAPER])
 
 dnl Check the size of 'signalfd_siginfo'.  If it's undefined, returns zero.
 AC_CHECK_SIZEOF([struct signalfd_siginfo], [], [#include <sys/signalfd.h>])
 AC_CHECK_SIZEOF([sigset_t], [], [#include <signal.h>])
 
-AC_MSG_CHECKING([<sys/signalfd.h> and <sys/signal.h> constants])
-AC_COMPUTE_INT([SFD_CLOEXEC], [SFD_CLOEXEC], [#include <sys/signalfd.h>])
-AC_COMPUTE_INT([SFD_NONBLOCK], [SFD_NONBLOCK], [#include <sys/signalfd.h>])
-AC_COMPUTE_INT([SIG_BLOCK], [SIG_BLOCK], [#include <sys/signal.h>])
-AC_COMPUTE_INT([SIG_UNBLOCK], [SIG_UNBLOCK], [#include <sys/signal.h>])
-AC_COMPUTE_INT([SIG_SETMASK], [SIG_SETMASK], [#include <sys/signal.h>])
-AC_MSG_RESULT([done])
-
-dnl These constants are undefined on non-Linux systems; set them to zero
-dnl instead of the empty string.
-if test -z "$SFD_CLOEXEC"; then
-  SFD_CLOEXEC=0
-fi
-if test -z "$SFD_NONBLOCK"; then
-  SFD_NONBLOCK=0
-fi
+SHEPHERD_COMPUTE_C_CONSTANTS([<sys/signalfd.h>],
+  [SFD_CLOEXEC, SFD_NONBLOCK])
+SHEPHERD_COMPUTE_C_CONSTANTS([<sys/signal.h>],
+  [SIG_BLOCK, SIG_UNBLOCK, SIG_SETMASK])
 
 SIZEOF_STRUCT_SIGNALFD_SIGINFO="$ac_cv_sizeof_struct_signalfd_siginfo"
 SIZEOF_SIGSET_T="$ac_cv_sizeof_sigset_t"
 AC_SUBST([SIZEOF_STRUCT_SIGNALFD_SIGINFO])
 AC_SUBST([SIZEOF_SIGSET_T])
-AC_SUBST([SFD_CLOEXEC])
-AC_SUBST([SFD_NONBLOCK])
-AC_SUBST([SIG_BLOCK])
-AC_SUBST([SIG_UNBLOCK])
-AC_SUBST([SIG_SETMASK])
 
 
-AC_MSG_CHECKING([<sys/inotify.h> constants])
-AC_COMPUTE_INT([IN_NONBLOCK], [IN_NONBLOCK], [#include <sys/inotify.h>])
-AC_COMPUTE_INT([IN_CLOEXEC], [IN_CLOEXEC], [#include <sys/inotify.h>])
-AC_COMPUTE_INT([IN_DELETE_SELF], [IN_DELETE_SELF], [#include <sys/inotify.h>])
-AC_COMPUTE_INT([IN_ATTRIB], [IN_ATTRIB], [#include <sys/inotify.h>])
-
-dnl The inotify interface is a Linux feature; set these variables to a
-dnl non-empty string on other systems.
-test -z "$IN_NONBLOCK" && IN_NONBLOCK=0
-test -z "$IN_CLOEXEC" && IN_CLOEXEC=0
-test -z "$IN_DELETE_SELF" && IN_DELETE_SELF=0
-test -z "$IN_ATTRIB" && IN_ATTRIB=0
-
-AC_SUBST([IN_NONBLOCK])
-AC_SUBST([IN_CLOEXEC])
-AC_SUBST([IN_DELETE_SELF])
-AC_SUBST([IN_ATTRIB])
-AC_MSG_RESULT([done])
-
+SHEPHERD_COMPUTE_C_CONSTANTS([<sys/inotify.h>],
+  [IN_NONBLOCK, IN_CLOEXEC, IN_DELETE_SELF, IN_ATTRIB])
 
 dnl The GNU libc declares 'close_range' and its constants in <unistd.h>, both
 dnl for Linux and for the Hurd, provided '_GNU_SOURCE' is defined.

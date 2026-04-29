@@ -1,5 +1,5 @@
 ;; system.scm -- Low-level operating system interface.
-;; Copyright (C) 2013-2014, 2016, 2018, 2020, 2022-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018, 2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 ;; Copyright (C) 2020 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
 ;; Copyright (C) 2024 Jakob Kirsch <jakob.kirsch@web.de>
@@ -50,6 +50,19 @@
             set-blocked-signals
             with-blocked-signals
             wait-for-file-deletion
+
+            timerfd-supported?
+            CLOCK_REALTIME
+            CLOCK_MONOTONIC
+            CLOCK_BOOTTIME
+            CLOCK_REALTIME_ALARM
+            CLOCK_BOOTTIME_ALARM
+            TFD_TIMER_ABSTIME
+            TFD_TIMER_CANCEL_ON_SET
+            open-timer-port
+            set-timer-expiry
+            wait-for-timer-expiry
+
             %gzip-program
             %zstd-program
             without-automatic-finalization))
@@ -444,6 +457,84 @@ inotify."
                    (sleep 60)
                    (loop))
                  #t))))))
+
+
+;;;
+;;; Timers.
+;;;
+
+;; <time.h> constants.
+(define CLOCK_REALTIME @CLOCK_REALTIME@)
+(define CLOCK_MONOTONIC @CLOCK_MONOTONIC@)
+(define CLOCK_BOOTTIME @CLOCK_BOOTTIME@)
+(define CLOCK_REALTIME_ALARM @CLOCK_REALTIME_ALARM@)
+(define CLOCK_BOOTTIME_ALARM @CLOCK_BOOTTIME_ALARM@)
+
+;; <sys/timerfd.h> constants (Linux-specific).
+(define TFD_NONBLOCK @TFD_NONBLOCK@)
+(define TFD_CLOEXEC @TFD_CLOEXEC@)
+
+(define TFD_TIMER_ABSTIME @TFD_TIMER_ABSTIME@)
+(define TFD_TIMER_CANCEL_ON_SET @TFD_TIMER_CANCEL_ON_SET@)
+
+(define (timerfd-supported?)
+  "Return true if the Linux timerfd interface is supported.  The timerfd
+interface is wrapped by @code{open-timer-port} and related procedures."
+  (not (zero? TFD_NONBLOCK)))
+
+(define open-timer-port
+  (let ((proc (syscall->procedure int "timerfd_create" (list int int))))
+    (lambda* (clock-id #:optional (flags (logior TFD_NONBLOCK TFD_CLOEXEC)))
+      "Return an input port over a timer file descriptor (timerfd) for the
+given @var{clock-id}, a @code{CLOCK_} constant.  @var{flags} is a bitwise-or
+of zero of @code{TFD_CLOEXEC} and @code{TFD_NONBLOCK}."
+      (fdopen (proc clock-id flags) "r0"))))
+
+(define %struct-itimerspec
+  (list int64 int64                               ;.it_interval
+        int64 int64))                             ;.it_value
+
+(define set-timer-expiry
+  (let ((proc (syscall->procedure int "timerfd_settime"
+                                  (list int int '* '*))))
+    (lambda* (port seconds #:optional (flags 0))
+      "Set the expiry of the timer wrapped by @var{port} to @var{seconds}, a real
+number; when @var{seconds} is zero, the timer is disarmed.  @var{flags} is a
+bitwise or of @code{TFD_TIMER_CANCEL_ON_SET} and
+@code{TFD_TIMER_CANCEL_ON_SET}."
+      (let* ((bv (make-bytevector (sizeof %struct-itimerspec)))
+             (expiry/seconds (inexact->exact (floor seconds)))
+             (expiry/nanoseconds (inexact->exact
+                                  (round
+                                   (* 1e9 (- seconds expiry/seconds))))))
+        (write-c-struct bv 0
+                        ((0 int64)                ;.it_interval
+                         (0 int64)
+                         (expiry/seconds int64)   ;.it_value
+                         (expiry/nanoseconds int64)))
+        (let ((ret err (proc (fileno port) flags
+                             (bytevector->pointer bv) %null-pointer)))
+          (unless (= 0 ret)
+            (throw 'system-error "timerfd_settime" "~A"
+                   (list (strerror err))
+                   (list err))))))))
+
+(define (wait-for-timer-expiry port)
+  "Wait for the timer beneath @var{port} to expire.  Return #t on success and
+@code{'canceled} if the timer is on @code{CLOCK_REALTIME} or
+@code{CLOCK_REALTIME_ALARM} and the real-time clock underwent a discontinuous
+change (for instance because it was changed with a call to
+@code{clock_settime})."
+  (catch 'system-error
+    (lambda ()
+      (let ((bv (make-bytevector 8)))
+        (get-bytevector-n! port bv 0 8)
+        (> (bytevector-uint-ref bv 0 (native-endianness) 8)
+           0)))                                   ;should always be #t
+    (lambda args
+      (if (= ECANCELED (system-error-errno args))
+          'canceled
+          (apply throw args)))))
 
 
 ;;;

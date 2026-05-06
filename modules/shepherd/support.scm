@@ -226,35 +226,14 @@ That reduces the amount of boilerplate for loops with many variables."
 ;;; Fibers utilities.
 ;;;
 
-(define (sleep-operation/check seconds timeout overslept)
-  "Make an operation that returns @var{timeout} when @var{seconds} have
-elapsed and @var{overslept} when many more seconds have elapsed--this can
-happen if the machine is suspended or put into hibernation mode."
-  (define max-delay
-    ;; Time after which we consider that we missed the deadline.  Tolerate a
-    ;; slight drift, which can happen occasionally (XXX).
-    (max (min (/ seconds 10.) 120) 2))
-
-  (let ((before (get-internal-real-time)))
-    (wrap-operation (sleep-operation seconds)
-                    (lambda ()
-                      (let* ((now (get-internal-real-time))
-                             (elapsed (/ (- now before 0.)
-                                         internal-time-units-per-second))
-                             (delta (- elapsed seconds)))
-                        (if (> delta max-delay)
-                            overslept
-                            timeout))))))
-
 (define* (get-message* channel timeout
-                       #:optional default (overslept default))
+                       #:optional default)
   "Receive a message from @var{channel} and return it, or, if the message hasn't
-arrived before @var{timeout} seconds, return @var{default}; return
-@var{overslept} if more than @var{timeout} seconds expired, for instance
-because the machine hibernated."
+arrived before @var{timeout} seconds, return @var{default}."
   (perform-operation
    (choice-operation (get-operation channel)
-                     (sleep-operation/check timeout default overslept))))
+                     (wrap-operation (sleep-operation timeout)
+                                     (const default)))))
 
 
 ;;; Ring Buffer Type

@@ -129,14 +129,16 @@
                           (dirname fibers))
                          (("%FIBERS_OBJECT_DIRECTORY%")
                           (dirname fibers-go)))))))
-               (add-after 'check 'check-without-signalfd
+               (add-after 'check 'check-without-signalfd/timerfd
                  (lambda* (#:key target tests? #:allow-other-keys)
                    ;; On Linux, test without 'signalfd' support.
                    (when (and tests? (not target)
                               (string-contains %host-type "linux"))
                      (setenv "SHEPHERD_DISABLE_SIGNALFD" "1")
+                     (setenv "SHEPHERD_DISABLE_TIMERFD" "1")
                      (invoke "make" "check" "-j"
                              (number->string (parallel-job-count)))
+                     (unsetenv "SHEPHERD_DISABLE_TIMERFD")
                      (unsetenv "SHEPHERD_DISABLE_SIGNALFD")))))))
 
     (native-inputs

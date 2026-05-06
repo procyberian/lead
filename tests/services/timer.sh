@@ -131,6 +131,10 @@ echo \$! > $PWD/$service_child_pid; wait")
 (register-services timers)
 EOF
 
+# Set this variable for tests without timerfd support.
+SHEPHERD_TIMER_PERIOD=1
+export SHEPHERD_TIMER_PERIOD
+
 rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 

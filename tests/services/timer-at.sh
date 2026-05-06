@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test timers.
-# Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024, 2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -39,6 +39,10 @@ cat > "$conf" <<EOF
 (register-services (list (timer-service)))
 (start-in-the-background '(timer))
 EOF
+
+# Set this variable for tests without timerfd support.
+SHEPHERD_TIMER_PERIOD=1
+export SHEPHERD_TIMER_PERIOD
 
 rm -f "$pid"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &

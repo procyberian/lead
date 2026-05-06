@@ -1,5 +1,6 @@
 ;; real-time.scm -- Waiting for real-time clock events.
 ;; Copyright (C) 2026 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2026 Chad House <chadh@pobox.com>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -18,11 +19,15 @@
 
 (define-module (shepherd real-time)
   #:use-module (shepherd system)
+  #:use-module ((shepherd support) #:select (local-output l10n))
   #:use-module (fibers)
   #:use-module (fibers channels)
   #:use-module (fibers io-wakeup)
   #:use-module (fibers operations)
+  #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 atomic)
   #:export (get-message/real-time-timeout))
 
 ;;; Comment:
@@ -33,12 +38,11 @@
 ;;;
 ;;; Code:
 
-;; TODO: Add an implementation that does not rely on timerfd.
-
-(define* (get-message/real-time-timeout channel seconds
-                                        #:key
-                                        (timeout-value 'timeout)
-                                        (rtc-jump-value 'rtc-jump))
+(define* (get-message/real-time-timeout/timerfd
+          channel seconds
+          #:key
+          (timeout-value 'timeout)
+          (rtc-jump-value 'rtc-jump))
   "Receive a message from @var{channel} and return it, or, if the message hasn't
 arrived before @var{timeout} seconds, return @var{timeout-value}; return
 @var{rtc-jump-value} if the real-time clock jumped forward (for instance
@@ -58,3 +62,133 @@ time was changed)."
                                   (_ timeout-value))))))))
     (close-port timer)
     result))
+
+
+;;;
+;;; Implementations for systems without timerfd.
+;;;
+
+(define %default-timer-period
+  ;; Default timer period in seconds.  Can be overridden by setting the
+  ;; 'SHEPHERD_TIMER_PERIOD' environment variable.
+  60)
+
+(define %timer-period
+  (match (getenv "SHEPHERD_TIMER_PERIOD")
+    (#f %default-timer-period)
+    (s (string->number s))))
+
+(define (truncate-time seconds)
+  "Return the time @var{seconds} truncated to the timer period."
+  (* %timer-period (quotient seconds %timer-period)))
+
+(define *clock-channel* (make-atomic-box #f))
+
+(define (clock-channel)
+  (or (atomic-box-ref *clock-channel*)
+      (let ((channel (make-channel)))
+        (cond
+         ((atomic-box-compare-and-swap! *clock-channel* #f channel))
+         (else
+          (spawn-fiber (clock-controller channel))
+          (spawn-fiber (clock-ticker channel))
+          channel)))))
+
+(define (clock-controller channel)
+  "Return a thunk, a \"clock controller\".  The thunk reads messages from
+@var{channel} to arm and disarm timers for other channels."
+  (define (notify expired now)
+    (for-each (match-lambda
+                ((channel . expiry)
+                 (spawn-fiber
+                  (lambda ()
+                    (put-message channel (if (< expiry now)
+                                             'overslept
+                                             'timeout))))))
+              expired))
+  (lambda ()
+    (let loop ((timers '()))
+      (match (get-message channel)
+        (('tick now)
+         (let ((expired remaining (partition (match-lambda
+                                               ((_ . expiry)
+                                                (<= expiry now)))
+                                             timers)))
+           (notify expired now)
+           (loop remaining)))
+        (('set channel expiry)
+         (loop (alist-cons channel (truncate-time expiry)
+                           (alist-delete channel timers))))
+        (('clear channel)
+         (loop (alist-delete channel timers)))))))
+
+(define (clock-ticker channel)
+  "Return a procedure that controls the passage of time by periodically (on a
+monotonic clock) sending a tick on @var{channel} to check the value of the
+real-time clock."
+  (define current-seconds (@ (guile) current-time))
+  (define (time-until-next-tick)
+    (match (gettimeofday)
+      ((secs . usecs)
+       (- (truncate-time (+ secs %timer-period))
+          (+ secs (/ usecs 1e6))))))
+  (lambda ()
+    (let loop ()
+      (sleep (time-until-next-tick))
+      (put-message channel `(tick ,(truncate-time (current-seconds))))
+      (loop))))
+
+(define (set-channel-timeout channel expiry)
+  "Schedule a timeout to be delivered to @var{channel} at @var{expiry},
+a time in seconds since the epoch; repeated calls will replace any existing
+timeout scheduled for the channel.
+
+The channel will be sent the value @code{timeout}, or @code{overslept}
+if the scheduled time was missed (e.g., if the system was suspended)."
+  (put-message (clock-channel) `(set ,channel ,expiry)))
+
+(define (clear-channel-timeout channel)
+  "Clear the timeout (if any) scheduled for @var{channel}."
+  (put-message (clock-channel) `(clear ,channel)))
+
+(define* (get-message/real-time-timeout/no-timerfd
+          channel seconds
+          #:key
+          (timeout-value 'timeout)
+          (rtc-jump-value 'rtc-jump))
+  "Receive a message from @var{channel} and return it, or, if the message hasn't
+arrived before @var{timeout} seconds, return @var{timeout-value}; return
+@var{rtc-jump-value} if the real-time clock jumped forward (for instance
+because the system hibernated) or backward (for instance because the system
+time was changed)."
+  (let* ((timer (let ((channel (make-channel))
+                      (expiry (+ ((@ (guile) current-time))
+                                 (inexact->exact (round seconds)))))
+                  (set-channel-timeout channel expiry)
+                  channel))
+         (result
+          (perform-operation
+           (choice-operation (get-operation channel)
+                             (wrap-operation (get-operation timer)
+                                             (match-lambda
+                                               ('timeout timeout-value)
+                                               (_ rtc-jump-value)))))))
+    (clear-channel-timeout timer)
+    result))
+
+
+;;;
+;;; Public interface.
+;;;
+
+(define get-message/real-time-timeout
+  (if (and (timerfd-supported?)
+           (match (getenv "SHEPHERD_DISABLE_TIMERFD")
+             ((or #f "0" "no")
+              #t)
+             (_
+              #f)))
+      get-message/real-time-timeout/timerfd
+      (begin
+        (local-output (l10n "Not using timerfd support."))
+        get-message/real-time-timeout/no-timerfd)))

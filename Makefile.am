@@ -44,6 +44,7 @@ dist_shepherdsub_DATA =				\
   modules/shepherd/endpoints.scm		\
   modules/shepherd/logger.scm			\
   modules/shepherd/process.scm			\
+  modules/shepherd/real-time.scm		\
   modules/shepherd/service.scm			\
   modules/shepherd/support.scm			\
   modules/shepherd/comm.scm

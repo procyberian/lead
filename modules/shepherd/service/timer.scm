@@ -21,6 +21,7 @@
   #:use-module (shepherd service)
   #:use-module (shepherd support)
   #:use-module (shepherd comm)
+  #:autoload   (shepherd real-time) (get-message/real-time-timeout)
   #:use-module ((fibers) #:hide (sleep))
   #:use-module (fibers channels)
   #:use-module (srfi srfi-1)
@@ -793,8 +794,10 @@ catching up.")
                           name)
                          'timeout)
                         (else
-                         (get-message* channel (seconds-to-wait event)
-                                       'timeout 'overslept)))
+                         (get-message/real-time-timeout
+                          channel (seconds-to-wait event)
+                          #:timeout-value 'timeout
+                          #:rtc-jump-value 'rtc-jump)))
              (('terminate reply)
               ;; Terminate this timer and its processes.  Send #t on REPLY
               ;; when we're done.
@@ -917,13 +920,13 @@ timer '~a': ~s")
                             (list result ((@ (guile) current-time)) start-time)
                             past-runs))))))
 
-             ('overslept
-              ;; Reached when resuming from sleep state: we slept
-              ;; significantly more than the requested number of seconds.  To
-              ;; avoid triggering every timer when resuming from sleep state,
-              ;; sleep again to remain in sync.
-              (local-output (l10n "Waiting anew for timer '~a' (resuming \
-from sleep state?).")
+             ('rtc-jump
+              ;; Reached when resuming from sleep state (we slept
+              ;; significantly more than the requested number of seconds) and
+              ;; when the system clock is changed.  To avoid triggering every
+              ;; timer, sleep again to remain in sync.
+              (local-output (l10n "Real-time clock jumped; \
+waiting anew for timer '~a'.")
                             name)
               (loop))))))
 

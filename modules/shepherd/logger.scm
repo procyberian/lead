@@ -58,7 +58,7 @@
 (define (read-line! str port)
   "This is an interruptible version of the 'read-line!' procedure from (ice-9
 rdelim)."
-  ;; As of Guile 3.0.8, (@ (ice-9 rdelim) read-line!) calls
+  ;; As of Guile 3.0.11, (@ (ice-9 rdelim) read-line!) calls
   ;; '%read-delimited!', which is in C and thus non-interruptible.
   (define len
     (string-length str))

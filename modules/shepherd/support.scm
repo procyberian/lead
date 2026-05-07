@@ -106,7 +106,7 @@
 ;;;
 
 ;; Below is a subset of Guile's hook interface that the Shepherd uses.  It is
-;; necessary because as of Guile 3.0.9, hooks in Guile are implemented in C
+;; necessary because as of Guile 3.0.11, hooks in Guile are implemented in C
 ;; and thus form a continuation barrier.
 
 (define-record-type <hook>
@@ -138,7 +138,7 @@
 
 
 (define exception-with-kind-and-args?
-  ;; This procedure is missing as of Guile 3.0.9.
+  ;; This procedure is missing as of Guile 3.0.11.
   (exception-predicate &exception-with-kind-and-args))
 
 (define-syntax-parameter current-binding

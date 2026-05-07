@@ -183,13 +183,3 @@ exception is thrown and previously-opened sockets are closed."
                                  result)
                        (apply throw args)))))
          (loop tail (cons sock result)))))))
-
-(define-syntax-rule (define-as-needed name value)
-  (unless (defined? 'name)
-    (module-define! (current-module) 'name value)
-    (module-export! (current-module) '(name))))
-
-;; These values are not defined as of Guile 3.0.8.  Provide them as a
-;; convenience.
-(define-as-needed IN6ADDR_LOOPBACK 1)
-(define-as-needed IN6ADDR_ANY 0)

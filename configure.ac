@@ -68,8 +68,8 @@ GUILE_PKG([3.0])
 dnl Checks for programs.
 GUILE_PROGS
 
-dnl The system log uses 'bytevector-slice', which appeared in 3.0.9.
-PKG_CHECK_MODULES([GUILE], [guile-3.0 >= 3.0.9])
+dnl (shepherd comm) uses (ice-9 soft-ports), which appeared in 3.0.10.
+PKG_CHECK_MODULES([GUILE], [guile-3.0 >= 3.0.10])
 
 guilemoduledir="${datarootdir}/guile/site/$GUILE_EFFECTIVE_VERSION"
 guileobjectdir="${libdir}/guile/$GUILE_EFFECTIVE_VERSION/site-ccache"

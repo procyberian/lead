@@ -1,5 +1,5 @@
 ;; comm.scm -- Communication between processes and general output.
-;; Copyright (C) 2013-2014, 2016, 2018-2019, 2022-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2019, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
 ;;
@@ -22,10 +22,10 @@
   #:use-module (shepherd support)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
-  #:autoload   (ice-9 control) (let/ec)
   #:use-module (ice-9 match)
   #:autoload   (ice-9 suspendable-ports) (current-write-waiter)
   #:autoload   (ice-9 textual-ports) (put-string)
+  #:autoload   (ice-9 soft-ports) (make-soft-port)
   #:autoload   (fibers operations) (choice-operation
                                     perform-operation
                                     wrap-operation)
@@ -370,66 +370,37 @@ mechanism."
 
   (define port
     (make-soft-port
-     (vector
+     #:id "shepherd-output-port"
+     #:write-string
+     (let ((buffer (ring-buffer max-backlog)))    ;buffer of unwritten strings
+       (lambda (str)
+         ;; When herd is connected, send it the output; otherwise, in the
+         ;; unlikely case nobody is listening, send to the standard output.
+         (if (%current-client-socket)
+             (catch-system-error
+              (put-string (%current-client-socket) str))
+             (put-string original-output-port str))
 
-      ;; One character for output.
-      (lambda (char)
-        (put-string original-output-port (string char)))
+         ;; If STR lacks a newline, which should be rare, buffer it and
+         ;; output a whole line later.
+         (if (not (string-index str #\newline))
+             (set! buffer (ring-buffer-insert str buffer))
+             (let ((str (string-concatenate-reverse
+                         (cons str (ring-buffer->list buffer)))))
+               ;; Note: We want to render as many newlines as present in
+               ;; STR, so neither 'string-split' nor 'string-tokenize'
+               ;; helps.
+               (let loop ((str str))
+                 (let* ((index (string-index str #\newline))
+                        (line  (if index (string-take str (+ 1 index)) str)))
+                   (unless (string-null? str)
+                     ;; Make exactly one 'put-string' call per line to make
+                     ;; sure we don't create several entries for each line.
+                     (put-string (log-output-port) line)
+                     (when index
+                       (loop (string-drop str (+ index 1)))))))
 
-      ;; A string for output.
-      (let ((buffer (ring-buffer max-backlog)))    ;buffer of unwritten strings
-        (lambda (str)
-          ;; When herd is connected, send it the output; otherwise, in the
-          ;; unlikely case nobody is listening, send to the standard output.
-          (if (%current-client-socket)
-              (catch-system-error
-               (put-string (%current-client-socket) str))
-              (put-string original-output-port str))
-
-          ;; If STR lacks a newline, which should be rare, buffer it and
-          ;; output a whole line later.
-          (if (not (string-index str #\newline))
-              (set! buffer (ring-buffer-insert str buffer))
-              (let ((str (string-concatenate-reverse
-                          (cons str (ring-buffer->list buffer)))))
-                (let/ec return
-                  ;; Replace Fibers' default write waiter because this
-                  ;; continuation cannot be suspended: as of Guile 3.0.9, soft
-                  ;; ports are implemented in C and are a continuation barrier.
-                  ;; Thus, if PORT is not ready for writing, simply bail out and
-                  ;; keep the output for later.
-                  ;; TODO: Rewrite using 'make-custom-port' in Guile >= 3.0.10.
-                  (parameterize ((current-write-waiter
-                                  (lambda (_)
-                                    (return #t))))
-                    ;; Note: We want to render as many newlines as present in
-                    ;; STR, so neither 'string-split' nor 'string-tokenize'
-                    ;; helps.
-                    (let loop ((str str))
-                      (let* ((index (string-index str #\newline))
-                             (line  (if index (string-take str (+ 1 index)) str)))
-                        (unless (string-null? str)
-                          ;; Make exactly one 'put-string' call per line to make
-                          ;; sure we don't create several entries for each line.
-                          (put-string (log-output-port) line)
-                          (when index
-                            (loop (string-drop str (+ index 1)))))))
-
-                    (set! buffer (ring-buffer max-backlog))))))))
-
-      ;; Flush output.
-      (lambda ()
-        ;; FIXME: Do we need to do something?  Flush the logfile buffer?
-        #t)
-
-      ;; Get a character (unused).
-      #f
-
-      ;; Close the port.
-      (lambda () #t))
-
-     ;; It's an output-only port.
-     "w"))
+               (set! buffer (ring-buffer max-backlog))))))))
 
   ;; In Guile 3.0, "soft ports" are unbuffered by default; they also have a
   ;; "natural buffer size" of one byte, so a larger buffer size must

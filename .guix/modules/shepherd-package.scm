@@ -1,5 +1,5 @@
 ;;; shepherd-package.scm -- Build the Shepherd with GNU Guix.
-;;; Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
+;;; Copyright © 2023-2026 Ludovic Courtès <ludo@gnu.org>
 ;;;
 ;;; This file is part of the GNU Shepherd.
 ;;;
@@ -145,7 +145,8 @@
      (append (map specification->package development-packages)
              (list pkg-config guile-3.0-latest
                    guile-fibers)))            ;for cross-compilation
-    (inputs (list guile-3.0-latest guile-fibers gzip zstd))
+    (inputs (list guile-3.0-latest gzip zstd))
+    (propagated-inputs (list guile-fibers))
     (synopsis "System service manager")
     (description
      "The GNU Shepherd is a daemon-managing daemon, meaning that it supervises
@@ -159,10 +160,12 @@ interface and is based on GNU Guile.")
   (package
     (inherit shepherd)
     (name "shepherd-libevent")
-    (native-inputs (modify-inputs (package-native-inputs shepherd)
-                     (replace "guile-fibers" guile-fibers-on-libevent)))
-    (inputs (modify-inputs (package-inputs shepherd)
-              (replace "guile-fibers" guile-fibers-on-libevent)))))
+    (native-inputs
+     (modify-inputs native-inputs
+       (replace "guile-fibers" guile-fibers-on-libevent)))
+    (propagated-inputs
+     (modify-inputs propagated-inputs
+       (replace "guile-fibers" guile-fibers-on-libevent)))))
 
 (define source-tarball
   ;; Tarball make from the Git checkout.

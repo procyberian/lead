@@ -1,5 +1,5 @@
 ;;; manifest.scm -- Guix manifest for continuous integration.
-;;; Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
+;;; Copyright © 2023-2026 Ludovic Courtès <ludo@gnu.org>
 ;;;
 ;;; This file is part of the GNU Shepherd.
 ;;;
@@ -129,7 +129,9 @@ built-in system log (syslogd) service.")
      (name "system-test-root-unmount")
      (value
       (let ((os (marionette-operating-system
-                 (operating-system-with-latest-shepherd %simple-os))))
+                 (operating-system-with-latest-shepherd %simple-os)
+                 #:imported-modules '((gnu services herd)
+                                      (guix combinators)))))
         (run-root-unmount-test os))))))
 
 (define (system-test->manifest-entry test)

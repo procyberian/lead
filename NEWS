@@ -88,6 +88,41 @@ expression in the ‘fork/monitor’ case, leaking memory associated with the
 exception handler.  In the case of inetd services, this would cause a
 per-connection leak as new transient service instances were spawned.
 
+** Fix bug that lead to service's stop procedure not being called if a dependent threw an error
+   (<https://codeberg.org/shepherd/shepherd/pulls/89>)
+
+Stopping of dependents inside of stop-services didn't guard against
+errors coming from stop-service of dependents. This meant that
+if a service X tries to stop its dependent A and A throws an error,
+the stop of X is aborted completely and the shutdown-services logic
+reports that there has been an error when stopping X, instead of
+reporting that A has thrown an error. X's stop procedure is
+never called. This could have undesirable consequences on Guix System,
+such as causing file systems to not be properly unmounted in some cases.
+
+From now on, every shepherd service's stop procedure should get called
+even if dependents throw an error.
+
+** Stopping a timer stops its entire process group
+   (<https://codeberg.org/shepherd/shepherd/issues/83>)
+
+Running ‘herd stop TIMER’ now terminates the entire process group of any
+commands TIMER spawned and that are currently running.  Previously, it would
+only terminate the main process, possibly leaving child processes behind.
+
+** ‘exec-command’ no longer leaks /dev/null file descriptor
+   (<https://codeberg.org/shepherd/shepherd/issues/19>)
+
+There used to be a race condition that could lead ‘exec-command’ to leak an
+open file descriptor to /dev/null in child processes.  This is now fixed.
+
+** Translations
+
+This version is fully translated in French, German, Romanian, Swedish, and
+Ukrainian; it is partially translated in several other languages.  Check out
+https://translationproject.org/domain/shepherd.html to help translate it into
+your language!
+
 * Changes in 1.0.8
 
 ** The Shepherd has a new home!

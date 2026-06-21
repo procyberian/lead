@@ -271,6 +271,7 @@ SUFFIXES = .go
 TESTS =						\
   tests/basic.sh				\
   tests/config-failure.sh			\
+  tests/dependent-service-stop.sh		\
   tests/starting-status.sh			\
   tests/stopping-status.sh			\
   tests/startup-failure.sh			\

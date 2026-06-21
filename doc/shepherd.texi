@@ -841,9 +841,10 @@ destructors.
 @item #:termination-handler
 @cindex termination of a service's process
 The procedure to call when the process associated with the service
-terminates.  It is passed the service, the PID of the terminating
-process, and its exit status, an integer as returned by @code{waitpid}
-(@pxref{Processes, @code{waitpid},, guile, GNU Guile Reference Manual}).
+terminates.  It is passed the service, the terminating process (as
+returned by @code{make-forkexec-constructor}), and its exit status, an
+integer as returned by @code{waitpid} (@pxref{Processes,
+@code{waitpid},, guile, GNU Guile Reference Manual}).
 
 The default handler is the @code{default-service-termination-handler}
 procedure, which respawns the service if applicable.
@@ -2089,7 +2090,7 @@ they are written---can be configured by passing a procedure as the
                  (list (system-log-priority emergency)
                        (system-log-priority alert)))
          ;; Important messages go both to a file and to the console.
-         '("/dev/console" "/var/log/messages))
+         '("/dev/console" "/var/log/messages"))
         ((string-prefix? "sudo" (system-log-message-content message))
          ;; Messages coming from sudo go to a dedicated file.
          '("/var/log/sudo"))

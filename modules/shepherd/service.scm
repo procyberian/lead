@@ -1071,7 +1071,10 @@ in a list."
              (fold-services (lambda (other acc)
                               (if (and (service-running? other)
                                        (required-by? service other))
-                                  (append (stop-service other) acc)
+                                  (let ((stopped-services (stop-service/guarded other)))
+                                    (if stopped-services
+                                        (append stopped-services acc)
+                                        acc))
                                   acc))
                             '())))
         ;; Stop the service itself.
@@ -1588,20 +1591,19 @@ false."
      (environ environment-variables)
 
      ;; Redirect stdin.
-     (catch-system-error (close-fdes 0))
      ;; Make sure file descriptor zero is used, so we don't end up reusing
      ;; it for something unrelated, which can confuse some packages.
-     (dup2 (if input-port
-               (fileno input-port)
-               (open-fdes "/dev/null" O_RDONLY))
-           0)
+     (let ((stdin (if input-port
+                      (fileno input-port)
+                      (open-fdes "/dev/null" O_RDONLY))))
+       (dup2 stdin 0)
+       (unless (or input-port (= 0 stdin))
+         (close-fdes stdin)))
 
      (when (or log-port log-file)
        (catch #t
          (lambda ()
            ;; Redirect stout and stderr to use LOG-FILE.
-           (catch-system-error (close-fdes 1))
-           (catch-system-error (close-fdes 2))
            (dup2 (if log-file
                      (open-fdes log-file (logior O_CREAT O_WRONLY O_APPEND)
                                 #o640)
@@ -1616,7 +1618,6 @@ false."
              (match ports
                (() #t)
                ((port rest ...)
-                (catch-system-error (close-fdes fd))
                 (dup2 (fileno port) fd)
                 (loop (+ 1 fd) rest)))))
 
@@ -2731,26 +2732,29 @@ requested to be removed."
 
 ;; The 'root' service.
 
+(define (stop-service/guarded service)
+  "Shut down a service, ignoring errors while stopping."
+  (unless (eq? service root-service)
+    (guard (c ((action-runtime-error? c)
+               (local-output
+                (l10n "Ignoring error while stopping ~a: ~s")
+                (service-canonical-name service)
+                (cons (action-runtime-error-key c)
+                      (action-runtime-error-arguments c)))
+               #f)
+              (else
+               (local-output
+                (l10n "Ignoring unknown error while stopping ~a: ~s")
+                (service-canonical-name service) c)
+               #f))
+      (stop-service service))))
+
 (define (shutdown-services)
   "Shut down all the currently running services."
   ;; Note: Do not use 'for-each-service' since it introduces a continuation
   ;; barrier via 'hash-fold', thereby preventing the 'stop' method from
   ;; suspending via (@ (fibers) sleep), 'spawn-command', or similar.
-  (for-each
-   (lambda (service)
-     (unless (eq? service root-service)
-       (guard (c ((action-runtime-error? c)
-                  (local-output
-                   (l10n "Ignoring error while stopping ~a: ~s")
-                   (service-canonical-name service)
-                   (cons (action-runtime-error-key c)
-                         (action-runtime-error-arguments c))))
-                 (else
-                  (local-output
-                   (l10n "Ignoring unknown error while stopping ~a: ~s")
-                   (service-canonical-name service) c)))
-        (stop-service service))))
-   (service-list)))
+  (for-each stop-service/guarded (service-list)))
 
 (define (check-for-dead-services)
   "Poll each process that we expect to be running, and respawn any which have

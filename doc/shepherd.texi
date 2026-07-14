@@ -2554,16 +2554,16 @@ its exit status.  Additionally accept the same keyword arguments as
 @section Errors
 
 @cindex assertions
-@deffn {macro} assert expr
+@defmac assert @var{expr}
 If @var{expr} yields @code{#f}, display an appropriate error
 message and throw an @code{assertion-failed} exception.
-@end deffn
+@end defmac
 
 @cindex system errors
-@deffn {macro} without-system-error expr@dots{}
+@defmac without-system-error @var{expr}@dots{}
 Evaluates the @var{expr}s, not going further if a system error occurs,
 but also doing nothing about it.
-@end deffn
+@end defmac
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

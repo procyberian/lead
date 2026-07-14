@@ -2511,6 +2511,7 @@ related to one of the other topic covered in this manual.
 
 @menu
 * Process Utilities::           Helpers to deal with processes
+* Latent Values::               Values with delayed evaluation.
 * Errors::                      Signalling, handling and ignoring errors.
 * Communication::               Input/Output in various ways.
 @end menu
@@ -2548,6 +2549,36 @@ Like @code{system*}, spawn @var{command} (a list of strings) and return
 its exit status.  Additionally accept the same keyword arguments as
 @code{fork+exec-command}: @code{#:user}, @code{#:directory}, and so on.
 @ref{exec-command, @code{fork+exec-command}}.
+@end deffn
+
+@node Latent Values
+@section Latent Values
+
+@cindex latent values
+@cindex delayed evaluation, latent values
+The @code{(shepherd support)} module implements @dfn{latent values}.  A
+latent value is such that its actual value is only obtained when
+actually needed, at the latest moment.  It is similar to a promise
+(@pxref{Delayed Evaluation,,, guile, GNU Guile Reference Manual}),
+except that the actual value is not ``memoized''.
+
+Latent values are useful in contexts such as the
+@code{#:environment-variables} argument to
+@code{make-process-constructor}, where one might want to retrieve the
+actual value when the service is started rather than when
+@code{make-process-constructor} is called.
+
+A latent value is created by wrapping an expression with @code{latent}.
+Its actual value is obtained by calling @code{actual}.
+
+@defmac latent @var{exp}
+Create a latent value from @var{exp}.  Call @code{actual} to get the actual
+value of a latent value.
+@end defmac
+
+@deffn {Procedure} actual @var{obj}
+If @var{obj} is a latent value, evaluate it and return the result;
+otherwise return @var{obj}.
 @end deffn
 
 @node Errors

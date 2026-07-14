@@ -36,9 +36,14 @@
   #:export (exception-with-kind-and-args?
             assert
 
+            (latent-value? . latent?)
+            latent
+            actual
+
             check-argument-types
             list-predicate
             list-of-symbols?
+            latent-predicate
 
             let-loop
 
@@ -416,6 +421,30 @@ given MODE."
            (object->string address)))))
 
 
+;;;
+;;; Latent values.
+;;;
+
+;; Latent values are like promises but without memoization, or like thunks but
+;; with a disjoint data type.
+(define-record-type <latent-value>
+  (latent-value thunk)
+  latent-value?
+  (thunk latent-value-thunk))
+
+(define-syntax-rule (latent exp)
+  "Create a latent value from @var{exp}.  Call @code{actual} to get the actual
+value of a latent value."
+  (latent-value (lambda () exp)))
+
+(define (actual obj)
+  "If @var{obj} is a latent value, evaluate it and return the result;
+otherwise return @var{obj}."
+  (if (latent-value? obj)
+      ((latent-value-thunk obj))
+      obj))
+
+
 
 (define %gettext-domain
   ;; The gettext message domain.
@@ -481,6 +510,13 @@ matches @var{predicate}."
   matches?)
 
 (define list-of-symbols? (list-predicate symbol?))
+
+(define (latent-predicate pred)
+  "Return a variant of @var{pred} that works both on regular values and on
+latent values.  In the latter case, the latent value is *not* \"unpacked\"
+since that would amount to evaluating it eagerly."
+  (lambda (obj)
+    (or (latent-value? obj) (pred obj))))
 
 (define* (display-version #:optional (program-name (program-name)))
   (local-output "~a (~a) ~a" program-name package-name Version)

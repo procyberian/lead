@@ -2503,7 +2503,7 @@ by default.
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 @node Misc Facilities
-@chapter Misc Facilities
+@chapter Miscellaneous Facilities
 
 This is a list of facilities which are available to code running
 inside of the Shepherd and is considered generally useful, but is not directly

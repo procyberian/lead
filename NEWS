@@ -34,6 +34,22 @@ default), the resulting timer has information about past runs saved to disk
 when it is stopped and loaded back when it is started.  This is especially
 useful when combined with ‘#:catch-up? #t’.
 
+*** ‘#:environment-variables’ can now be a latent value
+    (<https://codeberg.org/shepherd/shepherd/issues/23>)
+
+The new “latent value” mechanism can be used to delay evaluation of the
+#:environment-variables argument to ‘make-process-constructor’ and similar
+procedures.  This allows you to ensure the service obtains the list of
+environment variables at the time it is started rather than at the time
+‘make-process-constructor’ (or similar) is called.
+
+Additionally, the default value of #:environment-variables for
+‘make-process-constructor’, ‘make-systemd-constructor’, etc. is now
+(latent (default-environment-variables)).  This means that the value of
+(default-environment-variables) is taken when the service is started.
+
+See “Latent Values” in the manual for more info.
+
 *** ‘herd status SERVICE’ displays process memory usage
 
 When applicable, ‘herd status SERVICE’ now displays information on the memory

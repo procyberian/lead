@@ -65,7 +65,9 @@
 
                process?                           ;compatibility with 1.0.x
                process-id
-               process-command)
+               process-command
+
+               latent)                            ;convenience
   #:export (service
             service?
             service-provision
@@ -342,6 +344,7 @@ Log abnormal termination reported by @var{status}."
 (set-record-type-printer! <service> print-service)
 
 (define list-of-strings? (list-predicate string?))
+(define list-of-strings/latent? (latent-predicate list-of-strings?))
 (define list-of-actions? (list-predicate action?))
 
 (define* (service provision
@@ -1795,7 +1798,7 @@ environment variable used for systemd-style \"socket activation\"."
                                    (file-creation-mask #f)
                                    (create-session? #t)
                                    (environment-variables
-                                    (default-environment-variables))
+                                    (latent (default-environment-variables)))
                                    (resource-limits '())
                                    (pid-file #f)
                                    (pid-file-timeout
@@ -1806,12 +1809,18 @@ the current directory to @var{directory}, sets the umask to
 @var{file-creation-mask} unless it is @code{#f}, changes the environment to
 @var{environment-variables} (using the @code{environ} procedure), sets the
 current user to @var{user} and the current group to @var{group} unless they
-are @code{#f}, and executes @var{command} (a list of strings.)  When
-@var{input-port} is set, it refers to a port that is used as the standard input
-of the created child process (@file{/dev/null} is used by default).  When
-@var{create-session?} is true, the child process creates a new session with
-@code{setsid} and becomes its leader.  The result of the procedure will be the
-@code{<process>} record representing the child process.
+are @code{#f}, and executes @var{command} (a list of strings.)
+
+Note that @var{environment-variables} can be a latent value, meaning that the
+actual list of environment variables is obtained when the service is started
+rather than when @code{make-process-constructor} is called (@pxref{Latent
+Values}).
+
+When @var{input-port} is set, it refers to a port that is used as the standard
+input of the created child process (@file{/dev/null} is used by default).
+When @var{create-session?} is true, the child process creates a new session
+with @code{setsid} and becomes its leader.  The result of the procedure will
+be the @code{<process>} record representing the child process.
 
 When @var{pid-file} is true, it must be the name of a PID file associated with
 the process being launched; the return value is the PID read from that file,
@@ -1820,7 +1829,7 @@ than @var{pid-file-timeout} seconds, the service is considered as failing to
 start."
   ;; Type-check upfront for early error reporting.
   (check-argument-types (list-of-strings? command)
-                        (list-of-strings? environment-variables))
+                        (list-of-strings/latent? environment-variables))
 
   (lambda args
     (define (clean-up file)
@@ -1844,7 +1853,7 @@ start."
                                   #:file-creation-mask file-creation-mask
                                   #:create-session? create-session?
                                   #:environment-variables
-                                  environment-variables
+                                  (actual environment-variables)
                                   #:resource-limits resource-limits)))
       (if pid-file
           (match (read-pid-file pid-file
@@ -2021,7 +2030,7 @@ waiting for the shell to terminate."
                                  (file-creation-mask #f)
                                  (create-session? #t)
                                  (environment-variables
-                                  (default-environment-variables))
+                                  (latent (default-environment-variables)))
                                  (resource-limits '())
 
                                  ;; Deprecated.
@@ -2080,7 +2089,7 @@ The remaining arguments are as for @code{make-forkexec-constructor}."
                                #:environment-variables
                                (append (inetd-variables server-address
                                                         client-address)
-                                   environment-variables)
+                                       (actual environment-variables))
                                #:resource-limits resource-limits)
                       #:termination-handler handle-child-termination
                       #:stop (make-process-destructor))))
@@ -2194,7 +2203,7 @@ reading."
                                    (file-creation-mask #f)
                                    (create-session? #t)
                                    (environment-variables
-                                    (default-environment-variables))
+                                    (latent (default-environment-variables)))
                                    (resource-limits '()))
   "Return a procedure that starts @var{command}, a program and list of
 argument, as a systemd-style service listening on @var{endpoints}, a list of
@@ -2258,7 +2267,8 @@ This must be paired with @code{make-systemd-destructor}."
                                          #:file-creation-mask file-creation-mask
                                          #:create-session? create-session?
                                          #:environment-variables
-                                         (append variables environment-variables)
+                                         (append variables
+                                                 (actual environment-variables))
                                          #:listen-pid-variable? #t
                                          #:resource-limits resource-limits)))
              ;; The process may have terminated already, so check before

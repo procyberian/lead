@@ -284,6 +284,7 @@ TESTS =						\
   tests/misbehaved-client.sh			\
   tests/no-home.sh				\
   tests/pid-file.sh				\
+  tests/latent.sh				\
   tests/logging.sh				\
   tests/logging-ENOSPC.sh			\
   tests/logging-failure.sh			\

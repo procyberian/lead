@@ -32,6 +32,7 @@
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:use-module (ice-9 vlist)
+  #:autoload   (web uri) (uri-encode)
   #:export (calendar-event
             calendar-event?
             calendar-event-months
@@ -656,7 +657,7 @@ each run is a status/end/start tuple, shows that one or more occurrences of
   (in-vicinity (if (zero? (getuid))
                    (in-vicinity %localstatedir "lib/shepherd/timers")
                    (in-vicinity %user-state-dir "timers"))
-               (symbol->string name)))
+               (uri-encode (symbol->string name))))
 
 (define (timer-state->sexp #:key
                            (occurrences +inf.0)

@@ -281,10 +281,10 @@ transient status for too long."
            (now*    (time-utc->date now*))
            ;; Note: Use 'strftime' rather than 'date->string' to better
            ;; account for locale preferences.
-           (format  (if (= year (date-year now*))
-                        (if (= (date-day date) (date-day now*))
-                            "%X"
-                            "%c")
+           (format  (if (and (= year (date-year now*))
+                             (= (date-month date) (date-month now*))
+                             (= (date-day date) (date-day now*)))
+                        "%X"
                         "%c")))
       (strftime format (localtime time))))
 

@@ -40,6 +40,15 @@ cat > "$conf" <<EOF
 	 #:stop (const #f)
 	 #:respawn? #f)
        (service
+         (list (string->symbol "$GUILE"))
+         #:start (make-process-constructor
+                   ;; Build up the command name from the service name.
+                   ;; It's just an example, don't try this at home!
+                   (latent (list (symbol->string
+                                  (service-canonical-name (current-service)))
+                                 "-c" "(sleep 1000)")))
+         #:stop (make-process-destructor))
+       (service
 	 '(latent-environment)
          #:requirement '(setenv)
 	 #:start (make-process-constructor
@@ -60,3 +69,9 @@ wait_for_file "$pid"
 # If the service sees the environment variable, it creates $stamp.
 $herd start latent-environment
 within_seconds 30 "test -d $stamp"
+
+$herd start "$GUILE"
+pid="$($herd status "$GUILE" | grep "PID: [0-9]\+" \
+  | sed -e's/^.* \([0-9]\+\)$/\1/g')"
+kill -0 "$pid"
+

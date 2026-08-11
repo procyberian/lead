@@ -1811,10 +1811,9 @@ the current directory to @var{directory}, sets the umask to
 current user to @var{user} and the current group to @var{group} unless they
 are @code{#f}, and executes @var{command} (a list of strings.)
 
-Note that @var{environment-variables} can be a latent value, meaning that the
-actual list of environment variables is obtained when the service is started
-rather than when @code{make-process-constructor} is called (@pxref{Latent
-Values}).
+Note that @var{environment-variables} and @var{command} can be latent values,
+meaning their actual value is obtained when the service is started rather than
+when @code{make-process-constructor} is called (@pxref{Latent Values}).
 
 When @var{input-port} is set, it refers to a port that is used as the standard
 input of the created child process (@file{/dev/null} is used by default).
@@ -1828,7 +1827,7 @@ once that file has been created.  If @var{pid-file} does not show up in less
 than @var{pid-file-timeout} seconds, the service is considered as failing to
 start."
   ;; Type-check upfront for early error reporting.
-  (check-argument-types (list-of-strings? command)
+  (check-argument-types (list-of-strings/latent? command)
                         (list-of-strings/latent? environment-variables))
 
   (lambda args
@@ -1843,18 +1842,19 @@ start."
 
     (clean-up pid-file)
 
-    (let ((pid (fork+exec-command command
-                                  #:user user
-                                  #:group group
-                                  #:supplementary-groups supplementary-groups
-                                  #:log-file log-file
-                                  #:input-port input-port
-                                  #:directory directory
-                                  #:file-creation-mask file-creation-mask
-                                  #:create-session? create-session?
-                                  #:environment-variables
-                                  (actual environment-variables)
-                                  #:resource-limits resource-limits)))
+    (let* ((command (actual command))
+           (pid (fork+exec-command command
+                                   #:user user
+                                   #:group group
+                                   #:supplementary-groups supplementary-groups
+                                   #:log-file log-file
+                                   #:input-port input-port
+                                   #:directory directory
+                                   #:file-creation-mask file-creation-mask
+                                   #:create-session? create-session?
+                                   #:environment-variables
+                                   (actual environment-variables)
+                                   #:resource-limits resource-limits)))
       (if pid-file
           (match (read-pid-file pid-file
                                 #:max-delay pid-file-timeout
@@ -2017,7 +2017,7 @@ waiting for the shell to terminate."
 (define* (make-inetd-constructor command endpoints
                                  #:key
                                  (service-name-stem
-                                  (match command
+                                  (match (actual command)
                                     ((program . _)
                                      (basename program))))
                                  (requirements '())
@@ -2078,7 +2078,7 @@ The remaining arguments are as for @code{make-forkexec-constructor}."
                       #:respawn? #f
                       #:transient? #t
                       #:start (make-inetd-forkexec-constructor
-                               command connection
+                               (actual command) connection
                                #:user user
                                #:group group
                                #:supplementary-groups
@@ -2155,7 +2155,7 @@ rejecting connection from ~:[~a~;~*local process~].")
                    (accept-clients (endpoint-address endpoint)
                                    socket)))
                 endpoints sockets)
-      (inetd-service endpoints sockets command))))
+      (inetd-service endpoints sockets (actual command)))))
 
 (define (make-inetd-destructor)
   "Return a procedure that terminates an inetd service."
@@ -2254,23 +2254,24 @@ This must be paired with @code{make-systemd-destructor}."
            (for-each blocking-port ports)
 
            (local-output (l10n "Spawning systemd-style service ~a.")
-                         (match command
+                         (match (actual command)
                            ((program . _) program)))
-           (let ((pid (fork+exec-command command
-                                         #:extra-ports ports
-                                         #:user user
-                                         #:group group
-                                         #:supplementary-groups
-                                         supplementary-groups
-                                         #:log-file log-file
-                                         #:directory directory
-                                         #:file-creation-mask file-creation-mask
-                                         #:create-session? create-session?
-                                         #:environment-variables
-                                         (append variables
-                                                 (actual environment-variables))
-                                         #:listen-pid-variable? #t
-                                         #:resource-limits resource-limits)))
+           (let* ((command (actual command))
+                  (pid (fork+exec-command command
+                                          #:extra-ports ports
+                                          #:user user
+                                          #:group group
+                                          #:supplementary-groups
+                                          supplementary-groups
+                                          #:log-file log-file
+                                          #:directory directory
+                                          #:file-creation-mask file-creation-mask
+                                          #:create-session? create-session?
+                                          #:environment-variables
+                                          (append variables
+                                                  (actual environment-variables))
+                                          #:listen-pid-variable? #t
+                                          #:resource-limits resource-limits)))
              ;; The process may have terminated already, so check before
              ;; updating service value.
              (when (catch-system-error (kill pid 0))

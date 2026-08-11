@@ -1133,10 +1133,9 @@ unless they are @code{#f} and supplementary groups to
 The result of the returned procedure will be the @code{<process>} record
 representing the child process.
 
-Note that @var{environment-variables} can be a latent value, meaning that the
-actual list of environment variables is obtained when the service is started
-rather than when @code{make-process-constructor} is called (@pxref{Latent
-Values}).
+Note that @var{environment-variables} and @var{command} can be latent values,
+meaning their actual value is obtained when the service is started rather than
+when @code{make-process-constructor} is called (@pxref{Latent Values}).
 
 When @var{input-port} is set, it refers to a port that is used as the standard
 input of the created child process (@file{/dev/null} is used by default).

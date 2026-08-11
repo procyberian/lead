@@ -346,6 +346,7 @@ Log abnormal termination reported by @var{status}."
 (define list-of-strings? (list-predicate string?))
 (define list-of-strings/latent? (latent-predicate list-of-strings?))
 (define list-of-actions? (list-predicate action?))
+(define list-of-endpoints? (list-predicate endpoint?))
 
 (define* (service provision
                   #:key
@@ -2229,6 +2230,11 @@ The colon-separated list of endpoint names.
 @end table
 
 This must be paired with @code{make-systemd-destructor}."
+  ;; Type-check upfront for early error reporting.
+  (check-argument-types (list-of-strings/latent? command)
+                        (list-of-strings/latent? environment-variables)
+                        (list-of-endpoints? endpoints))
+
   (lambda args
     (let* ((ports     (open-sockets endpoints))
            (sockets   (map (lambda (endpoint socket)

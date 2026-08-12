@@ -2262,6 +2262,7 @@ change them by passing the @code{log-rotation-service} procedure a
 number of arguments---see the reference documentation below.
 
 @deffn {Procedure} log-rotation-service [@var{event}] @
+          [#:catch-up? #t] @
           [#:provision '(log-rotation)] [#:requirement '()] @
           [#:external-log-files '()] @
           [#:compression (%default-log-compression)] @
@@ -2271,7 +2272,8 @@ Return a timed service that rotates service logs along with
 @var{external-log-files} (a list of file names such as
 @file{/var/log/nginx/access.log} corresponding to ``external'' log files
 not passed as @code{#:log-file} to any service) on every occurrence of
-@var{event}, a calendar event.
+@var{event}, a calendar event.  When @var{catch-up?} is true, catch up after
+one or more missed occurrences of @var{event}.
 
 Compress log files according to @var{method}, which can be one of
 @code{'gzip}, @code{'zstd}, @code{'none}, or a one-argument procedure that

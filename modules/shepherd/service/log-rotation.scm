@@ -1,5 +1,5 @@
 ;; log-rotation.scm -- Rotating service log files.
-;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -243,6 +243,7 @@ passed as @code{#:log-file} to any service."
 (define* (log-rotation-service #:optional
                                (event %default-calendar-event)
                                #:key
+                               (catch-up? #t)
                                (provision '(log-rotation))
                                (requirement '())
                                (external-log-files '())
@@ -254,7 +255,8 @@ passed as @code{#:log-file} to any service."
 @var{external-log-files} (a list of file names such as
 @file{/var/log/nginx/access.log} corresponding to ``external'' log files not
 passed as @code{#:log-file} to any service) on every occurrence of
-@var{event}, a calendar event.
+@var{event}, a calendar event.  When @var{catch-up?} is true, catch up after
+one or more missed occurrences of @var{event}.
 
 Compress log files according to @var{method}, which can be one of
 @code{'gzip}, @code{'zstd}, @code{'none}, or a one-argument procedure that
@@ -307,7 +309,9 @@ only if the service that mounts the file system that hosts log files is up."
             (l10n "List the log files subject to rotation.")))
 
   (service provision
-           #:start (make-timer-constructor event rotation)
+           #:start (make-timer-constructor event rotation
+                                           #:persistent? #t
+                                           #:catch-up? catch-up?)
            #:stop (make-timer-destructor)
            #:actions (list timer-trigger-action files-action)
            #:documentation

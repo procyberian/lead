@@ -34,6 +34,12 @@ default), the resulting timer has information about past runs saved to disk
 when it is stopped and loaded back when it is started.  This is especially
 useful when combined with ‘#:catch-up? #t’.
 
+*** ‘log-rotation-service’ now catches up on missed deadlines
+
+By default, ‘log-rotation-service’ now catches up when it has missed one or
+more occurrences of its calendar event.  This behavior can be controlled with
+the new ‘#:catch-up?’ parameter of ‘log-rotation-service’.
+
 *** ‘#:environment-variables’ and ‘command’ can now be a latent value
     (<https://codeberg.org/shepherd/shepherd/issues/23>)
 

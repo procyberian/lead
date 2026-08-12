@@ -426,8 +426,12 @@ inotify."
              (when watch
                (let loop ()
                  (read-inotify-event port)
-                 (when (file-exists? file)
-                   (loop))))
+                 (let ((st (stat file #f)))
+                   ;; Due to a race condition, it's possible for stat(2) to
+                   ;; succeed yet return a zeroed 'st_nlink', meaning the file
+                   ;; has effectively been deleted.
+                   (when (and st (> (stat:nlink st) 0))
+                     (loop)))))
              (close-port port)
              #t)))
         ;; TODO: Implement with 'dir_notice_changes' on GNU/Hurd.

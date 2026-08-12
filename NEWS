@@ -86,6 +86,16 @@ amount of time (a deprecation warning is logged) but new code should use
 Likewise, the ‘make-kill-destructor’ name remains available but new code
 should use ‘make-process-destructor’.
 
+** Bug fixes
+
+*** Fix race condition in socket deletion detection
+    (<https://codeberg.org/shepherd/shepherd/issues/79>)
+
+The logic to detect whether shepherd’s listening socket has been deleted would
+suffer from a race condition on Linux, where it relies on inotify, causing it
+to sometimes miss socket deletion (this would manifest in occasional failures
+of ‘tests/socket-deletion.sh’ when running ‘make check’).  This is now fixed.
+
 * Changes in 1.0.9
 
 **  ‘system-log’ creates parent directories of log files

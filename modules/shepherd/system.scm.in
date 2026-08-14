@@ -490,9 +490,10 @@ given @var{clock-id}, a @code{CLOCK_} constant.  @var{flags} is a bitwise-or
 of zero of @code{TFD_CLOEXEC} and @code{TFD_NONBLOCK}."
       (fdopen (proc clock-id flags) "r0"))))
 
+(define-syntax time-t (identifier-syntax int))    ;'time_t'
 (define %struct-itimerspec
-  (list int64 int64                               ;.it_interval
-        int64 int64))                             ;.it_value
+  (list time-t long                               ;.it_interval
+        time-t long))                             ;.it_value
 
 (define set-timer-expiry
   (let ((proc (syscall->procedure int "timerfd_settime"
@@ -508,10 +509,10 @@ bitwise or of @code{TFD_TIMER_CANCEL_ON_SET} and
                                   (round
                                    (* 1e9 (- seconds expiry/seconds))))))
         (write-c-struct bv 0
-                        ((0 int64)                ;.it_interval
-                         (0 int64)
-                         (expiry/seconds int64)   ;.it_value
-                         (expiry/nanoseconds int64)))
+                        ((0 time-t)               ;.it_interval
+                         (0 long)
+                         (expiry/seconds time-t)  ;.it_value
+                         (expiry/nanoseconds long)))
         (let ((ret err (proc (fileno port) flags
                              (bytevector->pointer bv) %null-pointer)))
           (unless (= 0 ret)

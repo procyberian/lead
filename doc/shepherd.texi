@@ -400,6 +400,30 @@ to the standard output if @var{file} is omitted.
 @cindex socket special file
 Receive further commands on the socket special file @var{file}.
 
+@item --selinux
+@cindex SELinux
+When running as PID@tie{}1, initialize SELinux before opening the control
+socket or starting services.  After a successful initial policy load,
+@command{shepherd} normally asks the policy for the process transition
+associated with its process executable and enters that context.  For the
+usual Guile script installation, the process executable is the Guile
+interpreter.  Use @option{--selinux-init-context} when the policy instead
+assigns a context specifically to Shepherd.
+
+@item --selinux-library=@var{file}
+Dynamically load libselinux from @var{file} instead of the library selected
+when Shepherd was configured.  This option selects the library used both for
+PID@tie{}1 policy initialization and for SELinux execution contexts assigned
+to services; it does not by itself request policy initialization.  It
+overrides the default chosen with @option{--with-selinux-library} at configure
+time.
+
+@item --selinux-init-context=@var{context}
+After loading the initial policy, set the raw SELinux security context
+@var{context} for PID@tie{}1 before starting services.  This is useful when
+the @command{shepherd} executable does not carry a conventional init file
+label.  Specifying this option also requests SELinux initialization.
+
 @vindex XDG_RUNTIME_DIR
 If this
 option is not specified, @file{@var{localstatedir}/run/shepherd/socket} is
@@ -1119,7 +1143,8 @@ timely fashion.
   [#:directory (default-service-directory)] @
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
-  [#:environment-variables (latent (default-environment-variables))]
+  [#:environment-variables (latent (default-environment-variables))] @
+  [#:selinux-context #f]
 Return a procedure that forks a child process, closes all file
 descriptors except the standard output and standard error descriptors,
 sets the current directory to @var{directory}, sets the umask to
@@ -1140,8 +1165,11 @@ when @code{make-process-constructor} is called (@pxref{Latent Values}).
 When @var{input-port} is set, it refers to a port that is used as the standard
 input of the created child process (@file{/dev/null} is used by default).
 When @var{create-session?} is true, the child process creates a new session
-with @code{setsid} and becomes its leader.  The result of the procedure will
-be the @code{<process>} record representing the child process.
+with @code{setsid} and becomes its leader.  When @var{selinux-context} is true,
+it is installed as the raw SELinux security context for the next @code{execve};
+it is ignored when SELinux is disabled.  The policy must authorize the
+transition.  The result of the procedure will be the @code{<process>} record
+representing the child process.
 
 @quotation Note
 This will not work as expected if the process ``daemonizes'' (forks); in
@@ -1207,7 +1235,8 @@ procedures.
   [#:directory (default-service-directory)] @
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
-  [#:environment-variables (default-environment-variables)]
+  [#:environment-variables (default-environment-variables)] @
+  [#:selinux-context #f]
 @deffnx {Procedure} fork+exec-command @var{command} @
   [#:user #f] @
   [#:group #f] @
@@ -1217,7 +1246,8 @@ procedures.
   [#:directory (default-service-directory)] @
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
-  [#:environment-variables (default-environment-variables)]
+  [#:environment-variables (default-environment-variables)] @
+  [#:selinux-context #f]
 Run @var{command} as the current process from @var{directory}, with
 @var{file-creation-mask} if it's true, with @var{rlimits}, and with
 @var{environment-variables} (a list of strings like @code{"PATH=/bin"}.)
@@ -1235,7 +1265,11 @@ immediately before invoking @var{command}.  @var{user} may be a string,
 indicating a user name, or a number, indicating a user ID.  Likewise,
 @var{command} will be run under the current group, unless the
 @var{group} keyword argument is present and not false, and
-@var{supplementary-groups} is not @code{'()}.
+@var{supplementary-groups} is not @code{'()}.  When @var{selinux-context} is
+true, install that raw SELinux security context for the next @code{execve}.
+This overrides an automatic SELinux domain transition, but the policy must
+still authorize the requested transition.  It has no effect when SELinux is
+disabled.
 
 @code{fork+exec-command} does the same as @code{exec-command}, but in
 a separate process whose PID it returns.
@@ -1384,7 +1418,8 @@ endpoints:
   [#:directory (default-service-directory)] @
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
-  [#:environment-variables (latent (default-environment-variables))]
+  [#:environment-variables (latent (default-environment-variables))] @
+  [#:selinux-context #f]
 Return a procedure that opens sockets listening to @var{endpoints}, a list
 of objects as returned by @code{endpoint}, and accepting connections in the
 background.
@@ -1394,7 +1429,9 @@ spawned.  Only up to @var{max-connections} simultaneous connections are
 accepted; when that threshold is reached, new connections are immediately
 closed.
 
-The remaining arguments are as for @code{make-process-constructor}.
+The remaining arguments are as for @code{make-process-constructor}.  In
+particular, when @var{selinux-context} is true, each process spawned for an
+incoming connection uses that raw SELinux context for its next exec.
 @end deffn
 
 @deffn {Procedure} make-inetd-destructor
@@ -1430,7 +1467,8 @@ below.
   [#:directory (default-service-directory)] @
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
-  [#:environment-variables (latent (default-environment-variables))]
+  [#:environment-variables (latent (default-environment-variables))] @
+  [#:selinux-context #f]
 Return a procedure that starts @var{command}, a program and list of
 argument, as a systemd-style service listening on @var{endpoints}, a list of
 @code{<endpoint>} objects.
@@ -1453,6 +1491,10 @@ It contains the number of sockets available starting from file descriptor
 @item LISTEN_FDNAMES
 The colon-separated list of endpoint names.
 @end table
+
+When @var{selinux-context} is true, it is installed as the raw SELinux
+security context for the next @code{execve}, with the same semantics as for
+@code{make-process-constructor}.
 
 This must be paired with @code{make-systemd-destructor}.
 @end deffn
@@ -2554,7 +2596,8 @@ handling.
   [#:environment-variables (default-environment-variables)] @
   [#:directory (default-service-directory)] @
   [#:resource-limits '()] @
-  [#:log-file #f]
+  [#:log-file #f] @
+  [#:selinux-context #f]
 Like @code{system*}, spawn @var{command} (a list of strings) and return
 its exit status.  Additionally accept the same keyword arguments as
 @code{fork+exec-command}: @code{#:user}, @code{#:directory}, and so on.

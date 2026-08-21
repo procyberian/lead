@@ -45,6 +45,7 @@ dist_shepherdsub_DATA =				\
   modules/shepherd/logger.scm			\
   modules/shepherd/process.scm			\
   modules/shepherd/real-time.scm		\
+  modules/shepherd/selinux.scm			\
   modules/shepherd/service.scm			\
   modules/shepherd/support.scm			\
   modules/shepherd/comm.scm
@@ -307,6 +308,7 @@ TESTS =						\
   tests/unload.sh				\
   tests/batch.sh				\
   tests/service.scm				\
+  tests/selinux.sh				\
   tests/services/monitoring.sh			\
   tests/services/repl.sh			\
   tests/services/timer.sh			\

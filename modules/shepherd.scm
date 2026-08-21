@@ -34,6 +34,9 @@
   #:use-module (shepherd config)
   #:use-module (shepherd support)
   #:use-module (shepherd service)
+  #:autoload   (shepherd selinux) (initialize-selinux
+                                   selinux-executable-context
+                                   set-selinux-current-context)
   #:use-module (shepherd system)
   #:use-module (shepherd args)
   #:use-module (shepherd comm)
@@ -409,6 +412,38 @@ fork in the child process."
 
 
 ;; Main program.
+(define (initialize-selinux-for-pid-1 init-context)
+  "Initialize SELinux and, after loading a policy, enter INIT-CONTEXT or the
+context computed by policy for Shepherd's executable."
+  (unless (= 1 (getpid))
+    (report-error (l10n "--selinux is only valid when running as PID 1"))
+    (exit 1))
+
+  (match (initialize-selinux)
+    ('unavailable
+     (report-error (l10n "SELinux requested but libselinux is unavailable"))
+     (exit 1))
+    ('loaded
+     (let* ((executable
+             (and (not init-context)
+                  (catch 'system-error
+                    (lambda () (readlink "/proc/self/exe"))
+                    (const #f))))
+            (context
+             (or init-context
+                 (and executable
+                      (selinux-executable-context executable)))))
+       (if context
+           (set-selinux-current-context context)
+           (begin
+             (report-error
+              (l10n "cannot determine SELinux context for PID 1"))
+             (exit 1)))))
+    ;; When a policy was active before this invocation and loading the
+    ;; real-root policy failed, keep running under that old policy.
+    ('old-policy #t)
+    ('disabled #t)))
+
 (define (main . args)
   (define poll-services?
     ;; Do we need polling to find out whether services died?
@@ -429,13 +464,13 @@ fork in the child process."
                    (= EINVAL errno)        ;PR_SET_CHILD_SUBREAPER unavailable
                    (apply throw args)))))))
 
-  (define signal-port
+  (define (open-signal-port)
     ;; Attempt to create a "signal port" via 'signalfd'.  This must be called
     ;; before the 'sigaction' procedure is called, because 'sigaction' spawns
     ;; the signal thread.
     (maybe-signal-port %precious-signals))
 
-  (define log-input+output
+  (define (open-log-pipe)
     ;; Pipe used to send output to the logger of the 'root' service.
     (match (pipe (logior O_NONBLOCK O_CLOEXEC))
       ((input . output)
@@ -455,7 +490,12 @@ fork in the child process."
         (pid-file    #f)
         (secure      #t)
         (silent?     #f)
-        (logfile     #f))
+        (logfile     #f)
+        (selinux? #f)
+        (selinux-library-file #f)
+        (selinux-init-context #f)
+        (signal-port #f)
+        (log-input+output #f))
     ;; Process command line arguments.
     (process-args (program-name) args
 		  ""
@@ -512,6 +552,30 @@ fork in the child process."
 		    #:action (lambda (file)
 			       (set! socket-file file)))
                   (option
+                   #:long-name "selinux"
+                   #:takes-argument? #f
+                   #:description
+                   (l10n "initialize SELinux when running as PID 1")
+                   #:action (lambda ()
+                              (set! selinux? #t)))
+                  (option
+                   #:long-name "selinux-library"
+                   #:takes-argument? #t #:argument-is-optional? #f
+                   #:argument-name (l10n "FILE")
+                   #:description
+                   (l10n "dynamically load libselinux from FILE")
+                   #:action (lambda (file)
+                              (set! selinux-library-file file)))
+                  (option
+                   #:long-name "selinux-init-context"
+                   #:takes-argument? #t #:argument-is-optional? #f
+                   #:argument-name (l10n "CONTEXT")
+                   #:description
+                   (l10n "use SELinux CONTEXT for PID 1 after policy load")
+                   #:action (lambda (context)
+                              (set! selinux-init-context context)
+                              (set! selinux? #t)))
+                  (option
                    #:long-name "syslog"
                    #:takes-argument? #t #:argument-is-optional? #t
                    #:argument-name (l10n "FILE")
@@ -522,6 +586,26 @@ fork in the child process."
                                 (system-log-file file))
                               (set! syslog-requested? #t))))
     (assert (string? socket-file))
+
+    ;; Select the library before '(shepherd selinux)' is autoloaded so its
+    ;; foreign procedure bindings are resolved from the requested file.
+    (when selinux-library-file
+      (%selinux-library selinux-library-file))
+
+    (when selinux?
+      (catch 'system-error
+        (lambda ()
+          (initialize-selinux-for-pid-1 selinux-init-context))
+        (lambda args
+          (report-error (l10n "failed to initialize SELinux: ~a")
+                        (strerror (system-error-errno args)))
+          (exit 1))))
+
+    ;; Delay file descriptors whose access may change after the SELinux domain
+    ;; transition.  OPEN-SIGNAL-PORT still runs before any 'sigaction' call, so
+    ;; Guile's signal delivery thread cannot have started yet.
+    (set! signal-port (open-signal-port))
+    (set! log-input+output (open-log-pipe))
 
     ;; We do this early so that we can abort early if necessary.
     (catch 'system-error

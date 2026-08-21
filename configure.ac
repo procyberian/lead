@@ -120,6 +120,35 @@ dnl
 
 AC_PROG_CC
 
+AC_ARG_WITH([selinux-library],
+  AS_HELP_STRING([--with-selinux-library=FILE],
+    [use FILE as the default libselinux shared library]),
+  [case "$withval" in
+     yes) AC_MSG_ERROR([--with-selinux-library requires a file name]) ;;
+     no) SELINUX_LIBRARY= ;;
+     *) SELINUX_LIBRARY="$withval" ;;
+   esac],
+  [SELINUX_LIBRARY=auto])
+AC_MSG_CHECKING([for libselinux shared library])
+if test "x$SELINUX_LIBRARY" = xauto; then
+  SELINUX_LIBRARY=`$CC -print-file-name=libselinux.so.1`
+  if test "x$SELINUX_LIBRARY" = "xlibselinux.so.1" \
+     || test ! -f "$SELINUX_LIBRARY"; then
+    SELINUX_LIBRARY=
+  fi
+fi
+case "$SELINUX_LIBRARY" in
+  "") AC_MSG_RESULT([not found]) ;;
+  /*)
+    if test ! -f "$SELINUX_LIBRARY"; then
+      AC_MSG_ERROR([libselinux shared library '$SELINUX_LIBRARY' not found])
+    fi
+    AC_MSG_RESULT([$SELINUX_LIBRARY])
+    ;;
+  *) AC_MSG_ERROR([libselinux shared library must be an absolute file name]) ;;
+esac
+AC_SUBST([SELINUX_LIBRARY])
+
 dnl In practice that value is fixed for all platforms in glibc, but better
 dnl check it.
 AC_MSG_CHECKING([the '_SC_OPEN_MAX' value])

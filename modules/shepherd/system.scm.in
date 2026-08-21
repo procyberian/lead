@@ -65,6 +65,7 @@
 
             %gzip-program
             %zstd-program
+            %selinux-library
             without-automatic-finalization))
 
 ;; The <sys/reboot.h> constants.
@@ -544,6 +545,11 @@ change (for instance because it was changed with a call to
 
 (define %gzip-program "@GZIP@")
 (define %zstd-program "@ZSTD@")
+
+(define %selinux-library
+  (make-parameter
+   (let ((file "@SELINUX_LIBRARY@"))
+     (and (not (string=? file "")) file))))
 
 
 ;;;

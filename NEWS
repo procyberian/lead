@@ -15,6 +15,12 @@ Please send Shepherd bug reports to bug-guix@gnu.org.
 
 ** New features
 
+*** Optional SELinux integration
+
+When built with libselinux available, Shepherd can initialize SELinux when
+running as PID 1.  Service constructors also accept a ~#:selinux-context~
+argument to request a security context for the process they start.
+
 *** New ‘--batch’ option for ‘herd’
 
 The new ‘--batch’ (or ‘-B’) option of ‘herd’ lets you perform an action on

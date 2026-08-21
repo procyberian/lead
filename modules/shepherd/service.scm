@@ -48,6 +48,7 @@
   #:use-module (shepherd comm)
   #:use-module (shepherd config)
   #:use-module (shepherd logger)
+  #:autoload   (shepherd selinux) (set-selinux-exec-context)
   #:use-module (shepherd system)
   #:use-module (shepherd endpoints)
   #:use-module (shepherd process)
@@ -347,6 +348,8 @@ Log abnormal termination reported by @var{status}."
 (define list-of-strings/latent? (latent-predicate list-of-strings?))
 (define list-of-actions? (list-predicate action?))
 (define list-of-endpoints? (list-predicate endpoint?))
+(define (optional-string? obj)
+  (or (not obj) (string? obj)))
 
 (define* (service provision
                   #:key
@@ -1562,7 +1565,8 @@ daemon writing FILE is running in a separate PID namespace."
                        (file-creation-mask #f)
                        (create-session? #t)
                        (environment-variables (default-environment-variables))
-                       (resource-limits '()))
+                       (resource-limits '())
+                       (selinux-context #f))
   "Run COMMAND as the current process from DIRECTORY, with FILE-CREATION-MASK
 if it's true, and with ENVIRONMENT-VARIABLES (a list of strings like
 \"PATH=/bin\").  File descriptors 1 and 2 are kept as is or redirected to
@@ -1581,7 +1585,9 @@ argument is present and not false, change to USER immediately before
 invoking COMMAND.  USER may be a string, indicating a user name, or a
 number, indicating a user ID.  Likewise, COMMAND will be run under the
 current group, unless the GROUP keyword argument is present and not
-false."
+false.  When SELINUX-CONTEXT is true, it must be a raw SELinux security
+context to install for the next exec.  It has no effect when SELinux is
+disabled."
   (match command
     ((program args ...)
      (when create-session?
@@ -1659,6 +1665,9 @@ false."
      (when file-creation-mask
        (umask file-creation-mask))
 
+     (when selinux-context
+       (set-selinux-exec-context selinux-context))
+
      (catch 'system-error
        (lambda ()
          ;; File descriptors used internally are all marked as close-on-exec,
@@ -1709,7 +1718,8 @@ attempting to report it and exiting with a non-zero code."
                             (environment-variables
                              (default-environment-variables))
                             (listen-pid-variable? #f)
-                            (resource-limits '()))
+                            (resource-limits '())
+                            (selinux-context #f))
   "Spawn a process that executes @var{command} as per @code{exec-command}, and
 return its PID.  When @var{listen-pid-variable?} is true, augment
 @var{environment-variables} with a definition of the @env{LISTEN_PID}
@@ -1742,10 +1752,12 @@ environment variable used for systemd-style \"socket activation\"."
                                                (number->string (getpid)))
                                 environment-variables)
                           environment-variables)
-                      #:resource-limits resource-limits))))
+                      #:resource-limits resource-limits
+                      #:selinux-context selinux-context))))
 
   (check-argument-types (list-of-strings? command)
-                        (list-of-strings? environment-variables))
+                        (list-of-strings? environment-variables)
+                        (optional-string? selinux-context))
 
   ;; Child processes inherit signal handlers until they exec.  If one of
   ;; %PRECIOUS-SIGNALS is received by the child before it execs, the installed
@@ -1801,6 +1813,7 @@ environment variable used for systemd-style \"socket activation\"."
                                    (environment-variables
                                     (latent (default-environment-variables)))
                                    (resource-limits '())
+                                   (selinux-context #f)
                                    (pid-file #f)
                                    (pid-file-timeout
                                     (default-pid-file-timeout)))
@@ -1819,8 +1832,10 @@ when @code{make-process-constructor} is called (@pxref{Latent Values}).
 When @var{input-port} is set, it refers to a port that is used as the standard
 input of the created child process (@file{/dev/null} is used by default).
 When @var{create-session?} is true, the child process creates a new session
-with @code{setsid} and becomes its leader.  The result of the procedure will
-be the @code{<process>} record representing the child process.
+with @code{setsid} and becomes its leader.  When @var{selinux-context} is true,
+it is installed as the raw SELinux context for the next exec.  The result of
+the procedure will be the @code{<process>} record representing the child
+process.
 
 When @var{pid-file} is true, it must be the name of a PID file associated with
 the process being launched; the return value is the PID read from that file,
@@ -1829,7 +1844,8 @@ than @var{pid-file-timeout} seconds, the service is considered as failing to
 start."
   ;; Type-check upfront for early error reporting.
   (check-argument-types (list-of-strings/latent? command)
-                        (list-of-strings/latent? environment-variables))
+                        (list-of-strings/latent? environment-variables)
+                        (optional-string? selinux-context))
 
   (lambda args
     (define (clean-up file)
@@ -1855,7 +1871,8 @@ start."
                                    #:create-session? create-session?
                                    #:environment-variables
                                    (actual environment-variables)
-                                   #:resource-limits resource-limits)))
+                                   #:resource-limits resource-limits
+                                   #:selinux-context selinux-context)))
       (if pid-file
           (match (read-pid-file pid-file
                                 #:max-delay pid-file-timeout
@@ -1967,7 +1984,8 @@ waiting for the shell to terminate."
                                           (create-session? #t)
                                           (environment-variables
                                            (default-environment-variables))
-                                          (resource-limits '()))
+                                          (resource-limits '())
+                                          (selinux-context #f))
   (lambda ()
     (define (child-thunk)
       ;; First restore the default handlers.
@@ -1987,7 +2005,8 @@ waiting for the shell to terminate."
                     #:create-session? create-session?
                     #:environment-variables
                     environment-variables
-                    #:resource-limits resource-limits))
+                    #:resource-limits resource-limits
+                    #:selinux-context selinux-context))
 
     (with-blocked-signals %precious-signals
       (let ((pid (fork/monitor child-thunk)))
@@ -2033,6 +2052,7 @@ waiting for the shell to terminate."
                                  (environment-variables
                                   (latent (default-environment-variables)))
                                  (resource-limits '())
+                                 (selinux-context #f)
 
                                  ;; Deprecated.
                                  (socket-style SOCK_STREAM)
@@ -2049,7 +2069,7 @@ spawned.  Only up to @var{max-connections} simultaneous connections are
 accepted; when that threshold is reached, new connections are immediately
 closed.
 
-The remaining arguments are as for @code{make-forkexec-constructor}."
+The remaining arguments are as for @code{make-process-constructor}."
   (define child-service-name
     (let ((counter 1))
       (lambda ()
@@ -2091,7 +2111,8 @@ The remaining arguments are as for @code{make-forkexec-constructor}."
                                (append (inetd-variables server-address
                                                         client-address)
                                        (actual environment-variables))
-                               #:resource-limits resource-limits)
+                               #:resource-limits resource-limits
+                               #:selinux-context selinux-context)
                       #:termination-handler handle-child-termination
                       #:stop (make-process-destructor))))
       (register-services (list service))
@@ -2205,7 +2226,8 @@ reading."
                                    (create-session? #t)
                                    (environment-variables
                                     (latent (default-environment-variables)))
-                                   (resource-limits '()))
+                                   (resource-limits '())
+                                   (selinux-context #f))
   "Return a procedure that starts @var{command}, a program and list of
 argument, as a systemd-style service listening on @var{endpoints}, a list of
 @code{<endpoint>} objects.
@@ -2229,11 +2251,14 @@ It contains the number of sockets available starting from file descriptor
 The colon-separated list of endpoint names.
 @end table
 
-This must be paired with @code{make-systemd-destructor}."
+When @var{selinux-context} is true, it is installed as the raw SELinux
+context for the next exec.  This must be paired with
+@code{make-systemd-destructor}."
   ;; Type-check upfront for early error reporting.
   (check-argument-types (list-of-strings/latent? command)
                         (list-of-strings/latent? environment-variables)
-                        (list-of-endpoints? endpoints))
+                        (list-of-endpoints? endpoints)
+                        (optional-string? selinux-context))
 
   (lambda args
     (let* ((ports     (open-sockets endpoints))
@@ -2277,7 +2302,8 @@ This must be paired with @code{make-systemd-destructor}."
                                           (append variables
                                                   (actual environment-variables))
                                           #:listen-pid-variable? #t
-                                          #:resource-limits resource-limits)))
+                                          #:resource-limits resource-limits
+                                          #:selinux-context selinux-context)))
              ;; The process may have terminated already, so check before
              ;; updating service value.
              (when (catch-system-error (kill pid 0))
@@ -2531,7 +2557,8 @@ which its completion status will be sent."
                (environment-variables (default-environment-variables))
                (directory (default-service-directory))
                (resource-limits '())
-               (log-file #f))
+               (log-file #f)
+               (selinux-context #f))
       "Like @code{system*}, spawn @var{command} (a list of strings) but do not block
 while waiting for @var{program} to terminate.  Additionally accepts the same
 keyword arguments as @code{fork+exec-command}: @code{#:user},
@@ -2548,14 +2575,16 @@ keyword arguments as @code{fork+exec-command}: @code{#:user},
                    #:environment-variables environment-variables
                    #:directory directory
                    #:resource-limits resource-limits
-                   #:log-file log-file))
+                   #:log-file log-file
+                   #:selinux-context selinux-context))
             (let ((pid (fork+exec-command
                         command
                         #:user user #:group group
                         #:environment-variables environment-variables
                         #:directory directory
                         #:resource-limits resource-limits
-                        #:log-file log-file)))
+                        #:log-file log-file
+                        #:selinux-context selinux-context)))
               (match (waitpid pid)
                 ((_ . status) status))))))
      ((program . arguments)

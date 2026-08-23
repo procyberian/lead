@@ -51,6 +51,7 @@
   #:use-module (gnu packages libevent)
   #:use-module (gnu packages man)
   #:use-module (gnu packages pkg-config)
+  #:use-module (gnu packages selinux)
   #:use-module (gnu packages texinfo))
 
 (define %shepherd-version "1.0.99")
@@ -166,6 +167,15 @@ interface and is based on GNU Guile.")
     (propagated-inputs
      (modify-inputs propagated-inputs
        (replace "guile-fibers" guile-fibers-on-libevent)))))
+
+(define-public shepherd/libselinux
+  (package
+    (inherit shepherd)
+    (name "shepherd-selinux")
+    (inputs
+     (modify-inputs inputs
+       (append libselinux)))
+    (synopsis "System service manager (with SELinux support)")))
 
 (define source-tarball
   ;; Tarball make from the Git checkout.

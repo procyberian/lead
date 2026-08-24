@@ -26,6 +26,7 @@
   #:use-module (ice-9 match)
   #:autoload   (ice-9 textual-ports) (get-string-all)
   #:use-module (rnrs bytevectors)
+  #:use-module ((srfi srfi-1) #:select (delete-duplicates))
   #:use-module (srfi srfi-71)
   #:use-module (srfi srfi-26)
   #:export (disable-reboot-on-ctrl-alt-del
@@ -252,17 +253,19 @@ only (by default, Linux binds AF_INET6 addresses on IPv4 as well)."
 
 (define sigset->list
   (let ((all-signals
-         (filter identity
-                 (module-map (lambda (symbol variable)
-                               (let ((str (symbol->string symbol))
-                                     (value (variable-ref variable)))
-                                 (and (string-prefix? "SIG" str)
-                                      (not (string-prefix? "SIG_" str))
-                                      (integer? value)
-                                      ;; SIGSTKSZ is not a signal.
-                                      (< value NSIG)
-                                      value)))
-                             (resolve-interface '(guile))))))
+         (delete-duplicates        ;some have two names--e.g., SIGIO = SIGPOLL
+          (filter identity
+                  (module-map (lambda (symbol variable)
+                                (let ((str (symbol->string symbol))
+                                      (value (variable-ref variable)))
+                                  (and (string-prefix? "SIG" str)
+                                       (not (string-prefix? "SIG_" str))
+                                       (integer? value)
+                                       ;; SIGSTKSZ is not a signal.
+                                       (< value NSIG)
+                                       value)))
+                              (resolve-interface '(guile))))
+          =)))
     (lambda (set)
       "Return the list of integers (signal numbers) corresponding to SET, a
 sigset pointer."

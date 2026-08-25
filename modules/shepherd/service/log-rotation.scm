@@ -309,6 +309,7 @@ only if the service that mounts the file system that hosts log files is up."
             (l10n "List the log files subject to rotation.")))
 
   (service provision
+           #:requirement requirement
            #:start (make-timer-constructor event rotation
                                            #:persistent? #t
                                            #:catch-up? catch-up?)

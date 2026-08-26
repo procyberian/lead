@@ -522,8 +522,7 @@ of zero of @code{TFD_CLOEXEC} and @code{TFD_NONBLOCK}."
     (lambda* (port seconds #:optional (flags 0))
       "Set the expiry of the timer wrapped by @var{port} to @var{seconds}, a real
 number; when @var{seconds} is zero, the timer is disarmed.  @var{flags} is a
-bitwise or of @code{TFD_TIMER_CANCEL_ON_SET} and
-@code{TFD_TIMER_CANCEL_ON_SET}."
+bitwise or of @code{TFD_TIMER_CANCEL_ON_SET} and @code{TFD_TIMER_ABSTIME}."
       (let* ((bv (make-bytevector (sizeof %struct-itimerspec)))
              (expiry/seconds (inexact->exact (floor seconds)))
              (expiry/nanoseconds (inexact->exact

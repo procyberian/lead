@@ -25,6 +25,7 @@
   #:use-module (fibers io-wakeup)
   #:use-module (fibers operations)
   #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-19)
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:use-module (ice-9 atomic)
@@ -39,17 +40,19 @@
 ;;; Code:
 
 (define* (get-message/real-time-timeout/timerfd
-          channel seconds
+          channel date
           #:key
           (timeout-value 'timeout)
           (rtc-jump-value 'rtc-jump))
   "Receive a message from @var{channel} and return it, or, if the message hasn't
-arrived before @var{timeout} seconds, return @var{timeout-value}; return
+arrived before @var{date} (a SRFI-19 date), return @var{timeout-value}; return
 @var{rtc-jump-value} if the real-time clock jumped forward (for instance
 because the system hibernated) or backward (for instance because the system
 time was changed)."
   (let* ((timer (let ((port (open-timer-port CLOCK_REALTIME)))
-                  (set-timer-expiry port seconds)
+                  (set-timer-expiry port (time-second (date->time-utc date))
+                                    (logior TFD_TIMER_CANCEL_ON_SET
+                                            TFD_TIMER_ABSTIME))
                   port))
          (result
           (perform-operation
@@ -152,18 +155,17 @@ if the scheduled time was missed (e.g., if the system was suspended)."
   (put-message (clock-channel) `(clear ,channel)))
 
 (define* (get-message/real-time-timeout/no-timerfd
-          channel seconds
+          channel date
           #:key
           (timeout-value 'timeout)
           (rtc-jump-value 'rtc-jump))
   "Receive a message from @var{channel} and return it, or, if the message hasn't
-arrived before @var{timeout} seconds, return @var{timeout-value}; return
+arrived before @var{date} (a SRFI-19 date), return @var{timeout-value}; return
 @var{rtc-jump-value} if the real-time clock jumped forward (for instance
 because the system hibernated) or backward (for instance because the system
 time was changed)."
   (let* ((timer (let ((channel (make-channel))
-                      (expiry (+ ((@ (guile) current-time))
-                                 (inexact->exact (round seconds)))))
+                      (expiry (time-second (date->time-utc date))))
                   (set-channel-timeout channel expiry)
                   channel))
          (result

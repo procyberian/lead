@@ -62,6 +62,12 @@ Additionally, the default value of #:environment-variables for
 
 See “Latent Values” in the manual for more info.
 
+*** New ‘#:nice’ argument for all the service constructors
+
+The new ‘#:nice’ argument to ‘make-process-constructor’ and the other service
+constructors allows you to specify a “nice value” to the process group being
+created, to influence its scheduling.
+
 *** ‘herd status SERVICE’ displays process memory usage
 
 When applicable, ‘herd status SERVICE’ now displays information on the memory

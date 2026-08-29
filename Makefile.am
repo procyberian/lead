@@ -291,6 +291,7 @@ TESTS =						\
   tests/logging-ENOSPC.sh			\
   tests/logging-failure.sh			\
   tests/file-creation-mask.sh			\
+  tests/nice.sh					\
   tests/status-sexp.sh				\
   tests/forking-service.sh			\
   tests/one-shot.sh				\

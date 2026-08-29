@@ -1145,7 +1145,7 @@ timely fashion.
   [#:resource-limits '()] @
   [#:environment-variables (latent (default-environment-variables))] @
   [#:selinux-context #f]
-Return a procedure that forks a child process, closes all file
+Return a procedure that creates a child process, closes all file
 descriptors except the standard output and standard error descriptors,
 sets the current directory to @var{directory}, sets the umask to
 @var{file-creation-mask} unless it is @code{#f}, changes the environment
@@ -1165,7 +1165,10 @@ when @code{make-process-constructor} is called (@pxref{Latent Values}).
 When @var{input-port} is set, it refers to a port that is used as the standard
 input of the created child process (@file{/dev/null} is used by default).
 When @var{create-session?} is true, the child process creates a new session
-with @code{setsid} and becomes its leader.  When @var{selinux-context} is true,
+with @code{setsid} and becomes its leader.  When true, @var{nice} must be an
+integer between -20 and 20 specifying the @dfn{nice value} of this process and
+its children (a higher nice value means the process is ``nicer'' and thus
+scheduled less frequently).  When @var{selinux-context} is true,
 it is installed as the raw SELinux security context for the next @code{execve};
 it is ignored when SELinux is disabled.  The policy must authorize the
 transition.  The result of the procedure will be the @code{<process>} record
@@ -1492,9 +1495,7 @@ It contains the number of sockets available starting from file descriptor
 The colon-separated list of endpoint names.
 @end table
 
-When @var{selinux-context} is true, it is installed as the raw SELinux
-security context for the next @code{execve}, with the same semantics as for
-@code{make-process-constructor}.
+The remaining arguments are as for @code{make-process-constructor}.
 
 This must be paired with @code{make-systemd-destructor}.
 @end deffn
@@ -1663,11 +1664,12 @@ procedure below.
   [#:user #f] [#:group #f] [#:supplementary-groups '()] @
   [#:environment-variables (default-environment-variables)] @
   [#:directory (default-service-directory)] @
-  [#:resource-limits '()] [#:selinux-context #f]
+  [#:resource-limits '()] [#:nice #f] [#:selinux-context #f]
 Return a new command for @var{arguments}, a program name and argument
 list, to be executed as @var{user} and @var{group}, with the given
 @var{environment-variables}, in @var{directory}, with the given
-@var{resource-limits} and, optionally, @var{selinux-context}.
+@var{resource-limits}, the given @var{nice} value, and, optionally,
+@var{selinux-context}.
 
 These arguments are the same as for @code{fork+exec-command} and related
 procedures (@pxref{exec-command, @code{fork+exec-command}}).

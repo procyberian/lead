@@ -55,6 +55,7 @@
             command-group
             command-directory
             command-resource-limits
+            command-nice
             command-selinux-context
             command-environment-variables
             sexp->command
@@ -497,7 +498,7 @@ conciseness."
 (define-record-type <command>
   (%command arguments user group supplementary-groups
             environment-variables directory
-            resource-limits selinux-context)
+            resource-limits nice selinux-context)
   command?
   (arguments command-arguments)
   (user      command-user)
@@ -506,6 +507,7 @@ conciseness."
   (environment-variables command-environment-variables)
   (directory command-directory)
   (resource-limits command-resource-limits)
+  (nice      command-nice)
   (selinux-context command-selinux-context))
 
 (define* (command arguments #:key user group
@@ -513,14 +515,16 @@ conciseness."
                   (environment-variables (default-environment-variables))
                   (directory (default-service-directory))
                   (resource-limits '())
+                  (nice #f)
                   (selinux-context #f))
   "Return a new command for @var{arguments}, a program name and argument
 list, to be executed as @var{user} and @var{group}, with the given
 @var{environment-variables}, in @var{directory}, with the given
-@var{resource-limits} and, optionally, @var{selinux-context}."
+@var{resource-limits}, the given @var{nice} value, and, optionally,
+@var{selinux-context}."
   (%command arguments user group supplementary-groups
             environment-variables directory
-            resource-limits selinux-context))
+            resource-limits nice selinux-context))
 
 (define (calendar-event->sexp event)
   `(calendar-event (version 0)
@@ -555,6 +559,7 @@ list, to be executed as @var{user} and @var{group}, with the given
             (environment-variables ,(command-environment-variables command))
             (directory ,(command-directory command))
             (resource-limits ,(command-resource-limits command))
+            (nice ,(command-nice command))
             (selinux-context ,(command-selinux-context command))))
 
 (define (sexp->command sexp)
@@ -569,13 +574,15 @@ list, to be executed as @var{user} and @var{group}, with the given
                ('directory directory)
                ('resource-limits resource-limits)
                rest ...)
-     ;; Note: 'selinux-context' was added in 1.1.0.
-     (alist-let* rest (selinux-context)
+     ;; Note: 'selinux-context' and 'nice' were added in 1.1.0; they are
+     ;; missing when talking to an older shepherd.
+     (alist-let* rest (selinux-context nice)
        (command arguments #:user user #:group group
                 #:supplementary-groups supplementary-groups
                 #:environment-variables environment-variables
                 #:directory directory
                 #:resource-limits resource-limits
+                #:nice nice
                 #:selinux-context selinux-context)))
     (_ #f)))
 
@@ -867,6 +874,7 @@ after ~a seconds."
                                      #:directory (command-directory action)
                                      #:resource-limits
                                      (command-resource-limits action)
+                                     #:nice (command-nice action)
                                      #:selinux-context
                                      (command-selinux-context action))))
                     (spawn-fiber

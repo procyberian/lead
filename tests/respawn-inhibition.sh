@@ -1,5 +1,5 @@
 # GNU Shepherd --- Ensure respawning is inhibited when shutting down.
-# Copyright © 2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2025-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -76,6 +76,8 @@ cat > "$conf"<<EOF
 
 (start-in-the-background (cons 'terminator other-service-names))
 EOF
+
+shepherd -c "$conf" -n		# should succeed
 
 rm -f "$pid"
 

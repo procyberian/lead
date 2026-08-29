@@ -79,6 +79,8 @@
             service-respawn-limit
             service-documentation
 
+            currently-dry-run?
+
             service-canonical-name
             service-running-value
             service-status
@@ -354,6 +356,10 @@ Log abnormal termination reported by @var{status}."
 (define optional-string? (optional string?))
 (define optional-integer? (optional integer?))
 
+(define currently-dry-run?
+  ;; Whether currently doing a dry run.
+  (make-parameter #f))
+
 (define* (service provision
                   #:key
                   (requirement '())
@@ -403,8 +409,11 @@ is idempotent)."
   ;; service handle to its 'start' and 'stop' methods and to its actions.
   (make-parameter #f))
 
-(define (spawn-service-controller service)
-  "Return a channel over which @var{service} may be controlled."
+(define* (spawn-service-controller service
+                                   #:key (dry-run? (currently-dry-run?)))
+  "Return a channel over which @var{service} may be controlled.  When
+@code{#:dry-run?} is true, perform a dry run whereby attempts to start
+@var{service} have no effect, as if the service was disabled."
   ;; The service controller may eventually call 'monitor-service-process',
   ;; which expects a running process monitor.
   (assert (current-process-monitor))
@@ -419,7 +428,8 @@ is idempotent)."
        (parameterize ((current-output-port (%current-service-output-port))
                       (current-error-port (%current-service-output-port))
                       (current-service service))
-         (service-controller service channel))))
+         (service-controller service channel
+                             #:dry-run? dry-run?))))
     channel))
 
 (define %max-recorded-status-changes
@@ -455,9 +465,9 @@ is idempotent)."
   (wait (future-condition future))
   (future-value future))
 
-(define (service-controller service channel)
+(define* (service-controller service channel #:key dry-run?)
   "Encapsulate @var{service} state and serve requests arriving on
-@var{channel}."
+@var{channel}.  When @code{#:dry-run?} is true, perform a dry run."
   (define *service-started* (list 'service 'started!))
   (define (started-message? obj) (eq? *service-started* obj))
   (define *service-stopped* (list 'service 'stopped!))
@@ -516,56 +526,64 @@ is idempotent)."
        (loop (enabled? #f)))
 
       (('start reply)
-       ;; Attempt to start SERVICE, blocking if it is already being started.
-       ;; Send #f on REPLY if SERVICE was already running or being started;
-       ;; otherwise send a channel on which to send SERVICE's value one it
-       ;; has been started.
-       (if enabled?
-           (match status
-             ('running
-              ;; SERVICE is already running: send VALUE on REPLY.
-              (put-message reply `(running ,value))
-              (loop))
-             ('starting
-              ;; SERVICE is being started: wait until it has started and
-              ;; then send VALUE on REPLY.
+       (cond
+        (dry-run?
+         ;; Dry run, doing nothing.
+         (local-output (l10n "Service ~a would have been started (dry run).")
+                       (service-canonical-name service))
+         (put-message reply 'disabled)
+         (loop))
+        (enabled?
+         ;; Attempt to start SERVICE, blocking if it is already being started.
+         ;; Send #f on REPLY if SERVICE was already running or being started;
+         ;; otherwise send a channel on which to send SERVICE's value one it
+         ;; has been started.
+         (match status
+           ('running
+            ;; SERVICE is already running: send VALUE on REPLY.
+            (put-message reply `(running ,value))
+            (loop))
+           ('starting
+            ;; SERVICE is being started: wait until it has started and
+            ;; then send VALUE on REPLY.
+            (spawn-fiber
+             (lambda ()
+               (put-message reply `(started ,(touch future)))))
+            (loop))
+           ('stopping
+            ;; SERVICE is being stopped: wait until it is stopped, then try
+            ;; starting it again.
+            (spawn-fiber
+             (lambda ()
+               (local-output (l10n "Waiting for ~a to stop...")
+                             (service-canonical-name service))
+               (touch future)
+               (put-message channel `(start ,reply))))
+            (loop))
+           ('stopped
+            ;; Become the one that starts SERVICE.
+            (let ((notification (make-channel)))
               (spawn-fiber
                (lambda ()
-                 (put-message reply `(started ,(touch future)))))
-              (loop))
-             ('stopping
-              ;; SERVICE is being stopped: wait until it is stopped, then try
-              ;; starting it again.
-              (spawn-fiber
-               (lambda ()
-                 (local-output (l10n "Waiting for ~a to stop...")
-                               (service-canonical-name service))
-                 (touch future)
-                 (put-message channel `(start ,reply))))
-              (loop))
-             ('stopped
-              ;; Become the one that starts SERVICE.
-              (let ((notification (make-channel)))
-                (spawn-fiber
-                 (lambda ()
-                   (let ((running (get-message notification)))
-                     (if running
-                         (local-output (l10n "Service ~a started.")
-                                       (service-canonical-name service))
-                         (local-output (l10n "Service ~a failed to start.")
-                                       (service-canonical-name service)))
-                     (put-message channel
-                                  (list *service-started* running))
-                     (put-message notification 'started)))) ;notify completion
-                (local-output (l10n "Starting service ~a...")
-                              (service-canonical-name service))
-                (put-message reply notification)
-                (loop (status 'starting)
-                      (changes (update-status-changes 'starting))
-                      (future (make-future))))))
-           (begin
-             (put-message reply 'disabled)
-             (loop))))
+                 (let ((running (get-message notification)))
+                   (if running
+                       (local-output (l10n "Service ~a started.")
+                                     (service-canonical-name service))
+                       (local-output (l10n "Service ~a failed to start.")
+                                     (service-canonical-name service)))
+                   (put-message channel
+                                (list *service-started* running))
+                   (put-message notification 'started)))) ;notify completion
+              (local-output (l10n "Starting service ~a...")
+                            (service-canonical-name service))
+              (put-message reply notification)
+              (loop (status 'starting)
+                    (changes (update-status-changes 'starting))
+                    (future (make-future)))))))
+        (else
+         ;; Service is disabled, doing nothing.
+         (put-message reply 'disabled)
+         (loop))))
       (((? started-message?) new-value)           ;no reply
        ;; When NEW-VALUE is a procedure, call it to get the actual value and
        ;; pass it a call back so it can eventually change it.
@@ -577,39 +595,39 @@ is idempotent)."
                               ((pid? new-value)   ;backward compatibility
                                (pid->process new-value))
                               (else new-value))))
-        (when new-value
-          (local-output (l10n "Service ~a running with value ~s.")
-                        (service-canonical-name service) new-value)
-          (when (and (process? new-value) logger)
-            ;; Tell LOGGER which process messages come from.
-            (put-message logger
-                         `(set-process-id ,(process-id new-value)))))
+         (when new-value
+           (local-output (l10n "Service ~a running with value ~s.")
+                         (service-canonical-name service) new-value)
+           (when (and (process? new-value) logger)
+             ;; Tell LOGGER which process messages come from.
+             (put-message logger
+                          `(set-process-id ,(process-id new-value)))))
 
-        ;; Handle process terminations that occurred while starting.
-        (for-each (match-lambda
-                    ((pid . status)
-                     (spawn-fiber
-                      (lambda ()
-                        (put-message channel
-                                     `(handle-termination ,pid ,status))))))
-                  pending-terminations)
+         ;; Handle process terminations that occurred while starting.
+         (for-each (match-lambda
+                     ((pid . status)
+                      (spawn-fiber
+                       (lambda ()
+                         (put-message channel
+                                      `(handle-termination ,pid ,status))))))
+                   pending-terminations)
 
-        (complete-future! future new-value)
-        (let ((new-status (if (and new-value (not (one-shot-service? service)))
-                              'running
-                              'stopped)))
-          (when (and logger (eq? 'stopped new-status))
-            (put-message logger 'terminate))
-          (loop (status new-status)
-                (value (and (not (one-shot-service? service)) new-value))
-                (changes (update-status-changes new-status))
-                (future #f)
-                (logger (and (not (eq? 'stopped new-status)) logger))
-                (pending-terminations '())
-                (failures (if new-value
-                              failures
-                              (ring-buffer-insert (current-time)
-                                                  failures)))))))
+         (complete-future! future new-value)
+         (let ((new-status (if (and new-value (not (one-shot-service? service)))
+                               'running
+                               'stopped)))
+           (when (and logger (eq? 'stopped new-status))
+             (put-message logger 'terminate))
+           (loop (status new-status)
+                 (value (and (not (one-shot-service? service)) new-value))
+                 (changes (update-status-changes new-status))
+                 (future #f)
+                 (logger (and (not (eq? 'stopped new-status)) logger))
+                 (pending-terminations '())
+                 (failures (if new-value
+                               failures
+                               (ring-buffer-insert (current-time)
+                                                   failures)))))))
 
       (((? change-value-message?) new-value)
        (let ((new-value (if (pid? new-value)      ;backward compatibility
@@ -2993,7 +3011,10 @@ if previously spawned children terminate.  Therefore, this action should
 usually only be used (if at all) *before* children get spawned for which
 we want to receive these signals."
       (lambda (running)
-        (cond ((= 1 (getpid))
+        (cond ((currently-dry-run?)
+               (local-output
+                (l10n "The shepherd process would daemonize (dry run).")))
+              ((= 1 (getpid))
                (local-output (l10n "Running as PID 1, so not daemonizing.")))
               ((fold-services (lambda (service found?)
                                 (or found?

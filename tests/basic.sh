@@ -76,6 +76,8 @@ cat > "$conf"<<EOF
 	 #:respawn? #f)))
 EOF
 
+shepherd -c "$conf" --dry-run
+
 shepherd -I -s /does/not/exist/sock -c "$conf" && false
 
 rm -f "$pid"

@@ -1,5 +1,5 @@
 # GNU Shepherd --- Check the 'daemonize' action of the root service.
-# Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -55,6 +55,8 @@ cat > "$conf" <<EOF
 
 (start-service s)
 EOF
+
+shepherd -c "$conf" -n		# should succeed, without daemonizing
 
 rm -f "$pid" "$socket"
 shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log"

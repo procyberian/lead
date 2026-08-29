@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test shepherd behavior when config file errors out.
-# Copyright © 2023-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -94,6 +94,9 @@ if kill -0 "$(cat "$child_pid")"; then false; else true; fi
 cat > "$conf" <<EOF
 this-is-an-unbound-variable
 EOF
+
+# A dry-run should catch the unbound variable error.
+shepherd -c "$conf" -n && false
 
 rm -f "$pid" "$stamp" "$log"
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &

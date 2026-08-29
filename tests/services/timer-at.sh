@@ -40,6 +40,8 @@ cat > "$conf" <<EOF
 (start-in-the-background '(timer))
 EOF
 
+shepherd -c "$conf" -n		# should succeed
+
 # Set this variable for tests without timerfd support.
 SHEPHERD_TIMER_PERIOD=1
 export SHEPHERD_TIMER_PERIOD

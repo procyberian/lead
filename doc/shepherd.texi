@@ -354,6 +354,26 @@ for example, to load an updated config file with:
 herd load root @var{file}
 @end example
 
+@cindex dry runs, to test configuration files
+@cindex testing configuration files
+@item -n
+@itemx --dry-run
+Perform a @dfn{dry run}: load the configuration file and exit.  If an
+error is encountered while loading the file, @command{shepherd} exits
+with a non-zero code; otherwise exit with zero to indicate success.
+
+The @option{--dry-run} option is a convenient way to test a config file
+for errors such as unbound variables or type errors before running
+@command{shepherd} ``for good''.
+
+During a dry run, calls to @code{start-service},
+@code{start-in-the-background}, etc. that may appear in the
+configuration file have no effect: services are not started and their
+processes are not created.  However, keep in mind that a configuration
+file contains arbitrary Scheme code that is still being evaluated, even
+during a dry run; in other words, do not try this with untrusted config
+files.
+
 @item -I
 @itemx --insecure
 @cindex security
@@ -1864,12 +1884,22 @@ for this one service:
 (register-services (list mcron))
 @end lisp
 
+@cindex dry run, for testing
 You can write the snippet above in the default configuration
 file---@file{~/.config/shepherd/init.scm} if you run @command{shepherd}
-as an unprivileged user.  When you launch it, @command{shepherd} will
-evaluate that configuration; thus it will define and register the
-@code{mcron} service, but it will @emph{not} start it.  To start the
-service, run:
+as an unprivileged user.  A good first step is to make a @dfn{dry run}
+to ensure that nothing's obviously wrong in this configuration file:
+
+@example
+shepherd --dry-run
+@end example
+
+The command above would fail with a non-zero exit code if loading the
+configuration fails.  If it succeeded, we're all set.
+
+When you launch it, @command{shepherd} will evaluate that configuration;
+thus it will define and register the @code{mcron} service, but it will
+@emph{not} start it.  To start the service, run:
 
 @example
 herd start mcron

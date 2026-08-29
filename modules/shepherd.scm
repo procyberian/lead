@@ -1,5 +1,5 @@
 ;; shepherd.scm -- The daemon shepherd.
-;; Copyright (C) 2013-2014, 2016, 2018-2020, 2022-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2014, 2016, 2018-2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
@@ -53,34 +53,40 @@
 
 (define sleep (@ (fibers) sleep))
 
-(define (call-with-server-socket file-name proc)
+(define* (call-with-server-socket file-name proc #:key dry-run?)
   "Call PROC, passing it a listening socket at FILE-NAME and deleting the
-socket file at FILE-NAME upon exit of PROC.  Return the values of PROC."
-  (let ((sock (catch 'system-error
-                (lambda ()
-                  (or (open-server-socket file-name
-                                          #:false-if-in-use?
-                                          (not (= 1 (getpid))))
-                      (begin
-                        ;; Refuse to start when another shepherd is already
-                        ;; listening on FILE-NAME.
-                        (report-error (l10n "shepherd instance already \
+socket file at FILE-NAME upon exit of PROC.  Return the values of PROC.
+When DRY-RUN? is true, no socket is actually opened."
+  (define (for-good)
+    (let ((sock (catch 'system-error
+                  (lambda ()
+                    (or (open-server-socket file-name
+                                            #:false-if-in-use?
+                                            (not (= 1 (getpid))))
+                        (begin
+                          ;; Refuse to start when another shepherd is already
+                          ;; listening on FILE-NAME.
+                          (report-error (l10n "shepherd instance already \
 listening on '~a'")
-                                      file-name)
-                        (exit 1))))
-                (lambda args
-                  (match args
-                    ((key proc . _)
-                     (report-error (l10n "while opening socket '~a': ~a: ~a")
-                                   file-name proc
-                                   (strerror (system-error-errno args)))
-                     (exit 1)))))))
-    (catch #t
-      (lambda ()
-        (proc sock))
-      (lambda args
-        (close sock)
-        (apply throw args)))))
+                                        file-name)
+                          (exit 1))))
+                  (lambda args
+                    (match args
+                      ((key proc . _)
+                       (report-error (l10n "while opening socket '~a': ~a: ~a")
+                                     file-name proc
+                                     (strerror (system-error-errno args)))
+                       (exit 1)))))))
+      (catch #t
+        (lambda ()
+          (proc sock))
+        (lambda args
+          (close sock)
+          (apply throw args)))))
+
+  (if dry-run?
+      (proc #f)
+      (for-good)))
 
 (define (maybe-signal-port signals)
   "Return a signal port for SIGNALS, using 'signalfd' on GNU/Linux, or #f if
@@ -155,7 +161,8 @@ using fallback mechanism."))
 
 
 (define (configuration-file-loader file)
-  "Return a thunk that loads @var{file}, the user's configuration file."
+  "Return a thunk that loads @var{file}, the user's configuration file, and
+returns #t on success and #f on failure."
   (define (failure)
     (report-error
      (l10n "~s: exception thrown while loading configuration file~%")
@@ -196,7 +203,8 @@ configuration file '~a': ~s")
                (failure)))
       (load-in-user-module file)
       (local-output (l10n "Configuration successfully loaded from '~a'.")
-                    file))))
+                    file)
+      #t)))
 
 (define (get-u8/timeout port timeout)
   "Read a byte from @var{port}; return that byte, or the EOF object, or
@@ -485,6 +493,7 @@ context computed by policy for Shepherd's executable."
   (initialize-cli)
 
   (let ((config-file #f)
+        (dry-run?    #f)
         (syslog-requested? #f)
 	(socket-file (current-socket-file))
         (pid-file    #f)
@@ -543,6 +552,13 @@ context computed by policy for Shepherd's executable."
 		    #:description (l10n "read configuration from FILE")
 		    #:action (lambda (file)
 			       (set! config-file file)))
+                  (option
+                    #:long-name "dry-run" #:short-name #\n
+                    #:takes-argument? #f
+                    #:description (l10n "perform a dry run: load the \
+configuration file and exit")
+                    #:action (lambda ()
+                               (set! dry-run? #t)))
 		  (option
 		    #:long-name "socket" #:short-name #\s
 		    #:takes-argument? #t #:argument-is-optional? #f
@@ -610,7 +626,8 @@ context computed by policy for Shepherd's executable."
     ;; We do this early so that we can abort early if necessary.
     (catch 'system-error
       (lambda ()
-        (verify-dir (dirname socket-file) #:secure? secure))
+        (unless dry-run?
+          (verify-dir (dirname socket-file) #:secure? secure)))
       (lambda args
         (report-error (l10n "cannot access directory of socket '~a': ~a")
                       socket-file (strerror (system-error-errno args)))
@@ -695,15 +712,16 @@ context computed by policy for Shepherd's executable."
                   (register-services (list root-service))
                   (start-service root-service)
 
-                  (if syslog?
-                      (spawn-service-system-logger (car log-input+output)
-                                                   #:service root-service)
-                      (spawn-service-file-logger (or logfile
-                                                     (if (= 1 (getpid))
-                                                         (system-default-log-file)
-                                                         (user-default-log-file)))
-                                                 (car log-input+output)
-                                                 #:service root-service))
+                  (unless dry-run?
+                    (if syslog?
+                        (spawn-service-system-logger (car log-input+output)
+                                                     #:service root-service)
+                        (spawn-service-file-logger (or logfile
+                                                       (if (= 1 (getpid))
+                                                           (system-default-log-file)
+                                                           (user-default-log-file)))
+                                                   (car log-input+output)
+                                                   #:service root-service)))
 
                   ;; Replace the default 'system*' binding with one that
                   ;; cooperates instead of blocking on 'waitpid'.  Replace
@@ -723,14 +741,20 @@ context computed by policy for Shepherd's executable."
                    (call-with-output-file call-with-output-file/close-on-exec)
                    ((@ (guile) sleep) (@ (fibers) sleep)))
 
-                  (run-daemon #:socket-file socket-file
-                              #:socket socket
-                              #:config-file (or config-file (default-config-file))
-                              #:pid-file pid-file
-                              #:signal-port signal-port
-                              #:poll-services? poll-services?))))
+                  (if dry-run?
+                      (parameterize ((currently-dry-run? dry-run?))
+                        (unless ((configuration-file-loader (or config-file
+                                                                (default-config-file))))
+                          (primitive-exit EXIT_FAILURE)))
+                      (run-daemon #:socket-file socket-file
+                                  #:socket socket
+                                  #:config-file (or config-file (default-config-file))
+                                  #:pid-file pid-file
+                                  #:signal-port signal-port
+                                  #:poll-services? poll-services?)))))
             #:parallelism 1                       ;don't create POSIX threads
-            #:hz 0)))))))       ;disable preemption, which would require POSIX threads
+            #:hz 0))))  ;disable preemption, which would require POSIX threads
+     #:dry-run? dry-run?)))
 
 (define* (quit-exception-handler key #:optional value)
   "Handle the 'quit' exception, rebooting if we're running as root."

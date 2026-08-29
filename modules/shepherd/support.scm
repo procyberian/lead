@@ -45,6 +45,7 @@
             list-of-symbols?
             latent-predicate
 
+            alist-let*
             let-loop
 
             get-message*
@@ -184,6 +185,15 @@ being defined, as a symbol."
                  (local-output (l10n "~a: Assertion ~s failed.")
                                #,location 'exp))
              (throw 'assertion-failed)))))))
+
+(define-syntax alist-let*
+  (syntax-rules ()
+    "Bind the given KEYs in EXP to the corresponding items in ALIST.  ALIST
+is assumed to be a list of two-element tuples rather than a traditional list
+of pairs."
+    ((_ alist (key ...) exp ...)
+     (let ((key (and=> (assoc-ref alist 'key) car)) ...)
+       exp ...))))
 
 (define-syntax-rule (let-loop loop ((variable value) ...)
                               body ...)

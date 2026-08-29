@@ -71,15 +71,6 @@
   (log-files        live-service-log-files)        ;list of strings
   (pending-replacement? live-service-pending-replacement?))     ;Boolean
 
-(define-syntax alist-let*
-  (syntax-rules ()
-    "Bind the given KEYs in EXP to the corresponding items in ALIST.  ALIST
-is assumed to be a list of two-element tuples rather than a traditional list
-of pairs."
-    ((_ alist (key ...) exp ...)
-     (let ((key (and=> (assoc-ref alist 'key) car)) ...)
-       exp ...))))
-
 (define (live-service-canonical-name service)
   "Return the 'canonical name' of @var{service}."
   (first (live-service-provision service)))

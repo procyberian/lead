@@ -1663,11 +1663,11 @@ procedure below.
   [#:user #f] [#:group #f] [#:supplementary-groups '()] @
   [#:environment-variables (default-environment-variables)] @
   [#:directory (default-service-directory)] @
-  [#:resource-limits '()]
-Return a new command for @var{line}, a program name and argument list, to be
-executed as @var{user} and @var{group}, with the given
-@var{environment-variables}, in @var{directory}, and with the given
-@var{resource-limits}.
+  [#:resource-limits '()] [#:selinux-context #f]
+Return a new command for @var{arguments}, a program name and argument
+list, to be executed as @var{user} and @var{group}, with the given
+@var{environment-variables}, in @var{directory}, with the given
+@var{resource-limits} and, optionally, @var{selinux-context}.
 
 These arguments are the same as for @code{fork+exec-command} and related
 procedures (@pxref{exec-command, @code{fork+exec-command}}).

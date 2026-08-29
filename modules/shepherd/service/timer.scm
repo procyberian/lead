@@ -55,6 +55,7 @@
             command-group
             command-directory
             command-resource-limits
+            command-selinux-context
             command-environment-variables
             sexp->command
 
@@ -496,7 +497,7 @@ conciseness."
 (define-record-type <command>
   (%command arguments user group supplementary-groups
             environment-variables directory
-            resource-limits)
+            resource-limits selinux-context)
   command?
   (arguments command-arguments)
   (user      command-user)
@@ -504,20 +505,22 @@ conciseness."
   (supplementary-groups command-supplementary-groups)
   (environment-variables command-environment-variables)
   (directory command-directory)
-  (resource-limits command-resource-limits))
+  (resource-limits command-resource-limits)
+  (selinux-context command-selinux-context))
 
 (define* (command arguments #:key user group
                   (supplementary-groups '())
                   (environment-variables (default-environment-variables))
                   (directory (default-service-directory))
-                  (resource-limits '()))
+                  (resource-limits '())
+                  (selinux-context #f))
   "Return a new command for @var{arguments}, a program name and argument
 list, to be executed as @var{user} and @var{group}, with the given
-@var{environment-variables}, in @var{directory}, and with the given
-@var{resource-limits}."
+@var{environment-variables}, in @var{directory}, with the given
+@var{resource-limits} and, optionally, @var{selinux-context}."
   (%command arguments user group supplementary-groups
             environment-variables directory
-            resource-limits))
+            resource-limits selinux-context))
 
 (define (calendar-event->sexp event)
   `(calendar-event (version 0)
@@ -551,7 +554,8 @@ list, to be executed as @var{user} and @var{group}, with the given
             (supplementary-groups ,(command-supplementary-groups command))
             (environment-variables ,(command-environment-variables command))
             (directory ,(command-directory command))
-            (resource-limits ,(command-resource-limits command))))
+            (resource-limits ,(command-resource-limits command))
+            (selinux-context ,(command-selinux-context command))))
 
 (define (sexp->command sexp)
   "Deserialize @var{sexp} into a command and return it.  Return #f if
@@ -564,12 +568,15 @@ list, to be executed as @var{user} and @var{group}, with the given
                ('environment-variables environment-variables)
                ('directory directory)
                ('resource-limits resource-limits)
-               _ ...)
-     (command arguments #:user user #:group group
-              #:supplementary-groups supplementary-groups
-              #:environment-variables environment-variables
-              #:directory directory
-              #:resource-limits resource-limits))
+               rest ...)
+     ;; Note: 'selinux-context' was added in 1.1.0.
+     (alist-let* rest (selinux-context)
+       (command arguments #:user user #:group group
+                #:supplementary-groups supplementary-groups
+                #:environment-variables environment-variables
+                #:directory directory
+                #:resource-limits resource-limits
+                #:selinux-context selinux-context)))
     (_ #f)))
 
 (define-record-type-serializer (serialize-timer (timer <timer>))
@@ -859,7 +866,9 @@ after ~a seconds."
                                      (command-environment-variables action)
                                      #:directory (command-directory action)
                                      #:resource-limits
-                                     (command-resource-limits action))))
+                                     (command-resource-limits action)
+                                     #:selinux-context
+                                     (command-selinux-context action))))
                     (spawn-fiber
                      (lambda ()
                        (let ((status

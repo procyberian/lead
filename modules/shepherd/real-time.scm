@@ -122,9 +122,9 @@ time was changed)."
            (loop remaining)))
         (('set channel expiry)
          (loop (alist-cons channel (truncate-time expiry)
-                           (alist-delete channel timers))))
+                           (alist-delete channel timers eq?))))
         (('clear channel)
-         (loop (alist-delete channel timers)))))))
+         (loop (alist-delete channel timers eq?)))))))
 
 (define (clock-ticker channel)
   "Return a procedure that controls the passage of time by periodically (on a

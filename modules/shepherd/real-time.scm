@@ -105,9 +105,10 @@ time was changed)."
                 ((channel . expiry)
                  (spawn-fiber
                   (lambda ()
-                    (put-message channel (if (< expiry now)
-                                             'overslept
-                                             'timeout))))))
+                    (put-message channel
+                                 (if (< expiry now)
+                                     'rtc-jump
+                                     'timeout))))))
               expired))
   (lambda ()
     (let loop ((timers '()))
@@ -146,7 +147,7 @@ real-time clock."
 a time in seconds since the epoch; repeated calls will replace any existing
 timeout scheduled for the channel.
 
-The channel will be sent the value @code{timeout}, or @code{overslept}
+The channel will be sent the value @code{timeout}, or @code{rtc-jump}
 if the scheduled time was missed (e.g., if the system was suspended)."
   (put-message (clock-channel) `(set ,channel ,expiry)))
 

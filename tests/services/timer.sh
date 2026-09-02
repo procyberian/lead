@@ -80,22 +80,14 @@ echo \$! > $PWD/$service_child_pid; wait")
                  #:stop (make-timer-destructor))
         (service '(timer-that-takes-too-long)
                  #:start (make-timer-constructor
-                          (calendar-event
-                            #:months
-                            (if (<= (date-month (current-date)) 6)
-                                '(12)
-                                '(1)))
+                          rare-event
                           (command (quote ("sh" "-c" "echo Sleeping.; exec sleep 100")))
                           #:max-duration 1)
                  #:stop (make-timer-destructor)
                  #:actions (list timer-trigger-action))
         (service '(timer-that-resists)   ;ignores SIGTERM
                  #:start (make-timer-constructor
-                          (calendar-event
-                            #:months
-                            (if (<= (date-month (current-date)) 6)
-                                '(12)
-                                '(1)))
+                          rare-event
                           (command (quote ("sh" "-c"
                                            "trap 'echo \$\$ eats SIGTERM' TERM; while true; do sleep 1; done")))
                           #:max-duration 1)

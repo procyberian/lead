@@ -198,6 +198,14 @@ if $herd status timer-that-resists | grep "Child process"
 then false; else true; fi
 
 $herd start timer-with-two-occurrences
+
+if grep "Not using timerfd" "$log"; then
+    # Pause a bit before polling with 'herd status' so the timer gets a chance
+    # to run.  This is necessary in the absence of timerfd support due to the
+    # low-resolution clock defined by 'SHEPHERD_TIMER_PERIOD'.
+    sleep 4
+fi
+
 eventually "$herd status timer-with-two-occurrences | grep stopped"
 test $(grep "limited number of occurrences" "$log" | wc -l) -eq 2
 

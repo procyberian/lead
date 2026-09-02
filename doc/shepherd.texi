@@ -878,7 +878,7 @@ procedure, which respawns the service if applicable.
 @cindex service actions
 The additional actions that can be performed on the service when it is
 running.  A typical example for this is the @code{restart} action.  The
-@code{actions} macro can be used to defined actions (see below).
+@code{actions} macro can be used to define actions (see below).
 @end table
 @end deffn
 

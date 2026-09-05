@@ -83,6 +83,23 @@
     (inputs (modify-inputs (package-inputs guile-fibers)
               (prepend libevent)))))
 
+(define man-page-phase
+  ;; Build phase that builds man pages before anything else.
+  #~(lambda _
+      ;; XXX: Makefile rules for man pages do not depend on the corresponding
+      ;; executables (they cannot since help2man is not required when building
+      ;; from a tarball), hence a race condition that breaks parallel builds.
+      ;; Thus, explicitly build the executables first and then build the man
+      ;; pages, in this order.
+      (invoke "make" "-j"
+              (number->string (parallel-job-count))
+              "shepherd" "herd" "reboot" "halt"
+              "modules/shepherd/config.scm")
+      (invoke "make" "-j"
+              (number->string (parallel-job-count))
+              "doc/shepherd.1" "doc/herd.1"
+              "doc/reboot.8" "doc/halt.8")))
+
 (define-public shepherd
   (package
     (name "shepherd")
@@ -130,6 +147,8 @@
                           (dirname fibers))
                          (("%FIBERS_OBJECT_DIRECTORY%")
                           (dirname fibers-go)))))))
+               (add-after 'configure 'build-man-pages
+                 #$man-page-phase)
                (add-after 'check 'check-without-signalfd/timerfd
                  (lambda args
                    ;; On Linux, test without 'signalfd' support.
@@ -181,6 +200,8 @@ interface and is based on GNU Guile.")
   ;; Tarball make from the Git checkout.
   (dist-package shepherd source-checkout
                 #:phases #~(modify-phases %dist-phases
+                             (add-after 'configure 'build-man-pages
+                               #$man-page-phase)
                              (replace 'build-dist
                                (lambda args
                                  ;; Run "make" before "make distcheck".

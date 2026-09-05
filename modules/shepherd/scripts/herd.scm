@@ -449,7 +449,7 @@ timer action since ~a.~%"))
                 (highlight (number->string pid)))
         (format #t (l10n "  Command: ~a~%")
                 (shell-quoted-command command))
-        (let ((stats (catch-system-error (process-statistics pid))))
+        (let ((stats (process-statistics pid)))
           (when stats
             (format #t (l10n "  Memory: ~h MiB (resident: ~h MiB)~%")
                     (inexact->exact

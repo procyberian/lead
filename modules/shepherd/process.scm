@@ -19,7 +19,7 @@
 (define-module (shepherd process)
   #:use-module ((shepherd comm)
                 #:select (define-record-type-serializer))
-  #:autoload   (shepherd support) (let-loop)
+  #:autoload   (shepherd support) (let-loop catch-system-error)
   #:use-module (srfi srfi-9)
   #:autoload   (rnrs io ports) (get-string-all)
   #:use-module (ice-9 match)
@@ -149,26 +149,32 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
 (define-syntax define-statistics-gathering
   (syntax-rules ()
     "Define @code{name} as a procedure that parses @file{/proc/PID/status} and
-returns a @code{process-statistics} record."
+returns a @code{process-statistics} record or @code{#f} if that information is
+unavailable."
     ((_ name (field binding str->value) ...)
      (define (name pid)
        (define not-colon
          (char-set-complement (char-set #\:)))
 
-       (call-with-input-file (string-append "/proc/" (number->string pid)
-                                            "/status")
-         (lambda (port)
-           (let-loop loop ((binding #f) ...)
-             (match (read-line port)
-               ((? eof-object?)
-                (%process-statistics binding ...))
-               (line
-                (match (string-tokenize line not-colon)
-                  ((field str)
-                   (loop (binding (str->value (string-trim str)))))
-                  ...
-                  (_
-                   (loop))))))))))))
+       (catch-system-error
+        (call-with-input-file (string-append "/proc/" (number->string pid)
+                                             "/status")
+          (lambda (port)
+            (let-loop loop ((binding #f) ...)
+              (match (read-line port)
+                ((? eof-object?)
+                 ;; FreeBSD provides /proc/PID/status but its contents are
+                 ;; very different, leading all the fields to be false.
+                 ;; Return #f in this case.
+                 (and binding ...
+                      (%process-statistics binding ...)))
+                (line
+                 (match (string-tokenize line not-colon)
+                   ((field str)
+                    (loop (binding (str->value (string-trim str)))))
+                   ...
+                   (_
+                    (loop)))))))))))))
 
 ;; This set of /proc/PID/status fields is known to be provided by procfs on
 ;; both Linux and the Hurd.

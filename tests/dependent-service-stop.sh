@@ -1,4 +1,5 @@
 # GNU Shepherd --- Test that a service's stop procedure is called when dependent throws an error.
+# Copyright © 2025 Rutherther <rutherther@ditigal.xyz>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -17,6 +18,8 @@
 
 shepherd --version
 herd --version
+
+. lib.sh
 
 socket="t-socket-$$"
 conf="t-conf-$$"
@@ -50,7 +53,7 @@ EOF
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
-until test -f "$pid" ; do sleep 0.3 ; done
+wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
 

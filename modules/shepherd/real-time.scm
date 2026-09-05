@@ -106,7 +106,10 @@ time was changed)."
                  (spawn-fiber
                   (lambda ()
                     (put-message channel
-                                 (if (< expiry now)
+                                 ;; Since this is imprecise, do not consider
+                                 ;; it an RTC jump when we're late by just one
+                                 ;; timer period.
+                                 (if (< expiry (- now %timer-period))
                                      'rtc-jump
                                      'timeout))))))
               expired))

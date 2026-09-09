@@ -30,12 +30,14 @@ service_log2="$PWD/t-service-log2-$$"
 service_log3="$PWD/t-service-log3-$$"
 external_log="$PWD/t-service-extlog-$$"
 invalid_external_log="$PWD/t-service-invalid-extlog-$$"
+external_log_directory="$PWD/t-service-extlog-dir-$$"
 
 herd="herd -s $socket"
 
 trap "zcat $log.* || true; cat $log || true;
       rm -f $socket $conf $log* $service_log1* $service_log2* $service_log3* $external_log*;
       rmdir $invalid_external_log;
+      rm -rf $external_log_directory;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -186,5 +188,42 @@ wait_for_file "$service_log3.2.gz"
 $herd status three
 $herd stop three
 test $(file_descriptor_count) -le $initial_fd_count
+
+# Check use of a latent expression for #:external-log-files.
+
+cat > "$conf" <<EOF
+(use-modules (shepherd service log-rotation)
+             (shepherd service timer)
+             (srfi srfi-19))
+
+(define today
+  (time-utc->date (current-time time-utc)))
+
+(define past-month
+  (if (= 1 (date-month today))
+      12
+      (- (date-month today) 1)))
+
+(register-services
+  (list (log-rotation-service
+          ;; Arrange so that it does not trigger automatically.
+          (calendar-event #:months (list past-month))
+          #:external-log-files
+          (latent (append (list-of-files "$external_log_directory" "log$")
+                          '("$external_log")))
+          #:rotation-size-threshold 0)))
+EOF
+
+$herd load root "$conf"
+$herd restart log-rotation
+test $($herd files log-rotation | grep external | wc -l) -eq 1
+mkdir "$external_log_directory"
+for base in AAA BBB CCC DDD; do
+    touch "$external_log_directory/$base.log"
+done
+for base in AAA BBB CCC DDD; do
+    $herd files log-rotation | grep external | \
+	grep "$external_log_directory/$base"
+done
 
 $herd stop log-rotation

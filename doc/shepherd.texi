@@ -2344,10 +2344,10 @@ number of arguments---see the reference documentation below.
           [#:rotation-size-threshold (%default-rotation-size-threshold)]
 Return a timed service that rotates service logs along with
 @var{external-log-files} (a list of file names such as
-@file{/var/log/nginx/access.log} corresponding to ``external'' log files
-not passed as @code{#:log-file} to any service) on every occurrence of
-@var{event}, a calendar event.  When @var{catch-up?} is true, catch up after
-one or more missed occurrences of @var{event}.
+@file{/var/log/nginx/access.log} corresponding to ``external'' log files not
+passed as @code{#:log-file} to any service, possibly a latent value) on every
+occurrence of @var{event}, a calendar event.  When @var{catch-up?} is true,
+catch up after one or more missed occurrences of @var{event}.
 
 Compress log files according to @var{method}, which can be one of
 @code{'gzip}, @code{'zstd}, @code{'none}, or a one-argument procedure that
@@ -2358,6 +2358,58 @@ Last, @var{provision} and @var{requirement} are lists of symbols specifying
 what the service provides and requires, respectively.  Specifying
 @var{requirement} is useful to ensure, for example, that log rotation runs
 only if the service that mounts the file system that hosts log files is up.
+@end deffn
+
+To compute the list of external log files at run time, you can pass a
+latent value as the @code{#:external-log-files} argument (@pxref{Latent
+Values}).  In the example below, all the files ending in @file{.log}
+under @file{/var/log/samba.d}, together with
+@file{/var/log/nginx/access.log}, will be rotated:
+
+@lisp
+(log-rotation-service
+  #:external-log-files
+  (latent (append (list-of-files "/var/log/samba.d" "\\.log$")
+                  '("/var/log/nginx/access.log"))))
+@end lisp
+
+The list of external log files is recomputed every time log rotation is
+triggered.  You can check its current value with @command{herd files
+log-rotation}.  See below for more info on @code{list-of-files}.
+
+@quotation Warning
+Files listed in @code{#:external-log-files} are rotated without
+coordination with the program that produces them.  Thus, data written to
+the file precisely while it is being rotated can be lost.
+@c Since 'copy-file' uses the 'FICLONE' ioctl when supported (Btrfs,
+@c XFS), rotation is *almost* atomic in that case.  It's still not
+@c atomic because after the atomic copy, the origin log file is
+@c truncated to zero, so there's a window where data could be lost.
+
+To avoid the problem, let @command{shepherd} handle logging by passing
+@code{#:log-file} to the service or by having the program log to syslog
+(@pxref{System Log Service}).
+@end quotation
+
+The procedures below are helpers you may find useful to compute a list
+of files for @code{#:external-log-files}.
+
+@deffn {Procedure} list-of-files @var{directory} @var{select?} @
+           [#:recursive? #f] [#:stat stat]
+Return the list of files in @var{directory} that matches @var{select?}, where
+@var{select?} is either a regular expression (as a string) or a two-argument
+procedure that, when passed a file name and corresponding stat structure,
+returns a boolean indicating whether to select it.
+
+When @var{recursive?} is true, include matching files from sub-directories as
+well.
+
+Use @var{stat} to determine the type of a file.
+@end deffn
+
+@deffn {Procedure} file-name-predicate @var{regexp}
+Return a predicate that returns true when passed a file name whose base
+name matches @var{regexp}.
 @end deffn
 
 @node Transient Service Maker

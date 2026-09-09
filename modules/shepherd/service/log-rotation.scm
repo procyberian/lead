@@ -34,14 +34,19 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-71)
-  #:autoload   (ice-9 ftw) (scandir)
+  #:autoload   (ice-9 ftw) (scandir file-system-fold)
   #:use-module (ice-9 match)
+  ;; XXX: See <https://codeberg.org/guile/guile/issues/279>.
+  ;; #:autoload   (ice-9 regex) (make-regexp regexp-exec)
   #:export (rotate-past-logs
 
             %default-rotation-size-threshold
             %default-log-expiry
             %default-log-compression
-            log-rotation-service))
+            log-rotation-service
+
+            file-name-predicate
+            list-of-files))
 
 (define %compression-extensions
   ;; Compressed file extensions.
@@ -255,9 +260,9 @@ passed as @code{#:log-file} to any service."
   "Return a timed service that rotates service logs along with
 @var{external-log-files} (a list of file names such as
 @file{/var/log/nginx/access.log} corresponding to ``external'' log files not
-passed as @code{#:log-file} to any service) on every occurrence of
-@var{event}, a calendar event.  When @var{catch-up?} is true, catch up after
-one or more missed occurrences of @var{event}.
+passed as @code{#:log-file} to any service, possibly a latent value) on every
+occurrence of @var{event}, a calendar event.  When @var{catch-up?} is true,
+catch up after one or more missed occurrences of @var{event}.
 
 Compress log files according to @var{method}, which can be one of
 @code{'gzip}, @code{'zstd}, @code{'none}, or a one-argument procedure that
@@ -289,7 +294,7 @@ only if the service that mounts the file system that hosts log files is up."
                                        #:compression compression
                                        #:rotation-size-threshold
                                        rotation-size-threshold))
-                external-log-files)))
+                (actual external-log-files))))
 
   (define files-action
     (action 'files
@@ -306,13 +311,13 @@ only if the service that mounts the file system that hosts log files is up."
                           ;; log files".
                           (format #t (l10n "~a\t(external)~%")
                                   file))
-                        external-log-files))
+                        (actual external-log-files)))
             (l10n "List the log files subject to rotation.")))
 
   (check-argument-types (calendar-event? event)
                         (list-of-symbols? provision)
                         (list-of-symbols? requirement)
-                        (list-of-strings? external-log-files)
+                        (list-of-strings/latent? external-log-files)
                         (positive-integer? expiry)
                         (positive-integer? rotation-size-threshold))
 
@@ -325,3 +330,59 @@ only if the service that mounts the file system that hosts log files is up."
            #:actions (list timer-trigger-action files-action)
            #:documentation
            (l10n "Periodically rotate the log files of services.")))
+
+
+;;;
+;;; Helpers.
+;;;
+
+;; The following helpers are meant to be used for #:external-log-files.  They
+;; are based on 'find-files' & co. from (guix build utils).
+
+(define (file-name-predicate regexp)
+  "Return a predicate that returns true when passed a file name whose base
+name matches @var{regexp}."
+  (let ((file-rx (if (regexp? regexp)
+                     regexp
+                     (make-regexp regexp))))
+    (lambda (file stat)
+      (and (eq? 'regular (stat:type stat))
+           (regexp-exec file-rx (basename file))))))
+
+(define* (list-of-files directory select?
+                        #:key (recursive? #f) (stat lstat))
+  "Return the list of files in @var{directory} that matches @var{select?}, where
+@var{select?} is either a regular expression (as a string) or a two-argument
+procedure that, when passed a file name and corresponding stat structure,
+returns a boolean indicating whether to select it.
+
+When @var{recursive?} is true, include matching files from sub-directories as
+well.
+
+Use @var{stat} to determine the type of a file."
+  (let ((select? (if (procedure? select?)
+                     select?
+                     (file-name-predicate select?))))
+    ;; Sort the result to get deterministic results.
+    (sort (file-system-fold (lambda (sub-directory stat result)
+                              (or recursive?
+                                  (string=? sub-directory directory)))
+                            (lambda (file stat result) ;leaf
+                              (if (select? file stat)
+                                  (cons file result)
+                                  result))
+                            (lambda (directory stat result) ;down
+                              result)
+                            (lambda (directory stat result) ;up
+                              result)
+                            (lambda (file stat result) ;skip
+                              result)
+                            (lambda (file stat errno result)
+                              (format (current-error-port)
+                                      "list-of-files: ~a: ~a~%"
+                                      file (strerror errno))
+                              result)
+                            '()
+                            directory
+                            stat)
+          string<?)))

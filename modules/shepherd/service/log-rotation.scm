@@ -20,6 +20,7 @@
   #:use-module (shepherd support)
   #:use-module (shepherd logger)
   #:autoload   (shepherd service timer) (calendar-event
+                                         calendar-event?
                                          make-timer-constructor
                                          make-timer-destructor
                                          timer-trigger-action)
@@ -307,6 +308,13 @@ only if the service that mounts the file system that hosts log files is up."
                                   file))
                         external-log-files))
             (l10n "List the log files subject to rotation.")))
+
+  (check-argument-types (calendar-event? event)
+                        (list-of-symbols? provision)
+                        (list-of-symbols? requirement)
+                        (list-of-strings? external-log-files)
+                        (positive-integer? expiry)
+                        (positive-integer? rotation-size-threshold))
 
   (service provision
            #:requirement requirement

@@ -43,7 +43,10 @@
             check-argument-types
             list-predicate
             list-of-symbols?
+            list-of-strings?
+            positive-integer?
             latent-predicate
+            list-of-strings/latent?
 
             alist-let*
             let-loop
@@ -487,6 +490,10 @@ wrong type (it should match '~a').")
                                   'argument argument 'predicate))
     ...))
 
+(define (positive-integer? obj)
+  "Return true if @var{obj} is an exact, positive integer."
+  (and (integer? obj) (exact? obj) (>= obj 0)))
+
 (define (list-predicate predicate)
   "Return a predicate that returns true when passed a list where each element
 matches @var{predicate}."
@@ -500,6 +507,7 @@ matches @var{predicate}."
   matches?)
 
 (define list-of-symbols? (list-predicate symbol?))
+(define list-of-strings? (list-predicate string?))
 
 (define (latent-predicate pred)
   "Return a variant of @var{pred} that works both on regular values and on
@@ -507,6 +515,8 @@ latent values.  In the latter case, the latent value is *not* \"unpacked\"
 since that would amount to evaluating it eagerly."
   (lambda (obj)
     (or (latent-value? obj) (pred obj))))
+
+(define list-of-strings/latent? (latent-predicate list-of-strings?))
 
 (define* (display-version #:optional (program-name (program-name)))
   (local-output "~a (~a) ~a" program-name package-name Version)

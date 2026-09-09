@@ -982,9 +982,6 @@ talking to shepherd"))
 
 ;; Main program.
 (define (main . args)
-  (define (positive-integer? obj)
-    (and (integer? obj) (exact? obj) (>= obj 0)))
-
   (initialize-cli)
 
   ;; Ignore SIGPIPE and instead get EPIPE when a connection is closed.

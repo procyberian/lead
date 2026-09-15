@@ -1,5 +1,6 @@
 # GNU Shepherd --- Test log rotation.
 # Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2026 Maxim Cournoyer <maxim@guixotic.coop>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -99,11 +100,15 @@ wait_for_file "$pid"
 
 shepherd_pid="$(cat "$pid")"
 
-file_descriptor_count ()
+file_descriptors ()
 {
-    ls -l /proc/$shepherd_pid/fd/[0-9]* | wc -l
+    ls -l /proc/$shepherd_pid/fd/[0-9]* | sort
 }
 
+file_descriptor_count ()
+{
+    file_descriptors | wc -l
+}
 
 $herd start one
 $herd start two
@@ -167,12 +172,31 @@ test -f "$service_log1.3.gz" && false
 # point the file logger is still up but its output port is closed (because
 # the process the timer spawned has terminated).  Log rotation should still
 # be able to proceed.
+initial_fds=$(file_descriptors)
 initial_fd_count=$(file_descriptor_count)
+check_for_new_fds ()
+{
+    is_error=$1
+    log_level=$(test -n "$is_error" && echo error || echo info)
+    set +x
+    if [ "$(file_descriptor_count)" -gt "$initial_fd_count" ]; then
+        echo "$log_level: new file descriptors created:"
+        comm -13 \
+             <(printf '%s\n' "$initial_fds" | sort) \
+             <(printf '%s\n' "$(file_descriptors)" | sort)
+        if [ -n "$is_error" ]; then
+            false
+        fi
+    fi
+    set -x
+}
+
 $herd start three
 $herd trigger three
 wait_for_file "$service_log3"
 while $herd status three | grep "Child process"; do sleep 0.2; done
 $herd status three | grep "Timer triggered from $PWD"
+check_for_new_fds
 
 # Check that the timer's log is subject to rotation and trigger rotation.
 $herd files log-rotation | grep "$service_log3"
@@ -180,6 +204,7 @@ $herd trigger log-rotation
 wait_for_file "$service_log3.1.gz"
 $herd status three
 $herd status three | grep "Timer triggered from $PWD"
+check_for_new_fds
 
 # Do it once more.
 $herd trigger three
@@ -187,7 +212,7 @@ $herd trigger log-rotation
 wait_for_file "$service_log3.2.gz"
 $herd status three
 $herd stop three
-test $(file_descriptor_count) -le $initial_fd_count
+check_for_new_fds is_error
 
 # Check use of a latent expression for #:external-log-files.
 

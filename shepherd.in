@@ -3,7 +3,7 @@
 !#
 
 (set! %load-path
-      (append '("%modsrcdir%" "%FIBERS_SOURCE_DIRECTORY%") %load-path))
+      (append '("%modbuilddir%" "%modsrcdir%" "%FIBERS_SOURCE_DIRECTORY%") %load-path))
 (set! %load-compiled-path
       (append '("%modbuilddir%" "%FIBERS_OBJECT_DIRECTORY%") %load-compiled-path))
 

@@ -136,8 +136,7 @@ wait_for_file "$pid"
 shepherd_pid="`cat $pid`"
 
 $herd start timer-with-command
-sleep 2
-grep "Hi from " "$service_log"
+within_seconds 2 "grep 'Hi from ' '$service_log'"
 $herd status timer-with-command | grep "Log file: $PWD/$service_log"
 $herd status timer-with-command | grep "Hi from " # recent messages
 $herd status timer-with-command | grep "exited successfully" # recent runs
@@ -156,7 +155,7 @@ $herd status timer-that-throws | grep "Exception thrown.*mkdir" # recent runs
 rm -f "$service_pid"
 $herd start endless-timer
 sleep 2
-grep "Started endless timer" "$log"
+within_seconds 2 "grep 'Started endless timer' '$log'"
 $herd status endless-timer | grep "Started endless timer" # recent messages
 kill -0 $(cat "$service_pid")
 until kill -0 $(cat "$service_child_pid"); do sleep 0.2; done

@@ -278,10 +278,9 @@ used to find the port for kernel log messages in @var{ports}."
 
 (define %heartbeat-message
   ;; Message logged when nothing was logged for a while.
-  (system-log-message->string
-   (system-log-message (logior (system-log-facility internal/mark)
-                               (system-log-priority info))
-                       "-- MARK --" #f)))
+  (system-log-message (logior (system-log-facility internal/mark)
+                              (system-log-priority info))
+                      "-- MARK --" #f))
 
 (define* (log-dispatcher channel message-destination
                          #:key
@@ -333,12 +332,10 @@ in message destination procedure: "))
                        files)
                  (ring-buffer-insert (cons now line) messages))))
         ('timeout
-         ;; Write a mark to all the files indiscriminately.
-         (vhash-fold (lambda (file port _)
-                       (log-line %heartbeat-message port
-                                 #:date-format date-format))
-                     #t
-                     ports)
+         ;; Send a heartbeat to be logged according to 'message-destination'.
+         (spawn-fiber
+          (lambda ()
+            (put-message channel %heartbeat-message)))
          (loop ports messages))
         (('recent-messages reply)
          (put-message reply (ring-buffer->list messages))

@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test system logging service (syslog).
-# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -281,6 +281,26 @@ $herd start system-log
 $herd status system-log | grep "$syslog_socket"
 if $herd status system-log | grep "/does/not/exist"; then false; else true; fi
 grep "Dismissing kernel log.*/does/not/exist" "$log"
+
+$herd stop system-log
+
+# Check that the heartbeat message gets written periodically.
+
+cat > "$conf" <<EOF
+(use-modules (shepherd service system-log))
+
+(register-services
+  (list (system-log-service '()
+                            #:message-destination (const '("$syslog_file"))
+                            #:max-silent-time 1
+                            #:kernel-log-file #f)))
+EOF
+
+rm -f "$syslog_file"
+
+$herd load root "$conf"
+$herd start system-log
+within_seconds 4 "grep -e '-- MARK --' '$syslog_file'"
 
 $herd stop root
 

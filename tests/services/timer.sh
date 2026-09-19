@@ -136,6 +136,7 @@ wait_for_file "$pid"
 shepherd_pid="`cat $pid`"
 
 $herd start timer-with-command
+sleep 2
 within_seconds 2 "grep 'Hi from ' '$service_log'"
 $herd status timer-with-command | grep "Log file: $PWD/$service_log"
 $herd status timer-with-command | grep "Hi from " # recent messages

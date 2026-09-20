@@ -63,6 +63,7 @@ service manager for the GNU system.
 * Jump Start::                  How to do simple things with the Shepherd.
 * herd and shepherd::           User interface to service management.
 * Services::                    Details on services.
+* Settings::                    Customizing services.
 * Service Collection::          Services that come with the Shepherd.
 * Misc Facilities::             Generally useful things provided by the Shepherd.
 * Internals::                   Hacking shepherd.
@@ -184,6 +185,10 @@ files subject to rotation (@pxref{Log Rotation Service}):
 @example
 herd files log-rotation
 @end example
+
+Services may also expose @dfn{settings}, which are a handy way to
+reconfigure them at run time while still keeping track of the
+configuration being used.  @xref{Viewing and Changing Service Settings}.
 
 A special service is @code{root}, which is used for controlling the
 Shepherd itself (@pxref{The root Service}).  Its @code{status} action
@@ -753,7 +758,8 @@ procedure and its optional keyword arguments.
 @deffn {Procedure} service @var{provision} @
   [#:requirement '()] [#:one-shot? #f] [#:transient? #f] @
   [#:respawn? #f] [#:start *unspecified*] [#:stop *unspecified*] @
-  [#:actions (actions)] @
+  [#:settings '()] [#:post-settings-change restart-service-if-running] @
+  [#:actions @dots{}] @
   [#:termination-handler default-service-termination-handler] @
   [#:documentation #f]
 @cindex canonical name of services
@@ -893,12 +899,27 @@ integer as returned by @code{waitpid} (@pxref{Processes,
 The default handler is the @code{default-service-termination-handler}
 procedure, which respawns the service if applicable.
 
+@item #:settings
+@cindex settings of a service
+The list of @dfn{settings} of this service.  @xref{Settings}.
+
+@anchor{service-post-settings-change}
+@item #:post-settings-change
+This one argument procedure is called when settings has changed and is
+passed the service in question.  Its default value is
+@code{restart-service-if-running}.
+
 @item #:actions
 @cindex actions of services
 @cindex service actions
 The additional actions that can be performed on the service when it is
 running.  A typical example for this is the @code{restart} action.  The
 @code{actions} macro can be used to define actions (see below).
+
+The default value of @code{#:actions} is @code{setting-actions} when
+@code{#:settings} is a non-empty list; in other cases, make sure to
+concatenate @code{setting-actions} to your own list of actions.
+@xref{Settings Interface}, for more info.
 @end table
 @end deffn
 
@@ -1057,6 +1078,10 @@ in a list.
 Restart @var{service} and all its dependents, first calling
 @code{stop-service} on @var{service}, then calling @code{start-service} with
 @var{args} for @var{service} and zero extra arguments for its dependents.
+@end deffn
+
+@deffn {Procedure} restart-service-if-running @var{service}
+Restart @var{service}, but only if it is currently running.
 @end deffn
 
 @deffn {Procedure} perform-service-action @var{service} @var{the-action} . @var{args}
@@ -2036,6 +2061,9 @@ services---the @code{#:requires} keyword of @code{<service>}---nor did
 we discuss systemd-style services.  These are extensions of what we've
 seen so far.  @xref{Services}, for details.
 
+Another thing not covered here is @dfn{service settings};
+@pxref{Defining Settings}, for an example.
+
 If you use Guix System, you will see that it contains a wealth of
 Shepherd service definitions.  The nice thing is that those give you a
 @emph{complete view} of what goes into the service---not just how the
@@ -2109,6 +2137,208 @@ Then, individual user services can be put in
 (register-services (list ssh-agent))
 (start-service ssh-agent)
 @end lisp
+
+@c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+@node Settings
+@chapter Settings
+
+@cindex settings, of services
+@cindex service settings
+Starting from version 1.1.0, services can have a number of
+@dfn{settings}.  When a service defines settings, you can observe and
+change their current value, view their default value, and reset them to
+their default value.  Settings are an easy way to experiment with
+service configuration at run time, without actually changing the
+configuration.
+
+@menu
+* Viewing and Changing Service Settings::  Settings from the command line.
+* Defining Settings::          Adding settings to service definitions.
+* Settings Interface::         Programming with settings.
+@end menu
+
+@node Viewing and Changing Service Settings
+@section Viewing and Changing Service Settings
+
+The @command{herd status} command describes the settings of a service,
+if any, as in this example:
+
+@example
+$ herd status monitoring
+• Status of monitoring:
+  @dots{}
+  Settings:
+    period: 60 (default: 30)
+      Period (seconds) of monitoring info logging.
+@end example
+
+In this example, the @code{monitoring} service (@pxref{Monitoring
+Service}) has one setting, @code{period}, and we can see that its value
+was changed to 60 from the default 30.  We can reset it to its default
+value with the @code{reset} action:
+
+@example
+herd reset monitoring
+@end example
+
+@noindent
+@dots{} or we can change it to another value:
+
+@example
+herd set monitoring period 120
+@end example
+
+The @code{get} action allows us to view the value of one setting:
+
+@example
+$ herd get monitoring period
+120
+@end example
+
+In most cases, changing settings restarts the service as a side effect
+because that is the only way to effect those changes.  The values shown
+by @command{herd status} and @command{herd get} are those currently used
+by the service if it's running.
+
+An important note: settings are lost across reboots and service
+replacements (when a newer version of a service is loaded).  While
+settings are a handy way to try out configuration changes, you should
+write down in your Shepherd configuration file any change you would like
+to keep.
+
+@node Defining Settings
+@section Defining Settings
+
+The previous section showed how to interact with settings at the command
+line; this section explains how, as a service writer, you might define
+settings for your services.
+
+In most cases, the value of a setting ends up as an argument to the
+program the service spawns.  Let's take our favorite example: the
+@command{sshd} server from OpenSSH.  This program has an optional
+@option{-d} flag for debugging; we can define a @code{debug} boolean
+setting that, when true, will cause @command{sshd} to be started with
+@option{-d}:
+
+@lisp
+(use-modules (shepherd settings))
+
+(service
+  '(sshd)
+  #:start (make-process-constructor
+           (latent (append '("/usr/sbin/sshd" "-D")
+                           (if (service-setting-value 'debug)
+                               '("-d")
+                               '())))
+           #:pid-file "/etc/ssh/sshd.pid")
+  #:stop (make-process-destructor)
+  #:settings (list (setting 'debug &boolean #f
+                            "Whether to run in debug mode."))
+  #:respawn? #t)
+@end lisp
+
+Compared to the service definition given earlier (@pxref{Defining
+Services}), there are three differences:
+
+@enumerate
+@item
+the @code{#:settings} argument specifies our new setting, @code{debug},
+as a boolean that is false by default;
+@item
+the command to start @command{sshd} is made @emph{latent} (@pxref{Latent
+Values});
+@item
+that latent expression calls @code{service-setting-value} when the
+service is started to add @option{-d} when the @code{debug} setting is
+true.
+@end enumerate
+
+That's it!  With this in place, debugging can be turned on like so:
+
+@example
+herd set sshd debug on
+@end example
+
+Notice that the string ``on'' is turned into the Scheme truth value
+@code{#t}.  Invoking @command{herd set} causes @command{sshd} to be
+restarted, this time with @option{-d}.  In some cases, there are ways to
+have settings take effect without restarting the service; to do that,
+pass @code{service} a procedure that does whatever is needed as its
+@code{#:post-settings-change} argument
+(@pxref{service-post-settings-change, @code{service} reference}).
+
+Since @code{debug} is defined as a boolean, running a command like
+@command{herd set debug 123} fails because 123 is not a boolean.
+
+@quotation Exercise for the Reader
+Turns out @option{-d} can be passed up to three times to increase
+verbosity.  As an exercise, figure out how to define @code{debug} as an
+integer instead of a boolean and to produce the right number of
+@option{-d} flags.
+@end quotation
+
+Read on to learn about the settings programming interface.
+
+@node Settings Interface
+@section Settings Interface
+
+The @command{sshd} example above gives a taste of how to integrate
+settings in a service definition.  This section provides the reference
+of the programming interface related to settings.
+
+Most of the interface is exported by the @code{(shepherd settings)}
+module.
+
+@deffn {Procedure} setting @var{name} @var{type} @var{default} @
+         [#:documentation ""]
+Return a new setting called @var{name}, a symbol, with the given
+@var{type}, a type object such as @code{boolean} or @code{integer}, with
+@var{default} as its default value, and @var{documentation} describing it.
+@end deffn
+
+@deffn {Procedure} setting-name @var{setting}
+@deffnx {Procedure} setting-type @var{setting}
+@deffnx {Procedure} setting-default-value @var{setting}
+@deffnx {Procedure} setting-documentation @var{setting}
+Return the given property of @var{setting}.
+@end deffn
+
+@defvar &boolean
+@defvarx &integer
+@defvarx &string
+@defvarx &string-list
+These represent the data types that may be passed as the @var{type}
+argument to @code{setting}.
+@end defvar
+
+The @code{(shepherd service)} module provides the bits that let you
+query a service's settings:
+
+@deffn {Procedure} service-settings @var{service}
+Return the list of settings of @var{service}.
+@end deffn
+
+@deffn {Procedure} service-setting-value @var{name}
+@deffnx {Procedure} service-setting-value @var{service} @var{name}
+Return the current value of setting @var{name} of @var{service}.  Raise an
+exception if @var{name} does not name a setting of @var{service}.
+
+When @var{service} is omitted, look up @var{name} in the ``current''
+service---the one whose constructor or destructor is being called.
+@end deffn
+
+@deffn {Procedure} change-service-setting @var{service} @
+         @var{name} @var{value}
+Change the value of setting @var{name} of @var{service} to @var{value}.
+Raise an exception if @var{name} is not a known setting of @var{service} or if
+the type of @var{value} does not match the type of that setting.
+@end deffn
+
+@defvar setting-actions
+The list of service actions necessary to deal with settings: @code{get},
+@code{set}, and @code{reset}.
+@end defvar
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

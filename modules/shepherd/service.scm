@@ -29,7 +29,7 @@
                 #:hide (sleep))
   #:use-module (fibers channels)
   #:use-module (fibers operations)
-  #:use-module (fibers conditions)
+  #:use-module ((fibers conditions) #:hide (condition?))
   #:use-module ((fibers scheduler) #:select (yield-current-task))
   #:use-module (fibers io-wakeup)
   #:use-module (fibers timers)
@@ -39,6 +39,7 @@
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-34)
   #:use-module ((srfi srfi-35) #:hide (make-condition))
+  #:use-module (srfi srfi-71)
   #:use-module ((rnrs io ports) #:select (get-string-all))
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
@@ -52,6 +53,7 @@
   #:use-module (shepherd system)
   #:use-module (shepherd endpoints)
   #:use-module (shepherd process)
+  #:use-module (shepherd settings)
   #:re-export (endpoint                           ;compatibility with 0.10.x
                endpoint?
                endpoint-name
@@ -96,6 +98,10 @@
             service-recent-messages
             service-log-files
             service-action-list
+            service-settings
+            service-post-settings-change
+            service-setting-value
+            change-service-setting
 
             lookup-service-action
             service-defines-action?
@@ -111,6 +117,10 @@
             action-procedure
             action-documentation
             actions
+
+            change-setting-action
+            get-setting-action
+            setting-actions
 
             enable-service
             disable-service
@@ -291,7 +301,8 @@ Log abnormal termination reported by @var{status}."
 (define-record-type <service>
   (make-service provision requirement one-shot? transient?
                 respawn? respawn-limit respawn-delay
-                start stop actions termination-handler
+                start stop actions settings post-settings-change
+                termination-handler
                 documentation control)
   service?
   ;; List of provided service-symbols.  The first one is also called
@@ -330,6 +341,11 @@ Log abnormal termination reported by @var{status}."
   ;; being ``(name . (proc . docstring))'', but users should not rely
   ;; on this.
   (actions       service-actions)
+
+  ;; Service settings and what to do upon change.
+  (settings      service-settings)
+  (post-settings-change service-post-settings-change)
+
   ;; Procedure called to notify that the process associated with this service
   ;; has terminated.
   (termination-handler service-termination-handler)
@@ -369,7 +385,11 @@ Log abnormal termination reported by @var{status}."
                   (respawn-delay (default-respawn-delay))
                   (start *unspecified*)
                   (stop *unspecified*)
-                  (actions (actions))
+                  (settings '())
+                  (post-settings-change restart-service-if-running)
+                  (actions (if (pair? settings)
+                               setting-actions
+                               '()))
                   (termination-handler default-service-termination-handler)
                   (documentation (l10n "[No description].")))
   "Return a new service with the given @var{provision}, a list of symbols
@@ -379,11 +399,14 @@ denoting what the service provides."
                         (procedure? start)
                         (procedure? stop)
                         (list-of-actions? actions)
+                        (list-of-settings? settings)
+                        (procedure? post-settings-change)
                         (boolean? respawn?))
 
   (make-service provision requirement one-shot? transient?
                 respawn? respawn-limit respawn-delay
-                start stop actions termination-handler
+                start stop actions settings post-settings-change
+                termination-handler
                 documentation #f))
 
 (define (service-control service)                 ;internal
@@ -491,6 +514,7 @@ is idempotent)."
                    (ring-buffer %max-recorded-exit-statuses))
                   (pending-terminations '())   ;list of PID/status pairs
                   (replacement #f)
+                  (panel (panel (service-settings service)))
                   (logger #f))                 ;channel of the logger
     (define (update-status-changes status)
       ;; Add STATUS to CHANGES, the ring buffer of status changes.
@@ -773,6 +797,23 @@ is idempotent)."
       (('logger reply)
        (put-message reply logger)
        (loop))
+
+      (('change-setting key value reply)
+       (let ((result old (guard (c (#t (values c #f)))
+                           (change-panel-setting panel key value))))
+         (match result
+           ((? condition? c)
+            (put-message reply c)
+            (loop))
+           ((? panel? p)
+            (put-message reply old)
+            (loop (panel p))))))
+      (('setting-panel reply)
+       (put-message reply panel)
+       (loop))
+      (('reset-settings reply)
+       (put-message reply #t)
+       (loop (panel (reset-panel-settings panel))))
 
       ('terminate                                 ;no reply
        (if (eq? status 'stopped)
@@ -1154,6 +1195,12 @@ in a list."
                     (start-service restarting)))
               (remove transient-service? stopped-services))))
 
+(define (restart-service-if-running service)
+  "Restart @var{service}, but only if it is currently running."
+  ;; This is not atomic but it's good enough.
+  (when (eq? 'running (service-status service))
+    (restart-service service)))
+
 (define (perform-service-action service the-action . args)
   "Perform @var{the-action} (a symbol such as @code{'restart} or @code{'status})
 on @var{service}, passing it @var{args}.  The meaning of @var{args} depends on
@@ -1226,6 +1273,89 @@ the action."
   (local-output "~a:~%  ~a~%"
                 (action-name action)
                 (action-documentation action)))
+
+(define service-panel
+  ;; Return the setting panel of the given service.
+  (service-control-message 'setting-panel))
+
+(define service-setting-value
+  (case-lambda
+    ((service name)
+     "Return the current value of setting @var{name} of @var{service}.  Raise an
+exception if @var{name} does not name a setting of @var{service}."
+     (panel-setting-value (service-panel service) name))
+    ((name)
+     "Return the value of setting @var{name} for the current service."
+     (assert (current-service))
+     (service-setting-value (current-service) name))))
+
+(define (change-service-setting service name value)
+  "Change the value of setting @var{name} of @var{service} to @var{value}.
+Raise an exception if @var{name} is not a known setting of @var{service} or if
+the type of @var{value} does not match the type of that setting."
+  (let ((reply (make-channel)))
+    (put-message (service-control service)
+                 `(change-setting ,name ,value ,reply))
+    (match (get-message reply)
+      ((? condition? c)
+       (raise c))
+      (old-value
+       ;; TRANSLATORS: "Setting" is used as a noun here; the placeholder right
+       ;; before the word "setting" is the name of that setting.
+       (local-output (l10n "Changed '~a' setting of '~a' from ~s to ~s")
+                     name (service-canonical-name service)
+                     old-value value)
+       ((service-post-settings-change service) service)
+       #t))))
+
+(define (reset-service-settings service)
+  "Reset the settings of @var{service} to their default value."
+  (let ((reply (make-channel)))
+    (put-message (service-control service) `(reset-settings ,reply))
+    (get-message reply)
+    ((service-post-settings-change service) service)
+    #t))
+
+(define (parse-setting service name arguments)
+  "Parse @var{arguments} as a value for setting @var{name} of @var{service}."
+  (let* ((panel (service-panel service))
+         (setting (panel-setting panel name)))
+    (arguments->typed-value (setting-type setting) arguments)))
+
+(define change-setting-action
+  (action 'set
+          (lambda (_ name . arguments)
+            ;; Change setting NAME to VALUE.
+            (let ((name (string->symbol name)))
+              (change-service-setting (current-service) name
+                                      (parse-setting (current-service)
+                                                     name arguments))))
+          "Change the value of a setting."))
+
+(define get-setting-action
+  (action 'get
+          (lambda (_ name)
+            ;; Display the value of setting NAME as Scheme.
+            (format #t "~s~%"
+                    (panel-setting-value
+                     (service-panel (current-service))
+                     (string->symbol name))))
+          "Get the value of a setting."))
+
+(define reset-settings-action
+  (action 'reset
+          (lambda (_)
+            ;; Reset all the settings to their default value.
+            (let ((service (current-service)))
+              (reset-service-settings service)
+              ((service-post-settings-change service) service)
+              (local-output
+               (l10n "Settings of '~a' reset to their default value.")
+               (service-canonical-name (current-service)))))))
+
+(define setting-actions
+  ;; List of actions related to service settings.
+  (list change-setting-action get-setting-action reset-settings-action))
 
 ;; Display documentation about the service.
 (define (display-service-documentation service . args)

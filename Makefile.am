@@ -47,6 +47,7 @@ dist_shepherdsub_DATA =				\
   modules/shepherd/real-time.scm		\
   modules/shepherd/selinux.scm			\
   modules/shepherd/service.scm			\
+  modules/shepherd/settings.scm			\
   modules/shepherd/support.scm			\
   modules/shepherd/comm.scm
 nodist_shepherdsub_DATA =			\

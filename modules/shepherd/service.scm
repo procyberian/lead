@@ -117,6 +117,7 @@
             start-service
             start-in-the-background
             stop-service
+            restart-service
             perform-service-action
             register-service-logger
 
@@ -1142,6 +1143,17 @@ in a list."
 
           (cons (or replacement service) stopped-dependents)))))
 
+(define (restart-service service . args)
+  "Restart @var{service} and all its dependents, first calling
+@code{stop-service} on @var{service}, then calling @code{start-service} with
+@var{args} for @var{service} and zero extra arguments for its dependents."
+  (let ((stopped-services (stop-service service)))
+    (for-each (lambda (restarting)
+                (if (eq? restarting service)
+                    (apply start-service restarting args)
+                    (start-service restarting)))
+              (remove transient-service? stopped-services))))
+
 (define (perform-service-action service the-action . args)
   "Perform @var{the-action} (a symbol such as @code{'restart} or @code{'status})
 on @var{service}, passing it @var{args}.  The meaning of @var{args} depends on
@@ -1154,13 +1166,7 @@ the action."
       ;; only.
       ((restart)
        (lambda (running . args)
-         (let ((stopped-services (stop-service service)))
-           (for-each (lambda (restarting)
-                       (if (eq? restarting service)
-                           (apply start-service restarting args)
-                           (start-service restarting)))
-                     (remove transient-service? stopped-services))
-           #t)))
+         (apply restart-service service args)))
       ((status)
        ;; Return the service itself.  It is automatically converted to an sexp
        ;; via 'result->sexp' and sent to the client.

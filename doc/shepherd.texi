@@ -1053,6 +1053,12 @@ If @var{service} is not running, print a warning and return its canonical name
 in a list.
 @end deffn
 
+@deffn {Procedure} restart-service @var{service} . @var{args}
+Restart @var{service} and all its dependents, first calling
+@code{stop-service} on @var{service}, then calling @code{start-service} with
+@var{args} for @var{service} and zero extra arguments for its dependents.
+@end deffn
+
 @deffn {Procedure} perform-service-action @var{service} @var{the-action} . @var{args}
 Perform @var{the-action} (a symbol such as @code{'restart} or @code{'status})
 on @var{service}, passing it @var{args}.  The meaning of @var{args} depends on

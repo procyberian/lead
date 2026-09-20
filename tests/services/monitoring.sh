@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test monitoring service.
-# Copyright © 2023 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023, 2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -52,8 +52,8 @@ within_seconds 10 "grep 'heap:' '$log'"
 $herd log monitoring
 $herd log monitoring | grep "heap:"
 $herd log monitoring | grep "service names: 3"
-$herd period monitoring 1
-$herd period monitoring not-a-number && false
+$herd set monitoring period 2
+$herd set monitoring period not-a-number && false
 
 $herd stop monitoring
 $herd status monitoring | grep "stopped"

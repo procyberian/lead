@@ -1,5 +1,5 @@
 ;; monitor.scm -- Monitoring service.
-;; Copyright (C) 2023-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2023-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -18,6 +18,7 @@
 
 (define-module (shepherd service monitoring)
   #:use-module (shepherd service)
+  #:use-module (shepherd settings)
   #:use-module (shepherd support)
   #:use-module ((fibers) #:hide (sleep))
   #:use-module (fibers channels)
@@ -53,12 +54,19 @@
       ('log
        (log-monitoring-stats)
        (loop period))
-      (('set-period period)
-       (local-output (l10n "Monitoring logging period changed to ~a second."
-                           "Monitoring logging period changed to ~a seconds."
-                           period)
-                     period)
-       (loop period)))))
+      (('set-period new-period)
+       (if (> new-period 0)
+           (begin
+             (local-output (l10n "Monitoring logging period changed to ~a second."
+                                 "Monitoring logging period changed to ~a seconds."
+                                 new-period)
+                           new-period)
+             (loop new-period))
+           (begin
+             (local-output
+              (l10n "~a: invalid number; expected a positive integer~%")
+              new-period)
+             (loop period)))))))
 
 (define* (spawn-monitoring-service #:key (period (default-monitoring-period)))
   "Spawn the monitoring service and return a channel to communicate with it."
@@ -79,27 +87,26 @@ every @var{period} seconds."
     (l10n "Periodically log shepherd resource usage information.")
     #:requirement '()
     #:start (lambda args
-              (spawn-monitoring-service #:period period))
+              (spawn-monitoring-service #:period
+                                        (service-setting-value
+                                         (current-service)
+                                         'period)))
     #:stop (lambda (channel)
              (put-message channel 'stop)
              #f)
+    #:settings
+    (list (setting 'period &integer period
+                   #:documentation "Logging period in seconds."))
+    #:post-settings-change
+    (lambda (service)
+      (when (service-running-value service)
+        (put-message (service-running-value service)
+                     `(set-period
+                       ,(service-setting-value service 'period)))))
     #:actions
-    (actions
-     (period
-      "Set the logging period (in minutes) of the monitoring system."
-      (lambda (channel period)
-        (define (positive-integer? n)
-          (and (integer? n) (> n 0)))
-
-        (match (string->number period)
-          ((? positive-integer? period)
-           (put-message channel `(set-period ,period)))
-          (#f
-           (local-output
-            (l10n "~a: invalid number; expected a positive integer~%")
-            period)
-           #f))))                                 ;failure
-     (log
-      "Log monitoring info right away."
-      (lambda (channel)
-        (log-monitoring-stats))))))
+    (append setting-actions
+            (list (action
+                   'log
+                   (lambda (channel)
+                     (log-monitoring-stats))
+                   "Log monitoring info right away.")))))

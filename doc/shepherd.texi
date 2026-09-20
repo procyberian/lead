@@ -2797,7 +2797,7 @@ You can also change the logging period; for instance, here is how you'd
 change it to 30 minutes:
 
 @example
-$ herd period monitoring 30
+herd set monitoring period $((30 * 3600))
 @end example
 
 The @code{(shepherd service monitoring)} module exports the following

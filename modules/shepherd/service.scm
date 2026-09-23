@@ -1391,6 +1391,18 @@ the type of @var{value} does not match the type of that setting."
        ;; FIXME: Implement doc-help.
        (local-output (l10n "Unknown keyword.  Try 'herd help'."))))))
 
+(define (panel->sexp panel)
+  "Return an sexp representing the settings of @var{panel} and their current
+value."
+  (map (lambda (setting)
+         `(setting (name ,(setting-name setting))
+                   (type ,(type-name (setting-type setting)))
+                   (default ,(setting-default-value setting))
+                   (value ,(panel-setting-value panel
+                                                (setting-name setting)))
+                   (documentation ,(setting-documentation setting))))
+       (panel-settings panel)))
+
 (define-record-type-serializer (service->sexp (service <service>))
   "Return a representation of SERVICE as an sexp meant to be consumed by
 clients."
@@ -1418,7 +1430,8 @@ clients."
             (exit-statuses ,(service-process-exit-statuses service))
             (recent-messages ,(service-recent-messages service))
             (log-files ,(service-log-files service))
-            (pending-replacement? ,(->bool (service-replacement service)))))
+            (pending-replacement? ,(->bool (service-replacement service)))
+            (settings ,(panel->sexp (service-panel service)))))
 
 
 ;;;

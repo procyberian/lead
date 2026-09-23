@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test status sexps.
-# Copyright © 2016, 2023-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2016, 2023-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -104,7 +104,8 @@ root_service_sexp="
       (exit-statuses ())
       (recent-messages ())
       (log-files (\"$PWD/$log\"))
-      (pending-replacement? #f))"
+      (pending-replacement? #f)
+      (settings ()))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
 # property to make it easier to compare them.
@@ -162,7 +163,8 @@ $define_canonicalize
                (exit-statuses ())
 	       (recent-messages ())
 	       (log-files ())
-	       (pending-replacement? #f))
+	       (pending-replacement? #f)
+	       (settings ()))
              (service (version 0)
                (provides (bar)) (requires (foo))
                (respawn? #f) (docstring \"Bar!\")
@@ -177,7 +179,8 @@ $define_canonicalize
                (exit-statuses ())
                (recent-messages ())
 	       (log-files ())
-	       (pending-replacement? #f)))))))
+	       (pending-replacement? #f)
+	       (settings ())))))))
 "
 
 # The 'start' command should return the service sexp on success.
@@ -210,7 +213,8 @@ $define_canonicalize
                (exit-statuses ())
 	       (recent-messages ())
 	       (log-files ())
-	       (pending-replacement? #f))))))
+	       (pending-replacement? #f)
+	       (settings ()))))))
 "
 
 # Make sure we get an 'error' sexp when querying a nonexistent service.

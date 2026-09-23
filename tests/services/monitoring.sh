@@ -53,6 +53,8 @@ $herd log monitoring
 $herd log monitoring | grep "heap:"
 $herd log monitoring | grep "service names: 3"
 $herd set monitoring period 2
+$herd status monitoring | grep "period .*2"
+
 $herd set monitoring period not-a-number && false
 
 $herd stop monitoring

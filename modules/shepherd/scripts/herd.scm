@@ -32,6 +32,17 @@
                                          command-user
                                          next-calendar-event
                                          sexp->calendar-event)
+  #:autoload   (shepherd settings) (setting
+                                    setting?
+                                    setting-type
+                                    setting-name
+                                    setting-default-value
+                                    setting-documentation
+                                    type-name
+                                    &boolean
+                                    &integer
+                                    &string
+                                    &string-list)
   #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 match)
@@ -50,7 +61,7 @@
                 enabled? status running
                 status-changes last-respawns startup-failures
                 exit-statuses
-                recent-messages log-files
+                recent-messages log-files settings
                 pending-replacement?)
   live-service?
   (provision        live-service-provision)       ;list of symbols
@@ -69,6 +80,7 @@
   (exit-statuses    live-service-process-exit-statuses) ;integers/timestamps
   (recent-messages  live-service-recent-messages)  ;list of strings
   (log-files        live-service-log-files)        ;list of strings
+  (settings         live-service-settings)         ;list of setting/value pairs
   (pending-replacement? live-service-pending-replacement?))     ;Boolean
 
 (define (live-service-canonical-name service)
@@ -123,6 +135,21 @@ failed (exited with a non-zero code)."
   (lambda (service)
     (eq? status (live-service-status service))))
 
+(define setting-sexp->setting+value
+  ;; Convert a setting sexp into a list of setting/value pairs.
+  (match-lambda
+    (('setting properties ...)
+     (let ((lookup-type
+            (match-lambda
+              ('boolean &boolean)
+              ('integer &integer)
+              ('string-list &string-list)
+              (_ &string))))                      ;XXX: catch-all
+       (alist-let* properties (name type default value documentation)
+         (cons (setting name (lookup-type type) default
+                        #:documentation documentation)
+               value))))))
+
 (define (sexp->live-service sexp)
   "Turn @var{sexp}, the wire representation of a service returned by shepherd,
 into a @code{live-service} record."
@@ -133,7 +160,8 @@ into a @code{live-service} record."
                              status-changes last-respawns startup-failures
                              exit-statuses
                              recent-messages log-files
-                             one-shot? transient? pending-replacement?)
+                             one-shot? transient? settings
+                             pending-replacement?)
        (live-service provides requires one-shot?
                      transient? respawn? (or actions '())
 
@@ -146,6 +174,9 @@ into a @code{live-service} record."
                      (or exit-statuses '())
                      (or recent-messages '())
                      (or log-files '())
+                     (or (and settings
+                              (map setting-sexp->setting+value settings))
+                         '())
                      pending-replacement?)))))
 
 (define (highlight-if-long-transient-status service)
@@ -385,6 +416,29 @@ calendar event."
                 (time->string (time-second (date->time-utc next))
                               now))
         (loop (+ n 1) next)))))
+
+(define (display-setting setting value)
+  "Display @var{setting} and its current value @var{value}."
+  (define type
+    (match (type-name (setting-type setting))
+      ;; TRANSLATORS: What follows is a list of type names.
+      ('boolean (l10n "boolean"))
+      ('integer (l10n "integer"))
+      ('string  (l10n "string"))
+      (name name)))
+
+  (if (equal? value (setting-default-value setting))
+      (format #t "    ~a (~a): ~40@y~%"
+              (setting-name setting)
+              type value)
+      (format #t "    ~a (~a): ~a (default: ~20@y)~%"
+              (setting-name setting) type
+              (highlight (format #f "~20y" value))
+              (setting-default-value setting)))
+  (let ((documentation (setting-documentation setting)))
+    (when (and documentation
+               (not (string-null? documentation)))
+      (format #t "      ~a~%" documentation))))
 
 (define MiB (expt 2 20))
 
@@ -628,6 +682,12 @@ to upgrade).~%"))))
                       "  Log files:~{ ~a~}~%"
                       (length files))
              (live-service-log-files service))))
+  (match (live-service-settings service)
+    (()
+     #t)
+    ((((? setting? settings) . values) ...)
+     (format #t (l10n "  Settings:~%"))
+     (for-each display-setting settings values)))
 
   (when show-recent-messages?
     (match (live-service-running-value service)

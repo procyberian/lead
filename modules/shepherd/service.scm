@@ -1400,7 +1400,12 @@ value."
                    (default ,(setting-default-value setting))
                    (value ,(panel-setting-value panel
                                                 (setting-name setting)))
-                   (documentation ,(setting-documentation setting))))
+                   (documentation
+                    ,(match (setting-documentation setting)
+                       ("" "")
+                       ;; Localization only works for settings define in the
+                       ;; Shepherd source tree.
+                       (str (gettext str))))))
        (panel-settings panel)))
 
 (define-record-type-serializer (service->sexp (service <service>))

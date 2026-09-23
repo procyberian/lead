@@ -65,6 +65,9 @@ esac
 $herd set print greeting "Saluton, mondo"
 eventually "grep 'Saluton, mondo' '$log'"
 
+$herd status print | grep "greeting.*Saluton"
+$herd status print | grep "duration.*100"
+
 $herd set print duration whatever && false
 $herd set print duration 3.14 && false
 

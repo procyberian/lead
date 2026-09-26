@@ -1341,14 +1341,24 @@ command and wait for its exit status.  @ref{Process Utilities}.
 @end deffn
 
 @defvar default-environment-variables
-This parameter (@pxref{Parameters,,, guile, GNU Guile Reference Manual})
-specifies the default list of environment variables to be defined when
-the procedures above create a new process.
+This procedure returns the default list of environment variables to be
+defined when the procedures above create a new process; when passed an
+argument, it changes said list to that argument.
 
-It must be a list of strings where each string has the format
+The argument must be a list of strings where each string has the format
 @code{@var{name}=@var{value}}.  It defaults to what @code{environ}
 returns when the program starts (@pxref{Runtime Environment,
 @code{environ},, guile, GNU Guile Reference Manual}).
+
+Under the hood, this procedure accesses the
+@code{default-environment-variables} setting of the @code{root} service
+(@pxref{root-service-settings, settings of the @code{root} service}).
+
+@quotation Compatibility Note
+In version 1.0 and earlier, @code{default-environment-variables} was a
+SRFI-39 parameter (@pxref{Parameters,,, guile, GNU Guile Reference
+Manual}).
+@end quotation
 @end defvar
 
 @deffn {Procedure} user-environment-variables @
@@ -1820,6 +1830,28 @@ with the @command{kexec -l @var{file}} command.  This is the action
 invoked by the @command{reboot -k} command.  @xref{Invoking reboot}.
 
 @end table
+
+@anchor{root-service-settings}
+The root service also has a couple of settings controlling global
+defaults (@pxref{Settings}), described below.
+
+@defvr {Setting} default-environment-variables
+This setting controls the value returned by
+@code{default-environment-variables}, which is referred to by
+@code{make-process-constructor} and other service constructors.
+
+You can change it using the @code{set} action:
+
+@example
+herd set root default-environment-variables \
+  PATH=/bin LC_ALL=eo_EO.utf8
+@end example
+
+The example above would cause services started @emph{from there on} to
+spawn processes with nothing but these two environment variables, for
+services that refer to the @code{default-environment-variables}
+procedure.
+@end defvr
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

@@ -1640,10 +1640,17 @@ background:~{ ~a~}."
                                passwd:dir)
                         (getcwd)))))
 
-(define default-environment-variables
-  ;; The default list of environment variable name/value pairs that should be
-  ;; set when starting a service.
-  (make-parameter '()))
+(define (service-setting->procedure service name)
+  "Return a procedure that, when called with zero arguments, returns the value
+of setting @var{name} of @var{service} and, when called with one argument,
+changes that setting to the given value.
+
+This is meant to provide an interface similar to that of SRFI-39 parameters."
+  (case-lambda
+    (()
+     (service-setting-value service name))
+    ((value)
+     (change-service-setting service name value))))
 
 (define* (user-environment-variables #:optional
                                      (name-or-id (getuid))
@@ -3037,6 +3044,19 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
   ;; Hook invoked after the 'daemonize' action in the child process.
   (make-hook))
 
+(define root-service-settings
+  ;; List of settings of the root service.
+  (let-syntax ((l10n (syntax-rules ()
+                       ((_ str) str))))
+    (list (setting 'default-environment-variables
+                   &string-list
+
+                   ;; Note: This call to 'environ' used to trigger a warning
+                   ;; with Guile 3.0.10.  If you see it, consider upgrading!
+                   (environ)
+                   #:documentation (l10n "Default \
+environment variables for service processes.")))))
+
 (define root-service
   (service
    '(root shepherd)
@@ -3056,17 +3076,22 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
 	     (local-output (l10n "Exiting shepherd..."))
              (shutdown-services)
 	     (quit))
+
+    #:settings root-service-settings
+    #:post-settings-change (const #t)
+
     ;; All actions here need to take care that they do not invoke any
     ;; user-defined code without catching `quit', since they are
     ;; allowed to quit, while user-supplied code shouldn't be.
     #:actions
-    (actions
-     (help
-      "Show the help message for the 'root' service."
-      (lambda _
-        ;; A rudimentary attempt to have 'herd help' return something
-        ;; sensible.
-        (l10n "\
+    (append setting-actions
+            (actions
+             (help
+              "Show the help message for the 'root' service."
+              (lambda _
+                ;; A rudimentary attempt to have 'herd help' return something
+                ;; sensible.
+                (l10n "\
 This is the help message for the 'root' service of the Shepherd.  The 'root'
 service is used to control the Shepherd itself and it supports several
 actions.  For instance, running 'herd status root' shows information about the
@@ -3075,126 +3100,131 @@ Shepherd, and running 'herd status' returns a summary of each service.
 Try 'herd doc root list-actions' to see the list of available actions.
 Run 'info shepherd' to access the user manual.")))
 
-     (status
-      "Return an s-expression showing information about all the services.
+             (status
+              "Return an s-expression showing information about all the services.
 Clients such as 'herd' can read it and format it in a human-readable way."
-      (lambda (running)
-        ;; Return the list of services.
-        (service-list)))
+              (lambda (running)
+                ;; Return the list of services.
+                (service-list)))
 
-     ;; Halt.
-     (halt
-      "Halt the system."
-      (lambda (running)
-        (catch 'quit
-          (cut stop-service root-service)
-          (lambda (key)
-            (local-output (l10n "Halting..."))
-            (halt)))))
-     ;; Power off.
-     (power-off
-      "Halt the system and turn it off."
-      (lambda (running)
-        (catch 'quit
-          (cut stop-service root-service)
-          (lambda (key)
-            (local-output (l10n "Shutting down..."))
-            (power-off)))))
+             ;; Halt.
+             (halt
+              "Halt the system."
+              (lambda (running)
+                (catch 'quit
+                  (cut stop-service root-service)
+                  (lambda (key)
+                    (local-output (l10n "Halting..."))
+                    (halt)))))
+             ;; Power off.
+             (power-off
+              "Halt the system and turn it off."
+              (lambda (running)
+                (catch 'quit
+                  (cut stop-service root-service)
+                  (lambda (key)
+                    (local-output (l10n "Shutting down..."))
+                    (power-off)))))
 
-     (kexec
-      "Reboot the system and run kexec."
-      (lambda (running)
-        (cond ((not (kexec-supported?))
-               (local-output
-                (l10n "Rebooting with kexec is not supported; \
+             (kexec
+              "Reboot the system and run kexec."
+              (lambda (running)
+                (cond ((not (kexec-supported?))
+                       (local-output
+                        (l10n "Rebooting with kexec is not supported; \
 doing nothing.")))
-              ((not (kexec-loaded?))
-               (local-output
-                (l10n "No kexec image loaded; doing nothing.")))
-              (else
-               (catch 'quit
-                 (cut stop-service root-service)
-                 (lambda (key)
-                   (local-output (l10n "Rebooting with kexec..."))
-                   (catch 'system-error
-                     reboot-kexec
-                     (lambda args
-                       ;; Something went wrong but it's too late to roll back
-                       ;; so reboot normally.
-                       (local-output (l10n "Failed to reboot with kexec: ~a")
-                                     (strerror (system-error-errno args)))
-                       (reboot)))))))))
+                      ((not (kexec-loaded?))
+                       (local-output
+                        (l10n "No kexec image loaded; doing nothing.")))
+                      (else
+                       (catch 'quit
+                         (cut stop-service root-service)
+                         (lambda (key)
+                           (local-output (l10n "Rebooting with kexec..."))
+                           (catch 'system-error
+                             reboot-kexec
+                             (lambda args
+                               ;; Something went wrong but it's too late to roll back
+                               ;; so reboot normally.
+                               (local-output (l10n "Failed to reboot with kexec: ~a")
+                                             (strerror (system-error-errno args)))
+                               (reboot)))))))))
 
-     ;; Evaluate arbitrary code.
-     (load
-      "Load the Scheme code from FILE into shepherd.  This is potentially
+             ;; Evaluate arbitrary code.
+             (load
+              "Load the Scheme code from FILE into shepherd.  This is potentially
 dangerous.  You have been warned."
-      (lambda (running file-name)
-        (load-config file-name)))
-     (eval
-      "Evaluate the given Scheme expression into the shepherd.  This is
+              (lambda (running file-name)
+                (load-config file-name)))
+             (eval
+              "Evaluate the given Scheme expression into the shepherd.  This is
 potentially dangerous, be careful."
-      (lambda (running str)
-        (let ((exp (call-with-input-string str read)))
-          (local-output (l10n "Evaluating user expression ~a.")
-                        (call-with-output-string
-                          (lambda (port)
-                            (truncated-print exp port #:width 50))))
-          (eval-in-user-module exp))))
+              (lambda (running str)
+                (let ((exp (call-with-input-string str read)))
+                  (local-output (l10n "Evaluating user expression ~a.")
+                                (call-with-output-string
+                                  (lambda (port)
+                                    (truncated-print exp port #:width 50))))
+                  (eval-in-user-module exp))))
 
-     ;; Unload a service
-     (unload
-      "Unload the service identified by SERVICE-NAME or all services
+             ;; Unload a service
+             (unload
+              "Unload the service identified by SERVICE-NAME or all services
 except for 'root' if SERVICE-NAME is 'all'.  Stop services before
 removing them if needed."
-      (lambda (running service-name)
-        (deregister-service service-name)))
-     (reload
-      "Unload all services, then load from FILE-NAME into shepherd.  This
+              (lambda (running service-name)
+                (deregister-service service-name)))
+             (reload
+              "Unload all services, then load from FILE-NAME into shepherd.  This
 is potentially dangerous.  You have been warned."
-      (lambda (running file-name)
-        (and (deregister-service "all") ; unload all services
-             (load-config file-name)))) ; reload from FILE-NAME
-     ;; Go into the background.
-     (daemonize
-      "Go into the background.  Be careful, this means that a new
+              (lambda (running file-name)
+                (and (deregister-service "all")          ; unload all services
+                     (load-config file-name))))          ; reload from FILE-NAME
+             ;; Go into the background.
+             (daemonize
+              "Go into the background.  Be careful, this means that a new
 process will be created, so shepherd will not get SIGCHLD signals anymore
 if previously spawned children terminate.  Therefore, this action should
 usually only be used (if at all) *before* children get spawned for which
 we want to receive these signals."
-      (lambda (running)
-        (cond ((currently-dry-run?)
-               (local-output
-                (l10n "The shepherd process would daemonize (dry run).")))
-              ((= 1 (getpid))
-               (local-output (l10n "Running as PID 1, so not daemonizing.")))
-              ((fold-services (lambda (service found?)
-                                (or found?
-                                    (and (service-running? service)
-                                         (not (eq? service root-service)))))
-                              #f)
-               (local-output
-                (l10n "Services already running, so not daemonizing."))
-               #f)
-              (else
-               (local-output (l10n "Daemonizing..."))
+              (lambda (running)
+                (cond ((currently-dry-run?)
+                       (local-output
+                        (l10n "The shepherd process would daemonize (dry run).")))
+                      ((= 1 (getpid))
+                       (local-output (l10n "Running as PID 1, so not daemonizing.")))
+                      ((fold-services (lambda (service found?)
+                                        (or found?
+                                            (and (service-running? service)
+                                                 (not (eq? service root-service)))))
+                                      #f)
+                       (local-output
+                        (l10n "Services already running, so not daemonizing."))
+                       #f)
+                      (else
+                       (local-output (l10n "Daemonizing..."))
 
-               ;; Tell the 'primitive-fork' replacement installed by
-               ;; (shepherd) that it must preserve the replacement bindings
-               ;; for 'sleep', 'system*', etc.
-               (if (zero? (primitive-fork #:preserve-replacement-bindings? #t))
-                   (begin
-                     (catch-system-error (prctl PR_SET_CHILD_SUBREAPER 1))
-                     (setsid)                ;detach from controlling terminal
-                     (run-hook %post-daemonize-hook)
-                     (local-output (l10n "Now running as process ~a.")
-                                   (getpid))
-                     #t)
-                   (primitive-exit 0))))))
-     ;; Restart it - that does not make sense, but
-     ;; we're better off by implementing it due to the
-     ;; default action.
-     (restart
-      "This does not work for the 'root' service."
-      (lambda (running)
-	(local-output (l10n "You must be kidding.")))))))
+                       ;; Tell the 'primitive-fork' replacement installed by
+                       ;; (shepherd) that it must preserve the replacement bindings
+                       ;; for 'sleep', 'system*', etc.
+                       (if (zero? (primitive-fork #:preserve-replacement-bindings? #t))
+                           (begin
+                             (catch-system-error (prctl PR_SET_CHILD_SUBREAPER 1))
+                             (setsid)               ;detach from controlling terminal
+                             (run-hook %post-daemonize-hook)
+                             (local-output (l10n "Now running as process ~a.")
+                                           (getpid))
+                             #t)
+                           (primitive-exit 0))))))
+             ;; Restart it - that does not make sense, but
+             ;; we're better off by implementing it due to the
+             ;; default action.
+             (restart
+              "This does not work for the 'root' service."
+              (lambda (running)
+	        (local-output (l10n "You must be kidding."))))))))
+
+(define default-environment-variables
+  ;; The default list of environment variable name/value pairs that should be
+  ;; set when starting a service.
+  (service-setting->procedure root-service 'default-environment-variables))

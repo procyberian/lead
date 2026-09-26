@@ -663,11 +663,7 @@ configuration file and exit")
                             ;; stdout.  Redirect stdout to the bitbucket so we
                             ;; don't log twice.
                             (%make-void-port "w")
-                            (current-output-port))))
-
-                      ;; In Guile 3.0.10, calling 'environ' from the top-level
-                      ;; triggers a warning so do it from here.
-                      (default-environment-variables (environ)))
+                            (current-output-port)))))
 
          (parameterize ((current-output-port (%current-service-output-port)))
            (set-port-encoding! (log-output-port) "UTF-8")

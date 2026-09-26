@@ -29,6 +29,11 @@ service settings are lost across reboot and service replacement; the goal of
 settings is to make it easier to customize a service without having to change
 and reload the entire Shepherd configuration.
 
+As an example, the ~root~ and ~monitoring~ services have gained settings.  You
+can discover them by running ~herd status root~ and ~herd status monitoring~,
+respectively.  The ~set~, ~get~, and ~reset~ actions then let you fiddle with
+those settings.
+
 *** New ‘--dry-run’ option for ‘shepherd’
 
 The new ‘--dry-run’ (or ‘-n’) option of ‘shepherd’ makes it possible to test a

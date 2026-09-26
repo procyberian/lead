@@ -48,7 +48,13 @@ cat > "$conf" <<EOF
                                           (service-setting-value 'duration))))))
          #:stop (make-process-destructor)
          #:settings (list (setting 'greeting &string "Hello, world!")
-                          (setting 'duration &integer 100))))))
+                          (setting 'duration &integer 100)))
+       (service
+         '(default-environment)
+         #:start (make-process-constructor
+                   (list "$SHELL" "-c"
+                         "$(type -P env); exec $(type -P sleep) 100"))
+         #:stop (make-process-destructor)))))
 EOF
 
 rm -f "$pid" "$stamp"
@@ -92,3 +98,11 @@ $herd stop print
 $herd reset print
 test $($herd get print duration) -eq 100
 $herd get print greeting | grep "Hello, world"
+
+# Change the 'default-environment-variables' setting; this should affect
+# newly-spawned processes.
+$herd set root default-environment-variables PATH=/nowhere ANSWER=42
+$herd start default-environment
+eventually "grep 'PATH=/nowhere' '$log'"
+eventually "grep 'ANSWER=42' '$log'"
+$herd stop default-environment

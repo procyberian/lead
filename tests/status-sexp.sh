@@ -81,6 +81,11 @@ shepherd_command="
     | sed -e's,^[[:graph:]]\+/qemu-[[:graph:]]\+ [[:graph:]]\+ ,,g' \
     | sed -e's/ /" "/g ; s/^/"/; s/$/"/')"
 
+# What 'environ' returns for the 'shepherd' process: the only thing that needs
+# to be changed is the '_' environment variable.
+default_environment_variables="\
+  $($GUILE -c '(setenv "_" "'$(type -P shepherd)'") (write (environ))')"
+
 root_service_sexp="
    (service (version 0)
       (provides (root shepherd))
@@ -100,12 +105,18 @@ root_service_sexp="
       (transient? #f)
       (respawn-limit (5 . 7))
       (respawn-delay 0.1)
-      (actions (help status halt power-off kexec load eval unload reload daemonize restart))
+      (actions (set get reset
+         help status halt power-off kexec load eval unload reload daemonize restart))
       (exit-statuses ())
       (recent-messages ())
       (log-files (\"$PWD/$log\"))
       (pending-replacement? #f)
-      (settings ()))"
+      (settings
+        ((setting (name default-environment-variables)
+                  (type string-list)
+                  (default $default_environment_variables)
+                  (value $default_environment_variables)
+                  (documentation \"Default environment variables for service processes.\")))))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
 # property to make it easier to compare them.

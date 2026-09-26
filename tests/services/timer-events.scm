@@ -17,7 +17,6 @@
 ;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (test-timer)
-  #:use-module ((shepherd service) #:select (default-environment-variables))
   #:use-module ((shepherd support) #:select (ring-buffer ring-buffer-insert))
   #:use-module (shepherd service timer)
   #:use-module (srfi srfi-1)

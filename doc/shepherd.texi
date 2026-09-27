@@ -1188,7 +1188,7 @@ timely fashion.
   [#:user #f] @
   [#:group #f] @
   [#:supplementary-groups '()] @
-  [#:pid-file #f] [#:pid-file-timeout (default-pid-file-timeout)] @
+  [#:pid-file #f] [#:pid-file-timeout #f] @
   [#:input-port #f] @
   [#:log-file #f] @
   [#:directory (default-service-directory)] @
@@ -1234,7 +1234,8 @@ When @var{pid-file} is true, it must be the name of a PID file
 associated with the process being launched; the return value is the PID
 once that file has been created.  If @var{pid-file} does not show up in less
 than @var{pid-file-timeout} seconds, the service is considered as failing to
-start.
+start; when @var{pid-file-timeout} is false, the value of the
+@code{pid-file-timeout} setting of the root service is used.
 
 When @var{log-file} is true, it names the file to which the service's
 standard output and standard error are redirected.  @var{log-file} is
@@ -1371,9 +1372,19 @@ return the result.
 @end deffn
 
 @defvar default-pid-file-timeout
-This parameter (@pxref{Parameters,,, guile, GNU Guile Reference Manual})
-specifies the default PID file timeout in seconds, when
-@code{#:pid-file} is used (see above).  It defaults to 5 seconds.
+This procedure returns the default PID file timeout in seconds, when
+@code{#:pid-file} is used (see above).  It defaults to 5 seconds.  When
+passed an argument, it changes the timeout to that argument.
+
+Under the hood, this procedure accesses the
+@code{default-pid-file-timeout} setting of the root service
+(@pxref{root-service-settings, settings of the @code{root} service}).
+
+@quotation Compatibility Note
+In version 1.0 and earlier, @code{default-pid-file-timeout} was a
+SRFI-39 parameter (@pxref{Parameters,,, guile, GNU Guile Reference
+Manual}).
+@end quotation
 @end defvar
 
 @defvar default-process-termination-grace-period
@@ -1851,6 +1862,12 @@ The example above would cause services started @emph{from there on} to
 spawn processes with nothing but these two environment variables, for
 services that refer to the @code{default-environment-variables}
 procedure.
+@end defvr
+
+@defvr {Setting} default-pid-file-timeout
+Control the default PID file timeout (in seconds) as returned by
+@code{default-pid-file-timeout}, which @code{make-process-constructor}
+defaults to.
 @end defvr
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

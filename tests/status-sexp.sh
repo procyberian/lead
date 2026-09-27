@@ -116,7 +116,13 @@ root_service_sexp="
                   (type string-list)
                   (default $default_environment_variables)
                   (value $default_environment_variables)
-                  (documentation \"Default environment variables for service processes.\")))))"
+                  (documentation \"Default environment variables for service processes.\"))
+         (setting (name default-pid-file-timeout)
+                  (type integer)
+                  (default 5)
+                  (value 5)
+                  (documentation
+                    \"Default timeout (seconds) when waiting for a PID file to appear.\")))))"
 
 # Define a helper procedure that resets timestamps in the 'status-changes'
 # property to make it easier to compare them.

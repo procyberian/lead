@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test detecting a forked process' termination
-# Copyright © 2016, 2020, 2022-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2016, 2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
 # This file is part of the GNU Shepherd.
@@ -109,6 +109,10 @@ shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 wait_for_file "$pid"
 
 shepherd_pid="`cat $pid`"
+
+# Make sure the call to 'default-pid-file-timeout' changed the same-named
+# setting.
+test $($herd get root default-pid-file-timeout) -eq 10
 
 # start both of the services
 $herd start test

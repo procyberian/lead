@@ -1666,10 +1666,6 @@ This is meant to provide an interface similar to that of SRFI-39 parameters."
                          (string-prefix? "USER=" x)))
                    environment-variables))))
 
-(define default-pid-file-timeout
-  ;; Maximum number of seconds to wait for a PID file to show up.
-  (make-parameter 5))
-
 (define* (read-pid-file file #:key (max-delay (default-pid-file-timeout))
                         (validate-pid? #f))
   "Wait for MAX-DELAY seconds for FILE to show up, and read its content as a
@@ -2014,8 +2010,7 @@ environment variable used for systemd-style \"socket activation\"."
                                    (nice #f)
                                    (selinux-context #f)
                                    (pid-file #f)
-                                   (pid-file-timeout
-                                    (default-pid-file-timeout)))
+                                   (pid-file-timeout #f))
   "Return a procedure that creates a child process, closes all file
 descriptors except the standard output and standard error descriptors, sets
 the current directory to @var{directory}, sets the umask to
@@ -2044,7 +2039,8 @@ When @var{pid-file} is true, it must be the name of a PID file associated with
 the process being launched; the return value is the PID read from that file,
 once that file has been created.  If @var{pid-file} does not show up in less
 than @var{pid-file-timeout} seconds, the service is considered as failing to
-start."
+start; when @var{pid-file-timeout} is false, the value of the
+@code{pid-file-timeout} setting of the root service is used."
   ;; Type-check upfront for early error reporting.
   (check-argument-types (list-of-strings/latent? command)
                         (list-of-strings/latent? environment-variables)
@@ -2080,7 +2076,8 @@ start."
                                    #:selinux-context selinux-context)))
       (if pid-file
           (match (read-pid-file pid-file
-                                #:max-delay pid-file-timeout
+                                #:max-delay (or pid-file-timeout
+                                                (default-pid-file-timeout))
                                 #:validate-pid? #t)
             (#f
              ;; Send SIGTERM to the whole process group.
@@ -3055,7 +3052,12 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
                    ;; with Guile 3.0.10.  If you see it, consider upgrading!
                    (environ)
                    #:documentation (l10n "Default \
-environment variables for service processes.")))))
+environment variables for service processes."))
+          (setting 'default-pid-file-timeout
+                   &integer
+                   5
+                   #:documentation (l10n "Default timeout (seconds) \
+when waiting for a PID file to appear.")))))
 
 (define root-service
   (service
@@ -3228,3 +3230,7 @@ we want to receive these signals."
   ;; The default list of environment variable name/value pairs that should be
   ;; set when starting a service.
   (service-setting->procedure root-service 'default-environment-variables))
+
+(define default-pid-file-timeout
+  ;; Maximum number of seconds to wait for a PID file to show up.
+  (service-setting->procedure root-service 'default-pid-file-timeout))

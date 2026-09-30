@@ -2360,6 +2360,16 @@ rejecting connection from ~:[~a~;~*local process~].")
                                         server-address client-address))))))
         (loop))))
 
+  (check-argument-types (list-of-strings/latent? command)
+                        (list-of-endpoints? endpoints)
+                        (list-of-symbols? requirements)
+                        (integer? max-connections)
+                        (list-of-strings/latent? environment-variables)
+                        (optional-string? user)
+                        (optional-string? group)
+                        (optional-integer? nice)
+                        (optional-string? selinux-context))
+
   (lambda args
     (let ((sockets (open-sockets endpoints)))
       (for-each (lambda (endpoint socket)

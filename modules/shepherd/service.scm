@@ -2257,14 +2257,7 @@ waiting for the shell to terminate."
                                   (latent (default-environment-variables)))
                                  (resource-limits '())
                                  (nice #f)
-                                 (selinux-context #f)
-
-                                 ;; Deprecated.
-                                 (socket-style SOCK_STREAM)
-                                 (socket-owner (getuid))
-                                 (socket-group (getgid))
-                                 (socket-directory-permissions #o755)
-                                 (listen-backlog 10))
+                                 (selinux-context #f))
   "Return a procedure that opens sockets listening to @var{endpoints}, a list
 of objects as returned by @code{endpoint}, and accepting connections in the
 background.
@@ -2368,16 +2361,7 @@ rejecting connection from ~:[~a~;~*local process~].")
         (loop))))
 
   (lambda args
-    (let* ((endpoints (match endpoints
-                        (((? endpoint?) ...) endpoints)
-                        (address (list (endpoint address
-                                                 #:style socket-style
-                                                 #:backlog listen-backlog
-                                                 #:socket-owner socket-owner
-                                                 #:socket-group socket-group
-                                                 #:socket-directory-permissions
-                                                 socket-directory-permissions)))))
-           (sockets   (open-sockets endpoints)))
+    (let ((sockets (open-sockets endpoints)))
       (for-each (lambda (endpoint socket)
                   (spawn-fiber
                    (accept-clients (endpoint-address endpoint)

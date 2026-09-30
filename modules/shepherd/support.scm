@@ -47,6 +47,8 @@
             positive-integer?
             latent-predicate
             list-of-strings/latent?
+            optional-string?
+            optional-integer?
 
             alist-let*
             let-loop
@@ -517,6 +519,12 @@ since that would amount to evaluating it eagerly."
     (or (latent-value? obj) (pred obj))))
 
 (define list-of-strings/latent? (latent-predicate list-of-strings?))
+
+(define (optional pred)
+  (lambda (obj)
+    (or (not obj) (pred obj))))
+(define optional-string? (optional string?))
+(define optional-integer? (optional integer?))
 
 (define* (display-version #:optional (program-name (program-name)))
   (local-output "~a (~a) ~a" program-name package-name Version)

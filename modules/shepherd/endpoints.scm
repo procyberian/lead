@@ -1,5 +1,5 @@
 ;; endpoints.scm -- Network connection endpoints.
-;; Copyright (C) 2023-2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2023-2024, 2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -31,6 +31,7 @@
             endpoint-socket-group
             endpoint-socket-directory-permissions
             endpoint-bind-attempts
+            list-of-endpoints?
             endpoint->sexp
             default-bind-attempts
             bind/retry-if-in-use
@@ -57,6 +58,8 @@
   (group       endpoint-socket-group)                  ;integer
   (permissions endpoint-socket-directory-permissions)  ;integer
   (bind-attempts endpoint-bind-attempts))              ;integer
+
+(define list-of-endpoints? (list-predicate endpoint?))
 
 (define (endpoint->sexp endpoint)
   `(endpoint (version 0)

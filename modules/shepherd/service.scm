@@ -364,12 +364,6 @@ Log abnormal termination reported by @var{status}."
 (set-record-type-printer! <service> print-service)
 
 (define list-of-actions? (list-predicate action?))
-(define list-of-endpoints? (list-predicate endpoint?))
-(define (optional pred)
-  (lambda (obj)
-    (or (not obj) (pred obj))))
-(define optional-string? (optional string?))
-(define optional-integer? (optional integer?))
 
 (define currently-dry-run?
   ;; Whether currently doing a dry run.

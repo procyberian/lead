@@ -937,13 +937,11 @@ waiting anew for timer '~a'.")
 
       (timer channel event action)))
 
-  (lambda ()
-    ;; Delay type checking in this thunk so errors do not prevent loading the
-    ;; rest of the configuration.
-    (check-argument-types (calendar-event? event)
-                          (command-or-thunk? action)
-                          (infinite-or-positive-integer? occurrences))
+  (check-argument-types (calendar-event? event)
+                        (command-or-thunk? action)
+                        (infinite-or-positive-integer? occurrences))
 
+  (lambda ()
     ;; First check that EVENT has matching events and return #f otherwise.
     (let ((now (time-utc->date (current-time time-utc))))
       (if (false-if-exception (next-calendar-event event now))

@@ -1,5 +1,5 @@
 ;; system-log.scm -- Reading from the "system log" or "syslog".
-;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -512,37 +512,48 @@ users to view recent messages without opening various files."
                       (strerror (system-error-errno args)))
         #f)))
 
-  (define this-system-log
-    (service provision
-             #:requirement requirement
-             #:start (lambda ()
-                       (let* ((channel (make-channel))
-                              (klog (and kernel-log-file
-                                         (maybe-kernel-log-port)))
-                              (ports (append (open-sockets sources)
-                                             (if klog (list klog) '())))
-                              (dispatcher (spawn-log-dispatcher message-destination
-                                                                #:max-silent-time
-                                                                max-silent-time
-                                                                #:history-size
-                                                                history-size
-                                                                #:date-format
-                                                                date-format)))
-                         (register-service-logger this-system-log dispatcher)
-                         (spawn-fiber
-                          (lambda ()
-                            (run-system-log channel ports dispatcher
-                                            #:kernel-port klog)))
-                         (system-log channel ports dispatcher
-                                     sources (and klog kernel-log-file))))
-             #:stop (lambda (system-log)
-                      (let ((reply (make-channel)))
-                        (put-message (system-log-channel system-log)
-                                     `(terminate ,reply))
-                        (get-message reply)         ;wait for complete shutdown
-                        #f))
-             #:respawn? #f
-             #:documentation (l10n "Listen for syslogd-style messages from
+  (check-argument-types (list-of-endpoints? sources)
+                        (list-of-symbols? provision)
+                        (list-of-symbols? requirement)
+                        (optional-string? kernel-log-file)
+                        (procedure? message-destination)
+                        (integer? history-size)
+                        (integer? max-silent-time)
+                        (string? date-format))
+
+  (let ()
+    (define this-system-log
+      (service provision
+               #:requirement requirement
+               #:start (lambda ()
+                         (let* ((channel (make-channel))
+                                (klog (and kernel-log-file
+                                           (maybe-kernel-log-port)))
+                                (ports (append (open-sockets sources)
+                                               (if klog (list klog) '())))
+                                (dispatcher (spawn-log-dispatcher message-destination
+                                                                  #:max-silent-time
+                                                                  max-silent-time
+                                                                  #:history-size
+                                                                  history-size
+                                                                  #:date-format
+                                                                  date-format)))
+                           (register-service-logger this-system-log dispatcher)
+                           (spawn-fiber
+                            (lambda ()
+                              (run-system-log channel ports dispatcher
+                                              #:kernel-port klog)))
+                           (system-log channel ports dispatcher
+                                       sources (and klog kernel-log-file))))
+               #:stop (lambda (system-log)
+                        (let ((reply (make-channel)))
+                          (put-message (system-log-channel system-log)
+                                       `(terminate ,reply))
+                          (get-message reply)     ;wait for complete shutdown
+                          #f))
+               #:respawn? #f
+               #:documentation (l10n "Listen for syslogd-style messages from
 applications, by default on /dev/log, and log them to files.")))
 
-  this-system-log)
+    this-system-log))
+

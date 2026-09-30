@@ -1944,24 +1944,28 @@ how it is started and stopped.  The configuration file contains Scheme
 code that uses the programming interface of the @code{(shepherd
 service)} module (@pxref{Services}).
 
-Let's assume you want to define and register a service to start mcron,
-the daemon that periodically executes jobs in the background
-(@pxref{Introduction,,, mcron, GNU mcron Manual}).  That service is
-started by invoking the @command{mcron} command, after which
-@command{shepherd} should monitor the running process, possibly
-re-spawning it if it stops unexpectedly.  Here's the configuration file
-for this one service:
+Let's assume you want to define and register a service to start
+@uref{https://github.com/syncthing/syncthing, Syncthing}, the file
+synchronization tool.  That service is started by invoking the
+@command{syncthing} command, after which @command{shepherd} should monitor
+the running process, possibly re-spawning it if it stops unexpectedly.
+Here's the configuration file for this one service:
 
 @lisp
-(define mcron
+(define syncthing
   (service
-    '(mcron)
-    ;; Run /usr/bin/mcron without any command-line arguments.
-    #:start (make-process-constructor '("/usr/bin/mcron"))
+    '(syncthing)
+    #:start (make-process-constructor
+              '("/usr/bin/syncthing"
+                ;; Do not launch a web browser on startup.
+                "--no-browser"
+                ;; If syncthing crashes, let the service fail
+                ;; and shepherd decide whether to respawn it.
+                "--no-restart"))
     #:stop (make-process-destructor)
     #:respawn? #t))
 
-(register-services (list mcron))
+(register-services (list syncthing))
 @end lisp
 
 @cindex dry run, for testing
@@ -1978,19 +1982,19 @@ The command above would fail with a non-zero exit code if loading the
 configuration fails.  If it succeeded, we're all set.
 
 When you launch it, @command{shepherd} will evaluate that configuration;
-thus it will define and register the @code{mcron} service, but it will
+thus it will define and register the @code{syncthing} service, but it will
 @emph{not} start it.  To start the service, run:
 
 @example
-herd start mcron
+herd start syncthing
 @end example
 
-Alternatively, if you want @code{mcron} to be started automatically when
+Alternatively, if you want @code{syncthing} to be started automatically when
 @command{shepherd} starts, you can add this snippet at the end of the
 configuration file:
 
 @lisp
-(start-in-the-background '(mcron))
+(start-in-the-background '(syncthing))
 @end lisp
 
 Now let's take another example: @command{sshd}, the secure shell daemon

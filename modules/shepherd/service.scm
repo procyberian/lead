@@ -1556,17 +1556,6 @@ service state and to send requests to the service monitor."
 
 
 
-(define (remove pred lst)
-  ;; In Guile <= 3.0.9, 'remove' is written in C and thus introduced a
-  ;; continuation barrier.  Provide a Scheme implementation to address that.
-  (let loop ((lst lst)
-             (result '()))
-    (match lst
-      (()
-       (reverse result))
-      ((head . tail)
-       (loop tail (if (pred head) result (cons head result)))))))
-
 (define (start-in-the-background services)
   "Start the services named by @var{services}, a list of symbols, in the
 background.  In other words, this procedure returns immediately without

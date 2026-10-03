@@ -145,6 +145,13 @@ In 1.0, the system log service would print its heartbeat messages (the
 mostly useless and annoying.  Those messages are now filtered like any other
 message according to #:message-destination.
 
+***  umask is set unconditionally to 022 when ‘shepherd’ starts
+    (<https://codeberg.org/shepherd/shepherd/issues/157>)
+
+In 1.0, the ‘shepherd’ process would just inherit whatever umask was set by
+its parent process or by the operating system when used as PID 1.  It now sets
+it to 0022 unconditionally as soon as it starts.
+
 * Changes in 1.0.9
 
 **  ‘system-log’ creates parent directories of log files

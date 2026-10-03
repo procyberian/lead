@@ -603,6 +603,9 @@ configuration file and exit")
                               (set! syslog-requested? #t))))
     (assert (string? socket-file))
 
+    ;; Set a reasonable umask upfront.
+    (umask #o022)
+
     ;; Select the library before '(shepherd selinux)' is autoloaded so its
     ;; foreign procedure bindings are resolved from the requested file.
     (when selinux-library-file

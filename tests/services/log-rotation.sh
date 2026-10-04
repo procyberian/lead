@@ -121,6 +121,10 @@ do
     $herd files log-rotation | grep "$file"
 done
 
+# The output of the 'files' action should not be captured in the main log.
+first_line="$($herd files log-rotation | head -1)"
+grep "$first_line" "$log" && false
+
 test -f "$service_log1"
 test -f "$service_log2"
 echo "This is an external log file." > "$external_log"

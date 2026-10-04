@@ -19,6 +19,7 @@
 (define-module (shepherd service log-rotation)
   #:use-module (shepherd support)
   #:use-module (shepherd logger)
+  #:autoload   (shepherd comm) (%current-client-socket)
   #:autoload   (shepherd service timer) (calendar-event
                                          calendar-event?
                                          make-timer-constructor
@@ -299,19 +300,24 @@ only if the service that mounts the file system that hosts log files is up."
   (define files-action
     (action 'files
             (lambda _
-              (for-each-service (lambda (service)
-                                  (define name
-                                    (service-canonical-name service))
-                                  (for-each (lambda (file)
-                                              (format #t "~a\t~a~%"
-                                                      file name))
-                                            (service-log-files service))))
-              (for-each (lambda (file)
-                          ;; TRANSLATORS: "External" here refers to "external
-                          ;; log files".
-                          (format #t (l10n "~a\t(external)~%")
-                                  file))
-                        (actual external-log-files)))
+              ;; Write the list of files subject to rotation directly to the
+              ;; client socket so that it is not recorded in the log of the
+              ;; 'root' service.
+              (assert (%current-client-socket))
+              (let ((port (%current-client-socket)))
+                (for-each-service (lambda (service)
+                                    (define name
+                                      (service-canonical-name service))
+                                    (for-each (lambda (file)
+                                                (format port "~a\t~a~%"
+                                                        file name))
+                                              (service-log-files service))))
+                (for-each (lambda (file)
+                            ;; TRANSLATORS: "External" here refers to
+                            ;; "external log files".
+                            (format port (l10n "~a\t(external)~%")
+                                    file))
+                          (actual external-log-files))))
             (l10n "List the log files subject to rotation.")))
 
   (check-argument-types (calendar-event? event)

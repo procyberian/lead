@@ -152,6 +152,13 @@ In 1.0, the ‘shepherd’ process would just inherit whatever umask was set by
 its parent process or by the operating system when used as PID 1.  It now sets
 it to 0022 unconditionally as soon as it starts.
 
+***  Output of ‘herd files log-rotation’ is no longer logged
+
+The output of ‘herd files log-rotation’ used to be logged by the ‘root’
+service, and it would thus be visible in its log file—/var/log/messages or
+~/.local/state/shepherd/shepherd.log depending on whether it’s running as
+root.  The output of this ‘files’ action is no longer logged.
+
 * Changes in 1.0.9
 
 **  ‘system-log’ creates parent directories of log files

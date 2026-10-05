@@ -1749,9 +1749,15 @@ argument is present and not false, change to USER immediately before
 invoking COMMAND.  USER may be a string, indicating a user name, or a
 number, indicating a user ID.  Likewise, COMMAND will be run under the
 current group, unless the GROUP keyword argument is present and not
-false.  When SELINUX-CONTEXT is true, it must be a raw SELinux security
-context to install for the next exec.  It has no effect when SELinux is
-disabled."
+false, or the USER argument is present and not false (in which case the group
+of USER is taken).  When SELINUX-CONTEXT is true, it must be a raw SELinux
+security context to install for the next exec.  It has no effect when SELinux
+is disabled."
+  (define actual-group
+    (or group
+        (and=> user
+               (compose group:name getgrgid passwd:gid getpw))))
+
   (match command
     ((program args ...)
      (when create-session?
@@ -1804,15 +1810,15 @@ disabled."
 
      ;; setgid must be done *before* setuid, otherwise the user will
      ;; likely no longer have permissions to setgid.
-     (when group
+     (when actual-group
        (catch #t
          (lambda ()
            ;; Clear supplementary groups.
            (setgroups (format-supplementary-groups supplementary-groups))
-           (setgid (group:gid (getgr group))))
+           (setgid (group:gid (getgr actual-group))))
          (lambda (key . args)
            (format (current-error-port)
-                   "failed to change to group ~s:~%" group)
+                   "failed to change to group ~s:~%" actual-group)
            (print-exception (current-error-port) #f key args)
            (primitive-exit 1))))
 
@@ -1999,8 +2005,9 @@ descriptors except the standard output and standard error descriptors, sets
 the current directory to @var{directory}, sets the umask to
 @var{file-creation-mask} unless it is @code{#f}, changes the environment to
 @var{environment-variables} (using the @code{environ} procedure), sets the
-current user to @var{user} and the current group to @var{group} unless they
-are @code{#f}, and executes @var{command} (a list of strings.)
+current user to @var{user} (unless it is @code{#f}) and the current group to
+@var{group} or to the group of @var{user} if it is @code{#f}, and executes
+@var{command} (a list of strings.)
 
 Note that @var{environment-variables} and @var{command} can be latent values,
 meaning their actual value is obtained when the service is started rather than

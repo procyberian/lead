@@ -1197,13 +1197,12 @@ timely fashion.
   [#:environment-variables (latent (default-environment-variables))] @
   [#:selinux-context #f]
 Return a procedure that creates a child process, closes all file
-descriptors except the standard output and standard error descriptors,
-sets the current directory to @var{directory}, sets the umask to
-@var{file-creation-mask} unless it is @code{#f}, changes the environment
-to @var{environment-variables} (using the @code{environ} procedure),
-sets the current user to @var{user} the current group to @var{group}
-unless they are @code{#f} and supplementary groups to
-@var{supplementary-groups} unless they are @code{'()}, and executes
+descriptors except the standard output and standard error descriptors, sets
+the current directory to @var{directory}, sets the umask to
+@var{file-creation-mask} unless it is @code{#f}, changes the environment to
+@var{environment-variables} (using the @code{environ} procedure), sets the
+current user to @var{user} (unless it is @code{#f}) and the current group to
+@var{group} or to the group of @var{user} if it is @code{#f}, and executes
 @var{command} (a list of strings.)
 
 The result of the returned procedure will be the @code{<process>} record

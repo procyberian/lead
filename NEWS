@@ -114,6 +114,17 @@ determines whether to wait for previous timer instances to complete before
 launching a new one, now defaults to #true.  This seems like a more suitable
 default value.
 
+***  #:group defaults to the group of #:user, in ‘make-process-destructor’
+
+In earlier versions, passing #:user and omitting #:group (or leaving it false)
+to ‘make-forkexec-constructor’ and similar procedures would have the effect of
+creating a process that runs with the group of the ‘shepherd’ process—the root
+group (GID 0) for PID 1.  This is never what one wants and a security risk.
+
+In 1.1, when #:group is omitted or #f in calls to ‘make-process-constructor’
+and other service constructors, the process is created with the group of
+#:user, unless of course #:user is #f.
+
 ** Deprecation
 
 *** ‘make-forkexec-constructor’ deprecated in favor of ‘make-process-constructor’

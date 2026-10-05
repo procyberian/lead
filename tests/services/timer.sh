@@ -58,7 +58,7 @@ echo \$! > $PWD/$service_child_pid; wait")
   (list (service '(timer-with-command)
 		 #:start (make-timer-constructor
 			  (calendar-event #:seconds (iota 60))
-			  (command '("sh" "-c" "echo Hi from \$PWD."))
+			  (command '("$SHELL" "-c" "echo \$GREETING from \$PWD."))
                           #:log-file "$service_log")
 		 #:stop (make-timer-destructor))
         (service '(timer-with-procedure)
@@ -128,6 +128,7 @@ SHEPHERD_TIMER_PERIOD=1
 export SHEPHERD_TIMER_PERIOD
 
 rm -f "$pid"
+GREETING="Hi" \
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
@@ -221,6 +222,12 @@ $herd start persistent-timer
 $herd trigger persistent-timer
 eventually "grep 'I am persistent' '$log'"
 $herd status persistent-timer | grep "Completed in" # recent runs
+
+# Changing the 'default-environment-variables' setting must change the
+# environment variables seen by the timer.
+$herd set root default-environment-variables "GREETING=Saluton"
+$herd start timer-with-command
+eventually "grep 'Saluton from ' '$service_log'"
 
 $herd stop root
 

@@ -504,24 +504,30 @@ conciseness."
   (user      command-user)
   (group     command-group)
   (supplementary-groups command-supplementary-groups)
-  (environment-variables command-environment-variables)
+  (environment-variables %command-environment-variables)
   (directory command-directory)
   (resource-limits command-resource-limits)
   (nice      command-nice)
   (selinux-context command-selinux-context))
 
+(define (command-environment-variables command)
+  "Return the actual environment variables of @var{command} as a list of
+strings."
+  (actual (%command-environment-variables command)))
+
 (define* (command arguments #:key user group
                   (supplementary-groups '())
-                  (environment-variables (default-environment-variables))
+                  (environment-variables
+                   (latent (default-environment-variables)))
                   (directory (default-service-directory))
                   (resource-limits '())
                   (nice #f)
                   (selinux-context #f))
   "Return a new command for @var{arguments}, a program name and argument
 list, to be executed as @var{user} and @var{group}, with the given
-@var{environment-variables}, in @var{directory}, with the given
-@var{resource-limits}, the given @var{nice} value, and, optionally,
-@var{selinux-context}."
+@var{environment-variables} (a list of strings, possibly as a latent value),
+in @var{directory}, with the given @var{resource-limits}, the given @var{nice}
+value, and, optionally, @var{selinux-context}."
   (%command arguments user group supplementary-groups
             environment-variables directory
             resource-limits nice selinux-context))

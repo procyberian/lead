@@ -79,7 +79,7 @@ list of environment variables or command at the time it is started rather than
 at the time ‘make-process-constructor’ (or similar) is called.
 
 Additionally, the default value of #:environment-variables for
-‘make-process-constructor’, ‘make-systemd-constructor’, etc. is now
+‘make-process-constructor’, ‘make-systemd-constructor’, ‘command’, etc. is now
 (latent (default-environment-variables)).  This means that the value of
 (default-environment-variables) is taken when the service is started.
 

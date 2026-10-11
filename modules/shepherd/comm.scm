@@ -80,7 +80,11 @@
 
 (define %protocol-version
   ;; Current client protocol version.
-  '(0))
+  ;; Version history:
+  ;;
+  ;;  - (0)   first version
+  ;;  - (0 1) adds support for (stream ...) elements
+  '(0 1))
 
 (define* (shepherd-command action service
                            #:key

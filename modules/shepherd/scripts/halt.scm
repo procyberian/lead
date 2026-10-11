@@ -1,5 +1,5 @@
 ;; halt.scm -- Halt or power off the system.
-;; Copyright (C) 2013, 2014, 2015, 2016, 2018, 2023 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2013-2016, 2018, 2023, 2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -53,13 +53,18 @@
          (write-command (shepherd-command 'power-off 'root) sock)
 
          ;; Receive output if we're not already dead.
-         (match (read sock)
-           (('reply ('version 0 _ ...)
-                    ('result _) ('error error)
-                    ('messages messages))
-            (for-each display-line messages)
-            (when error
-              (report-command-error error)
-              (exit 1)))
-           ((? eof-object?)
-            #t)))))))
+         (let loop ()
+           (match (read sock)
+             (('reply ('version 0 _ ...)
+                      ('result _) ('error error)
+                      ('messages messages))
+              (for-each display-line messages)
+              (when error
+                (report-command-error error)
+                (exit 1)))
+             (('stream ('version 0 1 _ ...)
+                       ('data str) _ ...)
+              (display str)
+              (loop))
+             ((? eof-object?)
+              #t))))))))

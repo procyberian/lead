@@ -96,6 +96,19 @@ created, to influence its scheduling.
 When applicable, ‘herd status SERVICE’ now displays information on the memory
 usage of the service’s main process.
 
+
+***  Messages are streamed to clients as they arrive
+
+In 1.0, messages printed while executing an action on a service would be
+accumulated by ‘shepherd’ and sent all at once to the client—e.g., ‘herd’—upon
+completion.  For a command that takes time, such as starting certain services,
+this would leave ‘herd’ voiceless, providing no feedback until the service has
+been started (or has failed to start).  Commands that never complete, ‘reboot’
+and ‘halt’, would not print anything while the system is being shut down.
+
+This is now fixed by having messages streamed to the client as soon as they
+arrive.
+
 ** Incompatible changes compared to 1.0.x
 
 *** One must always specify #:start and #:stop for ‘service’

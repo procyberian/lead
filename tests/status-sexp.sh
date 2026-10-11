@@ -209,7 +209,10 @@ $define_canonicalize
 (define (start name)
   ;; Start service NAME.
   (let ((sock (open-connection \"$socket\")))
-    (write-command (shepherd-command 'start name) sock)
+    ;; Send a command as version (0) so we don't have to deal
+    ;; with (stream ...) messages.
+    (write-command (shepherd-command 'start name #:version '(0))
+                   sock)
     (read sock)))
 
 (exit
@@ -287,6 +290,13 @@ EOF
 
 chmod +x "$client"
 "$client"
+
+# Since output is streamed, 'herd' should display the "STREAMED!" message
+# immediately, before 'sleep' has completed.  Pad the message with more than
+# can fit in a pipe to make sure 'herd' gets EPIPE when 'head' terminates.
+$herd eval root \
+      '(begin (display "STREAMED!\n\n") (display (make-string PIPE_BUF #\a)) (newline) (sleep 1000))' | \
+    head -2 | grep ^STREAMED
 
 $herd stop root
 

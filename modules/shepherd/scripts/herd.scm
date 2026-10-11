@@ -939,105 +939,114 @@ service but display a generic overview rather than information about
                                       #:arguments args)
                     sock)
 
-     ;; Receive output.  Interpret the command's output when possible and
-     ;; format it in a human-readable way.
-     (match (read sock)
-       (('reply ('version 0 _ ...)                ;no errors
-                ('result result) ('error #f)
-                ('messages messages))
-        ;; First, display raw messages coming from the daemon.  Since they are
-        ;; not translated in the user's locale, they should be avoided!
-        (for-each display-line messages)
+     (let loop ()
+       ;; Receive output.  Interpret the command's output when possible and
+       ;; format it in a human-readable way.
+       (match (read sock)
+         (('reply ('version 0 _ ...)              ;no errors
+                  ('result result) ('error #f)
+                  ('messages messages))
+          ;; First, display raw messages coming from the daemon.  Since they are
+          ;; not translated in the user's locale, they should be avoided!
+          (for-each display-line messages)
 
-        ;; Then interpret the result
-        (match (list action service)
-          (('status #f)
-           (display-status-summary
-            (map sexp->live-service (first result))))
-          (('detailed-status #f)
-           (display-detailed-status
-            (map sexp->live-service (first result))))
-          (('log (or 'root 'shepherd #f))
-           (display-event-log
-            (map sexp->live-service (first result))))
-          (('graph (or 'root 'shepherd #f))
-           (display-service-graph
-            (map sexp->live-service (first result))))
-          (('help (or 'root 'shepherd #f))
-           (match result
-             ((help-text)
-              (display (gettext help-text))
-              (newline))))
-          (('eval (or 'root 'shepherd))
-           (match result
-             ((value)
-              (write value)
-              (newline))))
-          (('status _)
-           ;; RESULT is enclosed in a list (a singleton) because it used to be
-           ;; that one name could map to several services.
-           (let* ((result (first result))
-                  (service (match service
-                             ((or 'root 'shepherd)
-                              ;; The 'status' action of 'root' returns the
-                              ;; entire list of services.  Extract 'root'.
-                              (any (lambda (sexp)
-                                     (let ((service (sexp->live-service sexp)))
-                                       (and (memq 'root
-                                                  (live-service-provision
-                                                   service))
-                                            service)))
-                                   result))
-                             (_
-                              (sexp->live-service result)))))
-             (display-service-status service
-                                     #:show-recent-messages? #t
-                                     #:log-history-size
-                                     log-history-size
-                                     #:timer-history-size
-                                     timer-history-size)))
-          (('start _)
-           (unless result
-             (report-error (l10n "failed to start service ~a")
-                           service)
-             (exit 1)))
-          (_
-           ;; For other commands, exit successfully if and only if all the
-           ;; values of RESULT are true.
-           (unless (every ->bool result)
-             (exit 1)))))
-       (('reply ('version 0 _ ...)                ;an error
-                ('result _) ('error error)
-                ('messages messages))
-        (for-each display-line messages)
-        (report-command-error error)
+          ;; Then interpret the result
+          (match (list action service)
+            (('status #f)
+             (display-status-summary
+              (map sexp->live-service (first result))))
+            (('detailed-status #f)
+             (display-detailed-status
+              (map sexp->live-service (first result))))
+            (('log (or 'root 'shepherd #f))
+             (display-event-log
+              (map sexp->live-service (first result))))
+            (('graph (or 'root 'shepherd #f))
+             (display-service-graph
+              (map sexp->live-service (first result))))
+            (('help (or 'root 'shepherd #f))
+             (match result
+               ((help-text)
+                (display (gettext help-text))
+                (newline))))
+            (('eval (or 'root 'shepherd))
+             (match result
+               ((value)
+                (write value)
+                (newline))))
+            (('status _)
+             ;; RESULT is enclosed in a list (a singleton) because it used to be
+             ;; that one name could map to several services.
+             (let* ((result (first result))
+                    (service (match service
+                               ((or 'root 'shepherd)
+                                ;; The 'status' action of 'root' returns the
+                                ;; entire list of services.  Extract 'root'.
+                                (any (lambda (sexp)
+                                       (let ((service (sexp->live-service sexp)))
+                                         (and (memq 'root
+                                                    (live-service-provision
+                                                     service))
+                                              service)))
+                                     result))
+                               (_
+                                (sexp->live-service result)))))
+               (display-service-status service
+                                       #:show-recent-messages? #t
+                                       #:log-history-size
+                                       log-history-size
+                                       #:timer-history-size
+                                       timer-history-size)))
+            (('start _)
+             (unless result
+               (report-error (l10n "failed to start service ~a")
+                             service)
+               (exit 1)))
+            (_
+             ;; For other commands, exit successfully if and only if all the
+             ;; values of RESULT are true.
+             (unless (every ->bool result)
+               (exit 1)))))
+         (('reply ('version 0 _ ...)              ;an error
+                  ('result _) ('error error)
+                  ('messages messages))
+          (for-each display-line messages)
+          (report-command-error error)
 
-        ;; Did the user swap ACTION and SERVICE?
-        (match (list action service)
-          ((_ (or 'start 'stop 'status 'doc))
-           (report-hint (l10n "Did you mean 'herd ~a ~a'?")
-                        service action))
-          (('root (or 'help 'halt 'power-off 'load 'eval 'unload 'reload
-                      'daemonize 'restart))
-           (report-hint (l10n "Did you mean 'herd ~a ~a'?")
-                        service action))
-          ((_ _)
-           (match error
-             (('error ('version 0 _ ...) 'action-not-found action service)
-              (report-hint (l10n "Run 'herd doc ~a list-actions' to list \
+          ;; Did the user swap ACTION and SERVICE?
+          (match (list action service)
+            ((_ (or 'start 'stop 'status 'doc))
+             (report-hint (l10n "Did you mean 'herd ~a ~a'?")
+                          service action))
+            (('root (or 'help 'halt 'power-off 'load 'eval 'unload 'reload
+                        'daemonize 'restart))
+             (report-hint (l10n "Did you mean 'herd ~a ~a'?")
+                          service action))
+            ((_ _)
+             (match error
+               (('error ('version 0 _ ...) 'action-not-found action service)
+                (report-hint (l10n "Run 'herd doc ~a list-actions' to list \
 supported actions.")
-                           service))
-             (_ #f))))
+                             service))
+               (_ #f))))
 
-        (exit 1))
-       ((? eof-object?)
-        ;; When stopping shepherd, we may get an EOF in lieu of a real reply,
-        ;; and that's fine.  In other cases, a premature EOF is an error.
-        (unless (and (eq? action 'stop)
-                     (memq service '(root shepherd)))
-          (report-error (l10n "premature end-of-file while \
+          (exit 1))
+
+         ;; Protocol (0 1) introduced message streaming: 'stream' items are
+         ;; sent to the client while it is waiting for a reply.
+         (('stream ('version 0 1 _ ...)
+                   (data str) _ ...)
+          (display str (current-output-port))
+          (loop))
+
+         ((? eof-object?)
+          ;; When stopping shepherd, we may get an EOF in lieu of a real reply,
+          ;; and that's fine.  In other cases, a premature EOF is an error.
+          (unless (and (eq? action 'stop)
+                       (memq service '(root shepherd)))
+            (report-error (l10n "premature end-of-file while \
 talking to shepherd"))
-          (exit 1)))))))
+            (exit 1))))))))
 
 
 ;; Main program.

@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test the transient service maker.
-# Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -53,7 +53,8 @@ insist ()
 $herd status transient
 
 $herd spawn transient pwd
-default_service_directory="$($herd eval root '(display (default-service-directory))' | grep ^/)"
+default_service_directory="$($herd eval root \
+  '(begin (display (default-service-directory)) (newline))' | grep ^/)"
 insist grep "pwd.* $default_service_directory" "$log"
 
 $herd spawn transient pwd -d /

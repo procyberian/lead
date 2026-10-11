@@ -53,6 +53,7 @@
             read-command
 
             write-reply
+            write-stream-data
             define-record-type-serializer
             result->sexp
             report-command-error
@@ -224,6 +225,12 @@ read in time."
 
      ;; PORT may be buffered so make sure the command goes out.
      (force-output port))))
+
+(define (write-stream-data str port)
+  "Write STR to PORT as stream data.  This is only supported by clients who
+understand protocol (0 1)."
+  (write `(stream (version 0 1) (data ,str)) port)
+  (force-output port))
 
 (define %record-serializers
   ;; Hash table mapping record type descriptors (RTDs) to procedures that

@@ -42,6 +42,7 @@
   #:use-module (shepherd comm)
   #:autoload   (shepherd logger) (spawn-service-file-logger
                                   spawn-service-system-logger)
+  #:autoload   (ice-9 soft-ports) (make-soft-port)
   #:autoload   (ice-9 binary-ports) (put-u8 get-u8)
   #:autoload   (fibers operations) (choice-operation
                                     perform-operation
@@ -770,9 +771,14 @@ configuration file and exit")
         (local-output (l10n "Exiting."))
         (primitive-exit 0))))              ;leave without going through Fibers
 
-(define (call-with-command-message-port command proc)
+(define (call-with-command-message-port/accumulating proc)
   "Call @var{proc} passing it a procedure to retrieve the messages emitted
-while evaluating @var{command}."
+while evaluating it.  All the messages are accumulated until @var{proc} is
+called.
+
+This is the mechanism used in protocol version (0), now deprecated; it has the
+downside that messages are withheld until the call to @var{proc}---usually the
+execution of a command---has completed."
   (define message-port
     (with-fluids ((%default-port-encoding "UTF-8"))
       (open-output-string)))
@@ -799,12 +805,47 @@ while evaluating @var{command}."
   (parameterize ((%current-client-socket message-port))
     (proc get-messages)))
 
-(define-syntax-rule (with-command-message-port command get-messages
-                                               body ...)
+(define (call-with-command-message-port/streaming client proc)
+  "Call @var{proc} and write to @var{client}, a port, all the messages emitted
+while it is being evaluated.
+
+This is the mechanism used in protocol (0 1); it allows messages to be
+streamed to the client as soon as they are emitted."
+  (define message-port
+    (make-soft-port #:id "client-streaming-port"
+                    #:write-string
+                    (lambda (str)
+                      (catch 'system-error
+                        (lambda ()
+                          (unless (port-closed? client)
+                            (write-stream-data str client)))
+                        (const #f)))))
+
+  (setvbuf message-port 'line 512)
+  (parameterize ((%current-client-socket message-port))
+    (proc (lambda ()
+            (force-output)
+            (force-output message-port)
+            '()))))
+
+(define (call-with-command-message-port command client proc)
+  "Call @var{proc} passing it a procedure to retrieve the messages emitted
+while evaluating @var{command}."
+  (match (shepherd-command-version command)
+    ((0 1 _ ...)
+     ;; Newer clients support message streaming.
+     (call-with-command-message-port/streaming client proc))
+    ((or (0) _)
+     ;; This is both the old protocol and the fallback for unknown client
+     ;; versions.
+     (call-with-command-message-port/accumulating proc))))
+
+(define-syntax-rule (with-command-message-port command client get-messages
+                      body ...)
   "Evaluate @var{command} and bind @var{get-messages} in the lexical extent of
 @var{body} to a thunk to fetch messages emitted while evaluating
 @var{command}."
-  (call-with-command-message-port command
+  (call-with-command-message-port command client
                                   (lambda (get-messages)
                                     body ...)))
 
@@ -823,7 +864,7 @@ while evaluating @var{command}."
           (define args
             (shepherd-command-arguments command))
 
-          (with-command-message-port command get-messages
+          (with-command-message-port command port get-messages
             (guard (c ((service-error? c)
                        (write-reply (command-reply command #f
                                                    (condition->sexp c)
@@ -885,5 +926,5 @@ while evaluating @var{command}."
       (false-if-exception (close sock)))))
 
 ;; Local Variables:
-;; eval: (put 'with-command-message-port 'scheme-indent-function 2)
+;; eval: (put 'with-command-message-port 'scheme-indent-function 3)
 ;; End:

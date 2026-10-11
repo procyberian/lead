@@ -34,7 +34,6 @@
   #:export (open-connection
             open-server-socket
 
-            <shepherd-command>
             shepherd-command?
             shepherd-command
             shepherd-command-version
@@ -43,7 +42,6 @@
             shepherd-command-service
             shepherd-command-arguments
 
-            <command-reply>
             command-reply
             command-reply?
             command-reply-command

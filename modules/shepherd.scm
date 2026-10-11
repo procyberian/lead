@@ -811,55 +811,58 @@ while evaluating @var{command}."
 (define (process-command command port)
   "Interpret COMMAND, a command sent by the user, represented as a
 <shepherd-command> object.  Send the reply to PORT."
-  (match command
-    (($ <shepherd-command> version the-action service-symbol (args ...)
-                           directory)             ;ignored
+  (if (shepherd-command? command)
+      ;; We have to catch `quit' so that we can send the terminator
+      ;; line to herd before we actually quit.
+      (catch 'quit
+        (lambda ()
+          (define service-symbol
+            (shepherd-command-service command))
+          (define the-action
+            (shepherd-command-action command))
+          (define args
+            (shepherd-command-arguments command))
 
-     ;; We have to catch `quit' so that we can send the terminator
-     ;; line to herd before we actually quit.
-     (catch 'quit
-       (lambda ()
-         (with-command-message-port command get-messages
-           (guard (c ((service-error? c)
-                      (write-reply (command-reply command #f
-                                                  (condition->sexp c)
-                                                  (get-messages))
-                                   port)))
+          (with-command-message-port command get-messages
+            (guard (c ((service-error? c)
+                       (write-reply (command-reply command #f
+                                                   (condition->sexp c)
+                                                   (get-messages))
+                                    port)))
 
-             (define service
-               (or (lookup-service service-symbol)
-                   (raise (condition
-                           (&missing-service-error (name service-symbol))))))
+              (define service
+                (or (lookup-service service-symbol)
+                    (raise (condition
+                            (&missing-service-error (name service-symbol))))))
 
-             (define result
-               (case the-action
-                 ((start)
-                  ;; Return #f or SERVICE: clients expect the service sexp.
-                  (if (eq? 'running (service-status service))
-                      (begin
-                        (local-output (l10n "Service ~a is already running.")
-		                      (service-canonical-name service))
-                        service)
-                      (and (apply start-service service args)
-                           service)))
-                 ((stop)
-                  (if (service-stopped? service)
-                      '()
-                      (map service-canonical-name
-                           (apply stop-service service args))))
+              (define result
+                (case the-action
+                  ((start)
+                   ;; Return #f or SERVICE: clients expect the service sexp.
+                   (if (eq? 'running (service-status service))
+                       (begin
+                         (local-output (l10n "Service ~a is already running.")
+		                       (service-canonical-name service))
+                         service)
+                       (and (apply start-service service args)
+                            service)))
+                  ((stop)
+                   (if (service-stopped? service)
+                       '()
+                       (map service-canonical-name
+                            (apply stop-service service args))))
 
-                 ;; XXX: This used to return a list of action results, on the
-                 ;; grounds that there could be several services called NAME.
-                 ;; Clients like 'herd' expect a list so now we return a
-                 ;; singleton.
-                 (else (list (apply perform-service-action
-                                    service the-action args)))))
+                  ;; XXX: This used to return a list of action results, on the
+                  ;; grounds that there could be several services called NAME.
+                  ;; Clients like 'herd' expect a list so now we return a
+                  ;; singleton.
+                  (else (list (apply perform-service-action
+                                     service the-action args)))))
 
-             (write-reply (command-reply command result #f (get-messages))
-                          port))))
-       quit-exception-handler))
-    (_
-     (local-output (l10n "Invalid command.")))))
+              (write-reply (command-reply command result #f (get-messages))
+                           port))))
+        quit-exception-handler)
+      (local-output (l10n "Invalid command."))))
 
 (define %command-timeout
   ;; Maximum duration (seconds) after which an inactive client command port is

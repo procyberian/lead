@@ -1077,7 +1077,7 @@ SERVICE with the ARGs.")
                     (option
                      #:long-name "batch" #:short-name #\B
                      #:takes-argument? #f
-                     #:description (l10n "Perform ACTION on all the given \
+                     #:description (l10n "perform ACTION on all the given \
 services")
                      #:action (lambda _
                                 (set! batch? #t)))

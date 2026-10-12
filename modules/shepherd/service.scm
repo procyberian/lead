@@ -363,6 +363,7 @@ Log abnormal termination reported by @var{status}."
 
 (set-record-type-printer! <service> print-service)
 
+(define list-of-services? (list-predicate service?))
 (define list-of-actions? (list-predicate action?))
 
 (define currently-dry-run?
@@ -2917,6 +2918,7 @@ If it is currently stopped, replace it immediately."
                             (warn-deprecated-form)
                             (list services))
                           services)))
+        (check-argument-types (list-of-services? services))
         (for-each register-single-service services)))
      (services
       (warn-deprecated-form)

@@ -33,6 +33,8 @@
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:use-module (ice-9 vlist)
+  #:autoload   (ice-9 binary-ports) (get-bytevector-n)
+  #:autoload   (rnrs bytevectors) (string->utf8)
   #:autoload   (web uri) (uri-encode)
   #:export (calendar-event
             calendar-event?
@@ -338,6 +340,42 @@ local timezone offset at that time, taking DST into account."
   (let ((offset (date-zone-offset (time-utc->date (date->time-utc date)))))
     (set-date-zone-offset date offset)))
 
+(define (system-timezone-name)
+  "Return the name of the system-wide timezone specified via
+@file{/etc/localtime}, or \"UTC\" if it could not be determined."
+
+  ;; This implements the same hack as systemd's 'time-util.c'.  It would be
+  ;; tempting to instead do (tm:zone (localtime ...)) but that returns the
+  ;; name of the timezone after DST has been taken into account---e.g., "CET"
+  ;; instead of "Europe/Paris".  Hence this hack.
+
+  (define (valid-timezone-file? file)
+    (catch-system-error
+     (call-with-input-file file
+       (lambda (port)
+         (equal? (get-bytevector-n port 4)
+                 (string->utf8 "TZif"))))))
+
+  (define default "UTC")
+
+  (match (catch-system-error (readlink "/etc/localtime"))
+    (#f default)
+    (file
+     (let ((marker "/zoneinfo/"))
+       (match (string-contains file marker)
+         (#f default)
+         (index
+          (or (and (valid-timezone-file? file)
+                   (string-drop file (+ index (string-length marker))))
+              default)))))))
+
+(define current-timezone-name
+  (let ((name (delay (or (getenv "TZ")
+                         (system-timezone-name)))))
+    (lambda ()
+      "Return the name of the current timezone."
+      (force name))))
+
 (define* (next-calendar-event event #:optional (date (current-date)))
   "Return the date following @var{date} that matches @var{event}, a calendar
 event record.  The returned date has its @code{zone-offset} field adjusted to
@@ -600,7 +638,8 @@ value, and, optionally, @var{selinux-context}."
                      (_ 'procedure)))
           (processes ,(timer-processes timer))
           (remaining-occurrences ,(timer-remaining-occurrences timer))
-          (past-runs ,(ring-buffer->list (timer-past-runs timer)))))
+          (past-runs ,(ring-buffer->list (timer-past-runs timer)))
+          (timezone ,(current-timezone-name))))
 
 (define (timer-request message)
   (lambda (timer)

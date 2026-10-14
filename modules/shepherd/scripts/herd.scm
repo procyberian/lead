@@ -30,6 +30,7 @@
                                          command?
                                          command-arguments
                                          command-user
+                                         current-timezone-offset
                                          next-calendar-event
                                          sexp->calendar-event)
   #:autoload   (shepherd settings) (setting
@@ -421,13 +422,15 @@ seconds during which the process ran."
                            (l10n "Process stopped with signal ~a.~%"))
                        signal))))))
 
-(define* (display-timer-events event #:optional (count 5))
+(define* (display-timer-events event timezone #:optional (count 5))
   "Display the @var{count} upcoming timer alarms that match @var{event}, a
-calendar event."
+calendar event, in @var{timezone}, a string or @code{#f} for the current
+timezone."
   (let loop ((n 0)
-             (date (current-date)))
+             (date (current-date (current-timezone-offset timezone))))
     (when (< n count)
-      (let ((next (next-calendar-event event date))
+      (let ((next (next-calendar-event event date
+                                       #:timezone timezone))
             (now  (current-time time-utc)))
         (format #t "  ~a~%"
                 (time->string (time-second (date->time-utc next))
@@ -709,7 +712,7 @@ to upgrade).~%"))))
   (when show-recent-messages?
     (match (live-service-running-value service)
       (('timer ('version 0) properties ...)
-       (alist-let* properties (past-runs)
+       (alist-let* properties (past-runs timezone)
          (match past-runs
            ((or () #f)
             #t)
@@ -760,7 +763,7 @@ less):~%")))
 
     (match (live-service-running-value service)
       (('timer ('version 0) properties ...)
-       (alist-let* properties (event remaining-occurrences)
+       (alist-let* properties (event timezone remaining-occurrences)
          (let ((event (and=> event sexp->calendar-event)))
            (when event
              (newline)
@@ -774,7 +777,7 @@ less):~%")))
                    (format #t (highlight (l10n "Upcoming timer alarm:~%"
                                                "Upcoming timer alarms:~%"
                                                count)))
-                   (display-timer-events event count)))))))
+                   (display-timer-events event timezone count)))))))
       (_ #t))))
 
 (define (display-event-log services)

@@ -49,6 +49,7 @@ echo \$! > $PWD/$service_child_pid; wait")
 
 (define rare-event
   (calendar-event
+    #:hours '(12) #:minutes '(34)
     #:months
     (if (<= (date-month (current-date)) 6)
         '(12)
@@ -128,6 +129,7 @@ SHEPHERD_TIMER_PERIOD=1
 export SHEPHERD_TIMER_PERIOD
 
 rm -f "$pid"
+TZ="UTC" \
 GREETING="Hi" \
 shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
@@ -217,6 +219,12 @@ $herd start never-timer
 grep "Triggered from $PWD" "$log" && false
 $herd trigger never-timer
 eventually "grep 'Triggered from $PWD' '$log'"
+$herd status never-timer | grep 12:34 # upcoming alarms
+
+# Display upcoming alarms in another timezone.  Note: the 'TZ' value "UTC-4"
+# means 4h *West* of GMT, aka. "UTC+4" (info "(libc) Proleptic TZ").
+TZ="UTC-4" $herd status never-timer | grep 16:34
+TZ="UTC+2" $herd status never-timer | grep 10:34
 
 $herd start persistent-timer
 $herd trigger persistent-timer

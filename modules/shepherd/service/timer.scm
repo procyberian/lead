@@ -47,6 +47,7 @@
             sexp->calendar-event
             cron-string->calendar-event
 
+            current-timezone-offset
             next-calendar-event
             missed-previous-event?
 
@@ -331,13 +332,17 @@ Sunday), return the corresponding list of days in @var{month} of @var{year}."
                   days))
         (reverse days))))
 
-(define (adjust-date-timezone-offset date)
+(define (adjust-date-timezone-offset date timezone)
   "Reset the timezone offset of the given date such that it matches the
-local timezone offset at that time, taking DST into account."
-  ;; This trick relies on the fact that the second argument of
-  ;; 'time-utc->date' defaults to the local timezone offset for the given
-  ;; time.
-  (let ((offset (date-zone-offset (time-utc->date (date->time-utc date)))))
+timezone offset at that time in @var{timezone} (a string), taking DST into
+account."
+  (define (tz-offset utc-time)
+    ;; SRFI 19 uses seconds East, but 'tm:gmtoff' returns seconds West.
+    (- (tm:gmtoff (apply localtime (time-second utc-time)
+                         (if timezone (list timezone) '())))))
+
+  (let* ((time (date->time-utc date))
+         (offset (date-zone-offset (time-utc->date time (tz-offset time)))))
     (set-date-zone-offset date offset)))
 
 (define (system-timezone-name)
@@ -376,10 +381,24 @@ local timezone offset at that time, taking DST into account."
       "Return the name of the current timezone."
       (force name))))
 
-(define* (next-calendar-event event #:optional (date (current-date)))
-  "Return the date following @var{date} that matches @var{event}, a calendar
-event record.  The returned date has its @code{zone-offset} field adjusted to
-represent the local time on that date, taking DST into account."
+(define (current-broken-time timezone)
+  (apply localtime ((@ (guile) current-time))
+         (if timezone (list timezone) '())))
+
+(define (current-timezone-offset #:optional timezone)
+  "Return the timezone offset, in seconds east of GMT, for @var{timezone}
+of the current timezone if @code{#f}."
+  (- (tm:gmtoff (current-broken-time timezone))))
+
+(define* (next-calendar-event event
+                              #:optional (date (current-date))
+                              #:key timezone)
+  "Return the next occurrence of @var{event} in @var{timezone} (or the current
+time zone if @code{#f}) following @var{date}, where @var{event} is a calendar
+event (note that the @code{zone-offset} field of @var{date} is assumed to
+correspond to @var{timezone}).  The returned date has its @code{zone-offset}
+field adjusted to represent the local time on that date, taking DST into
+account."
   (define (month date)
     (if (memv (date-month date) (calendar-event-months event))
         date
@@ -415,7 +434,8 @@ represent the local time on that date, taking DST into account."
     (increment-second (set-date-nanosecond date 0)))
 
   (adjust-date-timezone-offset
-   (month (day (hour (minute (second (nanosecond date))))))))
+   (month (day (hour (minute (second (nanosecond date))))))
+   timezone))
 
 (define (cron-string->calendar-event str)
   "Convert @var{str}, which contains a Vixie cron date line, into the

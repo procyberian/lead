@@ -219,6 +219,25 @@
             (loop date (+ 1 n) (cons date result)))
           (reverse result)))))
 
+(test-equal "next-calendar-event, #:timezone"
+  (list (make-date 0 0 42 12 14 11 2026 3600)
+        (make-date 0 0 42 12 14 11 2026 0)
+        (make-date 0 0 42 12 14 11 2026 (* 4 3600))
+        (make-date 0 0 42 12 14 11 2026 (* -2 3600)))
+  ;; Make sure 'next-calendar-event' respects #:timezone, setting the
+  ;; corresponding 'zone-offset' in its result, regardless of current timezone
+  ;; of the process.
+  (let* ((date (lambda (offset)
+                 (make-date 0 0 00 06 14 11 2026 offset)))
+         (event (calendar-event #:hours '(12)
+                                #:minutes '(42))))
+    (list (next-calendar-event event (date 3600)) ;CET
+          (next-calendar-event event (date 0) #:timezone "UTC")
+          ;; Note: "UTC-4" means 4 hours *West* of GMT, which is usually
+          ;; referred to as "UTC+4" (info "(libc) Proleptic TZ").
+          (next-calendar-event event (date (* 4 3600)) #:timezone "UTC-4")
+          (next-calendar-event event (date (* -2 3600)) #:timezone "UTC+2"))))
+
 (test-equal "missed-previous-event?, no"
   #f
   (missed-previous-event? (calendar-event #:minutes '(0))

@@ -338,10 +338,6 @@ local timezone offset at that time, taking DST into account."
   (let ((offset (date-zone-offset (time-utc->date (date->time-utc date)))))
     (set-date-zone-offset date offset)))
 
-(define (current-date)
-  "Return the current date."
-  (time-utc->date (current-time time-utc)))
-
 (define* (next-calendar-event event #:optional (date (current-date)))
   "Return the date following @var{date} that matches @var{event}, a calendar
 event record.  The returned date has its @code{zone-offset} field adjusted to

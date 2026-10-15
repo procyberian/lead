@@ -3197,12 +3197,16 @@ we want to receive these signals."
                        ;; (shepherd) that it must preserve the replacement bindings
                        ;; for 'sleep', 'system*', etc.
                        (if (zero? (primitive-fork #:preserve-replacement-bindings? #t))
-                           (begin
+                           (let ((null (open-fdes "/dev/null" O_RDWR)))
                              (catch-system-error (prctl PR_SET_CHILD_SUBREAPER 1))
                              (setsid)               ;detach from controlling terminal
                              (run-hook %post-daemonize-hook)
                              (local-output (l10n "Now running as process ~a.")
                                            (getpid))
+                             (dup2 null 0)
+                             (dup2 null 1)
+                             (dup2 null 2)
+                             (when (> null 2) (close-fdes null))
                              #t)
                            (primitive-exit 0))))))
              ;; Restart it - that does not make sense, but

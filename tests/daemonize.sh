@@ -60,6 +60,14 @@ new_pid="$($herd eval root '(getpid)' | tail -1)"
 kill -0 "$new_pid"
 $herd status root | grep "PID: $new_pid"
 
+# On systems supporting /proc/PID/fd, use it to make sure shepherd's standard
+# file descriptors now point to /dev/null.
+if readlink "/proc/$new_pid/fd/0"; then
+    for fd in $(seq 0 2); do
+	test "$(readlink /proc/$new_pid/fd/$fd)" = "/dev/null"
+    done
+fi
+
 $herd status
 eventually "$herd status a | grep running"
 

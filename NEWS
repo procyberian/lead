@@ -183,6 +183,11 @@ service, and it would thus be visible in its log file—/var/log/messages or
 ~/.local/state/shepherd/shepherd.log depending on whether it’s running as
 root.  The output of this ‘files’ action is no longer logged.
 
+*** ‘daemonize’ action redirects standard file descriptors to /dev/null
+
+After ‘daemonize’, ‘shepherd’ now has standard input, standard output, and
+standard error connected to /dev/null, as should always have been the case.
+
 * Changes in 1.0.9
 
 **  ‘system-log’ creates parent directories of log files

@@ -113,7 +113,7 @@ and return the corresponding Scheme value that matches @var{type}.  Throw to
 
 (define* (setting name type default #:key (documentation ""))
   "Return a new setting called @var{name}, a symbol, with the given
-@var{type}, a type object such as @code{boolean} or @code{integer}, with
+@var{type}, a type object such as @code{&boolean} or @code{&integer}, with
 @var{default} as its default value, and @var{documentation} describing it."
   (check-argument-types (symbol? name)
                         (type? type)

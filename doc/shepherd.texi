@@ -2345,7 +2345,7 @@ module.
 @deffn {Procedure} setting @var{name} @var{type} @var{default} @
          [#:documentation ""]
 Return a new setting called @var{name}, a symbol, with the given
-@var{type}, a type object such as @code{boolean} or @code{integer}, with
+@var{type}, a type object such as @code{&boolean} or @code{&integer}, with
 @var{default} as its default value, and @var{documentation} describing it.
 @end deffn
 

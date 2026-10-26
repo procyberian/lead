@@ -433,7 +433,7 @@ calendar event."
               type value)
       (format #t "    ~a (~a): ~a (default: ~20@y)~%"
               (setting-name setting) type
-              (highlight (format #f "~20y" value))
+              (highlight (format #f "~20@y" value))
               (setting-default-value setting)))
   (let ((documentation (setting-documentation setting)))
     (when (and documentation

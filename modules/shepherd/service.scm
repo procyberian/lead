@@ -2232,9 +2232,9 @@ waiting for the shell to terminate."
 (define* (make-inetd-constructor command endpoints
                                  #:key
                                  (service-name-stem
-                                  (match (actual command)
-                                    ((program . _)
-                                     (basename program))))
+                                  (latent (match (actual command)
+                                            ((program . _)
+                                             (basename program)))))
                                  (requirements '())
                                  (max-connections
                                   (default-inetd-max-connections))
@@ -2264,7 +2264,8 @@ The remaining arguments are as for @code{make-process-constructor}."
       (lambda ()
         (define name
           (string->symbol
-           (string-append service-name-stem "-" (number->string counter))))
+           (string-append (actual service-name-stem)
+                          "-" (number->string counter))))
         (set! counter (+ 1 counter))
         name)))
 

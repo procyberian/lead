@@ -123,7 +123,8 @@ encoding, etc.  Create the parent directory of @var{file} if it does not
 already exist."
   (catch 'system-error
     (lambda ()
-      (let* ((fd     (open-fdes file (logior O_CREAT O_WRONLY O_APPEND O_CLOEXEC)
+      (let* ((fd     (open-fdes file (logior O_CREAT O_WRONLY O_APPEND
+                                             O_CLOEXEC O_NOCTTY)
                                 mode))
              (output (fdopen fd "al")))
         (set-port-encoding! output "UTF-8")

@@ -920,6 +920,18 @@ fontcolor = ~a, style = ~a];~%"
     (lambda (service)
       (memq service names))))
 
+(define (read-with-timeout port timeout #:key timeout-value)
+  "Read from @var{port}.  Return what was read, or return @var{timeout-value}
+if nothing could be read after @var{timeout} seconds."
+  (match (select (list port) '() (list port) timeout)
+    ((() () ()) timeout-value)
+    (_ (read port))))
+
+(define %acceptable-reply-delay
+  ;; Duration in seconds after which lack of a reply from shepherd triggers a
+  ;; warning.
+  15)
+
 (define* (run-command sock action service args
                       #:key
                       (log-history-size %default-log-history-size)
@@ -928,6 +940,9 @@ fontcolor = ~a, style = ~a];~%"
 result.  If @var{service} is @code{#f}, perform @var{action} on the root
 service but display a generic overview rather than information about
 @code{root} itself.  Connect to the daemon via @var{socket-file}."
+  (define &timeout (list 'timeout))
+  (define (timeout? x) (eq? x &timeout))
+
   (with-system-error-handling
    (let ((action* (if (and (memq action '(detailed-status log graph))
                            (or (not service)
@@ -942,7 +957,13 @@ service but display a generic overview rather than information about
      (let loop ()
        ;; Receive output.  Interpret the command's output when possible and
        ;; format it in a human-readable way.
-       (match (read sock)
+       (match (read-with-timeout sock %acceptable-reply-delay
+                                 #:timeout-value &timeout)
+         ((? timeout?)
+          (report-warning (l10n "action '~a' on service '~a' is \
+slow or unresponsive; hold on")
+                          action (or service 'root))
+          (loop))
          (('reply ('version 0 _ ...)              ;no errors
                   ('result result) ('error #f)
                   ('messages messages))

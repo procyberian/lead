@@ -81,6 +81,7 @@
             display-version
             program-name
             report-error
+            report-warning
             report-hint
             display-line
             non-blocking-port
@@ -556,6 +557,10 @@ error format."
   (let-syntax ((l10n (syntax-rules () ((_ str) str))))
     (message-printer (color BOLD RED) (l10n "error"))))
 
+(define print-warning
+  (let-syntax ((l10n (syntax-rules () ((_ str) str))))
+    (message-printer (color BOLD MAGENTA) (l10n "warning"))))
+
 (define print-hint
   (let-syntax ((l10n (syntax-rules () ((_ str) str))))
     (message-printer (color BOLD CYAN) (l10n "hint"))))
@@ -570,6 +575,7 @@ error format."
          #'(printer (format #f (l10n message) args (... ...))))))))
 
 (define-reporter report-error print-error-message)
+(define-reporter report-warning print-warning)
 (define-reporter report-hint print-hint)
 
 (define (call-with-system-error-handling thunk)

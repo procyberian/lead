@@ -699,7 +699,10 @@ that service (or @code{#f} if it could not be loaded)."
       (lambda ()
         (call-with-input-file file
           (lambda (port)
-            (delete-file file)
+            ;; We could delete FILE as soon as it's been read since it is
+            ;; stale until the service is stopped and FILE is overwritten.
+            ;; However, we would lose timer history in case of a crash--e.g.,
+            ;; kernel panic.  Thus, leave FILE.
             (sexp->timer-state (read port)))))
       (lambda args
         (let ((errno (system-error-errno args)))

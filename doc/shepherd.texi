@@ -1195,6 +1195,7 @@ timely fashion.
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
   [#:environment-variables (latent (default-environment-variables))] @
+  [#:nice #f] @
   [#:selinux-context #f]
 Return a procedure that creates a child process, closes all file
 descriptors except the standard output and standard error descriptors, sets
@@ -1493,6 +1494,7 @@ endpoints:
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
   [#:environment-variables (latent (default-environment-variables))] @
+  [#:nice #f]
   [#:selinux-context #f]
 Return a procedure that opens sockets listening to @var{endpoints}, a list
 of objects as returned by @code{endpoint}, and accepting connections in the
@@ -1542,6 +1544,7 @@ below.
   [#:file-creation-mask #f] [#:create-session? #t] @
   [#:resource-limits '()] @
   [#:environment-variables (latent (default-environment-variables))] @
+  [#:nice #f] @
   [#:selinux-context #f]
 Return a procedure that starts @var{command}, a program and list of
 argument, as a systemd-style service listening on @var{endpoints}, a list of

@@ -26,10 +26,11 @@ conf="t-conf-$$"
 log="t-log-$$"
 stamp="$PWD/t-stamp-$$"
 pid="t-pid-$$"
+endpoint="$PWD/t-endpoint-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $log; rmdir $stamp || true;
+trap "cat $log || true; rm -f $socket $conf $log $endpoint; rmdir $stamp || true;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
@@ -49,6 +50,13 @@ cat > "$conf" <<EOF
          #:stop (make-process-destructor)
          #:settings (list (setting 'greeting &string "Hello, world!")
                           (setting 'duration &integer 100)))
+       (service
+         '(latent-systemd)
+         #:start (make-systemd-constructor
+                  (latent (list "$SHELL" "-c" (service-setting-value 'command)))
+                  (list (endpoint (make-socket-address AF_UNIX "$endpoint"))))
+         #:stop (make-systemd-destructor)
+         #:settings (list (setting 'command &string "true")))
        (service
          '(default-environment)
          #:start (make-process-constructor
@@ -106,3 +114,10 @@ $herd start default-environment
 eventually "grep 'PATH=/nowhere' '$log'"
 eventually "grep 'ANSWER=42' '$log'"
 $herd stop default-environment
+
+# Make sure the command, despite being latent, is properly transmitted over
+# the wire.
+$herd start latent-systemd
+$herd status latent-systemd | grep "Command: .* -c true"
+$herd set latent-systemd command false
+$herd status latent-systemd | grep "Command: .* -c false"

@@ -1406,32 +1406,36 @@ value."
 (define-record-type-serializer (service->sexp (service <service>))
   "Return a representation of SERVICE as an sexp meant to be consumed by
 clients."
-  `(service (version 0)                           ;protocol version
-            (provides ,(service-provision service))
-            (requires ,(service-requirement service))
-            (respawn? ,(respawn-service? service))
-            (docstring ,(service-documentation service))
+  ;; Parameterize 'current-service' since this might be necessary when
+  ;; serializing SERVICE's running value--e.g., if its command is a latent
+  ;; value that calls 'service-setting-value'.
+  (parameterize ((current-service service))
+    `(service (version 0)                         ;protocol version
+              (provides ,(service-provision service))
+              (requires ,(service-requirement service))
+              (respawn? ,(respawn-service? service))
+              (docstring ,(service-documentation service))
 
-            ;; Status.  Use 'result->sexp' for the running value to make sure
-            ;; that whole thing is valid read syntax; we do not want things
-            ;; like #<undefined> to be sent to the client.
-            (enabled? ,(service-enabled? service))
-            (running ,(result->sexp (service-running-value service)))
-            (conflicts ())                        ;deprecated
-            (last-respawns ,(service-respawn-times service))
-            (status-changes ,(service-status-changes service))
-            (startup-failures ,(service-startup-failures service))
-            (status ,(service-status service))
-            (one-shot? ,(one-shot-service? service))
-            (transient? ,(transient-service? service))
-            (respawn-limit ,(service-respawn-limit service))
-            (respawn-delay ,(service-respawn-delay service))
-            (actions ,(map action-name (service-actions service)))
-            (exit-statuses ,(service-process-exit-statuses service))
-            (recent-messages ,(service-recent-messages service))
-            (log-files ,(service-log-files service))
-            (pending-replacement? ,(->bool (service-replacement service)))
-            (settings ,(panel->sexp (service-panel service)))))
+              ;; Status.  Use 'result->sexp' for the running value to make sure
+              ;; that whole thing is valid read syntax; we do not want things
+              ;; like #<undefined> to be sent to the client.
+              (enabled? ,(service-enabled? service))
+              (running ,(result->sexp (service-running-value service)))
+              (conflicts ())                      ;deprecated
+              (last-respawns ,(service-respawn-times service))
+              (status-changes ,(service-status-changes service))
+              (startup-failures ,(service-startup-failures service))
+              (status ,(service-status service))
+              (one-shot? ,(one-shot-service? service))
+              (transient? ,(transient-service? service))
+              (respawn-limit ,(service-respawn-limit service))
+              (respawn-delay ,(service-respawn-delay service))
+              (actions ,(map action-name (service-actions service)))
+              (exit-statuses ,(service-process-exit-statuses service))
+              (recent-messages ,(service-recent-messages service))
+              (log-files ,(service-log-files service))
+              (pending-replacement? ,(->bool (service-replacement service)))
+              (settings ,(panel->sexp (service-panel service))))))
 
 
 ;;;
@@ -2146,6 +2150,14 @@ waiting for the shell to terminate."
     (not (zero? (status:exit-val
                  (spawn-shell-command (string-concatenate command)))))))
 
+(define (actual/safe value fallback)
+  "Call @code{actual} on @var{value} and return the result, or return
+@var{fallback} if an exception is thrown."
+  (catch #t
+    (lambda ()
+      (actual value))
+    (const fallback)))
+
 
 ;;;
 ;;; Inetd-style services.
@@ -2165,7 +2177,9 @@ waiting for the shell to terminate."
                    ,(map endpoint->sexp (inetd-service-endpoints service)))
                   (sockets
                    ,(map fileno (inetd-service-sockets service)))
-                  (command ,(inetd-service-command service))))
+                  (command
+                   ,(actual/safe (inetd-service-command service)
+                                 '()))))
 
 (define* (make-inetd-forkexec-constructor command connection
                                           #:key
@@ -2397,7 +2411,9 @@ rejecting connection from ~:[~a~;~*local process~].")
                      ,(map endpoint->sexp (systemd-service-endpoints service)))
                     (sockets
                      ,(map fileno (systemd-service-sockets service)))
-                    (command ,(systemd-service-command service))))
+                    (command
+                     ,(actual/safe (systemd-service-command service)
+                                   '()))))
 
 (define (wait-for-readable ports)
   "Suspend the current task until one of @var{ports} is available for

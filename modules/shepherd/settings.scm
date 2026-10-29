@@ -49,7 +49,11 @@
             &boolean
             &integer
             &string
-            &string-list))
+            &string-list
+
+            unknown-setting-error?
+            unknown-setting-error-name
+            unknown-setting-error-panel))
 
 ;; Data type usable for a setting.
 (define-record-type <type>
@@ -121,10 +125,10 @@ and return the corresponding Scheme value that matches @var{type}.  Throw to
   (validate-type type name default)
   (make-setting name type default documentation))
 
-(define-condition-type &setting-not-found &error
-  setting-not-found?
-  (name   setting-not-found-error-name)
-  (panel  setting-not-found-error-panel))
+(define-condition-type &unknown-setting-error &error
+  unknown-setting-error?
+  (name   unknown-setting-error-name)
+  (panel  unknown-setting-error-panel))
 
 (define (validate-type type name value)
   (unless (type-checks? type value)
@@ -181,11 +185,11 @@ not defined in @var{panel}."
 
 (define (panel-setting panel name)
   "Return the setting called @var{name} in @var{panel}.  Raise a
-@code{&setting-not-found} exception if it could not be found."
+@code{&unknown-setting-error} exception if it could not be found."
   (match (vhash-assq name (panel-names panel))
     (#f (raise (condition
-                (&setting-not-found (name name)
-                                    (panel panel)))))
+                (&unknown-setting-error (name name)
+                                        (panel panel)))))
     ((_ . setting) setting)))
 
 (define (panel-setting-value panel name)

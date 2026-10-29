@@ -62,7 +62,7 @@ cat > "$conf" <<EOF
          #:start (make-process-constructor
                    (list "$SHELL" "-c"
                          "$(type -P env); exec $(type -P sleep) 100"))
-         #:stop (make-process-destructor)))))
+         #:stop (make-process-destructor))))
 EOF
 
 rm -f "$pid" "$stamp"

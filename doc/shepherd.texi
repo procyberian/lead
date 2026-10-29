@@ -2362,9 +2362,12 @@ Return the given property of @var{setting}.
 @defvar &boolean
 @defvarx &integer
 @defvarx &string
+@defvarx &optional-string
 @defvarx &string-list
 These represent the data types that may be passed as the @var{type}
-argument to @code{setting}.
+argument to @code{setting}.  These should be self-descriptive, except
+perhaps for @code{&optional-string}, which means either a string or
+@code{#f}.
 @end defvar
 
 The @code{(shepherd service)} module provides the bits that let you

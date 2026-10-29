@@ -49,6 +49,7 @@
             &boolean
             &integer
             &string
+            &optional-string
             &string-list
 
             unknown-setting-error?
@@ -99,11 +100,20 @@ and return the corresponding Scheme value that matches @var{type}.  Throw to
     ((str) str)
     (lst (wrong-type-arg 'string lst))))
 
+(define arguments->optional-string
+  (match-lambda
+    (() #f)
+    ((str) str)
+    (lst (wrong-type-arg 'optional-string lst))))
+
 (define list-of-strings? (list-predicate string?))
+(define string-or-false? (lambda (x) (or (not x) (string? x))))
 
 (define &boolean (type 'boolean boolean? arguments->boolean))
 (define &integer (type 'integer integer? arguments->integer))
 (define &string (type 'string string? arguments->string))
+(define &optional-string
+  (type 'optional-string string-or-false? arguments->optional-string))
 (define &string-list (type 'string-list list-of-strings? identity))
 
 ;; A "setting" has a name, type, and default value.

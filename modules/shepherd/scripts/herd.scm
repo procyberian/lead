@@ -42,6 +42,7 @@
                                     &boolean
                                     &integer
                                     &string
+                                    &optional-string
                                     &string-list)
   #:use-module (ice-9 format)
   #:use-module (ice-9 rdelim)
@@ -144,6 +145,7 @@ failed (exited with a non-zero code)."
               ('boolean &boolean)
               ('integer &integer)
               ('string-list &string-list)
+              ('optional-string &optional-string)
               (_ &string))))                      ;XXX: catch-all
        (alist-let* properties (name type default value documentation)
          (cons (setting name (lookup-type type) default

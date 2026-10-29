@@ -41,7 +41,9 @@ cat > "$conf" <<EOF
          '(print)
          #:start (make-process-constructor
                    (latent
-                    (list "$SHELL" "-c"
+                    (list "$SHELL"
+                          (string-append "-c"
+                                         (or (service-setting-value 'flags) ""))
                           (string-append "echo '"
                                          (service-setting-value 'greeting)
                                          "'; exec sleep "
@@ -49,6 +51,7 @@ cat > "$conf" <<EOF
                                           (service-setting-value 'duration))))))
          #:stop (make-process-destructor)
          #:settings (list (setting 'greeting &string "Hello, world!")
+                          (setting 'flags &optional-string #f)
                           (setting 'duration &integer 100)))
        (service
          '(latent-systemd)
@@ -100,6 +103,16 @@ $herd get print greeting | grep 'Bon dia'
 # Settings aren't lost when it starts.
 $herd start print
 eventually "grep 'Bon dia' '$log'"
+
+# Try the "optional string" setting.
+test $($herd get print flags) = '#f'
+$herd set print flags x
+test $($herd get print flags) = '"x"'
+eventually "grep '+ echo.*Bon dia' '$log'"
+eventually "grep '+ exec sleep' '$log'"
+$herd set print flags		# clear it
+test $($herd get print flags) = '#f'
+
 $herd stop print
 
 # Reset settings to their default values.

@@ -43,7 +43,15 @@ cat > "$conf" <<EOF
 
 (register-services
   (list (system-log-service %endpoints
-                            #:message-destination (const '("$syslog_file"))
+                            #:message-destination
+                            ;; shepherd's messages are associated with the
+                            ;; 'daemon' facility; make sure we can find
+                            ;; them.
+                            (lambda (message)
+                              (if (= (system-log-message-facility message)
+                                     (system-log-facility daemon))
+                                  '("$syslog_file")
+                                  '()))
                             #:kernel-log-file #f)
         (service
           '(logger)

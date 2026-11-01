@@ -384,7 +384,8 @@ it's logging for @var{service}."
            (call-with-syslog-port
             (lambda (port)
               ;; Note: 'simple-format' is not suspendable, hence 'put-string'.
-              (let ((str (simple-format #f "shepherd[~a]: ~a~%"
+              ;; Log a syslog message with PRI LOG_DAEMON | LOG_INFO.
+              (let ((str (simple-format #f "<30> shepherd[~a]: ~a~%"
                                         (getpid) line)))
                 (put-string port str))))
            (loop (ring-buffer-insert (cons now line) messages)

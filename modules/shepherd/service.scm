@@ -30,6 +30,7 @@
   #:use-module (fibers channels)
   #:use-module (fibers operations)
   #:use-module ((fibers conditions) #:hide (condition?))
+  #:use-module (fibers ivars)
   #:use-module ((fibers scheduler) #:select (yield-current-task))
   #:use-module (fibers io-wakeup)
   #:use-module (fibers timers)
@@ -462,27 +463,6 @@ is idempotent)."
   ;; Maximum number of service process exit statuses that are recorded.
   10)
 
-;; Bespoke futures: computations whose result may or may not be available yet.
-(define-record-type <future>
-  (%future condition value)
-  future?
-  (condition future-condition)
-  (value     future-value %set-future-value!))
-
-(define (make-future)
-  "Return a future whose value is yet unknown."
-  (%future (make-condition) *unspecified*))
-
-(define (complete-future! future value)
-  "Set the value of @var{future} to @var{value}."
-  (%set-future-value! future value)
-  (signal-condition! (future-condition future)))
-
-(define (touch future)
-  "Wait for the value of @var{future} to become available and return it."
-  (wait (future-condition future))
-  (future-value future))
-
 (define* (service-controller service channel #:key dry-run?)
   "Encapsulate @var{service} state and serve requests arriving on
 @var{channel}.  When @code{#:dry-run?} is true, perform a dry run."
@@ -567,7 +547,7 @@ is idempotent)."
             ;; then send VALUE on REPLY.
             (spawn-fiber
              (lambda ()
-               (put-message reply `(started ,(touch future)))))
+               (put-message reply `(started ,(ivar-get future)))))
             (loop))
            ('stopping
             ;; SERVICE is being stopped: wait until it is stopped, then try
@@ -576,7 +556,7 @@ is idempotent)."
              (lambda ()
                (local-output (l10n "Waiting for ~a to stop...")
                              (service-canonical-name service))
-               (touch future)
+               (ivar-get future)
                (put-message channel `(start ,reply))))
             (loop))
            ('stopped
@@ -598,7 +578,7 @@ is idempotent)."
               (put-message reply notification)
               (loop (status 'starting)
                     (changes (update-status-changes 'starting))
-                    (future (make-future)))))))
+                    (future (make-ivar)))))))
         (else
          ;; Service is disabled, doing nothing.
          (put-message reply 'disabled)
@@ -631,7 +611,7 @@ is idempotent)."
                                       `(handle-termination ,pid ,status))))))
                    pending-terminations)
 
-         (complete-future! future new-value)
+         (ivar-set! future new-value)
          (let ((new-status (if (and new-value (not (one-shot-service? service)))
                                'running
                                'stopped)))
@@ -667,7 +647,7 @@ is idempotent)."
           ;; then send #f on REPLY.
           (spawn-fiber
            (lambda ()
-             (touch future)
+             (ivar-get future)
              (put-message reply #f)))
           (loop))
          ('stopped
@@ -681,7 +661,7 @@ is idempotent)."
            (lambda ()
              (local-output (l10n "Waiting for ~a to start...")
                            (service-canonical-name service))
-             (touch future)
+             (ivar-get future)
              (put-message channel `(stop ,reply))))
           (loop))
          ('running
@@ -707,11 +687,11 @@ is idempotent)."
             (put-message reply notification)
             (loop (status 'stopping)
                   (changes (update-status-changes 'stopping))
-                  (future (make-future)))))))
+                  (future (make-ivar)))))))
       ((? stopped-message?)                       ;no reply
        (local-output (l10n "Service ~a is now stopped.")
                      (service-canonical-name service))
-       (complete-future! future #f)
+       (ivar-set! future #f)
        (when logger
          (put-message logger 'terminate))
 
@@ -1002,7 +982,7 @@ that could not be started."
   ;; one-shot services that have been started directly or indirectly by this
   ;; call.  That way, if several services depend on the same one-shot service,
   ;; its 'start' method is invoked only once.  The hash table maps services to
-  ;; futures that eventually contain the service's running value when it was
+  ;; ivars that eventually contain the service's running value when it was
   ;; started, #f if it failed to start.
   (parameterize ((%one-shot-services-started
                   (or (%one-shot-services-started)
@@ -1025,16 +1005,16 @@ while starting ~a: ~s")
                                                     service)
                                     (#f
                                      ;; Be the first one to start SERVICE.
-                                     (let ((future (make-future)))
+                                     (let ((running (make-ivar)))
                                        (hashq-set! (%one-shot-services-started)
-                                                   service future)
-                                       (complete-future! future
-                                                         (start-service service))
-                                       (touch future)))
-                                    (future
+                                                   service running)
+                                       (ivar-set! running
+                                                  (start-service service))
+                                       (ivar-get running)))
+                                    (running
                                      ;; SERVICE was already started: wait for
                                      ;; its running value and return it.
-                                     (touch future)))
+                                     (ivar-get running)))
                                   (start-service service)))))
                        (put-message channel (cons service value))))))
                 services)

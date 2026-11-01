@@ -17,7 +17,7 @@ daemon-managing daemon.
 The GNU Shepherd depends on the following pieces of software:
 
   - GNU Guile 3.0.x, https://gnu.org/software/guile
-  - Fibers 1.1.0 or later, https://codeberg.org/guile/fibers
+  - Fibers 2.0.0 or later, https://codeberg.org/guile/fibers
 
 ** Getting started
 

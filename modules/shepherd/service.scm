@@ -40,7 +40,7 @@
   #:use-module (srfi srfi-34)
   #:use-module ((srfi srfi-35) #:hide (make-condition))
   #:use-module (srfi srfi-71)
-  #:use-module ((rnrs io ports) #:select (get-string-all))
+  #:autoload   (ice-9 textual-ports) (get-string-all put-string)
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
   #:use-module (ice-9 vlist)
@@ -130,6 +130,7 @@
             restart-service
             perform-service-action
             register-service-logger
+            follow-service
 
             lookup-running
             for-each-service
@@ -1268,6 +1269,68 @@ the action."
   (local-output "~a:~%  ~a~%"
                 (action-name action)
                 (action-documentation action)))
+
+(define (follow-service service port)
+  "Follow @var{service}, writing its logger's output to @var{port} until
+either @var{service} is stopped or writing to @var{port} returns an error such
+as EPIPE."
+  (match (service-logger service)
+    (#f
+     (local-output (l10n "Service ~a has no logger to follow.")
+                   (service-canonical-name service))
+     #f)
+    (logger
+     (let ((channel (make-channel))
+           (done (list 'done)))
+       (define (done? x)
+         (eq? x done))
+
+       (put-message logger `(subscribe ,channel))
+       (local-output (l10n "Following service ~a...")
+                     (service-canonical-name service))
+       (let loop ((unsubscribing? #f))
+         (match (get-message channel)
+           ((? eof-object?)
+            (local-output (l10n "End of file while following ~a.")
+                          (service-canonical-name service))
+            #t)
+           ((? done?)
+            ;; The request to unsubscribe has been processed and no more
+            ;; messages will be received from LOGGER.
+            (local-output (l10n "Follower of ~a unsubscribed.")
+                          (service-canonical-name service))
+            #f)
+           (line
+            (if unsubscribing?
+                (loop #t)
+                (match (catch 'system-error
+                         (lambda ()
+                           ;; This might throw to EPIPE or similar.
+                           ;; XXX: We don't get EPIPE until there's something to
+                           ;; write to PORT.  It would be ideal to stop as soon as
+                           ;; the other end has disconnected.
+                           (put-string port line)
+                           (newline port)
+                           'continue)
+                         (lambda args
+                           (local-output
+                            (l10n "While following ~a: ~a; unsubscribing.")
+                            (service-canonical-name service)
+                            (strerror (system-error-errno args)))
+
+                           ;; While the 'unsubscribe' message is being sent,
+                           ;; LOGGER may still be sending us data.  Thus, send
+                           ;; it asynchronously and wait until DONE has been
+                           ;; received.
+                           (spawn-fiber
+                            (lambda ()
+                              (put-message logger
+                                           `(unsubscribe ,channel ,done))))
+                           'unsubscribing))
+                  ('continue
+                   (loop unsubscribing?))
+                  ('unsubscribing
+                   (loop #t)))))))))))
 
 (define service-panel
   ;; Return the setting panel of the given service.

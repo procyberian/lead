@@ -25,7 +25,8 @@
   #:autoload   (shepherd logger) (default-log-history-size
                                   open-log-file
                                   log-line
-                                  rotate-and-reopen-log-file)
+                                  rotate-and-reopen-log-file
+                                  publication-hub)
   #:autoload   (shepherd comm) (system-log-file
                                 define-record-type-serializer)
   #:use-module (srfi srfi-1)
@@ -294,6 +295,10 @@ destination file(s)."
     (default-message-destination-procedure))
 
   (lambda ()
+    (define hub (make-channel))
+
+    (spawn-fiber (publication-hub hub 'system-log))
+
     (let loop ((ports vlist-null)
                (messages (ring-buffer history-size)))
       (match (if max-silent-time
@@ -310,6 +315,7 @@ in message destination procedure: "))
                           (default-message-destination message)))
                (now (current-time))
                (line (system-log-message->string message)))
+           (put-message hub `(publish ,line))
            (loop (fold (lambda (file ports)
                          (match (vhash-assoc file ports)
                            (#f
@@ -364,11 +370,18 @@ system log file '~a'.")
                   (loop ports messages))))))
         (('set-process-id pid)                    ;ignore
          (loop ports messages))
+        (('subscribe channel)
+         (put-message hub `(subscribe ,channel))
+         (loop ports messages))
+        (('unsubscribe channel)
+         (put-message hub `(unsubscribe ,channel))
+         (loop ports messages))
         ('terminate
          (local-output (l10n "Closing ~a system log port."
                              "Closing ~a system log ports."
                              (vlist-length ports))
                        (vlist-length ports))
+         (put-message hub `(terminate ,the-eof-object))
          (vhash-fold (lambda (file port _)
                        (close-port port)
                        #t)

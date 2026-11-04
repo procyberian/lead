@@ -977,7 +977,9 @@ service but display a generic overview rather than information about
      (let loop ()
        ;; Receive output.  Interpret the command's output when possible and
        ;; format it in a human-readable way.
-       (match (read-with-timeout sock %acceptable-reply-delay
+       (match (read-with-timeout sock
+                                 (and (not (eq? action 'follow))
+                                      %acceptable-reply-delay)
                                  #:timeout-value &timeout)
          ((? timeout?)
           (report-warning (l10n "action '~a' on service '~a' is \

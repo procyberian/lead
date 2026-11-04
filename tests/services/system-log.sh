@@ -158,6 +158,8 @@ $herd eval root '(gc)'
 initial_fd_count=$(file_descriptor_count)
 
 $herd start logger
+$herd follow system-log &
+follow_pid=$!
 eventually "$herd status logger | grep stopped"
 
 grep "starting logger" "$log"
@@ -225,6 +227,8 @@ do
 done
 
 $herd stop system-log
+wait $follow_pid	      # 'herd follow system-log' should have completed
+eventually "grep 'Terminating hub .system-log. with 1 subscriber.' '$log'"
 $herd eval root '(gc)'
 
 if test -d "/proc/$$/fd"	# GNU/Hurd lacks /proc/*/fd.

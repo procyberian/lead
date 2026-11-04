@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test the logging capabilities of 'make-process-constructor'.
-# Copyright © 2022-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2022-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -28,10 +28,11 @@ pid="t-pid-$$"
 service_script="t-service-script-$$"
 service_pid="t-service-pid-$$"
 service_log="t-service-log-$$"
+service2_log="t-service2-log-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $service_pid $service_log $service_script $log;
+trap "cat $log || true; rm -f $socket $conf $service_pid $service_log $service2_log $service_script $log;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$service_script" <<EOF
@@ -48,6 +49,12 @@ cat > "$conf"<<EOF
 
 (define %command
   '("$SHELL" "$PWD/$service_script"))
+
+(define %talkative-command
+  ;; This command is used for 'herd follow' tests.  Make sure it produces
+  ;; sufficient amounts of output so that 'herd follow' gets EPIPE quickly
+  ;; when used in a pipeline.
+  '("$SHELL" "-c" "while true; do echo heartbeat \$RANDOM; head -10 < $PWD/Makefile; sleep 0.5; done"))
 
 (register-services
  (list (service
@@ -71,7 +78,7 @@ cat > "$conf"<<EOF
        (service
          '(test-logging-upon-stop)
          #:start (make-process-constructor
-                  '("$SHELL" "-c" "trap 'while true; do echo refusing to leave; done' TERM; sleep 300"))
+                  '("$SHELL" "-c" "trap 'while true; do echo refusing to leave; sleep 0.3; done' TERM; sleep 300"))
          #:stop (make-process-destructor #:grace-period 3) ;don't wait too long
          #:respawn? #f)
 
@@ -81,6 +88,21 @@ cat > "$conf"<<EOF
 	 #:start (make-process-constructor %command
 					    #:log-file "$PWD/$service_log"
 					    #:pid-file "$PWD/$service_pid")
+	 #:stop  (make-process-destructor)
+	 #:respawn? #f)
+
+       (service
+	 ;; Service with built-in logging.
+	 '(talkative-builtin-logging)
+	 #:start (make-process-constructor %talkative-command)
+	 #:stop  (make-process-destructor)
+	 #:respawn? #f)
+
+       (service
+	 ;; Service with file logging.
+	 '(talkative-file-logging)
+	 #:start (make-process-constructor %talkative-command
+                                           #:log-file "$PWD/$service2_log")
 	 #:stop  (make-process-destructor)
 	 #:respawn? #f)))
 
@@ -182,5 +204,43 @@ $herd stop test-logging-upon-stop
 $herd status test-logging-upon-stop | grep stopped
 grep "$(basename $SHELL)\[$pid\] refusing to leave" "$log"
 $herd status
+
+# Following services.
+
+$herd start talkative-builtin-logging
+
+# Stop the pipe on the first occurrence of the word "heartbeat", causing
+# shepherd to get EPIPE when it eventually tries to send more data.
+$herd follow talkative-builtin-logging | head -20 | grep heartbeat
+
+$herd status talkative-builtin-logging
+$herd stop talkative-builtin-logging
+
+$herd start talkative-file-logging
+$herd follow talkative-file-logging | head -20 | grep heartbeat
+if $herd follow talkative-file-logging > /dev/full; then false; else true; fi
+
+# Start two followers, stop the service they follow, and check that the
+# followers terminated with exit code 0.
+before="$(grep "Following service talkative-file-logging" "$log" | wc -l)"
+$herd follow talkative-file-logging > /dev/null &
+herd_pid1=$!
+$herd follow talkative-file-logging > /dev/null &
+herd_pid2=$!
+
+# Wait until the two followers are actually following.
+until [ $(grep "Following service talkative-file-logging" "$log" | wc -l) -eq $(expr "$before" + 2) ]
+do sleep 0.3; done
+
+$herd stop talkative-file-logging
+wait $herd_pid1
+wait $herd_pid2
+
+grep "End of file while following talkative-file-logging." "$log"
+
+$herd eval root "(let loop () (format #t \"hi from ~a~%\" (getpid)) (sleep 0.2) (loop))" &
+herd_eval_pid=$!
+$herd follow root | head -10 | grep "hi from $shepherd_pid"
+kill $herd_eval_pid
 
 $herd stop root

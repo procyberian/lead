@@ -45,7 +45,8 @@
             ;; Internal helpers.
             log-line
             open-log-file
-            rotate-and-reopen-log-file))
+            rotate-and-reopen-log-file
+            publication-hub))
 
 (define default-log-history-size
   ;; Number of lines of service log kept in memory by default.
@@ -166,19 +167,50 @@ and return the resulting output port.  If rotation or reopening fails, return
                         (strerror (system-error-errno output)))
           #f))))
 
+(define (publication-hub channel name)
+  "Return a thunk that listens on @var{channel} and implements a
+publish/subscribe patterns: one can write to @var{channel} to subscribe,
+unsubscribe, or publish a message to be broadcast to all subscribers.
+@var{name} must be a symbol identifying this instance and used for debugging
+purposes only."
+  (lambda ()
+    (let loop ((subscribers '()))
+      (match (get-message channel)
+        (('subscribe channel)
+         (loop (cons channel subscribers)))
+        (('unsubscribe channel cookie)
+         (assert (memq channel subscribers))
+         (put-message channel cookie)
+         (loop (delq channel subscribers)))
+        (('publish message)
+         (for-each (lambda (channel)
+                     (put-message channel message))
+                   subscribers)
+         (loop subscribers))
+        (('terminate message)
+         (local-output (l10n "Terminating hub '~a' with ~a subscriber."
+                             "Terminating hub '~a' with ~a subscribers."
+                             (length subscribers))
+                       name (length subscribers))
+         (for-each (lambda (channel)
+                     (put-message channel message))
+                   subscribers)
+         #t)))))
+
 (define* (%service-file-logger channel file input
                                #:key
                                (service (current-service))
                                (history-size (default-log-history-size)))
   "Like 'service-file-logger', but doesn't handle the case in which FILE does
 not exist."
-  (define lines
-    (make-channel))
-
   (define output
     (open-log-file file))
 
   (lambda ()
+    (define lines (make-channel))
+    (define hub (make-channel))
+
+    (spawn-fiber (publication-hub hub (and=> service service-canonical-name)))
     (spawn-fiber (line-reader input lines))
 
     (when service
@@ -201,6 +233,7 @@ not exist."
                  ;; service sends an explicit 'terminate message.
                  (loop messages service)))
               ('terminate
+               (put-message hub `(terminate ,the-eof-object))
                (unless (port-closed? input)
                  ;; When disconnected from a service, loop until EOF is
                  ;; reached on INPUT.
@@ -227,8 +260,15 @@ rotate '~a' (log file is '~a').")
                      (loop messages service))))
               (('set-process-id pid)              ;ignore
                (loop messages service))
+              (('subscribe channel)
+               (put-message hub `(subscribe ,channel))
+               (loop messages service))
+              (('unsubscribe channel cookie)
+               (put-message hub `(unsubscribe ,channel ,cookie))
+               (loop messages service))
               (line
                (let ((now (log-line line output)))
+                 (put-message hub `(publish ,line))
                  (loop (ring-buffer-insert (cons now line)
                                            messages)
                        service))))))))))
@@ -280,7 +320,9 @@ to @var{history-size} lines in memory."
 @code{log-output-port}.  Assume it's logging for @var{service}."
   (lambda ()
     (define lines (make-channel))
+    (define hub (make-channel))
 
+    (spawn-fiber (publication-hub hub (and=> service service-canonical-name)))
     (spawn-fiber (line-reader input lines))
 
     (when service
@@ -298,6 +340,7 @@ to @var{history-size} lines in memory."
            ;; service sends an explicit 'terminate message.
            (loop pid messages service)))
         ('terminate
+         (put-message hub `(terminate ,the-eof-object))
          (unless (port-closed? input)
            ;; When disconnected from a service, loop until EOF is
            ;; reached on INPUT.
@@ -313,6 +356,13 @@ to @var{history-size} lines in memory."
          (loop pid messages service))
         (('set-process-id new-pid)
          (loop new-pid messages service))
+        (('subscribe channel)
+         (put-message hub `(subscribe ,channel))
+         (loop pid messages service))
+        (('unsubscribe channel cookie)
+         (put-message hub `(unsubscribe ,channel ,cookie))
+         (loop pid messages service))
+
         (line
          (let* ((now (current-time))
                 ;; Note: 'simple-format' is not suspendable, hence 'put-string'.
@@ -320,6 +370,7 @@ to @var{history-size} lines in memory."
                            (simple-format #f "~a[~a] ~a~%" command pid line)
                            (simple-format #f "[~a] ~a~%" command line))))
            (put-string (log-output-port) line*)
+           (put-message hub `(publish ,line))
            (loop pid
                  (ring-buffer-insert (cons now line)
                                      messages)
@@ -347,7 +398,9 @@ with @var{service}.  The logger will maintain a ring buffer of up to
 it's logging for @var{service}."
   (lambda ()
     (define lines (make-channel))
+    (define hub (make-channel))
 
+    (spawn-fiber (publication-hub hub (and=> service service-canonical-name)))
     (spawn-fiber (line-reader input lines))
 
     (when service
@@ -364,6 +417,7 @@ it's logging for @var{service}."
            ;; service sends an explicit 'terminate message.
            (loop messages service)))
         ('terminate
+         (put-message hub `(terminate ,the-eof-object))
          (unless (port-closed? input)
            ;; When disconnected from a service, loop until EOF is
            ;; reached on INPUT.
@@ -379,6 +433,12 @@ it's logging for @var{service}."
          (loop messages service))
         (('set-process-id pid)                    ;ignore
          (loop messages service))
+        (('subscribe channel)
+         (put-message hub `(subscribe ,channel))
+         (loop messages service))
+        (('unsubscribe channel cookie)
+         (put-message hub `(unsubscribe ,channel ,cookie))
+         (loop messages service))
         (line
          (let ((now (current-time)))
            (call-with-syslog-port
@@ -388,6 +448,8 @@ it's logging for @var{service}."
               (let ((str (simple-format #f "<30> shepherd[~a]: ~a~%"
                                         (getpid) line)))
                 (put-string port str))))
+
+           (put-message hub `(publish ,line))
            (loop (ring-buffer-insert (cons now line) messages)
                  service)))))))
 

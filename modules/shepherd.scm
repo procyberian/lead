@@ -815,11 +815,12 @@ streamed to the client as soon as they are emitted."
     (make-soft-port #:id "client-streaming-port"
                     #:write-string
                     (lambda (str)
-                      (catch 'system-error
-                        (lambda ()
-                          (unless (port-closed? client)
-                            (write-stream-data str client)))
-                        (const #f)))))
+                      ;; Let errors such as EPIPE through: they are handled by
+                      ;; the caller.  Since the handler closes CLIENT,
+                      ;; gracefully deal with that in case writes to this port
+                      ;; continue.
+                      (unless (port-closed? client)
+                        (write-stream-data str client)))))
 
   (setvbuf message-port 'line 512)
   (parameterize ((%current-client-socket message-port))
@@ -892,6 +893,9 @@ while evaluating @var{command}."
                        '()
                        (map service-canonical-name
                             (apply stop-service service args))))
+                  ((follow)
+                   (follow-service service (%current-client-socket))
+                   '(#t))
 
                   ;; XXX: This used to return a list of action results, on the
                   ;; grounds that there could be several services called NAME.

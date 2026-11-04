@@ -1277,11 +1277,9 @@ the action."
 (define (follow-service service port)
   "Follow @var{service}, writing its logger's output to @var{port} until
 either @var{service} is stopped or writing to @var{port} returns an error such
-as EPIPE."
+as EPIPE.  Return false when @var{service} lacks a logger, true otherwise."
   (match (service-logger service)
     (#f
-     (local-output (l10n "Service ~a has no logger to follow.")
-                   (service-canonical-name service))
      #f)
     (logger
      (let ((channel (make-channel))
@@ -1303,7 +1301,7 @@ as EPIPE."
             ;; messages will be received from LOGGER.
             (local-output (l10n "Follower of ~a unsubscribed.")
                           (service-canonical-name service))
-            #f)
+            #t)
            (line
             (if unsubscribing?
                 (loop #t)

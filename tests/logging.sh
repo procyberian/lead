@@ -236,6 +236,9 @@ $herd stop talkative-file-logging
 wait $herd_pid1
 wait $herd_pid2
 
+# Invoking 'follow' on a service that is stopped must trigger an error.
+if $herd follow talkative-file-logging; then false; else true; fi
+
 grep "End of file while following talkative-file-logging." "$log"
 
 $herd eval root "(let loop () (format #t \"hi from ~a~%\" (getpid)) (sleep 0.2) (loop))" &

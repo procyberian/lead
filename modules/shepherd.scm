@@ -895,7 +895,15 @@ while evaluating @var{command}."
                        (map service-canonical-name
                             (apply stop-service service args))))
                   ((follow)
-                   (follow-service service (%current-client-socket))
+                   (unless (follow-service service (%current-client-socket))
+                     (if (eq? 'stopped (service-status service))
+                         (raise (formatted-message
+                                 (l10n "service '~a' is stopped \
+and cannot be followed")
+                                 (service-canonical-name service)))
+                         (raise (formatted-message
+                                 (l10n "service '~a' has no logger to follow")
+                                 (service-canonical-name service)))))
                    '(#t))
 
                   ;; XXX: This used to return a list of action results, on the

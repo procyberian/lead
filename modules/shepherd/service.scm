@@ -876,6 +876,10 @@ wire."
              ,(service-canonical-name (action-runtime-error-service condition))
              ,(action-runtime-error-key condition)
              ,(map result->sexp (action-runtime-error-arguments condition))))
+    ((? formatted-message?)
+     `(error (version 0) message
+             ,(formatted-message-string condition)
+             ,(formatted-message-arguments condition)))
     ((? service-error?)
      `(error (version 0) service-error))))
 

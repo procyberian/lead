@@ -866,7 +866,8 @@ while evaluating @var{command}."
             (shepherd-command-arguments command))
 
           (with-command-message-port command port get-messages
-            (guard (c ((service-error? c)
+            (guard (c ((or (service-error? c)
+                           (formatted-message? c))
                        (write-reply (command-reply command #f
                                                    (condition->sexp c)
                                                    (get-messages))

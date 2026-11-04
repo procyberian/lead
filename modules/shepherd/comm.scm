@@ -290,6 +290,10 @@ command object."
 on service '~a':")
                    action service)
      (print-exception (current-error-port) #f key args))
+    (('error ('version 0 _ ...) 'message string (args ...))
+     ;; STRING is an untranslated formatting string.
+     (report-error (l10n "~a")
+                   (apply format #f (l10n string) args)))
     (('error . _)
      (report-error (l10n "something went wrong: ~s")
                    error))

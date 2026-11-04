@@ -31,10 +31,16 @@
   #:use-module (ice-9 format)
   #:autoload   (srfi srfi-1) (take fold-right)
   #:use-module (srfi srfi-9)
+  #:use-module (srfi srfi-35)
   #:replace ((define/current-binding . define)
              (define/current-binding . define*))
   #:export (exception-with-kind-and-args?
             assert
+
+            formatted-message
+            formatted-message?
+            formatted-message-string
+            formatted-message-arguments
 
             (latent-value? . latent?)
             latent
@@ -153,6 +159,22 @@
 (define exception-with-kind-and-args?
   ;; This procedure is missing as of Guile 3.0.11.
   (exception-predicate &exception-with-kind-and-args))
+
+;; Like '&message', but as a format string with arguments.
+(define-condition-type &formatted-message &error
+  formatted-message?
+  (format    formatted-message-string)
+  (arguments formatted-message-arguments))
+
+(define-syntax formatted-message
+  (lambda (s)
+    "Return a '&formatted-message' error condition."
+    (syntax-case s (l10n)
+      ((_ (10n_ str) args ...)
+       (string? (syntax->datum #'str))
+       #'(condition
+          (&formatted-message (format str)
+                              (arguments (list args ...))))))))
 
 (define-syntax-parameter current-binding
   ;; Binding currently being defined.

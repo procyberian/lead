@@ -153,6 +153,23 @@ should use ‘make-process-destructor’.
 
 ** Bug fixes
 
+*** Gracefully handle system time changes
+    (<https://codeberg.org/shepherd/shepherd/issues/92>,
+     <https://codeberg.org/shepherd/shepherd/issues/105>)
+
+In 1.0, changing the system time by a large gap, or going backward in time,
+would cause the ‘shepherd’ process to spin at 100% CPU, potentially making it
+unusable.  This was particularly noticeable on single-board computers (SBCs),
+which typically lack a clock battery and thus have their clock set to 1970
+when they boot up and later changed to the current date when an NTP process
+(or similar) sets it.
+
+This somewhat shameful bug originated in Fibers
+(<https://codeberg.org/guile/fibers/issues/89>) and required fixes both in
+Fibers (the fix is available starting from Fibers 2.0) and in the Shepherd.
+In the Shepherd, the fix relies on timerfd on Linux to detect wall-clock time
+changes; on other systems, it periodically polls for wall-clock time changes.
+
 *** Fix race condition in socket deletion detection
     (<https://codeberg.org/shepherd/shepherd/issues/79>)
 

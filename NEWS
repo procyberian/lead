@@ -201,9 +201,16 @@ service, and it would thus be visible in its log file—/var/log/messages or
 root.  The output of this ‘files’ action is no longer logged.
 
 *** ‘daemonize’ action redirects standard file descriptors to /dev/null
+    (<https://codeberg.org/shepherd/shepherd/issues/175>)
 
 After ‘daemonize’, ‘shepherd’ now has standard input, standard output, and
 standard error connected to /dev/null, as should always have been the case.
+
+*** ‘herd’ correctly quotes commands
+
+Commands shown by ‘herd status SERVICE’ are shell-quoted if needed, so you can
+paste them in a terminal.  However, they were improperly quoted in some cases.
+This is now fixed.
 
 * Changes in 1.0.9
 

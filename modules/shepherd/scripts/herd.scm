@@ -350,16 +350,31 @@ human-friendly way."
   "Return a string corresponding to @var{command}, a list of strings, with the
 relevant bits quoted according to POSIX shell rules."
   (define to-quote
-    (char-set-union (char-set #\\ #\" #\' #\( #\) #\? #\!)
+    (char-set-union (char-set #\\ #\" #\' #\( #\) #\? #\!
+                              #\; #\$ #\{ #\} #\* #\~)
                     char-set:whitespace))
 
   (define (needs-quotation? str)
     (string-any to-quote str))
 
+  (define (quoted str)
+    ;; Shell-quote STR using single quotes, escaping single quotes that occur
+    ;; within it as needed.
+    (string-append
+     "'"
+     (string-concatenate
+      (string-fold-right (lambda (chr lst)
+                           (match chr
+                             (#\' (cons "'\\''" lst))
+                             (_ (cons (string chr) lst))))
+                         '()
+                         str))
+     "'"))
+
   (string-join
    (map (lambda (str)
           (if (needs-quotation? str)
-              (object->string str)
+              (quoted str)
               str))
         command)))
 

@@ -67,6 +67,7 @@ service manager for the GNU system.
 * Service Collection::          Services that come with the Shepherd.
 * Misc Facilities::             Generally useful things provided by the Shepherd.
 * Internals::                   Hacking shepherd.
+* History::                     How we got here.
 
 * GNU Free Documentation License::  The license of this manual.
 * Concept Index::
@@ -107,7 +108,8 @@ those souls brave enough to hack the Shepherd itself.
 
 @cindex dmd
 The Shepherd was formerly known as ``dmd'', which stands for @dfn{Daemon
-Managing Daemons} (or @dfn{Daemons-Managing Daemon}?).
+Managing Daemons} (or @dfn{Daemons-Managing Daemon}?).  @xref{History},
+if you're curious.
 
 @cindex Guile
 @cindex Scheme
@@ -3352,6 +3354,120 @@ necessary.  If you volunteer to write @emph{and} maintain a more
 clever strategy (and volunteer to explain it to everyone who wants to
 understand it), you are welcome to do so, of course@dots{}
 
+@c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+@node History
+@chapter History
+
+More than a mere software artifact, the Shepherd is, like many free
+software projects, the story of people sharing a vision and joining
+forces to make it a reality.
+
+@cindex dmd
+It all starts in the early 2000s.  Wolfgang Jährling is a young and
+fearless hacker engaging with the development of the Hurd, the
+microkernel-based, multi-server operating system core for GNU.  He
+starts writing what he then dubs ``dmd''---for ``deamon-managing
+daemon'', or ``daemon managing daemons''.  The goal is to create the
+@dfn{init system} for GNU/Hurd, improving on traditional init systems
+just like the Hurd was improving on traditional Unix design.  He
+publishes the
+@uref{https://lists.gnu.org/archive/html/guile-user/2003-04/msg00007.html,
+first release in 2003}, version -0.7 (yes, it's a minus sign).
+
+At the time, GNU/Linux and GNU/Hurd distributions as well as other Unix
+systems were using the venerable System@tie{}V init system (colloquially
+``SysV'') to start the relevant services during startup and to stop them
+during shutdown.  SysV is essentially a bunch of shell scripts under
+@file{/etc/init.d}, each of which would start a specific daemon or
+perform some predefined action.  For example, to restart the secure
+shell (SSH) daemon, you would run something like
+@command{/etc/init.d/sshd restart}.  It did the job but had several
+drawbacks: it was somewhat unreliable (a buggy script could spawn the
+same daemon twice or silently fail to start it), dependencies among
+services were not made explicit, visualizing the system state was
+difficult, and it was slow (during startup, scripts would run
+sequentially, and each of them would create many short-lived processes).
+
+Wolfgang's dmd was revolutionary in three ways.  First, service
+dependencies would be explicitly declared: if @i{A} depends on @i{B},
+then starting @i{A} would automatically start @i{B}.  Second, dmd would
+be implemented @emph{and} configured in Guile Scheme, just like Emacs is
+configured in Emacs Lisp (@pxref{The Emacs Thesis,,, guile, GNU Guile
+Reference Manual}).  This would provide a clean and consistent interface
+while also being more efficient than shell scripts.  Additionally, dmd
+would use @acronym{GOOPS, Guile's Object-Oriented Programming System}, a
+recent addition to Guile that was considered an ideal building block for
+extensible and malleable systems.  Third, one would be able to query and
+change the state of services using the @command{deco} command---a client
+that would connect to the @command{dmd} process.  This was three years
+before @uref{https://en.wikipedia.org/wiki/Upstart_%28software%29,
+Upstart} saw its first release---also with a client/server architecture
+but without the extensibility afforded by Scheme---and seven years
+before the first release of systemd.  It was a time of open
+possibilities, where the question was not so much whether free software
+operating systems would eventually ``win''---of course they would!---but
+instead which of Linux and the Hurd would win the popularity contest.
+
+Things took another turn though.  After a few more negatively-numbered
+releases, Wolfgang moved on and dmd remained dormant.  But free software
+never dies!
+
+Fast-forward ten years.  In 2013, an ambitious little project called
+Guix sets out to create a full, standalone operating system
+distribution.  Among the (many) missing pieces, Guix lacks an init
+system.  Ludovic Courtès remembers about dmd and
+@uref{https://lists.gnu.org/archive/html/guix-devel/2013-09/msg00168.html,
+revives it for a first demo}.  The first positively-numbered release is
+@uref{https://lists.gnu.org/archive/html/gnu-system-discuss/2013-12/msg00000.html,
+made later that year}.  Since then, dmd is the init system of Guix
+System.  It is a perfect fit because Guix itself is entirely written in
+Guile Scheme; having a single language for these key elements of the
+system makes it easier to people to tinker with it and to @emph{exert
+their freedom to learn and modify the system} that the license
+guarantees.
+
+In 2016, dmd is renamed and
+@uref{https://lists.gnu.org/archive/html/guix-devel/2016-01/msg00274.html,
+becomes the Shepherd to avoid confusion with a same-named free software
+project}.  The @command{deco} command becomes @command{herd}, and the
+daemon itself is now called @command{shepherd}, with the obligatory
+terminating `d'.
+
+Truth be told, in those years, the Shepherd remains somewhat flaky; it
+is a bet on the future rather than something one would recommend for
+production use.  Among its problems at the time, the Shepherd fails to
+properly deal with events occurring concurrently: signals received,
+incoming connections and client requests, timeouts expiring, and so on.
+The solution comes in the 0.9 series, in 2022, when the Shepherd
+switches to Fibers for concurrency (@pxref{Service Internals}).  The
+0.10 series in 2023 puts an end to the use of GOOPS, deemed unhelpful in
+the end for the Shepherd.  Version 1.0.0 is finally released in December
+2024, twenty-one years after its inception; it brings timers, a built-in
+system log (syslogd) implementation, a log rotation service, and more.
+According to its contributors, it deserves the title of @emph{coolest
+init system to hack on}.
+
+What about the future, you may ask?  Turns out people have been thinking
+about the future for a while!  When version 1.0 was still in the works,
+Juliana Sims and fellows from the Spritely Institute ported the Shepherd
+from Fibers to @uref{https://spritely.institute/goblins/, Spritely
+Goblins}.  Goblins provides higher-level abstractions than Fibers,
+starting with a ``true'' actor model, @dfn{capability-secure}
+interactions among actors, and network transparency.  The prospects for
+the Shepherd are finer-grain control over services---one could be given
+the rights to interact with a specific service without affecting other
+services---, connectivity among Shepherd instances on different machines
+or virtual machines, and an improved development experience---thanks to
+asynchronous messages and to Goblin's @dfn{time-travel debugger}, among
+other things.  As of this writing, we hope this will become version 2.0
+of the Shepherd.
+
+It's 2026, almost a quarter of a century since the project was started.
+The Shepherd remains a small project by various metrics; if it has gone
+this far, it is thanks to the passion of the people behind it.  Free
+software is going through turbulent times today.  May projects like this
+one inspire fellow humans who refuse to outsource creativity to machines.
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

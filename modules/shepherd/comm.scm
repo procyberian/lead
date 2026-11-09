@@ -346,6 +346,18 @@ mechanism."
                 #f
                 (apply throw args)))))
 
+      (define (closing-port proc)
+        "Wrap @var{proc} so that its argument, a port, is closed upon exit."
+        (lambda (port)
+          (catch #t
+            (lambda ()
+              (let ((result (proc port)))
+                (close-port port)
+                result))
+            (lambda args
+              (close-port port)
+              (apply throw args)))))
+
       (with-fluids ((%default-port-encoding "UTF-8"))
         (or (and port (not (port-closed? port)) (call/syslog))
             (let ((sock (socket AF_UNIX
@@ -361,9 +373,9 @@ mechanism."
                   (close-port sock)
                   (if (memv (system-error-errno args)
                             (list ENOENT ECONNREFUSED))
-                      (or (and=> (try-open "/dev/kmsg") proc)
-                          (and=> (try-open "/dev/console") proc)
-                          (current-output-port))
+                      (or (and=> (try-open "/dev/kmsg") (closing-port proc))
+                          (and=> (try-open "/dev/console") (closing-port proc))
+                          (proc (current-output-port)))
                       (apply throw args))))))))))
 
 ;; We provide our own output mechanism, because we have certain

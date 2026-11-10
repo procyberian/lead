@@ -955,7 +955,8 @@ process ~a of timer '~a' after maximum duration of ~a second."
 process ~a of timer '~a' after maximum duration of ~a seconds."
                                                          max-duration)
                                                    pid name max-duration)
-                                     (terminate-process pid termination-signal)
+                                     (terminate-process pid termination-signal
+                                                        #:group? #t)
                                      (get-message status))
                                     (result
                                      result))

@@ -874,7 +874,8 @@ catching up.")
                name (length processes))
               (for-each (match-lambda
                           ((pid . _)
-                           (terminate-process (- pid) termination-signal)))
+                           (terminate-process pid termination-signal
+                                              #:group? #t)))
                         processes)
               ;; If there are processes left, keep going until they're gone.
               (if (pair? processes)

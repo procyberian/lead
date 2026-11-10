@@ -2079,7 +2079,7 @@ start; when @var{pid-file-timeout} is false, the value of the
              (local-output (l10n "PID file '~a' did not show up; \
 terminating process ~a.")
                            pid-file pid)
-             (terminate-process (- pid) SIGTERM)
+             (terminate-process pid SIGTERM #:group? #t)
              #f)
             ((? integer? actual-pid)
              (when (and (current-service)
@@ -2110,17 +2110,10 @@ process is still running after @var{grace-period} seconds, send it
           process
           (process-id process)))
 
-    ;; Kill the whole process group PID belongs to.  Don't assume that PID is
-    ;; a process group ID: that's not the case when using #:pid-file, where
-    ;; the process group ID is the PID of the process that "daemonized".  If
-    ;; this procedure is called, between the process fork and exec, the PGID
-    ;; will still be zero (the Shepherd PGID). In that case, use the PID.
-    (let* ((pgid (getpgid pid))
-           (status (if (= (getpgid 0) pgid)
-                       (terminate-process pid signal ;don't kill ourself
-                                          #:grace-period grace-period)
-                       (terminate-process (- pgid) signal
-                                          #:grace-period grace-period))))
+    ;; Terminate the process group PID belongs to.
+    (let ((status (terminate-process pid signal
+                                     #:group? #t
+                                     #:grace-period grace-period)))
       (record-process-exit-status pid status)
       #f)))
 
@@ -2842,22 +2835,40 @@ Return the PID of the new process."
   (make-parameter 5))
 
 (define* (terminate-process pid signal
-                            #:key (grace-period
-                                   (default-process-termination-grace-period)))
-  "Send @var{signal} to @var{pid}, which can be negative to denote a process
-group; wait for @var{pid} to terminate and return its exit status.  If
-@var{pid} is still running @var{grace-period} seconds after @var{signal} has
-been sent, send it @code{SIGKILL}."
-  (let ((reply (make-channel)))
-    (put-message (current-process-monitor) `(await ,(abs pid) ,reply))
-    (catch-system-error (kill pid signal))
+                            #:key
+                            (group? #f)
+                            (grace-period
+                             (default-process-termination-grace-period)))
+  "Send @var{signal} to @var{pid} or to its entire process group when
+@var{group?} is true; wait for @var{pid} to terminate and return its exit
+status.  If @var{pid} is still running @var{grace-period} seconds after
+@var{signal} has been sent, send it @code{SIGKILL}."
+  (assert (> pid 0))
+
+  (let* ((pgid (and group?
+                    ;; Don't assume that PID is a process group ID: that's not
+                    ;; the case when using #:pid-file, where the process group
+                    ;; ID is the PID of the process that "daemonized".
+                    ;;
+                    ;; However, when PID is gone, 'getpgid' returns ESRCH.  In
+                    ;; that case, assume PID is a process group ID.
+                    (or (catch-system-error (getpgid pid))
+                        pid)))
+         (target (if (and pgid (not (= pgid (getpgid 0)))) ;don't kill ourself
+                     (- pgid)
+                     pid))
+         (reply (make-channel)))
+    ;; Always await for PID, regardless of GROUP?.
+    (put-message (current-process-monitor) `(await ,pid ,reply))
+    (catch-system-error (kill target signal))
 
     (match (get-message* reply grace-period #f)
       (#f
        (local-output
-        (l10n "Grace period of ~a seconds is over; sending ~a SIGKILL.")
-        grace-period pid)
-       (catch-system-error (kill pid SIGKILL))
+        (l10n "Grace period of ~a seconds for process ~a is over; \
+sending ~a SIGKILL.")
+        grace-period pid target)
+       (catch-system-error (kill target SIGKILL))
        (get-message reply))
       (status
        status))))

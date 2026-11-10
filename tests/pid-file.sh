@@ -58,6 +58,11 @@ cat > "$conf"<<EOF
   ;; wpa_supplicant 2.7 for instance.
   (quasiquote ("$GUILE" "-c"
     ,(object->string '(when (zero? (primitive-fork))
+                        (sigaction SIGTERM
+                          (lambda _
+                            (format #t "Process ~a ignoring SIGTERM!~%"
+                                    (getpid))
+                            (sleep 500)))
                         (call-with-output-file "$PWD/$service_pid"
                           (lambda (port)
                             (usleep 1500000)
@@ -93,7 +98,7 @@ cat > "$conf"<<EOF
     #:start (make-process-constructor %daemon-command-successful
 				       #:pid-file "$PWD/$service_pid"
 				       #:pid-file-timeout 6)
-    #:stop  (make-process-destructor)
+    #:stop  (make-process-destructor #:grace-period 2)
     #:respawn? #f)
 
   (service

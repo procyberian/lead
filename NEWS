@@ -206,6 +206,14 @@ root.  The output of this ‘files’ action is no longer logged.
 After ‘daemonize’, ‘shepherd’ now has standard input, standard output, and
 standard error connected to /dev/null, as should always have been the case.
 
+*** ‘make-process-destructor’ really waits for termination when using #:pid-file
+
+When a process is created by ‘make-process-constructor … #:pid-file’, it used
+to be that the destructor, as returned by ‘make-process-destructor’, would
+return immediately without waiting for said process to be gone.  For that
+reason, it would also fail to honor the grace period, so a process resisting
+SIGTERM could persist.  This is now fixed.
+
 *** ‘herd’ correctly quotes commands
 
 Commands shown by ‘herd status SERVICE’ are shell-quoted if needed, so you can

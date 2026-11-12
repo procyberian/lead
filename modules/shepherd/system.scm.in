@@ -511,7 +511,7 @@ given @var{clock-id}, a @code{CLOCK_} constant.  @var{flags} is a bitwise-or
 of zero of @code{TFD_CLOEXEC} and @code{TFD_NONBLOCK}."
       (fdopen (proc clock-id flags) "r0"))))
 
-(define-syntax time-t (identifier-syntax int))    ;'time_t'
+(define-syntax time-t (identifier-syntax long))    ;'time_t'
 (define %struct-itimerspec
   (list time-t long                               ;.it_interval
         time-t long))                             ;.it_value

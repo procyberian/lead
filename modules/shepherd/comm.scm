@@ -378,8 +378,7 @@ mechanism."
                   (if (memv (system-error-errno args)
                             (list ENOENT ECONNREFUSED))
                       (or (and=> (try-open "/dev/kmsg") (closing-port proc))
-                          (and=> (try-open "/dev/console") (closing-port proc))
-                          (proc (current-output-port)))
+                          (and=> (try-open "/dev/console") (closing-port proc)))
                       (apply throw args))))))))))
 
 ;; We provide our own output mechanism, because we have certain

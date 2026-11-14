@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test monitoring service.
-# Copyright © 2023-2024 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2023-2024, 2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -54,11 +54,11 @@ test $($herd status | grep '^ ' | wc -l) -eq 2
 
 "$GUILE" -c '(let ((sock (socket AF_UNIX SOCK_STREAM 0)))
             (connect sock PF_UNIX "'$repl_socket'")
-            (sleep 10))' &
+            (sleep 100))' &
 child_pid=$!
 
 $herd status
-$herd status repl-client-1
+within_seconds 10 "$herd status repl-client-1"
 $herd status repl-client-1 | grep running
 $herd status repl-client-1 | grep "transient"
 test $($herd status | grep '^ ' | wc -l) = 3

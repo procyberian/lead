@@ -306,6 +306,9 @@ $herd load root "$conf"
 $herd start system-log
 within_seconds 4 "grep -e '-- MARK --' '$syslog_file'"
 
+$herd follow system-log | head -3 | grep MARK
+$herd status system-log
+
 $herd stop root
 
 # Local Variables:

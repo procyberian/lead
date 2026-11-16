@@ -373,8 +373,8 @@ system log file '~a'.")
         (('subscribe channel)
          (put-message hub `(subscribe ,channel))
          (loop ports messages))
-        (('unsubscribe channel)
-         (put-message hub `(unsubscribe ,channel))
+        (('unsubscribe channel cookie)
+         (put-message hub `(unsubscribe ,channel ,cookie))
          (loop ports messages))
         ('terminate
          (local-output (l10n "Closing ~a system log port."

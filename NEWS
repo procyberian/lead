@@ -96,11 +96,15 @@ The new ‘#:nice’ argument to ‘make-process-constructor’ and the other se
 constructors allows you to specify a “nice value” to the process group being
 created, to influence its scheduling.
 
+*** New ‘#:log-file’ parameter for ‘make-system-constructor’
+
+Both ‘make-system-constructor’ and ‘make-system-destructor’ now accept a
+#:log-file keyword argument.
+
 *** ‘herd status SERVICE’ displays process memory usage
 
 When applicable, ‘herd status SERVICE’ now displays information on the memory
 usage of the service’s main process.
-
 
 ***  Messages are streamed to clients as they arrive
 

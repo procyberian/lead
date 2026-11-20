@@ -2167,22 +2167,24 @@ process is still running after @var{grace-period} seconds, send it
 deprecated; use 'make-process-destructor' instead.")
   (apply make-process-destructor args))
 
-(define (spawn-shell-command command)
+(define* (spawn-shell-command command #:key log-file)
   "Spawn @var{command} (a string) using the shell.
 
 This is similar to Guile's @code{system} procedure but does not block while
 waiting for the shell to terminate."
   (spawn-command (list (or (getenv "SHELL") "/bin/sh")
                        "-c" command)
-                 #:directory (getcwd)))
+                 #:directory (getcwd)
+                 #:log-file log-file))
 
 ;; Produce a constructor that executes a command.
 (define make-system-constructor
   (case-lambda*
-    ((command)
+    ((command #:key log-file)
      (lambda args
        (zero? (status:exit-val
-               (spawn-shell-command command)))))
+               (spawn-shell-command command
+                                    #:log-file log-file)))))
     (command
      (issue-deprecation-warning "Passing 'make-system-constructor' \
 a rest list is now deprecated.")
@@ -2191,10 +2193,11 @@ a rest list is now deprecated.")
 ;; Produce a destructor that executes a command.
 (define make-system-destructor
   (case-lambda*
-    ((command)
+    ((command #:key log-file)
      (lambda (ignored . args)
        (not (zero? (status:exit-val
-                    (spawn-shell-command command))))))
+                    (spawn-shell-command command
+                                         #:log-file log-file))))))
     (command
      (issue-deprecation-warning "Passing 'make-system-destructor' \
 a rest list is now deprecated.")

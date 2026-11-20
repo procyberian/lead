@@ -1,5 +1,5 @@
 # GNU Shepherd --- Test whether 'system*' is blocking.
-# Copyright © 2022-2023, 2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2022-2023, 2025-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -24,12 +24,13 @@ herd --version
 socket="t-socket-$$"
 conf="t-conf-$$"
 log="t-log-$$"
+log2="t-log2-$$"
 stamp="t-stamp-$$"
 pid="t-pid-$$"
 
 herd="herd -s $socket"
 
-trap "cat $log || true; rm -f $socket $conf $stamp $log;
+trap "cat $log || true; rm -f $socket $conf $stamp $log $log2;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 script="while [ ! -f $PWD/$stamp ] ; do sleep 0.1 ; done ; exit \$(cat $PWD/$stamp)"
@@ -50,7 +51,8 @@ cat > "$conf" <<EOF
 	 #:respawn? #f)
        (service
          '(test-system-constructor)
-         #:start (make-system-constructor "date; echo SYSTEM-START")
+         #:start (make-system-constructor "date; echo SYSTEM-START"
+		                          #:log-file "$log2")
          #:stop (make-system-destructor "date; echo SYSTEM-STOP"))
        (service
 	 '(test-command-not-found)
@@ -95,7 +97,7 @@ kill -0 $shepherd_pid
 
 # Did the 'test-system-destructor' start?
 eventually "$herd status test-system-constructor | grep running"
-grep SYSTEM-START "$log"
+grep SYSTEM-START "$log2"	# custom log file
 $herd stop test-system-constructor
 $herd status test-system-constructor | grep stopped
 grep SYSTEM-STOP "$log"

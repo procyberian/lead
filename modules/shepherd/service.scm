@@ -2177,16 +2177,28 @@ waiting for the shell to terminate."
                  #:directory (getcwd)))
 
 ;; Produce a constructor that executes a command.
-(define (make-system-constructor . command)
-  (lambda args
-    (zero? (status:exit-val
-            (spawn-shell-command (string-concatenate command))))))
+(define make-system-constructor
+  (case-lambda*
+    ((command)
+     (lambda args
+       (zero? (status:exit-val
+               (spawn-shell-command command)))))
+    (command
+     (issue-deprecation-warning "Passing 'make-system-constructor' \
+a rest list is now deprecated.")
+     (make-system-constructor (string-concatenate command)))))
 
 ;; Produce a destructor that executes a command.
-(define (make-system-destructor . command)
-  (lambda (ignored . args)
-    (not (zero? (status:exit-val
-                 (spawn-shell-command (string-concatenate command)))))))
+(define make-system-destructor
+  (case-lambda*
+    ((command)
+     (lambda (ignored . args)
+       (not (zero? (status:exit-val
+                    (spawn-shell-command command))))))
+    (command
+     (issue-deprecation-warning "Passing 'make-system-destructor' \
+a rest list is now deprecated.")
+     (make-system-destructor (string-concatenate command)))))
 
 (define (actual/safe value fallback)
   "Call @code{actual} on @var{value} and return the result, or return

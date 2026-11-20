@@ -1594,14 +1594,12 @@ convenience, but we recommend using @code{make-process-constructor} and
 @code{make-process-destructor} instead (this is typically more robust than
 going through the shell):
 
-@deffn {Procedure} make-system-constructor @var{command}@dots{}
-The returned procedure will execute @var{command} in a shell and
-return @code{#t} if execution was successful, otherwise @code{#f}.
-For convenience, it takes multiple arguments which will be
-concatenated first.
+@deffn {Procedure} make-system-constructor @var{command}
+The returned procedure executes @var{command}, a string, in a shell and
+returns @code{#t} if execution was successful, otherwise @code{#f}.
 @end deffn
 
-@deffn {Procedure} make-system-destructor @var{command}@dots{}
+@deffn {Procedure} make-system-destructor @var{command}
 Similar to @code{make-system-constructor}, but returns @code{#f} if
 execution of the @var{command} was successful, @code{#t} if not.
 @end deffn

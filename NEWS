@@ -156,6 +156,10 @@ amount of time (a deprecation warning is logged) but new code should use
 Likewise, the ‘make-kill-destructor’ name remains available but new code
 should use ‘make-process-destructor’.
 
+*** Rest arguments for ‘make-system-constructor’ and ‘make-system-destructor’ deprecated
+
+These procedures should now be passed a single argument, a string.
+
 ** Bug fixes
 
 *** Gracefully handle system time changes

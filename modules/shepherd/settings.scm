@@ -18,7 +18,9 @@
 
 (define-module (shepherd settings)
   #:use-module ((shepherd support) #:select (check-argument-types
-                                             list-predicate))
+                                             list-predicate
+                                             formatted-message
+                                             l10n))
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-34)
@@ -197,9 +199,13 @@ not defined in @var{panel}."
   "Return the setting called @var{name} in @var{panel}.  Raise a
 @code{&unknown-setting-error} exception if it could not be found."
   (match (vhash-assq name (panel-names panel))
-    (#f (raise (condition
-                (&unknown-setting-error (name name)
-                                        (panel panel)))))
+    (#f (raise
+         (make-compound-condition
+          (condition
+           (&unknown-setting-error (name name)
+                                   (panel panel)))
+          (formatted-message (l10n "~a: unknown service setting")
+                             name))))
     ((_ . setting) setting)))
 
 (define (panel-setting-value panel name)

@@ -12,5 +12,6 @@ modules/shepherd/service/repl.scm
 modules/shepherd/service/system-log.scm
 modules/shepherd/service/timer.scm
 modules/shepherd/service/transient.scm
+modules/shepherd/settings.scm
 modules/shepherd/args.scm
 modules/shepherd.scm

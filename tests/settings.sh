@@ -79,6 +79,10 @@ case "$($herd get print greeting)" in
     *) false;;
 esac
 
+if $herd set print does-not-exist 123; then false; else true; fi
+$herd set print does-not-exist 123 2>&1 | \
+    grep "does-not-exist: unknown"
+
 $herd set print greeting "Saluton, mondo"
 eventually "grep 'Saluton, mondo' '$log'"
 

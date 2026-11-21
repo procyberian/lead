@@ -1243,7 +1243,8 @@ the action."
 
         ;; Re-throw service errors that the caller will handle.
         (cond ((and (eq? key '%exception)         ;Guile 3.x
-                    (service-error? (car args)))
+                    (or (service-error? (car args))
+                        (formatted-message? (car args))))
                (raise-exception (car args)))
               (else
                (report-exception the-action service key args)))))))

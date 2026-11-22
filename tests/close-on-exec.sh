@@ -1,5 +1,5 @@
 # GNU Shepherd --- Ensure file descriptors are not leaked to children.
-# Copyright © 2022-2025 Ludovic Courtès <ludo@gnu.org>
+# Copyright © 2022-2026 Ludovic Courtès <ludo@gnu.org>
 #
 # This file is part of the GNU Shepherd.
 #
@@ -93,7 +93,7 @@ main (int argc, char *argv[])
 }
 EOF
 
-"${CC:-gcc}" -Wall "$c_file" -o "$exe"
+${CC:-gcc} -Wall "$c_file" -o "$exe"
 "$exe"				# try it out
 
 cat > "$conf" <<EOF

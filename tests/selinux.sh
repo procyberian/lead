@@ -137,7 +137,7 @@ EOF
 compile_fixture() {
 	# The fixture exercises Shepherd's libselinux ABI plumbing, not SELinux.
 	fixture_source >"$1"
-	"${CC:-gcc}" -Wall -Wextra -shared -fPIC "$1" -o "$2"
+	${CC:-gcc} -Wall -Wextra -shared -fPIC "$1" -o "$2"
 }
 
 check_initialization() {

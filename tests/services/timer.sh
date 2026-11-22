@@ -219,10 +219,10 @@ $herd start never-timer
 grep "Triggered from $PWD" "$log" && false
 $herd trigger never-timer
 eventually "grep 'Triggered from $PWD' '$log'"
-$herd status never-timer | grep 12:34 # upcoming alarms
 
-# Display upcoming alarms in another timezone.  Note: the 'TZ' value "UTC-4"
+# Display upcoming alarms in several timezones.  Note: the 'TZ' value "UTC-4"
 # means 4h *West* of GMT, aka. "UTC+4" (info "(libc) Proleptic TZ").
+TZ="UTC"   $herd status never-timer | grep 12:34 # same zone as 'shepherd'
 TZ="UTC-4" $herd status never-timer | grep 16:34
 TZ="UTC+2" $herd status never-timer | grep 10:34
 

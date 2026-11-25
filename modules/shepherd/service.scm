@@ -134,6 +134,8 @@
             follow-service
 
             lookup-running
+            fold-services
+            service-list
             for-each-service
             respawn-service
             handle-SIGCHLD
@@ -2593,8 +2595,8 @@ This must be paired with @code{make-systemd-destructor}."
 (define fold-services
   (let ((reply (make-channel)))
     (lambda (proc init)
-      "Apply PROC to the registered services to build a result, and return that
-result.  Works in a manner akin to `fold' from SRFI-1."
+      "Apply @var{proc} to the registered services to build a result, and
+return that result.  Works in a manner akin to @code{fold} from SRFI-1."
       (put-message (current-registry-channel)
                    `(service-list ,reply))
       (fold (match-lambda*

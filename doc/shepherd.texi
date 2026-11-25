@@ -1051,6 +1051,16 @@ already stopped.
 Return the service that provides @var{name}, @code{#f} if there is none.
 @end deffn
 
+@deffn {Procedure} service-list
+Return the list of services currently defined.  Note: The order of the list
+returned in unspecified.
+@end deffn
+
+@deffn {Procedure} fold-services @var{proc} @var{seed}
+Apply @var{proc} to the registered services to build a result, and
+return that result.  Works in a manner akin to @code{fold} from SRFI-1.
+@end deffn
+
 @deffn {Procedure} for-each-service @var{proc}
 Call @var{proc}, a procedure taking one argument, once for each
 registered service.

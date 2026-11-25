@@ -125,6 +125,12 @@ the service dependency graph.  In 1.1, when standard output is a tty, it emits
 a textual representation of the graph that you can view from the comfort of
 your terminal.
 
+***  Monitoring service collects stats on service processes
+
+The monitoring service now collects statistics in memory about the processes
+associated with services, such as memory usage.  Those statistics can be
+exported as comma-separated values (CSV) for visualization.
+
 ** Incompatible changes compared to 1.0.x
 
 *** One must always specify #:start and #:stop for ‘service’

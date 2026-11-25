@@ -2851,10 +2851,13 @@ schedule command execution similar to the venerable @command{at} command.
 @section Monitoring Service
 
 The @dfn{monitoring service}, as its name suggests, monitors resource
-usage of the shepherd daemon.  It does so by periodically logging
-information about key resources: heap size (memory usage), open file
-descriptors, and so on.  It is a simple and useful way to check whether
-resource usage remains under control.
+usage of service processes, including the shepherd daemon.  It does so
+by periodically collecting information about key resources such as
+memory usage used by processes associated with each service, and by
+logging information about @command{shepherd}'s own resource usage.
+Collected data can be dumped with the @code{dump} action---see below.
+It is a simple and useful way to check whether resource usage remains
+under control.
 
 To use it, a simple configuration file that uses this service and
 nothing else would look like this:
@@ -2869,6 +2872,23 @@ nothing else would look like this:
 ;; Start it!
 (start-service (lookup-service 'monitoring))
 @end lisp
+
+Data about services is collected in a @dfn{ring buffer}, meaning that
+after a while old data is lost; nothing is written to disk.  Data about
+a specific service can be dumped as @acronym{CSV, comma-separated
+values} like so:
+
+@example
+herd dump monitoring @var{service}
+@end example
+
+A simple way to visualize it with @url{https://github.com/medialab/xan,
+Xan}, which plots data straight in your terminal, as in this example:
+
+@example
+herd dump monitoring @var{service} | \
+  xan plot -LT time virtual-memory-size,resident-set-size
+@end example
 
 Using the @code{herd} command, you can get immediate resource usage
 logging:

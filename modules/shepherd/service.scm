@@ -1993,39 +1993,34 @@ environment variable used for systemd-style \"socket activation\"."
                         (optional-integer? nice)
                         (optional-string? selinux-context))
 
-  ;; Child processes inherit signal handlers until they exec.  If one of
-  ;; %PRECIOUS-SIGNALS is received by the child before it execs, the installed
-  ;; handler, which stops shepherd, is called.  To avoid this, block signals
-  ;; so that the child process never executes those handlers.
-  (with-blocked-signals %precious-signals
-    (match (pipe O_CLOEXEC)
-      ((log-input . log-output)
-       (let* ((pid (fork/monitor (child-thunk log-input log-output)))
-              (log-input (non-blocking-port log-input)))
-         (close-port log-output)
+  (match (pipe O_CLOEXEC)
+    ((log-input . log-output)
+     (let* ((pid (fork/monitor (child-thunk log-input log-output)))
+            (log-input (non-blocking-port log-input)))
+       (close-port log-output)
 
-         (when log-encoding
-           (set-port-encoding! log-input log-encoding))
+       (when log-encoding
+         (set-port-encoding! log-input log-encoding))
 
-         ;; Do not crash when LOG-INPUT contains data that does not
-         ;; conform LOG-ENCODING.  XXX: The 'escape strategy would be
-         ;; nicer but it's not implemented in (ice-9 suspendable-ports):
-         ;; <https://issues.guix.gnu.org/54538>.
-         (set-port-conversion-strategy! log-input 'substitute)
+       ;; Do not crash when LOG-INPUT contains data that does not
+       ;; conform LOG-ENCODING.  XXX: The 'escape strategy would be
+       ;; nicer but it's not implemented in (ice-9 suspendable-ports):
+       ;; <https://issues.guix.gnu.org/54538>.
+       (set-port-conversion-strategy! log-input 'substitute)
 
-         (if log-file
-             (catch 'system-error
-               (lambda ()
-                 (spawn-service-file-logger log-file log-input))
-               (lambda args
-                 ;; LOG-FILE could not be created so terminate PID.
-                 (terminate-process pid SIGTERM)
-                 (apply throw args)))
-             (spawn-service-builtin-logger (match command
-                                             ((command . _)
-                                              (basename command)))
-                                           log-input))
-         pid)))))
+       (if log-file
+           (catch 'system-error
+             (lambda ()
+               (spawn-service-file-logger log-file log-input))
+             (lambda args
+               ;; LOG-FILE could not be created so terminate PID.
+               (terminate-process pid SIGTERM)
+               (apply throw args)))
+           (spawn-service-builtin-logger (match command
+                                           ((command . _)
+                                            (basename command)))
+                                         log-input))
+       pid))))
 
 (define (record-process-exit-status pid status)
   "Record in the current service, if any, the exit STATUS of process PID."
@@ -2271,10 +2266,9 @@ a rest list is now deprecated.")
                     #:nice nice
                     #:selinux-context selinux-context))
 
-    (with-blocked-signals %precious-signals
-      (let ((pid (fork/monitor child-thunk)))
-        (close-port connection)
-        (process pid command)))))
+    (let ((pid (fork/monitor child-thunk)))
+      (close-port connection)
+      (process pid command))))
 
 (define (inetd-variables server client)
   "Return environment variables that inetd would defined for a connection of
@@ -2691,6 +2685,29 @@ otherwise by updating its state."
     (('exception args)
      (apply throw args))))
 
+(define (fork-with-blocked-signals child-thunk)
+  "Fork a process that calls @var{child-thunk} and return its PID.  The child
+starts with @code{%precious-signals} blocked, so that a signal it receives
+before resetting their handlers does not run shepherd's handlers; the signal
+mask of the parent is left unchanged."
+  ;; Nothing between blocking and restoring can suspend the current fiber, so
+  ;; the mask cannot leak to other fibers.
+  (let ((previous (block-signals %precious-signals)))
+    (match (catch 'system-error
+             primitive-fork
+             (lambda args
+               (set-blocked-signals previous)
+               (apply throw args)))
+      (0
+       (dynamic-wind
+         (const #t)
+         child-thunk
+         (lambda ()
+           (primitive-exit 127))))
+      (pid
+       (set-blocked-signals previous)
+       pid))))
+
 (define (process-monitor channel)
   "Run a process monitor that handles requests received over @var{channel}."
   (let loop ((waiters vlist-null))
@@ -2722,20 +2739,13 @@ otherwise by updating its state."
        ;; (success and a PID, or exception) to REPLY.
        (loop (catch 'system-error
                (lambda ()
-                 (match (primitive-fork)
-                   (0
-                    (dynamic-wind
-                      (const #t)
-                      child-thunk
+                 (let ((pid (fork-with-blocked-signals child-thunk)))
+                   (put-message reply `(success (,pid)))
+                   (let ((termination (make-channel)))
+                     (spawn-fiber
                       (lambda ()
-                        (primitive-exit 127))))
-                   (pid
-                    (put-message reply `(success (,pid)))
-                    (let ((termination (make-channel)))
-                      (spawn-fiber
-                       (lambda ()
-                         (termination-handler pid (get-message termination))))
-                      (vhash-consv pid termination waiters)))))
+                        (termination-handler pid (get-message termination))))
+                     (vhash-consv pid termination waiters))))
                (lambda args
                  (put-message reply `(exception ,args))
                  waiters))))
@@ -2862,7 +2872,13 @@ keyword arguments as @code{fork+exec-command}: @code{#:user},
                        (service (current-service)))
   "Create a new process calling @var{child-thunk} and atomically start monitoring
 it such that @var{service} will receive a notification whenever it terminates.
-Return the PID of the new process."
+Return the PID of the new process.
+
+The child process starts with @code{%precious-signals} blocked, since until
+it restores their default handlers it would otherwise run shepherd's own
+handlers for these signals.  @var{child-thunk} must restore the handlers and
+unblock the signals before calling @code{exec}.  The signal mask of the caller
+is left unchanged."
   (if (and service (current-process-monitor))
       (let* ((reply (make-channel))
              (handle-termination
@@ -2871,14 +2887,7 @@ Return the PID of the new process."
                      `(fork/monitor ,child-thunk ,handle-termination
                                     ,reply))
         (unboxed-errors (get-message reply)))
-      (match (primitive-fork)
-        (0
-         (dynamic-wind
-           (const #t)
-           child-thunk
-           (lambda ()
-             (primitive-exit 127))))
-        (pid pid))))
+      (fork-with-blocked-signals child-thunk)))
 
 (define (monitor-service-process service pid)
   "Monitor process @var{pid} and notify @var{service} when it terminates."

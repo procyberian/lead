@@ -57,7 +57,8 @@
 (define %metrics
   ;; Metrics collected for each service.
   (list (metric 'resident-set-size process-statistics-resident-set-size)
-        (metric 'virtual-memory-size process-statistics-virtual-memory-size)))
+        (metric 'virtual-memory-size process-statistics-virtual-memory-size)
+        (metric 'cpu-time process-statistics-cpu-time)))
 
 ;; Statistics collected over running services.
 (define-record-type <statistics>

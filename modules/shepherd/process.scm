@@ -20,6 +20,8 @@
   #:use-module ((shepherd comm)
                 #:select (define-record-type-serializer))
   #:autoload   (shepherd support) (let-loop catch-system-error)
+  #:autoload   (shepherd system) (virtual-memory-page-size
+                                  scheduler-tick-frequency)
   #:use-module (srfi srfi-9)
   #:autoload   (rnrs io ports) (get-string-all)
   #:use-module (ice-9 match)
@@ -34,9 +36,16 @@
             process-statistics
             process-statistics?
             process-statistics-id
+            ;; process-statistics-flags not exported (Linux-specific)
+            process-statistics-group-id
             process-statistics-virtual-memory-size
-            process-statistics-virtual-memory-peak
-            process-statistics-resident-set-size))
+            process-statistics-resident-set-size
+            process-statistics-user-time
+            process-statistics-user-time/children
+            process-statistics-system-time
+            process-statistics-system-time/children
+            process-statistics-cpu-time
+            process-statistics-cpu-time/children))
 
 ;;; Commentary:
 ;;;
@@ -91,24 +100,86 @@ if it could not be obtained."
 ;;; Helpers.
 ;;;
 
-(define (linux-process-flags pid)
-  "Return the process flags of @var{pid} (or'd @code{PF_} constants), assuming
-the Linux /proc file system is mounted; raise a @code{system-error} exception
-otherwise."
+(define-record-type <process-statistics>
+  (%process-statistics pid flags pgrp vm-size resident-size
+                       user-time user-time/children
+                       system-time system-time/children)
+  process-statistics?
+  (pid                  process-statistics-id)
+  (flags                process-statistics-flags)
+  (pgrp                 process-statistics-group-id)
+  (vm-size              process-statistics-virtual-memory-size)
+  (resident-size        process-statistics-resident-set-size)
+  (user-time            process-statistics-user-time)
+  (user-time/children   process-statistics-user-time/children)
+  (system-time          process-statistics-system-time)
+  (system-time/children process-statistics-system-time/children))
+
+(define (process-statistics-cpu-time stats)
+  "Return the total CPU time in seconds recorded in @var{stats}, the sum of
+the system and user times."
+  (+ (process-statistics-user-time stats)
+     (process-statistics-system-time stats)))
+
+(define (process-statistics-cpu-time/children stats)
+  "Return the total CPU time (the sum of the system and user times, in seconds)
+recorded in @var{stats} for the process and all its children."
+  (+ (process-statistics-user-time/children stats)
+     (process-statistics-system-time/children stats)))
+
+(define (linux-process-statistics pid)
+  "Return a <process-statistics> record containing statistics about the
+resource usage of process @var{pid}, as well as extra info about the process.
+Information is collected from Linux-style @file{/proc/@var{pid}/stat}."
+  (define (jiffies->seconds str)
+    (and=> (string->number str)
+           (lambda (jiffies)
+             (/ jiffies (scheduler-tick-frequency) 1.))))
+
   (call-with-input-file (string-append "/proc/" (number->string pid)
                                        "/stat")
     (lambda (port)
       (define line
         (get-string-all port))
 
-      ;; Parse like systemd's 'is_kernel_thread' function.
       (let ((offset (string-index line #\))))     ;offset past 'tcomm' field
         (match (and offset
                     (string-tokenize (string-drop line (+ offset 1))))
-          ((state ppid pgrp sid tty-nr tty-pgrp flags . _)
-           (or (string->number flags) 0))
+          ((state ppid pgrp sid tty-nr tty-pgrp flags
+                  minor-faults minor-faults/children
+                  major-faults major-faults/children
+                  user-time system-time
+                  user-time/children system-time/children
+                  priority nice threads _
+                  start-time virtual-memory-size rss . _)
+           (%process-statistics pid
+                                (or (string->number flags) 0)
+                                (string->number pgrp)
+                                (string->number virtual-memory-size)
+                                (and=> (string->number rss)
+                                       (lambda (pages)
+                                         (* pages (virtual-memory-page-size))))
+                                (jiffies->seconds user-time)
+                                (jiffies->seconds user-time/children)
+                                (jiffies->seconds system-time)
+                                (jiffies->seconds system-time/children)))
           (_
-           0))))))
+           #f))))))
+
+(define (process-statistics pid)
+  "Return a @code{process-statistics} containing statistics about the resource
+usage of process @var{pid}, or @code{#f} if that information is unavailable."
+  ;; The /proc/PID/stat interface is available both on Linux and on the Hurd,
+  ;; provided /proc is mounted.
+  (catch-system-error (linux-process-statistics pid)))
+
+(define (linux-process-flags pid)
+  "Return the process flags of @var{pid} (or'd @code{PF_} constants), assuming
+the Linux /proc file system is mounted; raise a @code{system-error} exception
+otherwise."
+  ;; Parse like systemd's 'is_kernel_thread' function.
+  (or (and=> (process-statistics pid) process-statistics-flags)
+      0))
 
 ;; Per-process flag defined in <linux/sched.h>.
 (define PF_KTHREAD #x00200000)                    ;I am a kernel thread
@@ -128,60 +199,3 @@ may never terminate, even after sending it SIGKILL---e.g., kthreadd on Linux."
             (linux-kernel-thread? pid))
           (const #f)))
       (const #f)))
-
-
-;;;
-;;; Memory usage.
-;;;
-
-(define-record-type <process-statistics>
-  (%process-statistics pid vm-size vm-peak resident-size)
-  process-statistics?
-  (pid               process-statistics-id)
-  (vm-size           process-statistics-virtual-memory-size)
-  (vm-peak           process-statistics-virtual-memory-peak)
-  (resident-size     process-statistics-resident-set-size))
-
-(define (size->bytes str)
-  (and (string-suffix? " kB" str)
-       (* 1024 (string->number (string-drop-right str 3)))))
-
-(define-syntax define-statistics-gathering
-  (syntax-rules ()
-    "Define @code{name} as a procedure that parses @file{/proc/PID/status} and
-returns a @code{process-statistics} record or @code{#f} if that information is
-unavailable."
-    ((_ name (field binding str->value) ...)
-     (define (name pid)
-       (define not-colon
-         (char-set-complement (char-set #\:)))
-
-       (catch-system-error
-        (call-with-input-file (string-append "/proc/" (number->string pid)
-                                             "/status")
-          (lambda (port)
-            (let-loop loop ((binding #f) ...)
-              (match (read-line port)
-                ((? eof-object?)
-                 ;; FreeBSD provides /proc/PID/status but its contents are
-                 ;; very different, leading all the fields to be false.
-                 ;; Return #f in this case.
-                 (and binding ...
-                      (%process-statistics binding ...)))
-                (line
-                 (match (string-tokenize line not-colon)
-                   ((field str)
-                    (loop (binding (str->value (string-trim str)))))
-                   ...
-                   (_
-                    (loop)))))))))))))
-
-;; This set of /proc/PID/status fields is known to be provided by procfs on
-;; both Linux and the Hurd.
-(define-statistics-gathering process-statistics
-  ("Pid"    pid     string->number)
-  ("VmSize" vm-size size->bytes)
-  ("VmPeak" vm-peak size->bytes)
-  ("VmRSS"  vm-rss  size->bytes))
-
-;; TODO: Complete with CPU usage info from getrusage(2).

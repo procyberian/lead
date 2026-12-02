@@ -154,9 +154,11 @@ dnl check it.
 AC_MSG_CHECKING([the 'sysconf' constants])
 AC_COMPUTE_INT([_SC_OPEN_MAX], [_SC_OPEN_MAX], [#include <unistd.h>])
 AC_COMPUTE_INT([_SC_PAGESIZE], [_SC_PAGESIZE], [#include <unistd.h>])
+AC_COMPUTE_INT([_SC_CLK_TCK], [_SC_CLK_TCK], [#include <unistd.h>])
 AC_MSG_RESULT([done])
 AC_SUBST([_SC_OPEN_MAX])
 AC_SUBST([_SC_PAGESIZE])
+AC_SUBST([_SC_CLK_TCK])
 
 AC_MSG_CHECKING([<sys/reboot.h> constants])
 AC_COMPUTE_INT([RB_AUTOBOOT], [RB_AUTOBOOT], [#include <sys/reboot.h>])

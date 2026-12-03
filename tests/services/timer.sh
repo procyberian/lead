@@ -178,10 +178,10 @@ do
     until $herd status timer-that-takes-too-long | \
 	    grep "[0-9][0-9]:[0-9][0-9] Sleeping"; do sleep 0.3; done
     until test $($herd status timer-that-takes-too-long | \
-	    grep "terminated with signal 15" | wc -l) -eq $i; do sleep 0.3; done
+	    grep -c "terminated with signal 15") -eq $i; do sleep 0.3; done
     if $herd status timer-that-takes-too-long | grep "Child process"
     then false; else true; fi
-    test $(grep "Terminating.*timer-that-takes-too-long.*after maximum duration" "$log" | wc -l) \
+    test $(grep -c "Terminating.*timer-that-takes-too-long.*after maximum duration" "$log") \
 	 -eq $i
 done
 
@@ -193,10 +193,10 @@ for i in $(seq 1 10)
 do
     $herd trigger timer-that-resists
 done
-until test $(grep "Terminating.*timer-that-resists.*after maximum duration" "$log" | wc -l) \
+until test $(grep -c "Terminating.*timer-that-resists.*after maximum duration" "$log") \
 	  -eq $i; do sleep 0.3; done
 until test $($herd status timer-that-resists -n 20 | \
-		 grep "terminated with signal 9" | wc -l) -eq $i; do sleep 0.3; done
+		 grep -c "terminated with signal 9") -eq $i; do sleep 0.3; done
 if $herd status timer-that-resists | grep "Child process"
 then false; else true; fi
 
@@ -210,7 +210,7 @@ if grep "Not using timerfd" "$log"; then
 fi
 
 eventually "$herd status timer-with-two-occurrences | grep stopped"
-test $(grep "limited number of occurrences" "$log" | wc -l) -eq 2
+test $(grep -c "limited number of occurrences" "$log") -eq 2
 
 $herd start timer-without-matching-events && false
 $herd status timer-without-matching-events | grep "stopped.*failing"
@@ -256,7 +256,7 @@ $herd status persistent-timer | grep stopped
 $herd start persistent-timer
 eventually "grep 'persistent-timer.*catching up' '$log'"
 eventually "$herd status persistent-timer | grep Awaiting"
-test $($herd status persistent-timer | grep "Completed"| wc -l) -eq 2
+test $($herd status persistent-timer | grep -c "Completed") -eq 2
 
 $herd stop root
 wait "$(cat $pid)"

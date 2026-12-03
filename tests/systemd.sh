@@ -114,7 +114,7 @@ converse_with_echo_server ()
 
 $herd start test-systemd-unix
 $herd status test-systemd-unix | grep running
-test $($herd status | grep '\+' | wc -l) -eq 2
+test $($herd status | grep -c '\+') -eq 2
 
 $herd status test-systemd-unix | grep "Systemd-style"
 $herd status test-systemd-unix | grep "$service_socket"

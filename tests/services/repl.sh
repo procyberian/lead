@@ -50,7 +50,7 @@ $herd start repl
 $herd status repl | grep running
 
 $herd status
-test $($herd status | grep '^ ' | wc -l) -eq 2
+test $($herd status | grep -c '^ ') -eq 2
 
 "$GUILE" -c '(let ((sock (socket AF_UNIX SOCK_STREAM 0)))
             (connect sock PF_UNIX "'$repl_socket'")
@@ -61,11 +61,11 @@ $herd status
 within_seconds 10 "$herd status repl-client-1"
 $herd status repl-client-1 | grep running
 $herd status repl-client-1 | grep "transient"
-test $($herd status | grep '^ ' | wc -l) = 3
+test $($herd status | grep -c '^ ') = 3
 
 # Make sure 'repl-client-1' gets stopped as soon as the client disappears.
 kill $child_pid
-while test $($herd status | grep '^ ' | wc -l) -ne 2; do $herd status && sleep 1 ;done
+while test $($herd status | grep -c '^ ') -ne 2; do $herd status && sleep 1 ;done
 $herd status repl-client-1 && false
 
 "$GUILE" -c '
@@ -92,7 +92,7 @@ $herd status repl-client-1 && false
 	   (loop)))))
 '
 
-while test $($herd status | grep '^ ' | wc -l) -ne 2; do $herd status && sleep 1; done
+while test $($herd status | grep -c '^ ') -ne 2; do $herd status && sleep 1; done
 
 # Register and start a service from the REPL.
 "$GUILE" -c '

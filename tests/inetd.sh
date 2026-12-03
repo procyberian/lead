@@ -107,7 +107,7 @@ $herd eval root '(gc)'
 initial_fd_count=$(file_descriptor_count)
 
 $herd status test-inetd | grep running
-test $($herd status | grep '\+' | wc -l) -eq 2
+test $($herd status | grep -c '\+') -eq 2
 
 converse_with_echo_server ()
 {
@@ -146,7 +146,7 @@ $herd status test-inetd-1 && false
 
 for i in $(seq 1 3)
 do
-    test $($herd status | grep '\+' | wc -l) -eq 2
+    test $($herd status | grep -c '\+') -eq 2
     converse_with_echo_server \
 	"(make-socket-address AF_INET INADDR_LOOPBACK $PORT)"
 done
@@ -200,7 +200,7 @@ fi
 $herd start test-inetd-unix
 for i in $(seq 1 3)
 do
-    test $($herd status | grep '\+' | wc -l) -eq 2
+    test $($herd status | grep -c '\+') -eq 2
     converse_with_echo_server \
 	"(make-socket-address AF_UNIX \"$service_socket\")"
 done

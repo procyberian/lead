@@ -66,7 +66,7 @@ $herd status transient-test2 | grep "transient, running"
 kill $($herd status transient-test2 | grep PID | sed -e's/^.*PID: \([0-9]\+\)$/\1/g')
 $herd status transient-test2 && false
 
-test $($herd status | grep transient-test | wc -l) -eq 0
+test $($herd status | grep -c transient-test) -eq 0
 
 # Ensure that restarting a transient service is impossible.
 $herd load root "$conf"

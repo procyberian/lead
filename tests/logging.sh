@@ -222,14 +222,14 @@ if $herd follow talkative-file-logging > /dev/full; then false; else true; fi
 
 # Start two followers, stop the service they follow, and check that the
 # followers terminated with exit code 0.
-before="$(grep "Following service talkative-file-logging" "$log" | wc -l)"
+before="$(grep -c "Following service talkative-file-logging" "$log")"
 $herd follow talkative-file-logging > /dev/null &
 herd_pid1=$!
 $herd follow talkative-file-logging > /dev/null &
 herd_pid2=$!
 
 # Wait until the two followers are actually following.
-until [ $(grep "Following service talkative-file-logging" "$log" | wc -l) -eq $(expr "$before" + 2) ]
+until [ $(grep -c "Following service talkative-file-logging" "$log") -eq $(expr "$before" + 2) ]
 do sleep 0.3; done
 
 $herd stop talkative-file-logging

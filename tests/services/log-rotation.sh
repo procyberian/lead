@@ -245,7 +245,7 @@ EOF
 
 $herd load root "$conf"
 $herd restart log-rotation
-test $($herd files log-rotation | grep external | wc -l) -eq 1
+test $($herd files log-rotation | grep -c external) -eq 1
 mkdir "$external_log_directory"
 for base in AAA BBB CCC DDD; do
     touch "$external_log_directory/$base.log"

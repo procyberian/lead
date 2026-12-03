@@ -58,6 +58,6 @@ $herd unload root a
 $herd status a && false
 $herd status
 
-test "$($herd status | grep '^ ' | wc -l)" -eq 1
+test "$($herd status | grep -c '^ ')" -eq 1
 
 grep "Service a is now stopped" "$log"

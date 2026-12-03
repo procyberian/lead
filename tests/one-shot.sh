@@ -123,21 +123,21 @@ if test -f "$stamp-2"; then false; else true; fi
 
 # When starting A, B, and C via 'start-in-the-background', ONE-SHOTTY should
 # have been started once only.
-test $(grep "Starting service one-shotty" "$log" | wc -l) -eq 1
+test $(grep -c "Starting service one-shotty" "$log") -eq 1
 $herd stop a
 
 # In the course of starting C, ONE-SHOTTY should be started only once.
 $herd start c
-test $(grep "Starting service one-shotty" "$log" | wc -l) -eq 2
+test $(grep -c "Starting service one-shotty" "$log") -eq 2
 
 # But we can still start it a second time, indirectly...
 $herd stop a
 $herd start c
-test $(grep "Starting service one-shotty" "$log" | wc -l) -eq 3
+test $(grep -c "Starting service one-shotty" "$log") -eq 3
 
 # ... and a third time, directly.
 $herd start one-shotty
-test $(grep "Starting service one-shotty" "$log" | wc -l) -eq 4
+test $(grep -c "Starting service one-shotty" "$log") -eq 4
 
 # Now test dependencies among one-shot services: they should be started in the
 # right order.  See <https://issues.guix.gnu.org/74284>.

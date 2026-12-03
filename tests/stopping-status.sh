@@ -89,7 +89,7 @@ wait $herd_pid2
 $herd stop test
 test -f "$stamp" && false
 
-test $(grep "Stopping service test" "$log" | wc -l) = 1
+test $(grep -c "Stopping service test" "$log") = 1
 
 # Now, once 'test' is running, stop it.  While it is being stopped, attempt to
 # start it: this should do nothing until it has stopped.  Cause it to stop,

@@ -53,6 +53,6 @@ $herd start -B one two
 $herd status one | grep running
 $herd status two | grep running
 $herd stop -B one two
-test $($herd status -B one two | grep stopped | wc -l) -eq 2
+test $($herd status -B one two | grep -c stopped) -eq 2
 $herd restart --batch one two
-test $($herd status -B one two | grep running | wc -l) -eq 2
+test $($herd status -B one two | grep -c running) -eq 2

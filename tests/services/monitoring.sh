@@ -59,8 +59,14 @@ $herd set monitoring period not-a-number && false
 
 # Dump stats as CSV for the 'root' service.  There should be several samples.
 $herd dump monitoring root | head -1 | grep virtual-memory-size
-test $($herd dump monitoring root | wc -l) -gt 1
-$herd dump monitoring root | tail -1 | grep -E '[0-9]+,[0-9]+'
+
+if [ -f /proc/self/stat ]; then
+    test $($herd dump monitoring root | wc -l) -gt 1
+    $herd dump monitoring root | tail -1 | grep -E '[0-9]+,[0-9]+'
+else
+    echo "operating system $(uname) does not support /proc/PID/stat" >&2
+    echo "skipping part of the test" >&2
+fi
 
 # Since 'monitoring' is not backed by a process, its stats should be empty.
 test $($herd dump monitoring monitoring | wc -l) -le 1

@@ -2859,6 +2859,12 @@ Collected data can be dumped with the @code{dump} action---see below.
 It is a simple and useful way to check whether resource usage remains
 under control.
 
+@quotation Portability Note
+Currently process resource usage data is extracted from a
+Linux-compatible @file{/proc/@var{pid}/stat} file.  Thus it is limited
+to systems using Linux as their kernel or the Hurd with @code{procfs}.
+@end quotation
+
 To use it, a simple configuration file that uses this service and
 nothing else would look like this:
 

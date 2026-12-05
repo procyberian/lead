@@ -82,10 +82,12 @@ shepherd_command="
     | sed -e's/ /" "/g ; s/^/"/; s/$/"/')"
 
 # What 'environ' returns for the 'shepherd' process: the only thing that needs
-# to be changed is the '_' environment variable.  Set 'GUILE_JIT_THRESHOLD' on
-# AArch64 because that's what the 'shepherd' binary currently does there.
+# to be changed is the '_' environment variable when using Bash.  Set
+# 'GUILE_JIT_THRESHOLD' on AArch64 because that's what the 'shepherd' binary
+# currently does there.
 default_environment_variables="\
-  $($GUILE -c '(setenv "_" "'$(type -P shepherd)'")
+  $($GUILE -c '(unless (string-null? "'$BASH_VERSION'")
+                 (setenv "_" "'$(command -v shepherd)'"))
                (when (string-prefix? "aarch64" %host-type)
                  (setenv "GUILE_JIT_THRESHOLD" "-1"))
                (write (environ))')"

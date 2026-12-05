@@ -228,16 +228,17 @@ not exist."
               ((? eof-object?)
                (close-port output)
                (close-port input)
-               (when service
-                 ;; When connected to a service, keep running until the
-                 ;; service sends an explicit 'terminate message.
-                 (loop messages service)))
+               (if service
+                   ;; When connected to a service, keep running until the
+                   ;; service sends an explicit 'terminate message.
+                   (loop messages service)
+                   (put-message hub `(terminate ,the-eof-object))))
               ('terminate
-               (put-message hub `(terminate ,the-eof-object))
-               (unless (port-closed? input)
-                 ;; When disconnected from a service, loop until EOF is
-                 ;; reached on INPUT.
-                 (loop messages #f)))
+               (if (port-closed? input)
+                   (put-message hub `(terminate ,the-eof-object))
+                   ;; When disconnected from a service, loop until EOF is
+                   ;; reached on INPUT.
+                   (loop messages #f)))
               (('recent-messages reply)
                (put-message reply (ring-buffer->list messages))
                (loop messages service))
@@ -335,16 +336,17 @@ to @var{history-size} lines in memory."
       (match (get-message/choice lines channel)
         ((? eof-object?)
          (close-port input)
-         (when service
-           ;; When connected to a service, keep running until the
-           ;; service sends an explicit 'terminate message.
-           (loop pid messages service)))
+         (if service
+             ;; When connected to a service, keep running until the
+             ;; service sends an explicit 'terminate message.
+             (loop pid messages service)
+             (put-message hub `(terminate ,the-eof-object))))
         ('terminate
-         (put-message hub `(terminate ,the-eof-object))
-         (unless (port-closed? input)
-           ;; When disconnected from a service, loop until EOF is
-           ;; reached on INPUT.
-           (loop pid messages #f)))
+         (if (port-closed? input)
+             (put-message hub `(terminate ,the-eof-object))
+             ;; When disconnected from a service, loop until EOF is
+             ;; reached on INPUT.
+             (loop pid messages #f)))
         (('recent-messages reply)
          (put-message reply (ring-buffer->list messages))
          (loop pid messages service))
@@ -412,16 +414,17 @@ it's logging for @var{service}."
       (match (get-message/choice lines channel)
         ((? eof-object?)
          (close-port input)
-         (when service
-           ;; When connected to a service, keep running until the
-           ;; service sends an explicit 'terminate message.
-           (loop messages service)))
+         (if service
+             ;; When connected to a service, keep running until the
+             ;; service sends an explicit 'terminate message.
+             (loop messages service)
+             (put-message hub `(terminate ,the-eof-object))))
         ('terminate
-         (put-message hub `(terminate ,the-eof-object))
-         (unless (port-closed? input)
-           ;; When disconnected from a service, loop until EOF is
-           ;; reached on INPUT.
-           (loop messages #f)))
+         (if (port-closed? input)
+             (put-message hub `(terminate ,the-eof-object))
+             ;; When disconnected from a service, loop until EOF is
+             ;; reached on INPUT.
+             (loop messages #f)))
         (('recent-messages reply)
          (put-message reply (ring-buffer->list messages))
          (loop messages service))

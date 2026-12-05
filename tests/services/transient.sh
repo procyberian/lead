@@ -64,8 +64,9 @@ $herd spawn transient pwd -d "$PWD"
 insist grep "pwd.* $PWD" "$log"
 
 rm -f "$service_log"
-$herd spawn transient -E FOO=bar --log-file="$service_log" -- env
-insist grep "FOO=bar" "$service_log"
+$herd spawn transient -E FOO=bar --log-file="$service_log" -- $SHELL -c 'env; echo DONE'
+insist grep "FOO=bar" "$service_log" # Does '-E' have an effect?
+insist grep ' DONE$' "$service_log" # Is everything up to the last line logged?
 
 $herd spawn transient -N sleeper -- sleep 120
 $herd status sleeper

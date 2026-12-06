@@ -272,9 +272,14 @@ respawned, shows that it has been respawned more than TIMES in SECONDS."
 
 (define (default-service-termination-handler service process status)
   "Handle the termination of @var{service} by respawning it if applicable.
-Log abnormal termination reported by @var{status}."
+@var{process} is either a @code{<process>} record or a PID.  Log abnormal
+termination reported by @var{status}."
   (define pid
-    (process-id process))
+    ;; For backward compatibility, accept receiving a PID rather than a
+    ;; <process> record.
+    (if (integer? process)
+        process
+        (process-id process)))
 
   (unless (zero? status)
     ;; Most likely something went wrong; log it.

@@ -1217,7 +1217,9 @@ the action."
                        (service-canonical-name service))))
       ((doc)
        (lambda (_ . args)
-         (apply display-service-documentation service args)))
+         (assert (%current-client-socket))
+         (display-service-documentation service args
+                                        (%current-client-socket))))
       (else
        (lambda _
          ;; FIXME: Unknown service.
@@ -1256,11 +1258,11 @@ the action."
               (else
                (report-exception the-action service key args)))))))
 
-(define (display-action-documentation action)
-  "Display documentation about @var{action}."
-  (local-output "~a:~%  ~a~%"
-                (action-name action)
-                (action-documentation action)))
+(define (display-action-documentation action port)
+  "Display documentation about @var{action} on @var{port}."
+  (format port "~a:~%  ~a~%"
+          (action-name action)
+          (action-documentation action)))
 
 (define (follow-service service port)
   "Follow @var{service}, writing its logger's output to @var{port} until
@@ -1405,39 +1407,37 @@ the type of @var{value} does not match the type of that setting."
   ;; List of actions related to service settings.
   (list change-setting-action get-setting-action reset-settings-action))
 
-;; Display documentation about the service.
-(define (display-service-documentation service . args)
-  (if (null? args)
-      ;; No further argument given -> Normal level of detail.
-      (local-output (service-documentation service))
-    (case (string->symbol (car args)) ;; Does not work with strings.
-      ((full)
-       ;; FIXME
-       (local-output (service-documentation service)))
-      ((short)
-       ;; FIXME
-       (local-output (service-documentation service)))
-      ((action)
-       ;; Display documentation of given actions.
-       (for-each
-	(lambda (the-action)
-          (let ((action-object
-                 (lookup-service-action service (string->symbol the-action))))
-            (unless action-object
-              (raise (condition (&unknown-action-error
-                                 (action the-action)
-                                 (service service)))))
-            (local-output "~a: ~a" the-action
-                          (action-documentation action-object))))
-        (cdr args)))
-      ((list-actions)
-       (for-each (lambda (name)
-                   (let ((action (lookup-service-action service name)))
-                     (display-action-documentation action)))
-                 (service-action-list service)))
-      (else
-       ;; FIXME: Implement doc-help.
-       (local-output (l10n "Unknown keyword.  Try 'herd help'."))))))
+(define (display-service-documentation service args port)
+  "Write to @var{port} documentation about @var{service}.  @var{args} is a
+list of arguments specifying additional options."
+  (match args
+    (()
+     ;; No further argument given -> Normal level of detail.
+     (display (service-documentation service) port))
+    (((or "full" "short"))
+     ;; XXX: This was supposed to provide different levels of detail.
+     (display (service-documentation service) port))
+    (("action" . actions)
+     ;; Display documentation of given actions.
+     (for-each
+      (lambda (the-action)
+        (let ((action-object
+               (lookup-service-action service (string->symbol the-action))))
+          (unless action-object
+            (raise (condition (&unknown-action-error
+                               (action the-action)
+                               (service service)))))
+          (format port "~a: ~a" the-action
+                  (action-documentation action-object))))
+      actions))
+    (("list-actions")
+     (for-each (lambda (name)
+                 (let ((action (lookup-service-action service name)))
+                   (display-action-documentation action port)))
+               (service-action-list service)))
+    (else
+     ;; FIXME: Implement doc-help.
+     (local-output (l10n "Unknown keyword.  Try 'herd help'.")))))
 
 (define (panel->sexp panel)
   "Return an sexp representing the settings of @var{panel} and their current

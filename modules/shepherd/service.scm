@@ -3134,8 +3134,7 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
 
 (define root-service-settings
   ;; List of settings of the root service.
-  (let-syntax ((l10n (syntax-rules ()
-                       ((_ str) str))))
+  (with-delayed-translation
     (list (setting 'default-environment-variables
                    &string-list
 

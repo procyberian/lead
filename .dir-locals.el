@@ -15,6 +15,7 @@
      (eval . (put 'with-blocked-signals 'scheme-indent-function 1))
      (eval . (put 'with-process-monitor 'scheme-indent-function 0))
      (eval . (put 'with-service-registry 'scheme-indent-function 0))
+     (eval . (put 'with-delayed-translation 'scheme-indent-function 0))
      (eval . (put 'with-exit-on-failure 'scheme-indent-function 1))))
  (texinfo-mode    . ((indent-tabs-mode . nil)
                      (fill-column . 72))))

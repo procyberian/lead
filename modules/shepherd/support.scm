@@ -82,6 +82,7 @@
             initialize-cli
 
             %gettext-domain
+            with-delayed-translation
             l10n
             local-output
             display-version
@@ -482,11 +483,32 @@ otherwise return @var{obj}."
   (setvbuf (current-output-port) 'line)
   (setvbuf (current-error-port) 'line))
 
+;; Parameters that determine how a translation is performed.
+(define-syntax-parameter singular-translation
+  (identifier-syntax gettext))
+(define-syntax-parameter plural-translation
+  (identifier-syntax ngettext))
+
+(define-syntax-rule (with-delayed-translation body ...)
+  "Arrange so that uses of @code{l10n} in @var{body} do not translate into a
+call to @code{gettext}.  This is useful in cases where one wants to preserve
+@code{l10n} markers for @command{xgettext} but delay translation until some
+other part of the code is reached."
+  (syntax-parameterize ((singular-translation
+                         (syntax-rules ()
+                           ((_ str) str)))        ;no-op
+                        (plural-translation
+                         (syntax-rules ()
+                           ((_ singular plural n)
+                            (syntax-error "delayed translation \
+is not applicable to plural forms")))))
+    body ...))
+
 ;; Localized version of STR.
 (define-syntax l10n
   (syntax-rules ()
-    ((_ str) (gettext str))
-    ((_ singular plural n) (ngettext singular plural n))))
+    ((_ str) (singular-translation str))
+    ((_ singular plural n) (plural-translation singular plural n))))
 
 ;; Display some text and a newline.
 (define-syntax-rule (local-output format-string args ...)
@@ -576,15 +598,15 @@ error format."
             (colorize (l10n prefix)) message)))
 
 (define print-error-message
-  (let-syntax ((l10n (syntax-rules () ((_ str) str))))
+  (with-delayed-translation
     (message-printer (color BOLD RED) (l10n "error"))))
 
 (define print-warning
-  (let-syntax ((l10n (syntax-rules () ((_ str) str))))
+  (with-delayed-translation
     (message-printer (color BOLD MAGENTA) (l10n "warning"))))
 
 (define print-hint
-  (let-syntax ((l10n (syntax-rules () ((_ str) str))))
+  (with-delayed-translation
     (message-printer (color BOLD CYAN) (l10n "hint"))))
 
 (define-syntax-rule (define-reporter name printer)

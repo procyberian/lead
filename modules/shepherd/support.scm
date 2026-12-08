@@ -170,7 +170,7 @@
   (lambda (s)
     "Return a '&formatted-message' error condition."
     (syntax-case s (l10n)
-      ((_ (10n_ str) args ...)
+      ((_ (l10n_ str) args ...)
        (string? (syntax->datum #'str))
        #'(condition
           (&formatted-message (format str)

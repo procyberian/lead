@@ -1435,9 +1435,9 @@ list of arguments specifying additional options."
                  (let ((action (lookup-service-action service name)))
                    (display-action-documentation action port)))
                (service-action-list service)))
-    (else
-     ;; FIXME: Implement doc-help.
-     (local-output (l10n "Unknown keyword.  Try 'herd help'.")))))
+    ((keyword . _)
+     (raise (formatted-message (l10n "unknown keyword '~a' of 'doc' action")
+                               keyword)))))
 
 (define (panel->sexp panel)
   "Return an sexp representing the settings of @var{panel} and their current

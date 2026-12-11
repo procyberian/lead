@@ -336,6 +336,13 @@ human-friendly way."
            (format #f (l10n "~h hour" "~h hours" hours)
                    hours)))))
 
+(define translate
+  ;; 'gettext' returns random data when passed the empty string, hence this
+  ;; filter.
+  (match-lambda
+    ("" "")
+    (str (gettext str))))
+
 (define %default-log-history-size
   ;; Number of log lines displayed by default.  This default value should be
   ;; chosen such that the output of 'herd status SERVICE' isn't overwhelming
@@ -458,7 +465,7 @@ timezone."
   (let ((documentation (setting-documentation setting)))
     (when (and documentation
                (not (string-null? documentation)))
-      (format #t "      ~a~%" documentation))))
+      (format #t "      ~a~%" (translate documentation)))))
 
 (define MiB (expt 2 20))
 
@@ -1055,7 +1062,7 @@ slow or unresponsive; hold on")
             (('help (or 'root 'shepherd #f))
              (match result
                ((help-text)
-                (display (gettext help-text))
+                (display (translate help-text))
                 (newline))))
             (('eval (or 'root 'shepherd))
              (match result

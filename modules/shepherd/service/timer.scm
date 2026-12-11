@@ -1044,8 +1044,9 @@ next calendar event."
 doing nothing."))))
 
 (define timer-trigger-action
-  (action 'trigger trigger-timer
-          "Trigger the action associated with this timer."))
+  (with-delayed-translation
+    (action 'trigger trigger-timer
+            (l10n "Trigger the action associated with this timer."))))
 
 
 ;;;
@@ -1159,8 +1160,9 @@ invalid."
                          #:stop (make-timer-destructor)
                          #:actions (list timer-trigger-action)
                          #:documentation
-                         (l10n "Run the given command at the specified time
-and terminate."))))
+                         (with-delayed-translation
+                           (l10n "Run the given command at the specified time
+and terminate.")))))
 
     ;; XXX: Would be good to error out instead of registering TIMER as a
     ;; replacement of another service with the same name.
@@ -1183,9 +1185,10 @@ schedule command execution similar to the venerable @command{at} command."
 'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command that
 follows '--' to run at 10AM.")))
 
-  (service provision
-           #:requirement requirement
-           #:start (const #t)
-           #:stop (const #f)
-           #:actions (list schedule-action)
-           #:documentation (l10n "Spawn programs at specified times.")))
+  (with-delayed-translation
+    (service provision
+             #:requirement requirement
+             #:start (const #t)
+             #:stop (const #f)
+             #:actions (list schedule-action)
+             #:documentation (l10n "Spawn programs at specified times."))))

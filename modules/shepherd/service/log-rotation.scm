@@ -327,15 +327,16 @@ only if the service that mounts the file system that hosts log files is up."
                         (positive-integer? expiry)
                         (positive-integer? rotation-size-threshold))
 
-  (service provision
-           #:requirement requirement
-           #:start (make-timer-constructor event rotation
-                                           #:persistent? #t
-                                           #:catch-up? catch-up?)
-           #:stop (make-timer-destructor)
-           #:actions (list timer-trigger-action files-action)
-           #:documentation
-           (l10n "Periodically rotate the log files of services.")))
+  (with-delayed-translation
+    (service provision
+             #:requirement requirement
+             #:start (make-timer-constructor event rotation
+                                             #:persistent? #t
+                                             #:catch-up? catch-up?)
+             #:stop (make-timer-destructor)
+             #:actions (list timer-trigger-action files-action)
+             #:documentation
+             (l10n "Periodically rotate the log files of services."))))
 
 
 ;;;

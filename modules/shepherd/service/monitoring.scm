@@ -273,49 +273,51 @@ them to @var{port}."
                              (period (default-monitoring-period)))
   "Return a service that will monitor shepherd resource usage by printing it
 every @var{period} seconds."
-  (service
-    '(monitoring)
-    #:documentation
-    (l10n "Periodically log shepherd resource usage information.")
-    #:requirement '()
-    #:start (lambda args
-              (spawn-monitoring-service #:period
-                                        (service-setting-value
-                                         (current-service)
-                                         'period)))
-    #:stop (lambda (channel)
-             (put-message channel 'stop)
-             #f)
-    #:settings
-    (list (setting 'period &integer period
-                   #:documentation "Logging period in seconds."))
-    #:post-settings-change
-    (lambda (service)
-      (when (service-running-value service)
-        (put-message (service-running-value service)
-                     `(set-period
-                       ,(service-setting-value service 'period)))))
-    #:actions
-    (append setting-actions
-            (list (action
-                   'log
-                   (lambda (channel)
-                     ;; Write 'shepherd' stats on the client stream and also
-                     ;; trigger statistics collection.
-                     (log-monitoring-stats)
-                     (put-message channel 'log))
-                   "Log monitoring info right away.")
-                  (action
-                   'dump
-                   (lambda (channel service)
-                     (catch-system-error
-                      (dump-statistics (monitoring-statistics channel)
-                                       (string->symbol service)
-                                       (%current-client-socket))))
-                   "Dump statistics for the given service as comma-separated \
-values (CSV).")
-                  (action
-                   'clear
-                   (lambda (channel)
-                     (put-message channel 'clear))
-                   "Clear previously-collected monitoring statistics.")))))
+  (with-delayed-translation
+    (service
+     '(monitoring)
+     #:documentation
+     (l10n "Periodically log shepherd resource usage information.")
+     #:requirement '()
+     #:start (lambda args
+               (spawn-monitoring-service #:period
+                                         (service-setting-value
+                                          (current-service)
+                                          'period)))
+     #:stop (lambda (channel)
+              (put-message channel 'stop)
+              #f)
+     #:settings
+     (list (setting 'period &integer period
+                    #:documentation (l10n "Logging period in seconds.")))
+     #:post-settings-change
+     (lambda (service)
+       (when (service-running-value service)
+         (put-message (service-running-value service)
+                      `(set-period
+                        ,(service-setting-value service 'period)))))
+     #:actions
+     (append setting-actions
+             (list (action
+                    'log
+                    (lambda (channel)
+                      ;; Write 'shepherd' stats on the client stream and also
+                      ;; trigger statistics collection.
+                      (log-monitoring-stats)
+                      (put-message channel 'log))
+                    (l10n "Log monitoring info right away."))
+                   (action
+                    'dump
+                    (lambda (channel service)
+                      (catch-system-error
+                       (dump-statistics (monitoring-statistics channel)
+                                        (string->symbol service)
+                                        (%current-client-socket))))
+                    (l10n "Dump statistics for the given service as \
+comma-separated values (CSV)."))
+                   (action
+                    'clear
+                    (lambda (channel)
+                      (put-message channel 'clear))
+                    (l10n "Clear previously-collected monitoring \
+statistics.")))))))

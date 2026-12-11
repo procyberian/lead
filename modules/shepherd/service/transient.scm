@@ -1,5 +1,5 @@
 ;; transient.scm -- Transient service creation.
-;; Copyright (C) 2024-2025 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -80,19 +80,21 @@
 @var{requirement}.  The service has a @code{spawn} action that lets users run
 commands in the background."
   (define spawn-action
-    (action 'spawn
-            (lambda (_ . args)
-              (let ((command options (span string? args)))
-                (apply spawn-transient-service command
-                       #:requirement (list (first provision))
-                       options)))
-            (l10n "Spawn the given program as a transient service, running in
-the background.")))
+    (with-delayed-translation
+      (action 'spawn
+              (lambda (_ . args)
+                (let ((command options (span string? args)))
+                  (apply spawn-transient-service command
+                         #:requirement (list (first provision))
+                         options)))
+              (l10n "Spawn the given program as a transient service, running in
+the background."))))
 
-  (service provision
-           #:requirement requirement
-           #:start (const #t)
-           #:stop (const #f)
-           #:actions (list spawn-action)
-           #:documentation
-           (l10n "Spawn programs to run as services in the background.")))
+  (with-delayed-translation
+    (service provision
+             #:requirement requirement
+             #:start (const #t)
+             #:stop (const #f)
+             #:actions (list spawn-action)
+             #:documentation
+             (l10n "Spawn programs to run as services in the background."))))

@@ -1,5 +1,5 @@
 ;; repl.scm -- Read-eval-print loop.
-;; Copyright (C) 2023-2024 Ludovic Courtès <ludo@gnu.org>
+;; Copyright (C) 2023-2024, 2026 Ludovic Courtès <ludo@gnu.org>
 ;;
 ;; This file is part of the GNU Shepherd.
 ;;
@@ -110,15 +110,16 @@ crashes, stop @var{service}."
 (define* (repl-service #:optional
                        (socket-file (default-repl-socket-file)))
   "Return a REPL service that listens to @var{socket-file}."
-  (service
-    '(repl)
-    #:documentation (l10n "Run a read-eval-print loop (REPL).")
-    #:requirement '()
-    #:start (lambda args
-              (catch-system-error (delete-file socket-file))
-              (let ((socket (open-server-socket socket-file)))
-                (spawn-repl-service socket)
-                socket))
-    #:stop (lambda (socket)
-             (close-port socket)
-             #f)))
+  (with-delayed-translation
+    (service
+     '(repl)
+     #:documentation (l10n "Run a read-eval-print loop (REPL).")
+     #:requirement '()
+     #:start (lambda args
+               (catch-system-error (delete-file socket-file))
+               (let ((socket (open-server-socket socket-file)))
+                 (spawn-repl-service socket)
+                 socket))
+     #:stop (lambda (socket)
+              (close-port socket)
+              #f))))

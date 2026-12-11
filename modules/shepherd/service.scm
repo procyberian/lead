@@ -221,6 +221,14 @@ value.  Use @var{doc} as the documentation of that action."
 
   (make-action name proc doc))
 
+(define-record-type-serializer (action->sexp (action <action>))
+  "Return an sexp representation of @var{action}."
+  `(action (version 0)
+           (name ,(action-name action))
+
+           ;; This is an untranslated string.
+           (documentation ,(action-documentation action))))
+
 ;; Conveniently create a list of <action> objects containing the actions for a
 ;; <service> object.
 (define-syntax actions
@@ -1218,8 +1226,23 @@ the action."
       ((doc)
        (lambda (_ . args)
          (assert (%current-client-socket))
+
+         ;; The call to 'display-service-documentation' exists for
+         ;; compatibility with clients written for 1.0 and earlier: it renders
+         ;; documentation on the server-side and streams it to the client.
+         ;; This is inflexible and prevents translation in the client's
+         ;; locale, so...
          (display-service-documentation service args
-                                        (%current-client-socket))))
+                                        (%current-client-socket))
+
+         ;; ... starting from 1.1, we instead return raw data, including
+         ;; untranslated strings, so the client can present it as it wants.
+         `(service-documentation
+           (version 0)
+           (provision ,(service-provision service))
+           (documentation ,(service-documentation service))
+           (actions ,(service-actions service))
+           (settings ,(panel->sexp (service-panel service))))))
       (else
        (lambda _
          ;; FIXME: Unknown service.
@@ -1407,7 +1430,7 @@ the type of @var{value} does not match the type of that setting."
   ;; List of actions related to service settings.
   (list change-setting-action get-setting-action reset-settings-action))
 
-(define (display-service-documentation service args port)
+(define (display-service-documentation service args port) ;deprecated in 1.1
   "Write to @var{port} documentation about @var{service}.  @var{args} is a
 list of arguments specifying additional options."
   (match args

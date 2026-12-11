@@ -871,6 +871,71 @@ less):~%")))
                             name status))))))
             (reverse sorted)))
 
+(define (display-action-documentation data port)
+  "Display documentation about @var{data} to @var{port}."
+  (match data
+    (('action ('version 0) properties ...)
+     (alist-let* properties (name documentation)
+       (format port "~a:~%  ~a~%"
+               (highlight (symbol->string name))
+               (translate documentation))))))
+
+(define (find-actions lst names)
+  "Find in @var{lst}, a list of sexps, actions that match @var{names}.  Raise
+an error if one of @var{names} is not found."
+  (let loop ((lst lst)
+             (names names)
+             (result '()))
+    (match lst
+      (()
+       (unless (null? names)
+         (for-each (lambda (name)
+                     (report-error (l10n "action '~a' not found") name))
+                   names)
+         (exit 1))
+       (reverse result))
+      (((and action ('action ('version 0) properties ...)) rest ...)
+       (alist-let* properties (name)
+         (if (memq name names)
+             (loop rest (delq name names) (cons action result))
+             (loop rest names result))))
+      ((_ rest ...)
+       (loop rest names result)))))
+
+(define (display-service-documentation data args port)
+  "Display documentation about the service represented by @var{data} to
+@var{port}.  @var{args} is a list of arguments specifying additional options."
+  (match data
+    ((('service-documentation ('version 0) properties ...))
+     (alist-let* properties (provision documentation actions)
+       (match provision
+         ((name)
+          (format port (l10n "Service '~a'~%")
+                  (highlight (symbol->string name))))
+         ((name . aliases)
+          (format port (l10n "Service '~a' (also known as:~{ '~a'~})~%")
+                  (highlight (symbol->string name))
+                  aliases)))
+       (newline)
+       (match args
+         ((or ()  ("full") ("short"))
+          (display (translate documentation))
+          (newline))
+         (("action" . selected-actions)
+          (for-each (lambda (action)
+                      (display-action-documentation action port)
+                      (newline))
+                    (find-actions actions
+                                  (map string->symbol selected-actions))))
+         (("list-actions")
+          (for-each (lambda (action)
+                      (display-action-documentation action port)
+                      (newline))
+                    actions)))))
+    (_
+     (report-error (l10n "unsupported service documentation format"))
+     (exit 1))))
+
 (define (display-service-graph services)
   "Write to the current output port a Graphviz representation of
 @var{services}."
@@ -1097,6 +1162,9 @@ slow or unresponsive; hold on")
                (report-error (l10n "failed to start service ~a")
                              service)
                (exit 1)))
+            (('doc _)
+             (display-service-documentation result args
+                                            (current-output-port)))
             (_
              ;; For other commands, exit successfully if and only if all the
              ;; values of RESULT are true.
@@ -1131,7 +1199,13 @@ supported actions.")
          ;; sent to the client while it is waiting for a reply.
          (('stream ('version 0 1 _ ...)
                    (data str) _ ...)
-          (display str (current-output-port))
+          ;; For compatibility with version 1.0 and earlier of the Shepherd,
+          ;; the 'doc' action streams documentation.  However, what we care
+          ;; about is the structured representation of that documentation,
+          ;; which 'display-service-documentation' can then translate and
+          ;; display here, on the client side.  Thus, ignore streamed data.
+          (unless (eq? action 'doc)
+            (display str (current-output-port)))
           (loop))
 
          ((? eof-object?)

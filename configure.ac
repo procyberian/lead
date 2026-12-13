@@ -149,6 +149,13 @@ case "$SELINUX_LIBRARY" in
 esac
 AC_SUBST([SELINUX_LIBRARY])
 
+dnl The 'shepherd' process calls Guile's 'pipe' procedure with an argument,
+dnl which under the hood translates to 'pipe2'.  Guile's 'pipe' fails with
+dnl ENOSYS when 'pipe2' is missing so check upfront whether it's supported.
+dnl Systems without 'pipe2' are not supported.
+AC_CHECK_FUNC([pipe2], [:],
+  [AC_MSG_ERROR(['pipe2' is missing on this system])])
+
 dnl In practice that value is fixed for all platforms in glibc, but better
 dnl check it.
 AC_MSG_CHECKING([the 'sysconf' constants])

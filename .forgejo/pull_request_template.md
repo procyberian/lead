@@ -5,11 +5,12 @@ title: ''
 ref: ''
 labels:
 ---
-In accordance with the Shepherd’s [contribution
-guidelines](https://shepherding.services/contribute/):
+In accordance with this repository's contribution guidelines:
 
-- [ ] I certify that the code that is contributed in this pull request
-  was not generated, either fully or partially, by a large language
-  model (LLM).
-- [ ] I certify that I have the right to publish this code under the
-  license of the project, the GNU GPL version 3 (or any later version).
+- [ ] If I use an LLM, I will explicitly state which model I used.
+- [ ] I promise that I have reviewed the code produced with the LLM I used and
+  tested it appropriately.
+
+LLM model(s) used (if any):
+
+<!-- e.g. "provider/model-name version X" or "none" -->

@@ -3,12 +3,12 @@
 # PSD Architecture
 
 **Status:** Draft v0.1 · **Owner:** PSD · **Audience:** maintainers, contributors, operators
-**Scope:** The PSD desktop and service platform built around a personal fork of GNU Shepherd.
+**Scope:** The PSD desktop and service platform built around a personal fork of GNU dmd.
 **License:** New PSD code and this document are AGPL-3.0-or-later; upstream-derived code is GPL-3.0-or-later. See `LICENSE_POLICY.md`.
 
-> **Read this first:** This is an unofficial personal fork of GNU Shepherd. It is not
+> **Read this first:** This is an unofficial personal fork of GNU dmd. It is not
 > affiliated with, endorsed by, or supported by the GNU Project or the upstream
-> Shepherd maintainers. PSD Lead is the name of this fork.
+> maintainers. PSD Lead is the name of this fork.
 
 ---
 
@@ -464,8 +464,8 @@ Open questions:
 
 - This fork is **unofficial**. Say so in the README, the package description, and the
   About box.
-- The product name is **PSD Lead**. Do not present modified builds as "GNU Shepherd."
-  Attribution is "based on GNU Shepherd."
+- The product name is **PSD Lead**. Do not present modified builds as the official
+  upstream project. Attribution is "based on GNU dmd."
 - Keep `COPYING`, copyright headers, and `AUTHORS`. Add your own copyright line to files
   you modify and describe changes in commit messages.
 - Upstream-derived code is GPL-3.0-or-later. New PSD-authored code is AGPL-3.0-or-later.

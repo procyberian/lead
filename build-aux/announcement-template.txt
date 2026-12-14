@@ -2,7 +2,7 @@ Subject: PSD Lead @VERSION@ released
 
 <#secure method=pgpmime mode=sign>
 We are glad to announce version @VERSION@ of PSD Lead, an unofficial personal fork of
-GNU Shepherd.
+GNU dmd.
 
 Check out the repository to learn more:
 
@@ -15,7 +15,7 @@ Check out the repository to learn more:
   unprivileged users to manage per-user daemons.  It supports inetd, systemd-style
   socket activation, and timers, and it is configured in Guile Scheme.
 
-  PSD Lead is based on GNU Shepherd, which is developed jointly with the GNU Guix
+  PSD Lead is based on GNU dmd, which is developed jointly with the GNU Guix
   project.  PSD Lead itself is not an official GNU package.
 
   https://codeberg.org/PSD/lead

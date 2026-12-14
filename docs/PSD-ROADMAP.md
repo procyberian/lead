@@ -5,8 +5,8 @@
 **Status:** Draft v0.1 · **Owner:** PSD · **Companion:** [`PSD-ARCHITECTURE.md`](PSD-ARCHITECTURE.md)
 **License:** AGPL-3.0-or-later for new PSD work; upstream-derived code stays GPL-3.0-or-later. See `LICENSE_POLICY.md`.
 
-> This is an unofficial personal fork of GNU Shepherd. It is not affiliated with the
-> GNU Project or the upstream Shepherd maintainers. PSD Lead is the name of this fork.
+> This is an unofficial personal fork of GNU dmd. It is not affiliated with the
+> GNU Project or the upstream maintainers. PSD Lead is the name of this fork.
 
 ---
 

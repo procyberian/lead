@@ -577,7 +577,7 @@ since that would amount to evaluating it eagerly."
   (local-output (l10n "Copyright (C) ~a the PSD Lead authors") 2026)
   (local-output (l10n "\
 License AGPLv3+: GNU AGPL version 3 or later <https://gnu.org/licenses/agpl.html>
-Upstream GNU Shepherd code: GNU GPL version 3 or later.
+Upstream GNU dmd code: GNU GPL version 3 or later.
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.")))
 

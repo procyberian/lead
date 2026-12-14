@@ -84,7 +84,7 @@ service manager for the PSD system.
 
 @cindex service manager
 This manual documents PSD@tie{}Lead, an unofficial fork of
-GNU@tie{}Shepherd.  The Lead looks after system services, typically @dfn{daemons}.
+GNU@tie{}dmd.  The Lead looks after system services, typically @dfn{daemons}.
 It is used to start and stop them in a reliable
 fashion.  For instance, it will dynamically determine and start any
 other services that our desired service depends upon.
@@ -107,7 +107,7 @@ capabilities.  Finally, the last chapter provides information for
 those souls brave enough to hack the Lead itself.
 
 @cindex dmd
-PSD Lead is based on GNU Shepherd, formerly known as ``dmd'', which stands for @dfn{Daemon
+PSD Lead is based on GNU dmd, which stands for @dfn{Daemon
 Managing Daemons} (or @dfn{Daemons-Managing Daemon}?).  @xref{History},
 if you're curious.
 
@@ -285,7 +285,7 @@ tool is called @command{herd}: it's the command that allows you to
 actually @emph{herd} your daemons@footnote{
 @cindex deco, daemon controller
 In the past, when
-GNU@tie{}Shepherd was known as GNU@tie{}dmd, the @command{herd} command
+the project was known as GNU@tie{}dmd, the @command{herd} command
 was called @code{deco}, for @dfn{DaEmon COntroller}.}.  To perform an
 action, like stopping a service or calling an action of a service, you
 use the herd program.  It will communicate with lead over a Unix
@@ -3175,7 +3175,7 @@ user.
 This chapter contains information about the design and the
 implementation details of the Lead for people who want to hack it.
 
-PSD@tie{}Lead is a modified fork of GNU@tie{}Shepherd.  It is developed
+PSD@tie{}Lead is a modified fork of GNU@tie{}dmd.  It is developed
 for the PSD platform and can be used on other distros as well.  Report
 fork-specific bugs at
 @uref{https://codeberg.org/PSD/lead/issues, the PSD issue tracker}.

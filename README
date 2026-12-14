@@ -1,8 +1,8 @@
 # PSD Lead
 
-**An unofficial personal fork of GNU Shepherd, renamed and extended for PSD.**
+**An unofficial personal fork of GNU dmd, renamed and extended for PSD.**
 Not affiliated with, endorsed by, or supported by the GNU Project, the Free Software
-Foundation, or the upstream GNU Shepherd maintainers.
+Foundation, or the upstream maintainers.
 
 ## What is this?
 
@@ -10,7 +10,7 @@ PSD Lead is a service manager written in Guile. It supervises daemons, resolves
 dependencies, handles restarts and logging, and can run as PID 1 on a Guix-style system
 or as a per-user service manager anywhere POSIX-like.
 
-The upstream project is GNU Shepherd, formerly known as GNU dmd. This fork keeps the
+The upstream project is GNU dmd. This fork keeps the
 core supervision model and adds the PSD platform work documented in `docs/`:
 a GNOME top-bar hub, federated news and communications, cloud and forge kits, and a
 signed build pipeline.
@@ -53,7 +53,7 @@ Read `LICENSE_POLICY.md` before redistributing. The short version:
 
 - New PSD-authored code: GNU Affero General Public License, version 3 or later
   (`LICENSE-AGPL-3.0.txt`).
-- Upstream GNU Shepherd code and modifications to it: GNU General Public License,
+- Upstream GNU dmd code and modifications to it: GNU General Public License,
   version 3 or later (`COPYING`).
 - Original copyright notices and historical records (`AUTHORS`, `THANKS`, `NEWS`,
   `ChangeLog*`, `ANNOUNCE--*`) are preserved.
@@ -62,7 +62,7 @@ Read `LICENSE_POLICY.md` before redistributing. The short version:
 
 ## Upstream attribution
 
-GNU Shepherd was initially written by Wolfgang Jährling in 2003 and has been developed
+GNU dmd was initially written by Wolfgang Jährling in 2003 and has been developed
 by many contributors since. This fork would not exist without their work. See `AUTHORS`,
 `NOTICE`, and the Git history for the full story.
 
@@ -72,4 +72,4 @@ Report PSD Lead bugs in the PSD repository:
 
 <https://codeberg.org/PSD/lead/issues>
 
-Do not send fork-specific bugs to the GNU Shepherd maintainers.
+Do not send fork-specific bugs to the upstream maintainers.

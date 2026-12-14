@@ -1,14 +1,14 @@
 PSD Lead
 Copyright (C) 2026 PSD and contributors
 
-This repository is a modified fork of GNU Shepherd, the service manager
+This repository is a modified fork of GNU dmd, the service manager
 originally written by Wolfgang Jährling and later maintained by Ludovic
 Courtès and other contributors.
 
 Original copyright notices, license notices, and attribution remain in the
 source files and historical records. Modifications by PSD begin on
 December 14, 2026, on the `experimental` branch: project identity renamed
-from Shepherd/GNU Shepherd to Lead/PSD Lead, new documentation added, and
+from dmd/GNU dmd to Lead/PSD Lead, new documentation added, and
 the licensing policy updated for new PSD-authored code.
 
 Licensing:
@@ -19,5 +19,5 @@ Licensing:
 - See LICENSE_POLICY.md for the full policy and distribution checklist.
 
 PSD Lead is unofficial and is not affiliated with or endorsed by the GNU
-Project, the Free Software Foundation, or the upstream GNU Shepherd
+Project, the Free Software Foundation, or the upstream
 maintainers.

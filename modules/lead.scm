@@ -1,25 +1,25 @@
-;; shepherd.scm -- The daemon shepherd.
+;; lead.scm -- The daemon lead.
 ;; Copyright (C) 2013-2014, 2016, 2018-2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd)
+(define-module (lead)
   #:use-module ((fibers)
                 #:hide (sleep))                   ;avoid Guile warning
   #:use-module (ice-9 match)
@@ -31,16 +31,16 @@
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-34)
   #:use-module (srfi srfi-35)
-  #:use-module (shepherd config)
-  #:use-module (shepherd support)
-  #:use-module (shepherd service)
-  #:autoload   (shepherd selinux) (initialize-selinux
+  #:use-module (lead config)
+  #:use-module (lead support)
+  #:use-module (lead service)
+  #:autoload   (lead selinux) (initialize-selinux
                                    selinux-executable-context
                                    set-selinux-current-context)
-  #:use-module (shepherd system)
-  #:use-module (shepherd args)
-  #:use-module (shepherd comm)
-  #:autoload   (shepherd logger) (spawn-service-file-logger
+  #:use-module (lead system)
+  #:use-module (lead args)
+  #:use-module (lead comm)
+  #:autoload   (lead logger) (spawn-service-file-logger
                                   spawn-service-system-logger)
   #:autoload   (ice-9 soft-ports) (make-soft-port)
   #:autoload   (ice-9 binary-ports) (put-u8 get-u8)
@@ -65,9 +65,9 @@ When DRY-RUN? is true, no socket is actually opened."
                                             #:false-if-in-use?
                                             (not (= 1 (getpid))))
                         (begin
-                          ;; Refuse to start when another shepherd is already
+                          ;; Refuse to start when another lead is already
                           ;; listening on FILE-NAME.
-                          (report-error (l10n "shepherd instance already \
+                          (report-error (l10n "lead instance already \
 listening on '~a'")
                                         file-name)
                           (exit 1))))
@@ -94,7 +94,7 @@ listening on '~a'")
 that is not supported."
   ;; Honor this environment variable for testing purposes: it lets us emulate
   ;; the behavior on non-Linux systems.
-  (match (getenv "SHEPHERD_DISABLE_SIGNALFD")
+  (match (getenv "LEAD_DISABLE_SIGNALFD")
     ((or #f "0" "no")
      (catch 'system-error
        (lambda ()
@@ -133,7 +133,7 @@ using fallback mechanism."))
      #f)))
 
 (define (handle-SIGINT)
-  "Handle SIGINT by stopping the Shepherd, which means rebooting if we're PID 1."
+  "Handle SIGINT by stopping the Lead, which means rebooting if we're PID 1."
   ;; Since 'stop' is synchronous and may block until SIGCHLD has been received
   ;; for the process it's waiting for, call it in a separate fiber so that
   ;; signals are still being processed in the meantime.
@@ -423,7 +423,7 @@ fork in the child process."
 ;; Main program.
 (define (initialize-selinux-for-pid-1 init-context)
   "Initialize SELinux and, after loading a policy, enter INIT-CONTEXT or the
-context computed by policy for Shepherd's executable."
+context computed by policy for Lead's executable."
   (unless (= 1 (getpid))
     (report-error (l10n "--selinux is only valid when running as PID 1"))
     (exit 1))
@@ -607,7 +607,7 @@ configuration file and exit")
     ;; Set a reasonable umask upfront.
     (umask #o022)
 
-    ;; Select the library before '(shepherd selinux)' is autoloaded so its
+    ;; Select the library before '(lead selinux)' is autoloaded so its
     ;; foreign procedure bindings are resolved from the requested file.
     (when selinux-library-file
       (%selinux-library selinux-library-file))
@@ -638,7 +638,7 @@ configuration file and exit")
         (exit 1)))
 
     (define syslog?
-      ;; Is shepherd logging to /dev/log?
+      ;; Is lead logging to /dev/log?
       (or syslog-requested?
           (and (not logfile) (= 1 (getpid)))))
 
@@ -661,7 +661,7 @@ configuration file and exit")
                            default-logfile-date-format))
                       (%current-service-output-port
                        ;; Send output to log and clients.
-                       (make-shepherd-output-port
+                       (make-lead-output-port
                         (if (or silent? syslog?)
                             ;; By default we'd write both to /dev/log and to
                             ;; stdout.  Redirect stdout to the bitbucket so we
@@ -784,7 +784,7 @@ execution of a command---has completed."
       (open-output-string)))
 
   (define (get-messages)
-    ;; Since the port returned by 'make-shepherd-output-port' is buffered,
+    ;; Since the port returned by 'make-lead-output-port' is buffered,
     ;; flush before retrieve messages.
     (force-output)
 
@@ -832,7 +832,7 @@ streamed to the client as soon as they are emitted."
 (define (call-with-command-message-port command client proc)
   "Call @var{proc} passing it a procedure to retrieve the messages emitted
 while evaluating @var{command}."
-  (match (shepherd-command-version command)
+  (match (lead-command-version command)
     ((0 1 _ ...)
      ;; Newer clients support message streaming.
      (call-with-command-message-port/streaming client proc))
@@ -852,18 +852,18 @@ while evaluating @var{command}."
 
 (define (process-command command port)
   "Interpret COMMAND, a command sent by the user, represented as a
-<shepherd-command> object.  Send the reply to PORT."
-  (if (shepherd-command? command)
+<lead-command> object.  Send the reply to PORT."
+  (if (lead-command? command)
       ;; We have to catch `quit' so that we can send the terminator
       ;; line to herd before we actually quit.
       (catch 'quit
         (lambda ()
           (define service-symbol
-            (shepherd-command-service command))
+            (lead-command-service command))
           (define the-action
-            (shepherd-command-action command))
+            (lead-command-action command))
           (define args
-            (shepherd-command-arguments command))
+            (lead-command-arguments command))
 
           (with-command-message-port command port get-messages
             (guard (c ((or (service-error? c)
@@ -929,7 +929,7 @@ and cannot be followed")
     (lambda ()
       (let loop ()
         (match (read-command sock %command-timeout)
-          ((? shepherd-command? command)
+          ((? lead-command? command)
            (process-command command sock)
            (loop))
           (#f                                ;EOF, invalid command, or timeout

@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test system logging service (syslog).
+# PSD Lead --- Test system logging service (syslog).
 # Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -43,10 +43,10 @@ trap "zcat $log.* || true; cat $log || true;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service system-log)
-             (shepherd service log-rotation)
-             (shepherd service timer)
-             (shepherd endpoints)
+(use-modules (lead service system-log)
+             (lead service log-rotation)
+             (lead service timer)
+             (lead endpoints)
              (srfi srfi-19))
 
 (define (message-destination message)
@@ -145,7 +145,7 @@ file_descriptor_count ()
 }
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
@@ -233,7 +233,7 @@ $herd eval root '(gc)'
 
 if test -d "/proc/$$/fd"	# GNU/Hurd lacks /proc/*/fd.
 then
-    # At this point, shepherd should be back to INITIAL_FD_COUNT.
+    # At this point, lead should be back to INITIAL_FD_COUNT.
     # Since the logger's own ports are closed asynchronously, when the service
     # sends it the 'terminate message, retry a few times.
     i=0
@@ -267,8 +267,8 @@ $herd stop system-log
 # from starting.
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service system-log)
-             (shepherd endpoints)
+(use-modules (lead service system-log)
+             (lead endpoints)
              (srfi srfi-19))
 
 (define %endpoints
@@ -291,7 +291,7 @@ $herd stop system-log
 # Check that the heartbeat message gets written periodically.
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service system-log))
+(use-modules (lead service system-log))
 
 (register-services
   (list (system-log-service '()

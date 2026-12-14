@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test transient services.
+# PSD Lead --- Test transient services.
 # Copyright © 2022-2025 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -87,16 +87,16 @@ cat > "$conf" <<EOF
 EOF
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
 file_descriptor_count ()
 {
-    ls -l /proc/$shepherd_pid/fd/[0-9]* | wc -l
+    ls -l /proc/$lead_pid/fd/[0-9]* | wc -l
 }
 
 # Trigger startup of the finalizer thread, which creates a couple of pipes.
@@ -218,7 +218,7 @@ $herd start test-inetd-unix
   (let loop ((i 10)
              (sockets '()))
     (if (zero? i)
-        ;; shepherd should close the extra sockets immediately.
+        ;; lead should close the extra sockets immediately.
         (unless (equal? (append (make-list 5 the-eof-object)
                                 (make-list 5 \"hello\"))
                         (pk 'read (map read-line sockets)))
@@ -254,7 +254,7 @@ $herd status
 
 if test -d "/proc/$$/fd"	# GNU/Hurd lacks /proc/*/fd.
 then
-    # At this point, shepherd should have INITIAL_FD_COUNT - 1 file
+    # At this point, lead should have INITIAL_FD_COUNT - 1 file
     # descriptors opened.
     test $(file_descriptor_count) -lt $initial_fd_count
 fi

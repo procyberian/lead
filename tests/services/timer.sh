@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test timed services.
+# PSD Lead --- Test timed services.
 # Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -41,7 +41,7 @@ trap "cat $log || true; rm -f $socket $conf $log $service_pid $service_child_pid
 mkdir -p "$XDG_STATE_HOME"
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service timer) (srfi srfi-19))
+(use-modules (lead service timer) (srfi srfi-19))
 
 (define endless
   "echo Started endless timer.; echo \$\$ > $PWD/$service_pid; sleep 500 & \
@@ -125,18 +125,18 @@ echo \$! > $PWD/$service_child_pid; wait")
 EOF
 
 # Set this variable for tests without timerfd support.
-SHEPHERD_TIMER_PERIOD=1
-export SHEPHERD_TIMER_PERIOD
+LEAD_TIMER_PERIOD=1
+export LEAD_TIMER_PERIOD
 
 rm -f "$pid"
 TZ="UTC" \
 GREETING="Hi" \
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
 $herd start timer-with-command
 sleep 2
@@ -187,7 +187,7 @@ done
 
 # Start several timer processes, all of which exceed #:max-duration and
 # ignore SIGTERM.  They should eventually get SIGKILL just fine.
-# See <https://codeberg.org/shepherd/shepherd/issues/2>.
+# See <https://codeberg.org/PSD/lead/issues/2>.
 $herd start timer-that-resists
 for i in $(seq 1 10)
 do
@@ -205,7 +205,7 @@ $herd start timer-with-two-occurrences
 if grep "Not using timerfd" "$log"; then
     # Pause a bit before polling with 'herd status' so the timer gets a chance
     # to run.  This is necessary in the absence of timerfd support due to the
-    # low-resolution clock defined by 'SHEPHERD_TIMER_PERIOD'.
+    # low-resolution clock defined by 'LEAD_TIMER_PERIOD'.
     sleep 4
 fi
 
@@ -222,7 +222,7 @@ eventually "grep 'Triggered from $PWD' '$log'"
 
 # Display upcoming alarms in several timezones.  Note: the 'TZ' value "UTC-4"
 # means 4h *West* of GMT, aka. "UTC+4" (info "(libc) Proleptic TZ").
-TZ="UTC"   $herd status never-timer | grep 12:34 # same zone as 'shepherd'
+TZ="UTC"   $herd status never-timer | grep 12:34 # same zone as 'lead'
 TZ="UTC-4" $herd status never-timer | grep 16:34
 TZ="UTC+2" $herd status never-timer | grep 10:34
 
@@ -242,14 +242,14 @@ $herd stop root
 wait "$(cat $pid)"
 
 # Now amend the persistent state of the timer to pretend the last occurrence
-# was a long time ago and check that shepherd catches up on missed events when
+# was a long time ago and check that lead catches up on missed events when
 # started afresh.
-cat "$XDG_STATE_HOME/shepherd/timers/persistent-timer"
-sed -i "$XDG_STATE_HOME/shepherd/timers/persistent-timer" \
+cat "$XDG_STATE_HOME/lead/timers/persistent-timer"
+sed -i "$XDG_STATE_HOME/lead/timers/persistent-timer" \
     -e 's/(past-runs ((success \([0-9]\+\) \([0-9]\+\)/(past-runs ((success 1234 1230/g'
-cat "$XDG_STATE_HOME/shepherd/timers/persistent-timer"
+cat "$XDG_STATE_HOME/lead/timers/persistent-timer"
 rm "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 wait_for_file "$pid"
 
 $herd status persistent-timer | grep stopped
@@ -263,12 +263,12 @@ wait "$(cat $pid)"
 
 # Check error reports when config is invalid.
 cat > "$conf" <<EOF
-(use-modules (shepherd service timer))
+(use-modules (lead service timer))
 
 (calendar-event #:days-of-week '(1 2 3))  ;wrong!
 EOF
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 eventually "grep 'invalid day of week' '$log'"
 
 $herd stop root

@@ -1,29 +1,29 @@
-;; GNU Shepherd --- Test the log rotation service.
+;; PSD Lead --- Test the log rotation service.
 ;; Copyright © 2024 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (test-log-rotation-internal)
-  #:use-module (shepherd service log-rotation)
+  #:use-module (lead service log-rotation)
   #:use-module (srfi srfi-64)
   #:use-module (ice-9 ftw)
   #:use-module (ice-9 match))
 
 (define (call-with-temporary-directory proc)
-  (let ((directory (mkdtemp "/tmp/shepherd-logs-XXXXXX")))
+  (let ((directory (mkdtemp "/tmp/lead-logs-XXXXXX")))
     (dynamic-wind
       (const #t)
       (lambda ()

@@ -4,23 +4,23 @@
 ;; Copyright (C) 2020 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
 ;; Copyright (C) 2024 Jakob Kirsch <jakob.kirsch@web.de>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd system)
-  #:autoload   (shepherd support) (catch-system-error)
+(define-module (lead system)
+  #:autoload   (lead support) (catch-system-error)
   #:use-module (system foreign)
   #:use-module (ice-9 binary-ports)
   #:use-module (ice-9 match)
@@ -443,7 +443,7 @@ end-of-file object."
 inotify."
            ;; Since IN_DELETE_SELF events won't fire as long as there exists
            ;; an open file descriptor on FILE (which is the case for
-           ;; shepherd's listening socket), watch IN_ATTRIB as well and check
+           ;; lead's listening socket), watch IN_ATTRIB as well and check
            ;; whether FILE still exists when it fires.
            (let* ((port (inotify-init))
                   (watch (catch 'system-error

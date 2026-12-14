@@ -1,8 +1,8 @@
 \input texinfo @c -*- texinfo -*-
-@c shepherd.texi -- The documentation in Texinfo format.
+@c lead.texi -- The documentation in Texinfo format.
 @documentencoding UTF-8
-@setfilename shepherd.info
-@settitle The GNU Shepherd Manual
+@setfilename lead.info
+@settitle The PSD Lead Manual
 
 @include version.texi
 @set OLD-YEARS 2002, 2003
@@ -26,18 +26,18 @@ Documentation License''.
 
 @dircategory System software
 @direntry
-* shepherd: (shepherd). The Shepherd service manager.
-* herd: (shepherd)Invoking herd
-                        Controlling the Shepherd service manager.
-* reboot: (shepherd)Invoking reboot
-                        Rebooting a Shepherd-controlled system.
-* halt: (shepherd)Invoking halt
-                        Turning off a Shepherd-controlled system.
+* lead: (lead). The Lead service manager.
+* herd: (lead)Invoking herd
+                        Controlling the Lead service manager.
+* reboot: (lead)Invoking reboot
+                        Rebooting a Lead-controlled system.
+* halt: (lead)Invoking halt
+                        Turning off a Lead-controlled system.
 @end direntry
 
 @titlepage
-@title The GNU Shepherd Manual
-@subtitle For use with the GNU Shepherd @value{VERSION}
+@title The PSD Lead Manual
+@subtitle For use with the PSD Lead @value{VERSION}
 @subtitle Last updated @value{UPDATED}
 
 @author Wolfgang J@"ahrling
@@ -53,20 +53,20 @@ Documentation License''.
 
 @ifnottex
 @node Top
-@top The GNU Shepherd Manual
+@top The PSD Lead Manual
 
-This manual documents the GNU@tie{}Shepherd version @value{VERSION}, a
-service manager for the GNU system.
+This manual documents the PSD@tie{}Lead version @value{VERSION}, a
+service manager for the PSD system.
 
 @menu
-* Introduction::                Introduction to the Shepherd service manager.
-* Jump Start::                  How to do simple things with the Shepherd.
-* herd and shepherd::           User interface to service management.
+* Introduction::                Introduction to the Lead service manager.
+* Jump Start::                  How to do simple things with the Lead.
+* herd and lead::           User interface to service management.
 * Services::                    Details on services.
 * Settings::                    Customizing services.
-* Service Collection::          Services that come with the Shepherd.
-* Misc Facilities::             Generally useful things provided by the Shepherd.
-* Internals::                   Hacking shepherd.
+* Service Collection::          Services that come with the Lead.
+* Misc Facilities::             Generally useful things provided by the Lead.
+* Internals::                   Hacking lead.
 * History::                     How we got here.
 
 * GNU Free Documentation License::  The license of this manual.
@@ -83,53 +83,53 @@ service manager for the GNU system.
 @chapter Introduction
 
 @cindex service manager
-This manual documents the GNU@tie{}Daemon Shepherd, or GNU@tie{}Shepherd
-for short.  The Shepherd looks after system services, typically @dfn{daemons}.
+This manual documents PSD@tie{}Lead, an unofficial fork of
+GNU@tie{}Shepherd.  The Lead looks after system services, typically @dfn{daemons}.
 It is used to start and stop them in a reliable
 fashion.  For instance, it will dynamically determine and start any
 other services that our desired service depends upon.
 
-The Shepherd is the @dfn{init system} of the GNU operating system---it is the
+The Lead is the @dfn{init system} of the PSD operating system---it is the
 first user process that gets started, typically with PID 1, and runs
 as @code{root}.  Normally the purpose of init systems is to manage all
-system-wide services, but the Shepherd can also be a useful tool assisting
+system-wide services, but the Lead can also be a useful tool assisting
 unprivileged users in the management of their own daemons.
 
 Flexible software requires some time to master and
-the Shepherd is no different.  But don't worry: this manual should allow you to
+the Lead is no different.  But don't worry: this manual should allow you to
 get started quickly.  Its first chapter is designed as a practical
-introduction to the Shepherd and should be all you need for everyday use
+introduction to the Lead and should be all you need for everyday use
 (@pxref{Jump Start}).  In chapter two we will describe the
-@command{herd} and @command{shepherd} programs, and their relationship, in
-more detail (@ref{herd and shepherd}).  Subsequent chapters provide a full
-reference manual and plenty of examples, covering all of Shepherd's
+@command{herd} and @command{lead} programs, and their relationship, in
+more detail (@ref{herd and lead}).  Subsequent chapters provide a full
+reference manual and plenty of examples, covering all of Lead's
 capabilities.  Finally, the last chapter provides information for
-those souls brave enough to hack the Shepherd itself.
+those souls brave enough to hack the Lead itself.
 
 @cindex dmd
-The Shepherd was formerly known as ``dmd'', which stands for @dfn{Daemon
+PSD Lead is based on GNU Shepherd, formerly known as ``dmd'', which stands for @dfn{Daemon
 Managing Daemons} (or @dfn{Daemons-Managing Daemon}?).  @xref{History},
 if you're curious.
 
 @cindex Guile
 @cindex Scheme
-This program is written in Guile Scheme.  Guile is also the Shepherd's
+This program is written in Guile Scheme.  Guile is also the Lead's
 configuration language.  @xref{Introduction,,, guile, GNU Guile
 Reference Manual}, for an introduction to Guile.  We have tried to make
-the Shepherd's basic features as accessible as possible---you should be
+the Lead's basic features as accessible as possible---you should be
 able to use these even if you do not know how to program in Scheme.  A
 basic grasp of Guile is required only if you wish to make use of the
-Shepherd's more advanced features.
+Lead's more advanced features.
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 @node Jump Start
 @chapter Jump Start
 
-The Shepherd comes with two main commands: @command{shepherd}, which is
-the daemon that manages services (@pxref{Invoking shepherd}), and
-@command{herd}, the command to monitor and control @command{shepherd}
-(@pxref{Invoking herd}).  The @command{shepherd} command itself may run
+The Lead comes with two main commands: @command{lead}, which is
+the daemon that manages services (@pxref{Invoking lead}), and
+@command{herd}, the command to monitor and control @command{lead}
+(@pxref{Invoking herd}).  The @command{lead} command itself may run
 as an ``init system'', also known as PID@tie{}1@footnote{In that case it
 is the first process started by the system, hence the process identifier
 (PID) 1.}, where it manages system services, or as a user, where it
@@ -190,7 +190,7 @@ herd graph
 herd graph | xdot -
 @end example
 
-Since @command{shepherd} knows about these dependencies, the
+Since @command{lead} knows about these dependencies, the
 @command{herd start nginx} command above starts not just the
 @code{nginx} service, but also every service it depends on.  Likewise,
 @command{herd stop tor} stops not just @code{tor} but also everything
@@ -210,8 +210,8 @@ reconfigure them at run time while still keeping track of the
 configuration being used.  @xref{Viewing and Changing Service Settings}.
 
 A special service is @code{root}, which is used for controlling the
-Shepherd itself (@pxref{The root Service}).  Its @code{status} action
-displays info about the @command{shepherd} process, including messages
+Lead itself (@pxref{The root Service}).  Its @code{status} action
+displays info about the @command{lead} process, including messages
 it recently logged, possibly on behalf of other services:
 
 @example
@@ -237,7 +237,7 @@ Last, you can view documentation about services and their actions:
 
 @example
 $ herd doc root
-The root service is used to operate on shepherd itself.
+The root service is used to operate on lead itself.
 $ herd doc root action power-off
 power-off: Halt the system and turn it off.
 @end example
@@ -247,8 +247,8 @@ administrator viewpoint.
 
 Packagers, distro developers, and advanced system administrator,
 certainly noticed that we haven't talked about a crucial aspect for
-them: the configuration file for @command{shepherd}.  That's certainly
-the most interesting and unique bit of the Shepherd: @emph{configuration
+them: the configuration file for @command{lead}.  That's certainly
+the most interesting and unique bit of the Lead: @emph{configuration
 is a Scheme program}.  You do not need to be an expert in the Scheme
 programming language to write it though: for common uses, configuration
 is entirely declarative and contains the same information you would find
@@ -260,7 +260,7 @@ activation}), as well as timed services that run a program periodically.
 
 @cindex extensibility
 What's interesting is that you can go beyond the kind of services
-Shepherd offers you: You need a service that mounts/unmounts file
+Lead offers you: You need a service that mounts/unmounts file
 systems? A service that sets up networking?  One that runs a daemon in a
 container?  This is where extensibility shines: you can write services
 that do this---and more.  @xref{Defining Services}, for a reference of
@@ -270,75 +270,75 @@ use Guix System, check out the variety of services it provides
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-@node herd and shepherd
-@chapter @command{herd} and @command{shepherd}
+@node herd and lead
+@chapter @command{herd} and @command{lead}
 
 @cindex herd
-@cindex shepherd
+@cindex lead
 @cindex daemon
 @cindex daemon controller
 @cindex relative file names
 @cindex herding, of daemons
 The daemon that runs in the background and is responsible for
-controlling the services is @command{shepherd}, while the user interface
+controlling the services is @command{lead}, while the user interface
 tool is called @command{herd}: it's the command that allows you to
 actually @emph{herd} your daemons@footnote{
 @cindex deco, daemon controller
-In the past, when the
+In the past, when
 GNU@tie{}Shepherd was known as GNU@tie{}dmd, the @command{herd} command
 was called @code{deco}, for @dfn{DaEmon COntroller}.}.  To perform an
 action, like stopping a service or calling an action of a service, you
-use the herd program.  It will communicate with shepherd over a Unix
+use the herd program.  It will communicate with lead over a Unix
 Domain Socket.
 
-Thus, you start @command{shepherd} once, and then always use
+Thus, you start @command{lead} once, and then always use
 @command{herd} whenever you want to do something service-related.  Both
-@command{shepherd} and @command{herd} understand the standard arguments
+@command{lead} and @command{herd} understand the standard arguments
 @code{--help}, @code{--version} and @code{--usage}.
 
 
 @menu
-* Invoking shepherd::           How to start the service damon.
+* Invoking lead::           How to start the service damon.
 * Invoking herd::               Controlling daemons.
-* Invoking reboot::             Rebooting a shepherd-controlled system.
-* Invoking halt::               Turning off a shepherd-controlled system.
+* Invoking reboot::             Rebooting a lead-controlled system.
+* Invoking halt::               Turning off a lead-controlled system.
 @end menu
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-@node Invoking shepherd
-@section Invoking @command{shepherd}
+@node Invoking lead
+@section Invoking @command{lead}
 
-@cindex @command{shepherd} Invocation
-@cindex invoking @command{shepherd}
-The @code{shepherd} program has the following synopsis:
+@cindex @command{lead} Invocation
+@cindex invoking @command{lead}
+The @code{lead} program has the following synopsis:
 
 @example
-shepherd [@var{option}@dots{}]
+lead [@var{option}@dots{}]
 @end example
 
 @cindex configuration file
-When @command{shepherd} starts, it reads and evaluates a configuration
-file---actually a Scheme program that uses the Shepherd's programming
+When @command{lead} starts, it reads and evaluates a configuration
+file---actually a Scheme program that uses the Lead's programming
 interface to define, register, and start services (@pxref{Defining
 Services}).  When it is started with superuser privileges, it tries to
-read @code{/etc/shepherd.scm}; when started as a unprivileged user, it
-looks for a file called @code{$XDG_CONFIG_HOME/shepherd/init.scm}.  If
+read @code{/etc/lead.scm}; when started as a unprivileged user, it
+looks for a file called @code{$XDG_CONFIG_HOME/lead/init.scm}.  If
 the @env{XDG_CONFIG_HOME} environment variable is undefined,
-@code{$HOME/.config/shepherd/init.scm} is used instead (@pxref{Managing
+@code{$HOME/.config/lead/init.scm} is used instead (@pxref{Managing
 User Services}).  The @option{--config} option described below lets you
 choose a different file.
 
-@cindex socket file, for @command{shepherd}
-As the final ``d'' suggests, @command{shepherd} is a daemon that runs in
+@cindex socket file, for @command{lead}
+As the final ``d'' suggests, @command{lead} is a daemon that runs in
 the background, so you will not interact with it directly.  After it is
-started, @command{shepherd} listens on a socket, usually
-@file{/var/run/shepherd/socket} (this can be changed with the
-@option{--socket} option or the @env{SHEPHERD_SOCKET} environment
-variable).  The @dfn{herd} tool sends commands to @command{shepherd}
+started, @command{lead} listens on a socket, usually
+@file{/var/run/lead/socket} (this can be changed with the
+@option{--socket} option or the @env{LEAD_SOCKET} environment
+variable).  The @dfn{herd} tool sends commands to @command{lead}
 using this socket (@pxref{Invoking herd}).
 
-The @command{shepherd} command accepts the following options:
+The @command{lead} command accepts the following options:
 
 @cindex configuration file
 @table @samp
@@ -347,7 +347,7 @@ The @command{shepherd} command accepts the following options:
 Read and evaluate @var{file} as the configuration file on startup.
 
 Scheme code in @var{file} is evaluated in the context of a fresh module
-where bindings from the @code{(shepherd service)} module are available,
+where bindings from the @code{(lead service)} module are available,
 in addition to the default set of Guile bindings.  It may typically
 perform three actions:
 
@@ -367,10 +367,10 @@ starting some or all of those services with
 like.
 
 Note that @var{file} is evaluated @emph{asynchronously}:
-@command{shepherd} may start listening for client connections (with the
+@command{lead} may start listening for client connections (with the
 @command{herd} command) before @var{file} has been fully loaded.  Errors
 in @var{file} such as service startup failures or uncaught exceptions do
-@emph{not} cause @command{shepherd} to stop.  Instead the error is
+@emph{not} cause @command{lead} to stop.  Instead the error is
 reported, leaving users the opportunity to inspect service state and,
 for example, to load an updated config file with:
 
@@ -383,12 +383,12 @@ herd load root @var{file}
 @item -n
 @itemx --dry-run
 Perform a @dfn{dry run}: load the configuration file and exit.  If an
-error is encountered while loading the file, @command{shepherd} exits
+error is encountered while loading the file, @command{lead} exits
 with a non-zero code; otherwise exit with zero to indicate success.
 
 The @option{--dry-run} option is a convenient way to test a config file
 for errors such as unbound variables or type errors before running
-@command{shepherd} ``for good''.
+@command{lead} ``for good''.
 
 During a dry run, calls to @code{start-service},
 @code{start-in-the-background}, etc. that may appear in the
@@ -404,7 +404,7 @@ files.
 @cindex insecure
 Do not check if the directory where the socket---our communication
 rendez-vous with @command{herd}---is located has permissions @code{700}.
-If this option is not specified, @command{shepherd} will abort if the
+If this option is not specified, @command{lead} will abort if the
 permissions are not as expected.
 
 @item -l [@var{file}]
@@ -414,7 +414,7 @@ permissions are not as expected.
 Log output into @var{file}.
 
 For unprivileged users, the default log file is
-@file{$XDG_STATE_HOME/shepherd/shepherd.log} with @file{$XDG_STATE_HOME}
+@file{$XDG_STATE_HOME/lead/lead.log} with @file{$XDG_STATE_HOME}
 defaulting to @file{$HOME/.local/state}.
 
 @item --syslog[=@var{file}]
@@ -430,13 +430,13 @@ When running as root, the default behavior is to connect to
 
 When @file{/dev/log} is unavailable, for instance because
 @command{syslogd} is not running, as is the case during system startup
-and shutdown, @command{shepherd} falls back to the Linux kernel
+and shutdown, @command{lead} falls back to the Linux kernel
 @dfn{ring buffer}, @file{/dev/kmsg}.  If @file{/dev/kmsg} is missing, as
 is the case on other operating systems, it falls back to
 @file{/dev/console}.
 
 @item --pid[=@var{file}]
-When @command{shepherd} is ready to accept connections, write its PID to @var{file} or
+When @command{lead} is ready to accept connections, write its PID to @var{file} or
 to the standard output if @var{file} is omitted.
 
 @item -s @var{file}
@@ -448,15 +448,15 @@ Receive further commands on the socket special file @var{file}.
 @cindex SELinux
 When running as PID@tie{}1, initialize SELinux before opening the control
 socket or starting services.  After a successful initial policy load,
-@command{shepherd} normally asks the policy for the process transition
+@command{lead} normally asks the policy for the process transition
 associated with its process executable and enters that context.  For the
 usual Guile script installation, the process executable is the Guile
 interpreter.  Use @option{--selinux-init-context} when the policy instead
-assigns a context specifically to Shepherd.
+assigns a context specifically to Lead.
 
 @item --selinux-library=@var{file}
 Dynamically load libselinux from @var{file} instead of the library selected
-when Shepherd was configured.  This option selects the library used both for
+when Lead was configured.  This option selects the library used both for
 PID@tie{}1 policy initialization and for SELinux execution contexts assigned
 to services; it does not by itself request policy initialization.  It
 overrides the default chosen with @option{--with-selinux-library} at configure
@@ -465,23 +465,23 @@ time.
 @item --selinux-init-context=@var{context}
 After loading the initial policy, set the raw SELinux security context
 @var{context} for PID@tie{}1 before starting services.  This is useful when
-the @command{shepherd} executable does not carry a conventional init file
+the @command{lead} executable does not carry a conventional init file
 label.  Specifying this option also requests SELinux initialization.
 
 @vindex XDG_RUNTIME_DIR
 If this
-option is not specified, @file{@var{localstatedir}/run/shepherd/socket} is
+option is not specified, @file{@var{localstatedir}/run/lead/socket} is
 taken when running as @code{root}; when running as an unprivileged
-user, @command{shepherd} listens to @file{/run/user/@var{uid}/shepherd/socket},
+user, @command{lead} listens to @file{/run/user/@var{uid}/lead/socket},
 where @var{uid} is the user's numerical ID@footnote{On GNU/Linux, the
 @file{/run/user/@var{uid}} directory is typically created by elogind or by
 systemd, which are available in most distributions.}, or to
-@file{$XDG_RUNTIME_DIR/shepherd} when the @code{XDG_RUNTIME_DIR}
+@file{$XDG_RUNTIME_DIR/lead} when the @code{XDG_RUNTIME_DIR}
 environment variable is defined.
 
 @quotation Note
 If the listening socket is deleted, it becomes impossible to control
-@command{shepherd}.  Thus, upon deletion, @command{shepherd} tries to
+@command{lead}.  Thus, upon deletion, @command{lead} tries to
 reopen the socket (when running as PID@tie{}1) or shuts down (when
 running as an unprivileged user).
 
@@ -506,13 +506,13 @@ Synonym for @code{--silent}.
 
 @cindex herd
 The @command{herd} command is a generic client program to control a
-running instance of @command{shepherd} (@pxref{Invoking shepherd}).
+running instance of @command{lead} (@pxref{Invoking lead}).
 When running as root, it communicates with the @dfn{system
 instance}---the process with PID@tie{}1; when running as a normal user,
 it communicates with the @dfn{user's instance}, which is a regular,
 unprivileged process managing the user's own services (this can be
 changed by passing the @option{--socket} option or by setting the
-@env{SHEPHERD_SOCKET} environment variable).  For example, the following
+@env{LEAD_SOCKET} environment variable).  For example, the following
 command displays the status of all the @dfn{system services}:
 
 @example
@@ -520,7 +520,7 @@ sudo herd status
 @end example
 
 Conversely, the command below displays the status of @dfn{user
-services}, assuming a user @command{shepherd} is running:
+services}, assuming a user @command{lead} is running:
 
 @example
 herd status
@@ -568,8 +568,8 @@ you want!
 @end quotation
 
 If you pass a file name as an @var{arg}, it will be passed as-is to
-the Shepherd, thus if it is not an absolute name, it is local to the current
-working directory of @command{shepherd}, not to that of @command{herd}.
+the Lead, thus if it is not an absolute name, it is local to the current
+working directory of @command{lead}, not to that of @command{herd}.
 
 The @code{herd} command understands the following option:
 
@@ -578,7 +578,7 @@ The @code{herd} command understands the following option:
 @item -s @var{file}
 @itemx --socket=@var{file}
 Send commands to the socket special file @var{file}. If this option is
-not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
+not specified, @file{@var{localstatedir}/run/lead/socket} is taken.
 
 @item -n @var{number}
 @itemx --log-history=@var{number}
@@ -633,14 +633,14 @@ failed.
 
 @cindex herd
 The @command{reboot} command is a convenience client program to instruct
-the Shepherd (when used as an init system) to stop all running services and
+the Lead (when used as an init system) to stop all running services and
 reboot the system.  It has the following synopsis:
 
 @example
 reboot [@var{option}@dots{}]
 @end example
 
-It is equivalent to running @command{herd stop shepherd}.  The
+It is equivalent to running @command{herd stop lead}.  The
 @code{reboot} command understands the following option:
 
 @table @samp
@@ -648,7 +648,7 @@ It is equivalent to running @command{herd stop shepherd}.  The
 @item -s @var{file}
 @itemx --socket=@var{file}
 Send commands to the socket special file @var{file}. If this option is
-not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
+not specified, @file{@var{localstatedir}/run/lead/socket} is taken.
 
 @cindex kexec, rebooting into a new Linux kernel
 @cindex rebooting into a new Linux kernel with kexec
@@ -664,7 +664,7 @@ documentation} for more information.
 This feature is only available on Linux-based systems.  It has no effect
 on systems where kexec is unsupported or when no system was loaded for
 eventual kexec reboot.  Last, if kexec reboot fails at run time,
-@command{shepherd} falls back to normal reboot.
+@command{lead} falls back to normal reboot.
 
 @end table
 
@@ -675,14 +675,14 @@ eventual kexec reboot.  Last, if kexec reboot fails at run time,
 
 @cindex herd
 The @command{halt} command is a convenience client program to instruct
-the Shepherd (when used as an init system) to stop all running services and turn
+the Lead (when used as an init system) to stop all running services and turn
 off the system.  It has the following synopsis:
 
 @example
 halt [@var{option}@dots{}]
 @end example
 
-It is equivalent to running @command{herd power-off shepherd}.  As
+It is equivalent to running @command{herd power-off lead}.  As
 usual, the @code{halt} command understands the following option:
 
 @table @samp
@@ -690,7 +690,7 @@ usual, the @code{halt} command understands the following option:
 @item -s @var{file}
 @itemx --socket=@var{file}
 Send commands to the socket special file @var{file}. If this option is
-not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
+not specified, @file{@var{localstatedir}/run/lead/socket} is taken.
 
 @end table
 
@@ -702,7 +702,7 @@ not specified, @file{@var{localstatedir}/run/shepherd/socket} is taken.
 
 @cindex service
 @tindex <service>
-The @dfn{service} is obviously a very important concept of the Shepherd.
+The @dfn{service} is obviously a very important concept of the Lead.
 On the Guile level, a service is represented as a record of type
 @code{<service>}.  Each service has a number of properties that you
 specify when you create it: how to start it, how to stop it, whether to
@@ -711,16 +711,16 @@ service has associated @dfn{state}: whether it is running or stopped,
 what PID or other value is associated with it, and so on.
 
 This section explains how to define services and how to query their
-configuration and state using the Shepherd's programming interfaces.
+configuration and state using the Lead's programming interfaces.
 
 @quotation Note
 The programming interface defined in this section may only be used
-within a @command{shepherd} process.  Examples where you may use it
+within a @command{lead} process.  Examples where you may use it
 include:
 
 @itemize
 @item
-the @command{shepherd} configuration file (@pxref{Service Examples});
+the @command{lead} configuration file (@pxref{Service Examples});
 @item
 as an argument to @command{herd eval root @dots{}} (@pxref{The root
 Service});
@@ -729,7 +729,7 @@ at the REPL (@pxref{REPL Service}).
 @end itemize
 
 These procedures may not be used in Guile processes other than
-@command{shepherd} itself.
+@command{lead} itself.
 @end quotation
 
 @menu
@@ -742,7 +742,7 @@ These procedures may not be used in Guile processes other than
 * The root Service::            The service that comes first.
 * Legacy GOOPS Interface::      Former interface and how to migrate.
 * Service Examples::            Examples that show how services are used.
-* Managing User Services::      Running the Shepherd as a user.
+* Managing User Services::      Running the Lead as a user.
 @end menu
 
 @c @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -751,7 +751,7 @@ These procedures may not be used in Guile processes other than
 @section Defining Services
 
 A service is created by calling the @code{service} procedure, from the
-@code{(shepherd service)} module (automatically visible from your
+@code{(lead service)} module (automatically visible from your
 configuration file), as in this example:
 
 @lisp
@@ -800,7 +800,7 @@ so it can be resolved (@pxref{Service Registry}).
 
 @item #:respawn?
 @cindex respawning services
-Specify whether the service should be respawned by @command{shepherd}.
+Specify whether the service should be respawned by @command{lead}.
 If this slot has the value @code{#t}, then, assuming the service has an
 associated process (its ``running value'' is a PID), restart the service
 if that process terminates.
@@ -818,7 +818,7 @@ Constructors}).
 
 @cindex respawn limit
 @item #:respawn-limit
-Specify the limit that prevents @command{shepherd} from respawning too
+Specify the limit that prevents @command{lead} from respawning too
 quickly the service marked with @code{#:respawn? #t}.  Its default value
 is @code{(default-respawn-limit)} (@pxref{Service De- and
 Constructors}).
@@ -943,7 +943,7 @@ concatenate @code{setting-actions} to your own list of actions.
 @end deffn
 
 A special service that every other service implicitly depends on is the
-@code{root} (also known as @code{shepherd}) service.  @xref{The root
+@code{root} (also known as @code{lead}) service.  @xref{The root
 Service}, for more information.
 
 @cindex graph of services
@@ -972,7 +972,7 @@ procedure that will be called to perform the action.  A @var{proc} has
 one argument, which will be the running value of the service.
 @end defmac
 
-Naturally, the @code{(shepherd service)} provides procedures to access
+Naturally, the @code{(lead service)} provides procedures to access
 this information for a given service object:
 
 @deffn {Procedure} service-provision @var{service}
@@ -1020,7 +1020,7 @@ Return the documentation (a string) of @var{service}.
 @section Service Registry
 
 @cindex service registry
-At run time, @command{shepherd} maintains a @dfn{service registry} that
+At run time, @command{lead} maintains a @dfn{service registry} that
 maps service names to service records.  Service dependencies are
 expressed as a list of names passed as @code{#:requirement} to the
 @code{service} procedure (@pxref{Defining Services}); these names are
@@ -1078,7 +1078,7 @@ Return the running service that provides @var{name}, or false if none.
 
 What we have seen so far is the interface to @emph{define} a service and
 to access it (@pxref{Defining Services}).  The procedures below, also
-exported by the @code{(shepherd service)} module, let you modify and
+exported by the @code{(lead service)} module, let you modify and
 access the state of a service.  You may use them in your configuration
 file, for instance to start some or all of the services you defined
 (@pxref{Service Examples}).
@@ -1122,7 +1122,7 @@ the action.
 The @code{start-in-the-background} procedure, described below, is
 provided for your convenience: it makes it easy to start a set of
 services right from your configuration file, while letting
-@command{shepherd} run in the background.
+@command{lead} run in the background.
 
 @deffn {Procedure} start-in-the-background @var{services}
 Start the services named by @var{services}, a list of symbols, in the
@@ -1130,7 +1130,7 @@ background.  In other words, this procedure returns immediately without
 waiting until all of @var{services} have been started.
 
 This procedure can be useful in a configuration file because it lets you
-interact right away with shepherd using the @command{herd} command.
+interact right away with lead using the @command{herd} command.
 @end deffn
 
 The following procedures let you query the current state of a service.
@@ -1189,7 +1189,7 @@ since January 1st, 1970 (an integer).
 @deffn {Procedure} service-log-file @var{service}
 Return the file where messages by @var{service} are logged, or @code{#f}
 if there is no such file, for instance because @var{service}'s output is
-logged by some mechanism not under shepherd's control.
+logged by some mechanism not under lead's control.
 @end deffn
 
 @xref{Service Internals}, if you're curious about the nitty-gritty
@@ -1359,7 +1359,7 @@ disabled.
 a separate process whose PID it returns.
 
 @quotation Warning
-The @command{shepherd}'s main even loop is responsible for calling
+The @command{lead}'s main even loop is responsible for calling
 @code{waitpid} to reap processes that have completed.  User code
 @emph{must not} call @code{waitpid} as that would compete with
 @code{waitpid} calls made by the main event loop, possibly leading to
@@ -1450,7 +1450,7 @@ period of 10 seconds before being disabled.
 @cindex on-demand, starting services
 @cindex inetd-style services
 One may also define services meant to be started @emph{on demand}.  In
-that case, shepherd listens for incoming connections on behalf of the
+that case, lead listens for incoming connections on behalf of the
 program that handles them; when it accepts an incoming connection, it
 starts the program to handle them.  The main benefit is that such
 services do not consume resources until they are actually used, and they
@@ -1460,16 +1460,16 @@ These services are implemented following the protocol of the venerable
 inetd ``super server'' (@pxref{inetd invocation, inetd,, inetutils, GNU
 Inetutils}).  Many network daemons can be invoked in ``inetd mode'';
 this is the case, for instance, of @command{sshd}, the secure shell
-server of the OpenSSH project.  The Shepherd lets you define inetd-style
+server of the OpenSSH project.  The Lead lets you define inetd-style
 services, specifically those in @code{nowait} mode where the daemon is
-passed the newly-accepted socket connection while @command{shepherd} is
+passed the newly-accepted socket connection while @command{lead} is
 in charge of listening.
 
 @anchor{endpoints}
 @cindex endpoints, for inetd services
 @cindex endpoints, for systemd services
 Listening endpoints for such services are described as records built
-using the @code{endpoint} procedure provided by the @code{(shepherd
+using the @code{endpoint} procedure provided by the @code{(lead
 endpoints)} module:
 
 @deffn {Procedure} endpoint @var{address} [#:name "unknown"] @
@@ -1506,7 +1506,7 @@ attempts will be made to @code{bind} on @var{address}, one every second.
 
 @defvar default-bind-attempts
 This parameter specifies the number of times, by default, that
-@command{shepherd} will try to bind an endpoint address if it happens to
+@command{lead} will try to bind an endpoint address if it happens to
 be already in use.
 @end defvar
 
@@ -1553,7 +1553,7 @@ arrives, but using the protocol devised by the systemd service manager
 and referred to as
 @uref{https://www.freedesktop.org/software/systemd/man/daemon.html#Socket-Based%20Activation,
 @dfn{socket activation}}.  The main difference with inetd-style services
-is that shepherd hands over the listening socket(s) to the daemon; the
+is that lead hands over the listening socket(s) to the daemon; the
 daemon is then responsible for accepting incoming connections.  A
 handful of environment variables are set in the daemon's execution
 environment (see below), which usually checks them using the libsystemd
@@ -1638,12 +1638,12 @@ discussed before, another type of service is available: @dfn{timers}.
 Timers, you guessed it, execute a command or call a procedure
 periodically.  They work like other services: they can be started,
 stopped, unloaded, and so on.  The constructor and destructor shown
-below let you define a timer; they are exported by @code{(shepherd
+below let you define a timer; they are exported by @code{(lead
 service timer)}, so make sure to add a line like this to your
 configuration file if you'd like to use them:
 
 @lisp
-(use-modules (shepherd service timer))
+(use-modules (lead service timer))
 @end lisp
 
 @cindex calendar events, for timers
@@ -1731,10 +1731,10 @@ procedure will perform @var{action} for @var{occurrences} iterations of
 @code{event}, a calendar event as returned by @code{calendar-event}.
 @var{action} may be either a command (returned by @code{command}) or a thunk;
 in the latter case, the thunk must be suspendable or it could block the whole
-shepherd process.
+lead process.
 
 When @var{log-file} is true, log the output of @var{action} to that file
-rather than in the global shepherd log.
+rather than in the global lead log.
 
 When @var{wait-for-termination?} is true, wait until @var{action} has finished
 before considering executing it again; otherwise, perform @var{action}
@@ -1805,7 +1805,7 @@ command line.  @xref{Timer Service}.
 @cindex root service
 @cindex special services
 The service @code{root} is special, because it is used to control the
-Shepherd itself.  It has an alias @code{shepherd}.  It provides the
+Lead itself.  It has an alias @code{lead}.  It provides the
 following actions (in addition to @code{enable}, @code{disable} and
 @code{restart} which do not make sense here).
 
@@ -1816,12 +1816,12 @@ Displays which services are started and which ones are not.
 @item detailed-status
 Displays detailed information about every registered service.
 
-@cindex evaluating code in shepherd
+@cindex evaluating code in lead
 @item load @var{file}
-Evaluate in the @command{shepherd} process the Scheme code in
-@var{file}, in a fresh module that uses the @code{(shepherd services)}
-module---as with the @code{--config} option of @command{shepherd}
-(@pxref{Invoking shepherd}).
+Evaluate in the @command{lead} process the Scheme code in
+@var{file}, in a fresh module that uses the @code{(lead services)}
+module---as with the @code{--config} option of @command{lead}
+(@pxref{Invoking lead}).
 
 @item eval @var{exp}
 Likewise, evaluate Scheme expression @var{exp} in a fresh module with
@@ -1838,7 +1838,7 @@ all the necessary bindings.  Here is a couple of examples:
 
 @item unload @var{service-name}
 Attempt to remove the service identified by @var{service-name}.
-@command{shepherd} will first stop the service, if necessary, and then
+@command{lead} will first stop the service, if necessary, and then
 remove it from the list of registered services.  Any services
 depending upon @var{service-name} will be stopped as part of this
 process.
@@ -1848,7 +1848,7 @@ nothing.  If it exists, but is provided by several services, output a
 warning and do nothing.  This latter case might occur for instance with
 the fictional service @code{web-server}, which might be provided by both
 @code{apache} and @code{nginx}.  If @var{service-name} is the special
-string and @code{all}, attempt to remove all services except for the Shepherd
+string and @code{all}, attempt to remove all services except for the Lead
 itself.
 
 @item reload @var{file-name}
@@ -1906,7 +1906,7 @@ defaults to.
 
 @cindex GOOPS, former interface
 From its inception in 2002 with negative version numbers (really!)@: up
-to version 0.9.x included, the Shepherd's service interface used GOOPS,
+to version 0.9.x included, the Lead's service interface used GOOPS,
 Guile's object-oriented programming system (@pxref{GOOPS,,, guile, GNU
 Guile Reference Manual}).  This interface was deprecated in 0.10.0 and
 removed in 1.0.0.  The remainder of this section describes that
@@ -1966,17 +1966,17 @@ If in doubt, please get in touch with us at @email{help-guix@@gnu.org}.
 @section Service Examples
 
 @cindex configuration file, examples
-The configuration file of the @command{shepherd} command
-(@pxref{Invoking shepherd}) defines, registers, and possibly starts
+The configuration file of the @command{lead} command
+(@pxref{Invoking lead}) defines, registers, and possibly starts
 @dfn{services}.  Each service specifies other services it depends on and
 how it is started and stopped.  The configuration file contains Scheme
-code that uses the programming interface of the @code{(shepherd
+code that uses the programming interface of the @code{(lead
 service)} module (@pxref{Services}).
 
 Let's assume you want to define and register a service to start
 @uref{https://github.com/syncthing/syncthing, Syncthing}, the file
 synchronization tool.  That service is started by invoking the
-@command{syncthing} command, after which @command{shepherd} should monitor
+@command{syncthing} command, after which @command{lead} should monitor
 the running process, possibly re-spawning it if it stops unexpectedly.
 Here's the configuration file for this one service:
 
@@ -1989,7 +1989,7 @@ Here's the configuration file for this one service:
                 ;; Do not launch a web browser on startup.
                 "--no-browser"
                 ;; If syncthing crashes, let the service fail
-                ;; and shepherd decide whether to respawn it.
+                ;; and lead decide whether to respawn it.
                 "--no-restart"))
     #:stop (make-process-destructor)
     #:respawn? #t))
@@ -1999,18 +1999,18 @@ Here's the configuration file for this one service:
 
 @cindex dry run, for testing
 You can write the snippet above in the default configuration
-file---@file{~/.config/shepherd/init.scm} if you run @command{shepherd}
+file---@file{~/.config/lead/init.scm} if you run @command{lead}
 as an unprivileged user.  A good first step is to make a @dfn{dry run}
 to ensure that nothing's obviously wrong in this configuration file:
 
 @example
-shepherd --dry-run
+lead --dry-run
 @end example
 
 The command above would fail with a non-zero exit code if loading the
 configuration fails.  If it succeeded, we're all set.
 
-When you launch it, @command{shepherd} will evaluate that configuration;
+When you launch it, @command{lead} will evaluate that configuration;
 thus it will define and register the @code{syncthing} service, but it will
 @emph{not} start it.  To start the service, run:
 
@@ -2019,7 +2019,7 @@ herd start syncthing
 @end example
 
 Alternatively, if you want @code{syncthing} to be started automatically when
-@command{shepherd} starts, you can add this snippet at the end of the
+@command{lead} starts, you can add this snippet at the end of the
 configuration file:
 
 @lisp
@@ -2029,8 +2029,8 @@ configuration file:
 Now let's take another example: @command{sshd}, the secure shell daemon
 of @uref{https://www.openssh.com,the OpenSSH project}.  We will pass
 @command{sshd} the @option{-D} option so that it does not ``detach'',
-making it easy for @command{shepherd} to monitor its process; we also
-tell @command{shepherd} to check its @dfn{PID file} to determine once it
+making it easy for @command{lead} to monitor its process; we also
+tell @command{lead} to check its @dfn{PID file} to determine once it
 has started and is ready to accept connections:
 
 @lisp
@@ -2049,7 +2049,7 @@ has started and is ready to accept connections:
 
 @cindex inetd mode, example
 Alternatively, we can start @command{sshd} in @dfn{inetd mode}: in that
-case, @command{shepherd} listens for connection and spawns
+case, @command{lead} listens for connection and spawns
 @command{sshd} only upon incoming connections.  The inetd mode is
 enabled by passing the @option{-i} command-line option:
 
@@ -2074,13 +2074,13 @@ enabled by passing the @option{-i} command-line option:
 The @code{make-socket-address} procedure calls above return the
 @dfn{listening addresses} (@pxref{Network Socket Address,,, guile, GNU
 Guile Reference Manual}).  In this case, it specifies that
-@command{shepherd} will accept connections coming from any network
+@command{lead} will accept connections coming from any network
 interface (``0.0.0.0'' in IPv4 notation and ``::0'' for IPv6) on port
 22.  The @code{endpoint} calls wrap these addresses in endpoint records
-(@pxref{endpoints}).  When a client connects, @command{shepherd} accepts
+(@pxref{endpoints}).  When a client connects, @command{lead} accepts
 it and spawns @command{sshd -D -i} as a new @dfn{transient service},
 passing it the client connection.  The @code{#:max-connections}
-parameter instructs @command{shepherd} to accept at most 10 simultaneous
+parameter instructs @command{lead} to accept at most 10 simultaneous
 client connections.
 
 @anchor{system-star-example}
@@ -2118,7 +2118,7 @@ command as root (@pxref{Invoking updatedb,,, find, Finding Files}):
 
 @lisp
 ;; Import the module for 'make-timer-constructor' & co.
-(use-modules (shepherd service timer))
+(use-modules (lead service timer))
 
 (define updatedb
   (service
@@ -2147,37 +2147,37 @@ Another thing not covered here is @dfn{service settings};
 @pxref{Defining Settings}, for an example.
 
 If you use Guix System, you will see that it contains a wealth of
-Shepherd service definitions.  The nice thing is that those give you a
+Lead service definitions.  The nice thing is that those give you a
 @emph{complete view} of what goes into the service---not just how the
 service is started and stopped, but also what software package is used
-and what configuration file is provided.  @xref{Shepherd Services,,,
+and what configuration file is provided.  @xref{Lead Services,,,
 guix, GNU Guix Reference Manual}, for more info.
 
 @node Managing User Services
 @section Managing User Services
 
-The Shepherd can be used to manage services for an unprivileged user.
+The Lead can be used to manage services for an unprivileged user.
 First, you may want to ensure it is up and running every time you log
 in.  One way to accomplish that is by adding the following lines to
 @file{~/.bash_profile} (@pxref{Bash Startup Files,,, bash, The GNU Bash
 Reference Manual}):
 
 @verbatim
-if [[ ! -S ${XDG_RUNTIME_DIR-$HOME/.cache}/shepherd/socket ]]; then
-    shepherd
+if [[ ! -S ${XDG_RUNTIME_DIR-$HOME/.cache}/lead/socket ]]; then
+    lead
 fi
 @end verbatim
 
 Then, we suggest the following top-level
-@file{$XDG_CONFIG_HOME/shepherd/init.scm} file, which will automatically
+@file{$XDG_CONFIG_HOME/lead/init.scm} file, which will automatically
 load individual service definitions from
-@file{~/.config/shepherd/init.d}:
+@file{~/.config/lead/init.d}:
 
 @lisp
-(use-modules (shepherd service)
+(use-modules (lead service)
              ((ice-9 ftw) #:select (scandir)))
 
-;; Send shepherd into the background
+;; Send lead into the background
 (perform-service-action root-service 'daemonize)
 
 ;; Load all the files in the directory 'init.d' with a suffix '.scm'.
@@ -2191,7 +2191,7 @@ load individual service definitions from
 @end lisp
 
 Then, individual user services can be put in
-@code{$XDG_CONFIG_HOME/shepherd/init.d/}, e.g., for @command{ssh-agent}.
+@code{$XDG_CONFIG_HOME/lead/init.d/}, e.g., for @command{ssh-agent}.
 
 @lisp
 ;; Add to your ~/.bash_profile:
@@ -2199,7 +2199,7 @@ Then, individual user services can be put in
 ;; SSH_AUTH_SOCK=$@{XDG_RUNTIME_DIR-$HOME/.cache@}/ssh-agent/socket
 ;; export SSH_AUTH_SOCK
 
-(use-modules (shepherd support))
+(use-modules (lead support))
 
 (define ssh-agent
   (service
@@ -2286,7 +2286,7 @@ by the service if it's running.
 An important note: settings are lost across reboots and service
 replacements (when a newer version of a service is loaded).  While
 settings are a handy way to try out configuration changes, you should
-write down in your Shepherd configuration file any change you would like
+write down in your Lead configuration file any change you would like
 to keep.
 
 @node Defining Settings
@@ -2304,7 +2304,7 @@ setting that, when true, will cause @command{sshd} to be started with
 @option{-d}:
 
 @lisp
-(use-modules (shepherd settings))
+(use-modules (lead settings))
 
 (service
   '(sshd)
@@ -2369,7 +2369,7 @@ The @command{sshd} example above gives a taste of how to integrate
 settings in a service definition.  This section provides the reference
 of the programming interface related to settings.
 
-Most of the interface is exported by the @code{(shepherd settings)}
+Most of the interface is exported by the @code{(lead settings)}
 module.
 
 @deffn {Procedure} setting @var{name} @var{type} @var{default} @
@@ -2397,7 +2397,7 @@ perhaps for @code{&optional-string}, which means either a string or
 @code{#f}.
 @end defvar
 
-The @code{(shepherd service)} module provides the bits that let you
+The @code{(lead service)} module provides the bits that let you
 query a service's settings:
 
 @deffn {Procedure} service-settings @var{service}
@@ -2430,7 +2430,7 @@ The list of service actions necessary to deal with settings: @code{get},
 @node Service Collection
 @chapter Service Collection
 
-The Shepherd comes with a collection of services that let you control it
+The Lead comes with a collection of services that let you control it
 or otherwise extend its functionality.  This chapter documents them.
 
 @menu
@@ -2438,8 +2438,8 @@ or otherwise extend its functionality.  This chapter documents them.
 * Log Rotation Service::        Tidying up log files.
 * Transient Service Maker::     Running commands in the background.
 * Timer Service::               Scheduling command execution.
-* Monitoring Service::          Monitoring shepherd resource usage.
-* REPL Service::                Interacting with a running shepherd.
+* Monitoring Service::          Monitoring lead resource usage.
+* REPL Service::                Interacting with a running lead.
 @end menu
 
 @node System Log Service
@@ -2458,13 +2458,13 @@ syslogd,, inetutils, GNU Inetutils}).  Each message sent to
 @dfn{facility} along with the actual message (@pxref{Overview of
 Syslog,,, libc, The GNU C Library Reference Manual}).
 
-The Shepherd provides an optional in-process service that can be used as
+The Lead provides an optional in-process service that can be used as
 a substitute for the traditional @command{syslogd} program.  The
 configuration snippet below instantiates and registers that service for
-@command{shepherd} running as PID@tie{}1:
+@command{lead} running as PID@tie{}1:
 
 @lisp
-(use-modules (shepherd service system-log))
+(use-modules (lead service system-log))
 
 (register-services
   ;; Create a system log with the default settings.
@@ -2517,7 +2517,7 @@ message priority, facility, and content.  Note that each message can be
 written to zero, one, or more files.
 
 The interface to the system log service is provided by the
-@code{(shepherd service system-log)} module and described thereafter.
+@code{(lead service system-log)} module and described thereafter.
 
 @deffn {Procedure} system-log-message? @var{obj}
 Return true if @var{obj} is a system log message.
@@ -2622,7 +2622,7 @@ To enable the log rotation service, you can add the following lines to
 your configuration file (@pxref{Service Examples}):
 
 @lisp
-(use-modules (shepherd service log-rotation))
+(use-modules (lead service log-rotation))
 
 (register-services
   ;; Create a service that rotates log files once a week.
@@ -2707,7 +2707,7 @@ the file precisely while it is being rotated can be lost.
 @c atomic because after the atomic copy, the origin log file is
 @c truncated to zero, so there's a window where data could be lost.
 
-To avoid the problem, let @command{shepherd} handle logging by passing
+To avoid the problem, let @command{lead} handle logging by passing
 @code{#:log-file} to the service or by having the program log to syslog
 (@pxref{System Log Service}).
 @end quotation
@@ -2747,7 +2747,7 @@ services (@pxref{Defining Services}).  It is similar to the
 A simple configuration file that uses this service looks like this:
 
 @lisp
-(use-modules (shepherd service transient))
+(use-modules (lead service transient))
 
 (register-services (list (transient-service)))
 @end lisp
@@ -2794,7 +2794,7 @@ commands in the background.
 @anchor{timer-schedule-command}
 @cindex timer service, like @command{at}
 @cindex @command{at} command, with timer service
-The @code{(shepherd service timer)} provides the @code{timer} service,
+The @code{(lead service timer)} provides the @code{timer} service,
 which lets you dynamically create timed services (@pxref{Timers}), from
 the command line, in a way similar to the traditional @command{at}
 command:
@@ -2833,7 +2833,7 @@ herd}, for more info on influential command-line options.
 This @code{timer} service can be added to your configuration like so:
 
 @lisp
-(use-modules (shepherd service timer))
+(use-modules (lead service timer))
 
 (register-services (list (timer-service)))
 @end lisp
@@ -2851,10 +2851,10 @@ schedule command execution similar to the venerable @command{at} command.
 @section Monitoring Service
 
 The @dfn{monitoring service}, as its name suggests, monitors resource
-usage of service processes, including the shepherd daemon.  It does so
+usage of service processes, including the lead daemon.  It does so
 by periodically collecting information about key resources such as
 memory usage used by processes associated with each service, and by
-logging information about @command{shepherd}'s own resource usage.
+logging information about @command{lead}'s own resource usage.
 Collected data can be dumped with the @code{dump} action---see below.
 It is a simple and useful way to check whether resource usage remains
 under control.
@@ -2869,7 +2869,7 @@ To use it, a simple configuration file that uses this service and
 nothing else would look like this:
 
 @lisp
-(use-modules (shepherd service monitoring))
+(use-modules (lead service monitoring))
 
 (register-services
   ;; Create a monitoring service that logs every 15 minutes.
@@ -2911,12 +2911,12 @@ change it to 30 minutes:
 herd set monitoring period $((30 * 3600))
 @end example
 
-The @code{(shepherd service monitoring)} module exports the following
+The @code{(lead service monitoring)} module exports the following
 bindings:
 
 @deffn {Procedure} monitoring-service @
           [#:period (default-monitoring-period)]
-Return a service that will monitor shepherd resource usage by printing it
+Return a service that will monitor lead resource usage by printing it
 every @var{period} seconds.
 @end deffn
 
@@ -2936,19 +2936,19 @@ with it from the comfort of the Guile REPL (@pxref{Running Guile
 Interactively,,, guile, GNU Guile Reference Manual}).
 
 The service listens for connections on a Unix-domain socket---by default
-@file{/var/run/shepherd/repl} when running as root and
-@file{/run/user/@var{uid}/shepherd/repl} otherwise---and spawns a new
+@file{/var/run/lead/repl} when running as root and
+@file{/run/user/@var{uid}/lead/repl} otherwise---and spawns a new
 service for each client connection.  Clients can use the REPL as they
 would do with a ``normal'' REPL, except that it lets them inspect and
-modify the state of the @command{shepherd} process itself.
+modify the state of the @command{lead} process itself.
 
 @quotation Caveat
 The live REPL is a powerful tool in support of live hacking and
 debugging, but it's also a dangerous one: depending on the code you
-execute, you could lock the @command{shepherd} process, make it crash,
+execute, you could lock the @command{lead} process, make it crash,
 or who knows what.
 
-One particular aspect to keep in mind is that @command{shepherd}
+One particular aspect to keep in mind is that @command{lead}
 currently uses Fibers in such a way that scheduling among fibers is
 cooperative and non-preemptive.  Beware!
 @end quotation
@@ -2956,7 +2956,7 @@ cooperative and non-preemptive.  Beware!
 A configuration file that enables the REPL service looks like this:
 
 @lisp
-(use-modules (shepherd service repl))
+(use-modules (lead service repl))
 
 (register-services (list (repl-service)))
 @end lisp
@@ -2971,7 +2971,7 @@ From there you can connect to the REPL socket.  If you use Emacs, you
 might fancy doing it with Geiser's @code{geiser-connect-local} function
 (@pxref{Top,,, geiser, Geiser User Manual}).
 
-The @code{(shepherd service repl)} module exports the following
+The @code{(lead service repl)} module exports the following
 bindings.
 
 @deffn {Procedure} repl-service [@var{socket-file}]
@@ -2989,7 +2989,7 @@ by default.
 @chapter Miscellaneous Facilities
 
 This is a list of facilities which are available to code running
-inside of the Shepherd and is considered generally useful, but is not directly
+inside of the Lead and is considered generally useful, but is not directly
 related to one of the other topic covered in this manual.
 
 @menu
@@ -3004,10 +3004,10 @@ related to one of the other topic covered in this manual.
 @node Process Utilities
 @section Process Utilities
 
-@cindex spawning a program, from within shepherd
+@cindex spawning a program, from within lead
 When writing custom service actions, you may find it useful to spawn
-helper processes.  The @code{(shepherd service)} module provides helpers
-that are safe to use within the @command{shepherd} process.
+helper processes.  The @code{(lead service)} module provides helpers
+that are safe to use within the @command{lead} process.
 @xref{system-star-example, the nginx example}, for a typical use case.
 
 @deffn {Procedure} system @var{command}
@@ -3017,7 +3017,7 @@ Run @var{command} and return its exit status, which can be examined with
 guile, GNU Guile Reference Manual}).
 
 This works exactly like the @code{system} and @code{system*} procedures
-provided by Guile but the @command{shepherd} process redefines them so
+provided by Guile but the @command{lead} process redefines them so
 they cooperate with its own even loop and child process termination
 handling.
 @end deffn
@@ -3040,7 +3040,7 @@ its exit status.  Additionally accept the same keyword arguments as
 
 @cindex latent values
 @cindex delayed evaluation, latent values
-The @code{(shepherd support)} module implements @dfn{latent values}.  A
+The @code{(lead support)} module implements @dfn{latent values}.  A
 latent value is such that its actual value is only obtained when
 actually needed, at the latest moment.  It is similar to a promise
 (@pxref{Delayed Evaluation,,, guile, GNU Guile Reference Manual}),
@@ -3085,21 +3085,21 @@ but also doing nothing about it.
 @node Communication
 @section Communication
 
-The @code{(shepherd comm)} module provides primitives that allow clients such
-as @command{herd} to connect to @command{shepherd} and send it commands to
+The @code{(lead comm)} module provides primitives that allow clients such
+as @command{herd} to connect to @command{lead} and send it commands to
 control or change its behavior (@pxref{Defining Services, actions of
 services}).
 
-@tindex <shepherd-command>
+@tindex <lead-command>
 Currently, clients may only send @dfn{commands}, represented by the
-@code{<shepherd-command>} type.  Each command specifies a service it
+@code{<lead-command>} type.  Each command specifies a service it
 applies to, an action name, a list of strings to be used as arguments,
 and a working directory.  Commands are instantiated with
-@code{shepherd-command}:
+@code{lead-command}:
 
-@deffn {Procedure} shepherd-command @var{action} @var{service} @
+@deffn {Procedure} lead-command @var{action} @var{service} @
          [#:@var{arguments} '()] [#:@var{directory} (getcwd)]
-Return a new command (a @code{<shepherd-command>}) object for
+Return a new command (a @code{<lead-command>}) object for
 @var{action} on @var{service}.
 @end deffn
 
@@ -3115,8 +3115,8 @@ Write @var{command} to @var{port}.
 Receive a command from @var{port} and return it.
 @end deffn
 
-In practice, communication with @command{shepherd} takes place over a
-Unix-domain socket, as discussed earlier (@pxref{Invoking shepherd}).
+In practice, communication with @command{lead} takes place over a
+Unix-domain socket, as discussed earlier (@pxref{Invoking lead}).
 Clients may open a connection with the procedure below.
 
 @deffn {Procedure} open-connection [@var{file}]
@@ -3131,13 +3131,13 @@ The daemon writes output to be logged or passed to the
 currently-connected client using @code{local-output}:
 
 @deffn {Procedure} local-output format-string . args
-This procedure should be used for all output operations in the Shepherd.  It
+This procedure should be used for all output operations in the Lead.  It
 outputs the @var{args} according to the @var{format-string}, then
 inserts a newline.  It writes to whatever is the main output target of
-the Shepherd, which might be multiple at the same time in future versions.
+the Lead, which might be multiple at the same time in future versions.
 @end deffn
 
-@cindex protocol, between @command{shepherd} and its clients
+@cindex protocol, between @command{lead} and its clients
 Under the hood, @code{write-command} and @code{read-command} write/read
 commands as s-expressions (sexps).  Each sexp is intelligible and
 specifies a protocol version.  The idea is that users can write their
@@ -3146,7 +3146,7 @@ when you type @command{herd status}, what is sent over the wire is the
 following sexp:
 
 @lisp
-(shepherd-command
+(lead-command
   (version 0)
   (action status) (service root)
   (arguments ()) (directory "/data/src/dmd"))
@@ -3173,17 +3173,15 @@ user.
 @chapter Internals
 
 This chapter contains information about the design and the
-implementation details of the Shepherd for people who want to hack it.
+implementation details of the Lead for people who want to hack it.
 
-The GNU@tie{}Shepherd is developed by a group of people in connection
-with @uref{https://www.gnu.org/software/guix/, Guix System}, GNU's
-advanced distribution, but it can be used on other distros as well.
-You're very much welcome to join us!  You can report bugs to
-@email{bug-guix@@gnu.org} and send patches or suggestions to
-@email{guix-devel@@gnu.org}.
+PSD@tie{}Lead is a modified fork of GNU@tie{}Shepherd.  It is developed
+for the PSD platform and can be used on other distros as well.  Report
+fork-specific bugs at
+@uref{https://codeberg.org/PSD/lead/issues, the PSD issue tracker}.
 
 @menu
-* Coding Standards::            How to properly hack the Shepherd.
+* Coding Standards::            How to properly hack the Lead.
 * Service Internals::           How services actually work.
 @end menu
 
@@ -3205,7 +3203,7 @@ Style,,, guix, GNU Guix Reference Manual}, for more info.
 @cindex CSP, concurrent sequential processes
 @cindex concurrent sequential processes, CSP
 Under the hood, each service record has an associated @dfn{fiber}, a
-lightweight execution thread and @command{shepherd} as a whole follows
+lightweight execution thread and @command{lead} as a whole follows
 the @acronym{CSP, Concurrent Sequential Processes} model
 (@pxref{Introduction,,, fibers, Fibers}).
 A service's fiber encapsulates all the @emph{state} of its corresponding
@@ -3241,11 +3239,11 @@ There are other actors in the code, such as the service registry
 (@pxref{Service Registry}).  Fibers are used pervasively throughout the
 code to achieve concurrency.
 
-Note that Fibers is set up such that the @code{shepherd} process has
+Note that Fibers is set up such that the @code{lead} process has
 only one POSIX thread (this is mandated by POSIX for processes that call
 @code{fork}, with all its warts), and fibers are scheduled in a
 cooperative fashion.  This means that it is possible to block the
-@code{shepherd} process for instance by running a long computation or by
+@code{lead} process for instance by running a long computation or by
 waiting on a socket that is not marked as @code{SOCK_NONBLOCK}.  Be
 careful!
 
@@ -3257,7 +3255,7 @@ robust, but also very fun to work with---we hope you'll enjoy it too!
 @node History
 @chapter History
 
-More than a mere software artifact, the Shepherd is, like many free
+More than a mere software artifact, PSD Lead is, like many free
 software projects, the story of people sharing a vision and joining
 forces to make it a reality.
 
@@ -3327,20 +3325,20 @@ guarantees.
 
 In 2016, dmd is renamed and
 @uref{https://lists.gnu.org/archive/html/guix-devel/2016-01/msg00274.html,
-becomes the Shepherd to avoid confusion with a same-named free software
+becomes the Lead to avoid confusion with a same-named free software
 project}.  The @command{deco} command becomes @command{herd}, and the
-daemon itself is now called @command{shepherd}, with the obligatory
+daemon itself is now called @command{lead}, with the obligatory
 terminating `d'.
 
-Truth be told, in those years, the Shepherd remains somewhat flaky; it
+Truth be told, in those years, the Lead remains somewhat flaky; it
 is a bet on the future rather than something one would recommend for
-production use.  Among its problems at the time, the Shepherd fails to
+production use.  Among its problems at the time, the Lead fails to
 properly deal with events occurring concurrently: signals received,
 incoming connections and client requests, timeouts expiring, and so on.
-The solution comes in the 0.9 series, in 2022, when the Shepherd
+The solution comes in the 0.9 series, in 2022, when the Lead
 switches to Fibers for concurrency (@pxref{Service Internals}).  The
 0.10 series in 2023 puts an end to the use of GOOPS, deemed unhelpful in
-the end for the Shepherd.  Version 1.0.0 is finally released in December
+the end for the Lead.  Version 1.0.0 is finally released in December
 2024, twenty-one years after its inception; it brings timers, a built-in
 system log (syslogd) implementation, a log rotation service, and more.
 According to its contributors, it deserves the title of @emph{coolest
@@ -3348,21 +3346,21 @@ init system to hack on}.
 
 What about the future, you may ask?  Turns out people have been thinking
 about the future for a while!  When version 1.0 was still in the works,
-Juliana Sims and fellows from the Spritely Institute ported the Shepherd
+Juliana Sims and fellows from the Spritely Institute ported the Lead
 from Fibers to @uref{https://spritely.institute/goblins/, Spritely
 Goblins}.  Goblins provides higher-level abstractions than Fibers,
 starting with a ``true'' actor model, @dfn{capability-secure}
 interactions among actors, and network transparency.  The prospects for
-the Shepherd are finer-grain control over services---one could be given
+the Lead are finer-grain control over services---one could be given
 the rights to interact with a specific service without affecting other
-services---, connectivity among Shepherd instances on different machines
+services---, connectivity among Lead instances on different machines
 or virtual machines, and an improved development experience---thanks to
 asynchronous messages and to Goblin's @dfn{time-travel debugger}, among
 other things.  As of this writing, we hope this will become version 2.0
-of the Shepherd.
+of the Lead.
 
 It's 2026, almost a quarter of a century since the project was started.
-The Shepherd remains a small project by various metrics; if it has gone
+The Lead remains a small project by various metrics; if it has gone
 this far, it is thanks to the passion of the people behind it.  Free
 software is going through turbulent times today.  May projects like this
 one inspire fellow humans who refuse to outsource creativity to machines.

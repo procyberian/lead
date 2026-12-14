@@ -1,27 +1,27 @@
 ;; monitor.scm -- Monitoring service.
 ;; Copyright (C) 2023-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd service monitoring)
-  #:use-module ((shepherd comm) #:select (%current-client-socket))
-  #:use-module (shepherd service)
-  #:use-module (shepherd settings)
-  #:use-module (shepherd support)
-  #:use-module (shepherd process)
+(define-module (lead service monitoring)
+  #:use-module ((lead comm) #:select (%current-client-socket))
+  #:use-module (lead service)
+  #:use-module (lead settings)
+  #:use-module (lead support)
+  #:use-module (lead process)
   #:use-module ((fibers) #:hide (sleep))
   #:use-module (fibers channels)
   #:use-module (srfi srfi-1)
@@ -228,7 +228,7 @@ them to @var{port}."
     (match (get-message* channel period 'log)
       ('stop
        (log-monitoring-stats)                     ;one last time
-       (local-output (l10n "Terminating shepherd monitoring."))
+       (local-output (l10n "Terminating lead monitoring."))
        #f)
       ('log
        (log-monitoring-stats)
@@ -271,13 +271,13 @@ them to @var{port}."
 
 (define* (monitoring-service #:key
                              (period (default-monitoring-period)))
-  "Return a service that will monitor shepherd resource usage by printing it
+  "Return a service that will monitor lead resource usage by printing it
 every @var{period} seconds."
   (with-delayed-translation
     (service
      '(monitoring)
      #:documentation
-     (l10n "Periodically log shepherd resource usage information.")
+     (l10n "Periodically log lead resource usage information.")
      #:requirement '()
      #:start (lambda args
                (spawn-monitoring-service #:period
@@ -301,7 +301,7 @@ every @var{period} seconds."
              (list (action
                     'log
                     (lambda (channel)
-                      ;; Write 'shepherd' stats on the client stream and also
+                      ;; Write 'lead' stats on the client stream and also
                       ;; trigger statistics collection.
                       (log-monitoring-stats)
                       (put-message channel 'log))

@@ -1,129 +1,75 @@
-* An -*- outline -*- of the GNU Daemon Shepherd.
+# PSD Lead
 
-** What is the Shepherd?
+**An unofficial personal fork of GNU Shepherd, renamed and extended for PSD.**
+Not affiliated with, endorsed by, or supported by the GNU Project, the Free Software
+Foundation, or the upstream GNU Shepherd maintainers.
 
-The GNU Daemon Shepherd or GNU Shepherd is a service manager written in
-Guile that looks after the herd of system services, providing a
-replacement for the service-managing capabilities of SysV-init (or any
-other init) with a dependency-based system with a convenient interface.
-It is intended for use on GNU/Linux and GNU/Hurd, but it is supposed to work
-on every POSIX-like system where Guile is available.
+## What is this?
 
-In a previous life, the GNU Shepherd was known as GNU dmd, the
-daemon-managing daemon.
+PSD Lead is a service manager written in Guile. It supervises daemons, resolves
+dependencies, handles restarts and logging, and can run as PID 1 on a Guix-style system
+or as a per-user service manager anywhere POSIX-like.
 
-** Requirements
+The upstream project is GNU Shepherd, formerly known as GNU dmd. This fork keeps the
+core supervision model and adds the PSD platform work documented in `docs/`:
+a GNOME top-bar hub, federated news and communications, cloud and forge kits, and a
+signed build pipeline.
 
-The GNU Shepherd depends on the following pieces of software:
+## Requirements
 
-  - GNU Guile 3.0.x, https://gnu.org/software/guile
-  - Fibers 2.0.0 or later, https://codeberg.org/guile/fibers
+- GNU Guile 3.0.10 or later, <https://gnu.org/software/guile>
+- Fibers 2.0.0 or later, <https://codeberg.org/guile/fibers>
+- Autoconf, Automake, pkg-config, gettext, and a C compiler for a source build
 
-** Getting started
+## Build from source
 
-Like all GNU packages, this program can be installed using familiar
-incantations such as:
+```sh
+autoreconf -vfi
+./configure --prefix=/some/where
+make
+make check
+make install
+```
 
-  autoreconf -vfi
-  ./configure --prefix=/some/where
-  make
-  make check
-  make install
+The `lead` command is the daemon; `herd` is the control client. The manual is installed
+as `lead.info`:
 
-Actually setting up the Shepherd currently requires some work.  You
-should read the Texinfo manual for details:
+```sh
+info -f lead.info
+```
 
-  info -f shepherd.info
+## Documentation
 
-** Installing development snapshots with Guix
+- `docs/PSD-ARCHITECTURE.md` — system architecture and interfaces
+- `docs/PSD-ROADMAP.md` — phases, milestones, and the 100-package plan
+- `doc/lead.texi` — the Texinfo manual
+- `LICENSE_POLICY.md` — licensing rules, including AGPL-3.0-or-later for new code
 
-The Shepherd repository can be used as a Guix “channel”.  To do that, change
-~/.config/guix/channels.scm along these lines:
+## License
 
-  (append (list (channel
-		 (name 'shepherd)
-		 (url "https://codeberg.org/shepherd/shepherd.git")
-		 (branch "main")
-		 (introduction
-		  (make-channel-introduction
-		   "788a6d6f1d5c170db68aa4bbfb77024fdc468ed3"
-		   (openpgp-fingerprint
-		    "3CE464558A84FDC69DB40CFB090B11993D9AEBB5")))))
-	  %default-channels)
+**New PSD code is AGPL-3.0-or-later.** Upstream-derived code remains GPL-3.0-or-later.
+The combined distribution follows both licenses and their §13 network-source rules.
+Read `LICENSE_POLICY.md` before redistributing. The short version:
 
-Once that is done, run ‘guix pull’.  This will give you additional ‘shepherd’
-packages with higher version numbers:
+- New PSD-authored code: GNU Affero General Public License, version 3 or later
+  (`LICENSE-AGPL-3.0.txt`).
+- Upstream GNU Shepherd code and modifications to it: GNU General Public License,
+  version 3 or later (`COPYING`).
+- Original copyright notices and historical records (`AUTHORS`, `THANKS`, `NEWS`,
+  `ChangeLog*`, `ANNOUNCE--*`) are preserved.
+- The Texinfo manual remains under the GNU Free Documentation License 1.3 or later
+  (`doc/fdl-1.3.texi`).
 
-  guix package -A shepherd
+## Upstream attribution
 
-You can then install it with ‘guix install shepherd’, or e.g. use it in an
-operating-system configuration:
+GNU Shepherd was initially written by Wolfgang Jährling in 2003 and has been developed
+by many contributors since. This fork would not exist without their work. See `AUTHORS`,
+`NOTICE`, and the Git history for the full story.
 
-  (operating-system
-    ...
-    (essential-services
-     (modify-services (operating-system-default-essential-services
-                       this-operating-system)
-       (shepherd-root-service-type
-        config =>
-        (shepherd-configuration
-         (inherit config)
-         (shepherd (@ (shepherd-package) shepherd)))))))
+## Reporting bugs
 
-** More information
+Report PSD Lead bugs in the PSD repository:
 
-Detailed instructions on installing the GNU Shepherd are available in
-the file `INSTALL'.  A list of user-visible changes between releases can
-be found in the file `NEWS'.
+<https://codeberg.org/PSD/lead/issues>
 
-See the Git version control history for a list of people who contributed to
-this software in the form of changes to the code:
-
-  https://codeberg.org/shepherd/shepherd/commits/branch/main
-
-This program can be distributed under the terms of the GNU General
-Public License, version 3 or any later version, see the file `COPYING'
-for details.  The Texinfo manual can be distributed under the terms of
-the GNU Free Documentation License, version 1.3 or any later version,
-see the manual for details.  Note that for any copyright year range
-specified as YYYY-ZZZZ in this package, the range specifies every single
-year in that closed interval.
-
-
-The GNU Shepherd home page is at:
-
-  https://shepherding.services/
-
-The GNU Shepherd is developed jointly with the GNU Guix project.  Both
-are essential components in putting the pieces together to build the GNU
-system.  Join us now!
-
-** Hacking
-
-Using GNU Guix, you can enter a development environment by running:
-
-  guix shell -D -f guix.scm
-
-or simply:
-
-  guix shell
-
-The first time you obtain a copy of the repository, authenticate it by
-running:
-
-  guix git authenticate				\
-      788a6d6f1d5c170db68aa4bbfb77024fdc468ed3	\
-      3CE464558A84FDC69DB40CFB090B11993D9AEBB5
-
-The command exits with zero on success, and errors out otherwise.  It installs
-Git hooks such as subsequent invocations of ‘git pull’ and ‘git push’ will
-automatically authenticate it.
-
-** Reporting bugs
-
-Please report bugs on Codeberg:
-
-  https://codeberg.org/shepherd/shepherd/issues
-
-Alternatively, you can send bug reports by email to <bug-guix@gnu.org>, with
-"Shepherd" and the version number in the Subject line.
+Do not send fork-specific bugs to the GNU Shepherd maintainers.

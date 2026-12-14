@@ -1,22 +1,22 @@
-# GNU Shepherd --- Check the 'daemonize' action of the root service.
+# PSD Lead --- Check the 'daemonize' action of the root service.
 # Copyright © 2023-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -45,22 +45,22 @@ cat > "$conf" <<EOF
 (start-service s)
 EOF
 
-shepherd -c "$conf" -n		# should succeed, without daemonizing
+lead -c "$conf" -n		# should succeed, without daemonizing
 
 rm -f "$pid" "$socket"
-shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log"
+lead -I -s "$socket" -c "$conf" --pid="$pid" --log="$log"
 
 wait_for_file "$pid"
 
 # Wait until it has daemonized.
 eventually "grep \"Now running as process [0-9]\" \"$log\""
 
-# This command should display shepherd's own PID, post-daemonize.
+# This command should display lead's own PID, post-daemonize.
 new_pid="$($herd eval root '(getpid)' | tail -1)"
 kill -0 "$new_pid"
 $herd status root | grep "PID: $new_pid"
 
-# On systems supporting /proc/PID/fd, use it to make sure shepherd's standard
+# On systems supporting /proc/PID/fd, use it to make sure lead's standard
 # file descriptors now point to /dev/null.
 if readlink "/proc/$new_pid/fd/0"; then
     for fd in $(seq 0 2); do

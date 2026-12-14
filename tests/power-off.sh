@@ -1,22 +1,22 @@
-# GNU Shepherd --- Check whether 'halt' works.
+# PSD Lead --- Check whether 'halt' works.
 # Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -49,7 +49,7 @@ cat > "$conf" <<EOF
 EOF
 
 rm -f "$pid" "$socket"
-shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
+lead -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
 wait_for_file "$pid"
 
@@ -63,7 +63,7 @@ kill -0 "$service_pid"
 # Now make sure the 'power-off' action works even in the face of a 'stop'
 # method throwing an exception.
 
-$herd eval root "(set! (@ (shepherd system) power-off)
+$herd eval root "(set! (@ (lead system) power-off)
    (lambda ()
      (open-output-file \"$PWD/$witness\")
      (primitive-exit 0)))"

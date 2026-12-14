@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test respawn throttling.
+# PSD Lead --- Test respawn throttling.
 # Copyright © 2016, 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -42,19 +42,19 @@ cat > "$conf"<<EOF
 EOF
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
-kill -0 $shepherd_pid
+kill -0 $lead_pid
 test -S "$socket"
 
 $herd start keeps-respawning
 
 # Maximum number of seconds to wait.  XXX: It takes a while because SIGCHLD
-# handling is deferred until we leave the accept(2) call in (shepherd).
+# handling is deferred until we leave the accept(2) call in (lead).
 count=15
 
 while [ $count -gt 0 ]

@@ -1,22 +1,22 @@
-# GNU Shepherd --- Make sure shepherd tolerates misbehaved clients.
+# PSD Lead --- Make sure lead tolerates misbehaved clients.
 # Copyright © 2016, 2018, 2022, 2025 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -33,15 +33,15 @@ trap "cat $log || true; rm -f $socket $conf $stamp $log $client;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c /dev/null -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c /dev/null -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
 "$GUILE" -c "
-(use-modules (shepherd comm))
+(use-modules (lead comm))
 
 (sigaction SIGPIPE
   (lambda _
@@ -50,10 +50,10 @@ shepherd_pid="`cat $pid`"
     (primitive-exit 0)))
 
 ;; Keep a connection opened without using it.  The connection
-;; should be closed eventually by shepherd.
+;; should be closed eventually by lead.
 (let ((sock (open-connection \"$socket\")))
   (sleep 10)  ;should be more than '%command-timeout'
-  (write-command (shepherd-command 'status 'root)
+  (write-command (lead-command 'status 'root)
                  sock)  ;trigger SIGPIPE
 
   ;; If this is reached, the connection wasn't dropped.
@@ -61,7 +61,7 @@ shepherd_pid="`cat $pid`"
 silent_client_pid=$!
 
 "$GUILE" -c "
-(use-modules (shepherd comm))
+(use-modules (lead comm))
 
 ;; Close without even talking.
 (close-port (open-connection \"$socket\"))"
@@ -69,7 +69,7 @@ silent_client_pid=$!
 $herd status			# still here?
 
 "$GUILE" -c "
-(use-modules (shepherd comm))
+(use-modules (lead comm))
 
 ;; Send an unbalanced sexp, then quit.
 (let ((sock (open-connection \"$socket\")))
@@ -79,7 +79,7 @@ $herd status			# still here?
 $herd status			# still here?
 
 "$GUILE" -c "
-(use-modules (shepherd comm))
+(use-modules (lead comm))
 
 ;; Send an unrecognized sexp.
 (let ((sock (open-connection \"$socket\")))
@@ -88,11 +88,11 @@ $herd status			# still here?
 $herd status			# still here?
 
 "$GUILE" -c "
-(use-modules (shepherd comm) (shepherd support))
+(use-modules (lead comm) (lead support))
 
 (let ((sock (open-connection \"$socket\")))
   (setvbuf sock 'block 5000)
-  (write-command (shepherd-command 'status 'root) sock)
+  (write-command (lead-command 'status 'root) sock)
 
   ;; Close prematurely, right after sending the command.
   (close-port sock))"
@@ -100,14 +100,14 @@ $herd status			# still here?
 $herd status
 
 "$GUILE" -c "
-(use-modules (shepherd comm) (shepherd support) (ice-9 match))
+(use-modules (lead comm) (lead support) (ice-9 match))
 
 (let ((sock (open-connection \"$socket\")))
   (setvbuf sock 'none)
   (display \"(ah ha!\" sock)
-  ;; Leave it hanging; shepherd must not block.
+  ;; Leave it hanging; lead must not block.
   (let ((sock (open-connection \"$socket\")))
-    (write-command (shepherd-command 'status 'does-not-exist) sock)
+    (write-command (lead-command 'status 'does-not-exist) sock)
     (match (read sock)
       (('reply _ ...) #t)
       (x
@@ -118,7 +118,7 @@ $herd status
 
 cat > "$client" <<EOF
 ;; -*- coding: utf-8 -*-
-(use-modules (shepherd comm))
+(use-modules (lead comm))
 
 (let ((sock (open-connection "$socket")))
   (set-port-encoding! sock "ISO-8859-1")

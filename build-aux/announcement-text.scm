@@ -3,20 +3,20 @@
 ;; announce-gen.scm -- Generate a release announcement.
 ;; Copyright (C) 2025 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
 ;; Commentary:
 ;;
@@ -98,10 +98,10 @@ from PORT, which is an input port on the 'NEWS' file."
 (define (download-section version)
   "Return the Download section of the release announcement."
   (define base-url
-    "https://ftp.gnu.org/gnu/shepherd/")
+    "https://codeberg.org/PSD/lead/releases/download/")
 
   (define url
-    (string-append base-url "shepherd-" version ".tar.gz"))
+    (string-append base-url "lead-" version ".tar.gz"))
 
   (define sha1-hash
     (download+hash url (hash-algorithm sha1)))
@@ -109,8 +109,10 @@ from PORT, which is an input port on the 'NEWS' file."
   (define sha256-hash
     (download+hash url (hash-algorithm sha256)))
 
+  ;; Replace this placeholder with the PSD release signing key fingerprint
+  ;; before publishing an announcement.
   (define signing-key-fingerprint
-    "3CE464558A84FDC69DB40CFB090B11993D9AEBB5")
+    "REPLACE-WITH-PSD-RELEASE-KEY-FINGERPRINT")
 
   (string-append "\
   Here are the compressed sources and a GPG detached signature:
@@ -130,12 +132,7 @@ from PORT, which is an input port on the 'NEWS' file."
 
     gpg --recv-keys " signing-key-fingerprint "
 
-  As a last resort to find the key, you can try the official GNU
-  keyring:
-
-    wget -q https://ftp.gnu.org/gnu/gnu-keyring.gpg
-    gpg --keyring gnu-keyring.gpg --verify " (basename url) ".sig
-
+  The signing key is published in the PSD repository.
   It is bit-for-bit reproducible from a checkout of the ‘v" version "’ tag of
   the Git repository.
 "))

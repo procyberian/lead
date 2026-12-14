@@ -1,6 +1,6 @@
 ;; config.scm.in -- Making information accessible in -*- scheme -*- code.
 
-(define-module (shepherd config)
+(define-module (lead config)
   #:export (Version
             Prefix-dir
             %localstatedir

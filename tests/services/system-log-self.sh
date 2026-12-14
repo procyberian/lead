@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test system logging service for shepherd itself.
+# PSD Lead --- Test system logging service for lead itself.
 # Copyright © 2025 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -34,8 +34,8 @@ trap "cat $syslog_file || true;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service system-log)
-             (shepherd endpoints))
+(use-modules (lead service system-log)
+             (lead endpoints))
 
 (define %endpoints
   (list (endpoint (make-socket-address AF_UNIX "$syslog_socket")
@@ -44,7 +44,7 @@ cat > "$conf" <<EOF
 (register-services
   (list (system-log-service %endpoints
                             #:message-destination
-                            ;; shepherd's messages are associated with the
+                            ;; lead's messages are associated with the
                             ;; 'daemon' facility; make sure we can find
                             ;; them.
                             (lambda (message)
@@ -65,8 +65,8 @@ EOF
 
 rm -f "$pid"
 
-# Log to syslog, with syslog implemented by shepherd itself.
-shepherd -I -s "$socket" -c "$conf" --syslog="$syslog_socket" --pid="$pid" &
+# Log to syslog, with syslog implemented by lead itself.
+lead -I -s "$socket" -c "$conf" --syslog="$syslog_socket" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
@@ -84,7 +84,7 @@ kill -0 "$logger_pid"
 
 eventually "grep 'logging from $logger_pid' '$syslog_file'"
 
-# Check that what shepherd logs internally is saved as UTF-8.
+# Check that what lead logs internally is saved as UTF-8.
 cat >> "$conf" <<EOF
 ;; -*- coding: utf-8 -*-
 (display "Party time! 🥳\n")

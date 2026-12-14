@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test SELinux support.
+# PSD Lead --- Test SELinux support.
 # Copyright © 2026 coopi <coldsideofyourpillow@disroot.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -36,10 +36,10 @@ library="$PWD/t-selinux-fixture-$$.so"
 trace="$PWD/t-selinux-trace-$$"
 plain_marker="$PWD/t-selinux-plain-$$"
 labeled_marker="$PWD/t-selinux-labeled-$$"
-context="system_u:system_r:shepherd_test_t:s0"
+context="system_u:system_r:lead_test_t:s0"
 missing_library="$PWD/t-no-such-libselinux-$$.so"
 
-stop_shepherd() {
+stop_lead() {
 	if test -s "$1"; then
 		kill "$(cat "$1")" || true
 	fi
@@ -47,8 +47,8 @@ stop_shepherd() {
 }
 
 cleanup() {
-	stop_shepherd "$pid_unavailable"
-	stop_shepherd "$pid_fixture"
+	stop_lead "$pid_unavailable"
+	stop_lead "$pid_fixture"
 	cat "$log_unavailable" "$log_fixture" 2>/dev/null || true
 	rm -f "$socket_unavailable" "$conf_unavailable" "$log_unavailable" \
 		"$socket_fixture" "$conf_fixture" "$log_fixture" \
@@ -113,7 +113,7 @@ selinux_init_load_policy (int *enforce)
 int
 setexeccon_raw (const char *context)
 {
-  const char *trace = getenv ("SHEPHERD_SELINUX_TEST_TRACE");
+  const char *trace = getenv ("LEAD_SELINUX_TEST_TRACE");
   FILE *port;
 
   if (trace == NULL)
@@ -135,16 +135,16 @@ EOF
 }
 
 compile_fixture() {
-	# The fixture exercises Shepherd's libselinux ABI plumbing, not SELinux.
+	# The fixture exercises Lead's libselinux ABI plumbing, not SELinux.
 	fixture_source >"$1"
 	${CC:-gcc} -Wall -Wextra -shared -fPIC "$1" -o "$2"
 }
 
 check_initialization() {
 	"$GUILE" -c '
-      (use-modules (shepherd system))
+      (use-modules (lead system))
       (%selinux-library (car (reverse (command-line))))
-      (let* ((module (resolve-interface (quote (shepherd selinux))))
+      (let* ((module (resolve-interface (quote (lead selinux))))
              (initialize-selinux
               (module-ref module (quote initialize-selinux))))
         (unless (eq? (initialize-selinux) (quote loaded))
@@ -156,7 +156,7 @@ test_missing_library() {
 		"$context"
 
 	# Selecting a missing library is harmless until SELinux is requested.
-	shepherd -I -s "$socket_unavailable" -c "$conf_unavailable" \
+	lead -I -s "$socket_unavailable" -c "$conf_unavailable" \
 		-l "$log_unavailable" --pid="$pid_unavailable" \
 		--selinux-library="$missing_library" &
 	wait_for_file "$pid_unavailable"
@@ -175,7 +175,7 @@ test_missing_library() {
 	grep 'SELinux context requested but libselinux is unavailable' \
 		"$log_unavailable"
 
-	stop_shepherd "$pid_unavailable"
+	stop_lead "$pid_unavailable"
 }
 
 test_fixture_library() {
@@ -184,8 +184,8 @@ test_fixture_library() {
 	rm -f "$trace" "$labeled_marker"
 
 	# Exercise the real fork/exec path through the selected library.
-	SHEPHERD_SELINUX_TEST_TRACE="$trace" \
-		shepherd -I -s "$socket_fixture" -c "$conf_fixture" \
+	LEAD_SELINUX_TEST_TRACE="$trace" \
+		lead -I -s "$socket_fixture" -c "$conf_fixture" \
 		-l "$log_fixture" --pid="$pid_fixture" \
 		--selinux-library="$library" &
 	wait_for_file "$pid_fixture"
@@ -196,7 +196,7 @@ test_fixture_library() {
 	grep -Fx "$context" "$trace"
 	herd -s "$socket_fixture" stop labeled
 
-	stop_shepherd "$pid_fixture"
+	stop_lead "$pid_fixture"
 }
 
 trap cleanup EXIT

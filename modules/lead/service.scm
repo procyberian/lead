@@ -9,22 +9,22 @@
 ;; Copyright (C) 2020 Oleg Pykhalov <go.wigust@gmail.com>
 ;; Copyright (C) 2023 Ulf Herrman <striness@tilde.club>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd service)
+(define-module (lead service)
   #:use-module ((fibers)
                 #:hide (sleep))
   #:use-module (fibers channels)
@@ -46,15 +46,15 @@
   #:use-module (ice-9 format)
   #:use-module (ice-9 vlist)
   #:autoload   (ice-9 pretty-print) (truncated-print)
-  #:use-module (shepherd support)
-  #:use-module (shepherd comm)
-  #:use-module (shepherd config)
-  #:use-module (shepherd logger)
-  #:autoload   (shepherd selinux) (set-selinux-exec-context)
-  #:use-module (shepherd system)
-  #:use-module (shepherd endpoints)
-  #:use-module (shepherd process)
-  #:use-module (shepherd settings)
+  #:use-module (lead support)
+  #:use-module (lead comm)
+  #:use-module (lead config)
+  #:use-module (lead logger)
+  #:autoload   (lead selinux) (set-selinux-exec-context)
+  #:use-module (lead system)
+  #:use-module (lead endpoints)
+  #:use-module (lead process)
+  #:use-module (lead settings)
   #:re-export (endpoint                           ;compatibility with 0.10.x
                endpoint?
                endpoint-name
@@ -213,7 +213,7 @@
   "Return a new action with the given @var{name}, a symbol, that executes
 @var{proc}, a one-argument procedure that is passed the service's running
 value.  Use @var{doc} as the documentation of that action."
-  ;; Note: In the Shepherd up to 0.9.x, (action SERVICE NAME), where both
+  ;; Note: In the Lead up to 0.9.x, (action SERVICE NAME), where both
   ;; SERVICE and NAME are a symbol, would invoke NAME on SERVICE.  The
   ;; assertions below should catch misuses like that.
   (check-argument-types (symbol? name)
@@ -256,7 +256,7 @@ use 'actions' instead.")
 (define default-respawn-limit
   ;; Respawning CAR times in CDR seconds will disable the service.
   ;;
-  ;; XXX: The terrible hack in (shepherd) using SIGALRM to work around
+  ;; XXX: The terrible hack in (lead) using SIGALRM to work around
   ;; unreliable SIGCHLD delivery means that it might take up to 1 second for
   ;; SIGCHLD to be delivered.  Thus, arrange for the car to be lower than the
   ;; cdr.
@@ -1519,7 +1519,7 @@ clients."
 ;;;
 
 (define (service-registry channel)
-  "Encapsulate shepherd state (registered and running services) and serve
+  "Encapsulate lead state (registered and running services) and serve
 requests arriving on @var{channel}."
   (let loop ((registered vlist-null))
     (define (unregister services)
@@ -1643,7 +1643,7 @@ background.  In other words, this procedure returns immediately without
 waiting until all of @var{services} have been started.
 
 This procedure can be useful in a configuration file because it lets you
-interact right away with shepherd using the @command{herd} command."
+interact right away with lead using the @command{herd} command."
   (define (lookup name)
     (match (lookup-service name)
       (#f
@@ -1941,7 +1941,7 @@ is disabled."
          (primitive-exit 1))))))
 
 (define %precious-signals
-  ;; Signals that the shepherd process handles.
+  ;; Signals that the lead process handles.
   (list SIGCHLD SIGINT SIGHUP SIGTERM))
 
 (define (handle-unrecoverable-exception command exception)
@@ -2718,7 +2718,7 @@ otherwise by updating its state."
 (define (fork-with-blocked-signals child-thunk)
   "Fork a process that calls @var{child-thunk} and return its PID.  The child
 starts with @code{%precious-signals} blocked, so that a signal it receives
-before resetting their handlers does not run shepherd's handlers; the signal
+before resetting their handlers does not run lead's handlers; the signal
 mask of the parent is left unchanged."
   ;; Nothing between blocking and restoring can suspend the current fiber, so
   ;; the mask cannot leak to other fibers.
@@ -2905,7 +2905,7 @@ it such that @var{service} will receive a notification whenever it terminates.
 Return the PID of the new process.
 
 The child process starts with @code{%precious-signals} blocked, since until
-it restores their default handlers it would otherwise run shepherd's own
+it restores their default handlers it would otherwise run lead's own
 handlers for these signals.  @var{child-thunk} must restore the handlers and
 unblock the signals before calling @code{exec}.  The signal mask of the caller
 is left unchanged."
@@ -3179,9 +3179,9 @@ when waiting for a PID file to appear.")))))
                      ;; shouldn't be delayed, use a separate symbol for this.
                      ((_ str) str))))
     (service
-     '(root shepherd)
+     '(root lead)
      #:documentation
-     (G_ "The root service is used to operate on shepherd itself.")
+     (G_ "The root service is used to operate on lead itself.")
      #:requirement '()
      #:respawn? #f
      #:start (lambda args
@@ -3193,7 +3193,7 @@ when waiting for a PID file to appear.")))))
                               (change-value (process (getpid) #f))))
                  (process (getpid) #f)))
      #:stop (lambda (unused . args)
-	      (local-output (l10n "Exiting shepherd..."))
+	      (local-output (l10n "Exiting lead..."))
               (shutdown-services)
 	      (quit))
 
@@ -3212,13 +3212,13 @@ when waiting for a PID file to appear.")))))
                  ;; A rudimentary attempt to have 'herd help' return something
                  ;; sensible.
                  (G_ "\
-This is the help message for the 'root' service of the Shepherd.  The 'root'
-service is used to control the Shepherd itself and it supports several
+This is the help message for the 'root' service of the Lead.  The 'root'
+service is used to control the Lead itself and it supports several
 actions.  For instance, running 'herd status root' shows information about the
-Shepherd, and running 'herd status' returns a summary of each service.
+Lead, and running 'herd status' returns a summary of each service.
 
 Try 'herd doc root list-actions' to see the list of available actions.
-Run 'info shepherd' to access the user manual.")))
+Run 'info lead' to access the user manual.")))
 
               (status
                (G_ "Return an s-expression showing information about all the services.
@@ -3272,12 +3272,12 @@ doing nothing.")))
 
               ;; Evaluate arbitrary code.
               (load
-               (G_ "Load the Scheme code from FILE into shepherd.
+               (G_ "Load the Scheme code from FILE into lead.
 This is potentially dangerous.  You have been warned.")
                (lambda (running file-name)
                  (load-config file-name)))
               (eval
-               (G_ "Evaluate the given Scheme expression into the shepherd.
+               (G_ "Evaluate the given Scheme expression into the lead.
 This is potentially dangerous, be careful.")
                (lambda (running str)
                  (let ((exp (call-with-input-string str read)))
@@ -3295,7 +3295,7 @@ removing them if needed.")
                (lambda (running service-name)
                  (deregister-service service-name)))
               (reload
-               (G_ "Unload all services, then load from FILE-NAME into shepherd.  This
+               (G_ "Unload all services, then load from FILE-NAME into lead.  This
 is potentially dangerous.  You have been warned.")
                (lambda (running file-name)
                  (and (deregister-service "all")  ; unload all services
@@ -3303,14 +3303,14 @@ is potentially dangerous.  You have been warned.")
               ;; Go into the background.
               (daemonize
                (G_ "Go into the background.  Be careful, this means that a new
-process will be created, so shepherd will not get SIGCHLD signals anymore
+process will be created, so lead will not get SIGCHLD signals anymore
 if previously spawned children terminate.  Therefore, this action should
 usually only be used (if at all) *before* children get spawned for which
 we want to receive these signals.")
                (lambda (running)
                  (cond ((currently-dry-run?)
                         (local-output
-                         (l10n "The shepherd process would daemonize (dry run).")))
+                         (l10n "The lead process would daemonize (dry run).")))
                        ((= 1 (getpid))
                         (local-output (l10n "Running as PID 1, so not daemonizing.")))
                        ((fold-services (lambda (service found?)
@@ -3325,7 +3325,7 @@ we want to receive these signals.")
                         (local-output (l10n "Daemonizing..."))
 
                         ;; Tell the 'primitive-fork' replacement installed by
-                        ;; (shepherd) that it must preserve the replacement bindings
+                        ;; (lead) that it must preserve the replacement bindings
                         ;; for 'sleep', 'system*', etc.
                         (if (zero? (primitive-fork #:preserve-replacement-bindings? #t))
                             (let ((null (open-fdes "/dev/null" O_RDWR)))

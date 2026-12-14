@@ -1,27 +1,27 @@
 ;; timer.scm -- Timer service.
 ;; Copyright (C) 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd service timer)
-  #:use-module ((shepherd config) #:select (%localstatedir))
-  #:use-module (shepherd service)
-  #:use-module (shepherd support)
-  #:use-module (shepherd comm)
-  #:autoload   (shepherd real-time) (get-message/real-time-timeout)
+(define-module (lead service timer)
+  #:use-module ((lead config) #:select (%localstatedir))
+  #:use-module (lead service)
+  #:use-module (lead support)
+  #:use-module (lead comm)
+  #:autoload   (lead real-time) (get-message/real-time-timeout)
   #:use-module ((fibers) #:hide (sleep))
   #:use-module (fibers channels)
   #:use-module (srfi srfi-1)
@@ -635,7 +635,7 @@ value, and, optionally, @var{selinux-context}."
                ('resource-limits resource-limits)
                rest ...)
      ;; Note: 'selinux-context' and 'nice' were added in 1.1.0; they are
-     ;; missing when talking to an older shepherd.
+     ;; missing when talking to an older lead.
      (alist-let* rest (selinux-context nice)
        (command arguments #:user user #:group group
                 #:supplementary-groups supplementary-groups
@@ -719,7 +719,7 @@ each run is a status/end/start tuple, shows that one or more occurrences of
 (define (timer-persistent-state-file name)
   "Return the name of the persistent state file for @var{name}, a service name."
   (in-vicinity (if (zero? (getuid))
-                   (in-vicinity %localstatedir "lib/shepherd/timers")
+                   (in-vicinity %localstatedir "lib/lead/timers")
                    (in-vicinity %user-state-dir "timers"))
                (uri-encode (symbol->string name))))
 
@@ -808,10 +808,10 @@ procedure will perform @var{action} for @var{occurrences} iterations of
 @code{event}, a calendar event as returned by @code{calendar-event}.
 @var{action} may be either a command (returned by @code{command}) or a thunk;
 in the latter case, the thunk must be suspendable or it could block the whole
-shepherd process.
+lead process.
 
 When @var{log-file} is true, log the output of @var{action} to that file
-rather than in the global shepherd log.
+rather than in the global lead log.
 
 When @var{wait-for-termination?} is true, wait until @var{action} has finished
 before considering executing it again; otherwise, perform @var{action}

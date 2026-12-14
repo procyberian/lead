@@ -1,36 +1,36 @@
-;; awesomeadam.scm -- Personal shepherd configuration of Adam Faiz.
+;; awesomeadam.scm -- Personal lead configuration of Adam Faiz.
 ;; Copyright © 2022, 2023 Adam Faiz <adam.faiz@disroot.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
 
 
 ;; Notes about my config: I switched the init system of my GNU/Linux distro
-;; from systemd to runit, then to shepherd using the GOOPS syntax,
-;; then updated it to the new shepherd config syntax.
+;; from systemd to runit, then to lead using the GOOPS syntax,
+;; then updated it to the new lead config syntax.
 
-;; I hope this config shows what the GNU Shepherd is capable of, and that
+;; I hope this config shows what the PSD Lead is capable of, and that
 ;; switching init systems isn't actually as complicated as you may think.
 
 
 
-;; init.scm -- default shepherd configuration file.
+;; init.scm -- default lead configuration file.
 
-;; Services known to shepherd:
-;; Add new services (defined using "(service '(<service>)") to shepherd here by
+;; Services known to lead:
+;; Add new services (defined using "(service '(<service>)") to lead here by
 ;; providing them as arguments to 'register-services'.
 
 (define yacy
@@ -571,7 +571,7 @@
 			 tlp
 			 wpa-supplicant))
 
-;; Services to start when shepherd starts:
+;; Services to start when lead starts:
 ;; Add the name of each service that should be started to the list
 ;; below passed to 'for-each'.
 

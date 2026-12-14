@@ -19,7 +19,7 @@
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with GNU Guix.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd colors)          ;copied from Guix with minor changes
+(define-module (lead colors)          ;copied from Guix with minor changes
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-9 gnu)

@@ -1,22 +1,22 @@
-# GNU Shepherd --- Make sure shepherd doesn't fail when $HOME is not writable.
+# PSD Lead --- Make sure lead doesn't fail when $HOME is not writable.
 # Copyright © 2014, 2016, 2022 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 
 HOME=/nowhere
 export HOME
@@ -35,12 +35,12 @@ herd="herd -s $socket"
 trap "rm -f $socket;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
-# Make sure 'shepherd' starts even though $HOME is not writable.
-shepherd -I -s "$socket" -c /dev/null -l /dev/null --pid="$pid" &
-shepherd_pid="$!"
+# Make sure 'lead' starts even though $HOME is not writable.
+lead -I -s "$socket" -c /dev/null -l /dev/null --pid="$pid" &
+lead_pid="$!"
 
 # Wait until it's ready, or until it terminates.
-while ! test -f "$pid" ; do kill -0 "$shepherd_pid" ; sleep 0.3 ; done
+while ! test -f "$pid" ; do kill -0 "$lead_pid" ; sleep 0.3 ; done
 
 kill -0 `cat "$pid"`
 $herd status root

@@ -7,4 +7,4 @@
 (set! %load-compiled-path
       (append '("%modbuilddir%" "%FIBERS_OBJECT_DIRECTORY%") %load-compiled-path))
 
-(apply (@ (shepherd scripts reboot) main) (cdr (command-line)))
+(apply (@ (lead scripts reboot) main) (cdr (command-line)))

@@ -1,23 +1,23 @@
-# GNU Shepherd --- Test log rotation.
+# PSD Lead --- Test log rotation.
 # Copyright © 2024-2026 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2026 Maxim Cournoyer <maxim@guixotic.coop>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -42,8 +42,8 @@ trap "zcat $log.* || true; cat $log || true;
       test -f $pid && kill \`cat $pid\` || true; rm -f $pid" EXIT
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service log-rotation)
-             (shepherd service timer)
+(use-modules (lead service log-rotation)
+             (lead service timer)
              (srfi srfi-19))
 
 (define logging-command
@@ -93,16 +93,16 @@ cat > "$conf" <<EOF
 EOF
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="$(cat "$pid")"
+lead_pid="$(cat "$pid")"
 
 file_descriptors ()
 {
-    ls -l /proc/$shepherd_pid/fd/[0-9]* | sort
+    ls -l /proc/$lead_pid/fd/[0-9]* | sort
 }
 
 file_descriptor_count ()
@@ -221,8 +221,8 @@ check_for_new_fds is_error
 # Check use of a latent expression for #:external-log-files.
 
 cat > "$conf" <<EOF
-(use-modules (shepherd service log-rotation)
-             (shepherd service timer)
+(use-modules (lead service log-rotation)
+             (lead service timer)
              (srfi srfi-19))
 
 (define today

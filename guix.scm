@@ -1,1 +1,1 @@
-.guix/modules/shepherd-package.scm
+.guix/modules/lead-package.scm

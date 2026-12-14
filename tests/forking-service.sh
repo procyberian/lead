@@ -1,23 +1,23 @@
-# GNU Shepherd --- Test detecting a forked process' termination
+# PSD Lead --- Test detecting a forked process' termination
 # Copyright © 2016, 2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -103,12 +103,12 @@ EOF
 cat $conf
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
 # Make sure the call to 'default-pid-file-timeout' changed the same-named
 # setting.
@@ -125,7 +125,7 @@ service_pid_value="`cat $service_pid`"
 # now kill it
 kill "$service_pid_value"
 while kill -0 "$service_pid_value"; do sleep 0.3; done
-# shepherd should notice that the service has stopped within seconds
+# lead should notice that the service has stopped within seconds
 within_seconds 10 "$herd status test | grep stopped"
 
 
@@ -139,7 +139,7 @@ test "`cat $PWD/$service2_started`" = "started"
 rm -f "$service2_pid"
 kill $service2_pid_value
 while kill -0 "$service2_pid_value"; do sleep 0.3; done
-# shepherd should notice that the service has stopped, and restart it, within seconds
+# lead should notice that the service has stopped, and restart it, within seconds
 within_seconds 10 "$herd status test2 | grep 'Last respawned'"
 test "`cat $PWD/$service2_started`" = "started
 started"

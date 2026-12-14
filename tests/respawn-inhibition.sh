@@ -1,22 +1,22 @@
-# GNU Shepherd --- Ensure respawning is inhibited when shutting down.
+# PSD Lead --- Ensure respawning is inhibited when shutting down.
 # Copyright © 2025-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -77,11 +77,11 @@ cat > "$conf"<<EOF
 (start-in-the-background (cons 'terminator other-service-names))
 EOF
 
-shepherd -c "$conf" -n		# should succeed
+lead -c "$conf" -n		# should succeed
 
 rm -f "$pid"
 
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 main_pid=$!
 
 # Wait till it's ready.
@@ -94,10 +94,10 @@ $herd status
 # of all the other services in its 'stop' method.
 $herd stop root
 
-# Wait until shepherd is really gone.
+# Wait until lead is really gone.
 wait $main_pid
 
-# Processes were indeed terminated but respawning was inhibited since shepherd
+# Processes were indeed terminated but respawning was inhibited since lead
 # was shutting down.
 grep "terminated with signal 15" "$log"
 grep -v "Respawning" "$log"

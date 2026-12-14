@@ -3,4 +3,4 @@
 (channel
   (version 0)
   (directory ".guix/modules")
-  (url "https://codeberg.org/shepherd/shepherd.git")) ;the primary URL
+  (url "https://codeberg.org/PSD/lead.git")) ;the primary URL

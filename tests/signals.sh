@@ -1,23 +1,23 @@
-# GNU Shepherd --- Make sure SIGINT, SIGTERM, and SIGHUP are correctly handled.
+# PSD Lead --- Make sure SIGINT, SIGTERM, and SIGHUP are correctly handled.
 # Copyright © 2014, 2016, 2023, 2025 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -59,14 +59,14 @@ EOF
 for signal in INT TERM HUP; do
 
   rm -f "$pid" "$stamp" "$socket" "$config_stamp"
-  shepherd -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
+  lead -I -s "$socket" -c "$conf" --pid="$pid" --log="$log" &
 
   wait_for_file "$pid"
 
   # The config file is evaluated asynchronously, so wait until it's been loaded.
   wait_for_file "$config_stamp"
 
-  # Send signal to shepherd.
+  # Send signal to lead.
   kill -$signal "`cat "$pid"`"
   wait $(cat "$pid")
 

@@ -1,35 +1,35 @@
 ;; logger.scm -- Logging service output.
 ;; Copyright (C) 2022-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd logger)
+(define-module (lead logger)
   #:use-module ((fibers)
                 #:hide (sleep))
   #:use-module (fibers channels)
   #:use-module (fibers operations)
-  #:use-module (shepherd comm)
-  #:autoload   (shepherd service) (current-service
+  #:use-module (lead comm)
+  #:autoload   (lead service) (current-service
                                    register-service-logger
                                    service-canonical-name
                                    service-running-value
                                    service-status)
-  #:autoload   (shepherd process) (process?
+  #:autoload   (lead process) (process?
                                    process-id)
-  #:use-module (shepherd support)
+  #:use-module (lead support)
   #:use-module (ice-9 textual-ports)
   #:use-module (ice-9 match)
   #:export (default-log-history-size
@@ -448,7 +448,7 @@ it's logging for @var{service}."
             (lambda (port)
               ;; Note: 'simple-format' is not suspendable, hence 'put-string'.
               ;; Log a syslog message with PRI LOG_DAEMON | LOG_INFO.
-              (let ((str (simple-format #f "<30>shepherd[~a]: ~a~%"
+              (let ((str (simple-format #f "<30>lead[~a]: ~a~%"
                                         (getpid) line)))
                 (put-string port str))))
 

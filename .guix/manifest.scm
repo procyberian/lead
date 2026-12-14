@@ -1,24 +1,24 @@
 ;;; manifest.scm -- Guix manifest for continuous integration.
 ;;; Copyright © 2023-2026 Ludovic Courtès <ludo@gnu.org>
 ;;;
-;;; This file is part of the GNU Shepherd.
+;;; This file is part of the PSD Lead.
 ;;;
-;;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;;; under the terms of the GNU General Public License as published by
 ;;; the Free Software Foundation; either version 3 of the License, or (at
 ;;; your option) any later version.
 ;;;
-;;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;;; The PSD Lead is distributed in the hope that it will be useful, but
 ;;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;;; GNU General Public License for more details.
 ;;;
 ;;; You should have received a copy of the GNU General Public License
-;;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
 (use-modules (guix)
              (guix profiles)
-             (shepherd-package)
+             (lead-package)
              (gnu system)
              ((gnu system vm)
               #:select (virtual-machine
@@ -50,10 +50,10 @@ TARGET."
                  (map (lambda (package)
                         (package->manifest-entry* package system))
                       (append
-                       (list shepherd
-                             shepherd-from-tarball)
+                       (list lead
+                             lead-from-tarball)
                        (if (string-suffix? "-linux" system)
-                           (list shepherd/libevent)
+                           (list lead/libevent)
                            '()))))
                '("x86_64-linux"
                  "i686-linux"
@@ -64,14 +64,14 @@ TARGET."
 (define cross-builds
   (manifest
    (map (lambda (target)
-          (package->manifest-entry* shepherd-from-tarball "x86_64-linux"
+          (package->manifest-entry* lead-from-tarball "x86_64-linux"
                                     #:target target))
         '("i586-pc-gnu"
           "aarch64-linux-gnu"
           "riscv64-linux-gnu"))))
 
-(define (operating-system-with-latest-shepherd os)
-  "Return @var{os}, running with the current Shepherd."
+(define (operating-system-with-latest-lead os)
+  "Return @var{os}, running with the current Lead."
   (operating-system
     (inherit os)
     (essential-services
@@ -79,16 +79,16 @@ TARGET."
                        this-operating-system)
        (shepherd-root-service-type
         config => (shepherd-configuration
-                   (shepherd shepherd)))))))
+                   (shepherd lead)))))))
 
 (define system-test/base
-  ;; "Base" system test running against the latest Shepherd.
+  ;; "Base" system test running against the latest Lead.
   (system-test
    (name "system-test-base")
-   (description "Test Guix System with the latest Shepherd.")
+   (description "Test Guix System with the latest Lead.")
    (value
     (let* ((os (marionette-operating-system
-                (operating-system-with-latest-shepherd %simple-os)
+                (operating-system-with-latest-lead %simple-os)
                 #:imported-modules '((gnu services herd)
                                      (guix combinators))))
            (vm (virtual-machine os)))
@@ -99,17 +99,17 @@ TARGET."
                       name)))))
 
 (define system-test/syslogd
-  ;; "Base" system test running against the latest Shepherd.
+  ;; "Base" system test running against the latest Lead.
   (system-test
    (name "system-test-syslogd")
-   (description "Test Guix System with the latest Shepherd and with the
+   (description "Test Guix System with the latest Lead and with the
 built-in system log (syslogd) service.")
    (value
     ;; Note: As of Guix commit 8492a3c8962664db4bd0e7475f63be0ef59db87a (March
     ;; 2025), '%base-services' includes a 'shepherd-system-log-service-type'
     ;; instance.  Assume we're using a commit more recent than this.
     (let* ((os (marionette-operating-system
-                (operating-system-with-latest-shepherd %simple-os)
+                (operating-system-with-latest-lead %simple-os)
                 #:imported-modules '((gnu services herd)
                                      (guix combinators))))
            (vm (virtual-machine os)))
@@ -129,7 +129,7 @@ built-in system log (syslogd) service.")
      (name "system-test-root-unmount")
      (value
       (let ((os (marionette-operating-system
-                 (operating-system-with-latest-shepherd %simple-os)
+                 (operating-system-with-latest-lead %simple-os)
                  #:imported-modules '((gnu services herd)
                                       (guix combinators)))))
         (run-root-unmount-test os))))))

@@ -1,23 +1,23 @@
-;; GNU Shepherd --- Test the system log service.
+;; PSD Lead --- Test the system log service.
 ;; Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (test-system-log-internal)
-  #:use-module (shepherd service system-log)
+  #:use-module (lead service system-log)
   #:use-module (srfi srfi-64))
 
 (define (call-with-c-locale thunk)
@@ -74,9 +74,9 @@ sudo: ludo : TTY=pts/0 ; PWD=/home/ludo ; USER=root ; COMMAND=xyz"
 (test-equal "read-system-log-message, raw"
   (list (system-log-facility user)
         (system-log-priority notice)
-        "shepherd[1]: Stopping service tor...")
+        "lead[1]: Stopping service tor...")
   ;; This message lacks the usual syslog header.
-  (call-with-input-string "shepherd[1]: Stopping service tor...\n"
+  (call-with-input-string "lead[1]: Stopping service tor...\n"
     (lambda (port)
       (let ((message (read-system-log-message port)))
         (list (system-log-message-facility message)

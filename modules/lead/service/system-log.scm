@@ -1,33 +1,33 @@
 ;; system-log.scm -- Reading from the "system log" or "syslog".
 ;; Copyright (C) 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd service system-log)
+(define-module (lead service system-log)
   #:use-module (fibers)
-  #:use-module (shepherd endpoints)
-  #:use-module (shepherd service)
-  #:use-module (shepherd support)
-  #:autoload   (shepherd config) (%localstatedir)
-  #:autoload   (shepherd logger) (default-log-history-size
+  #:use-module (lead endpoints)
+  #:use-module (lead service)
+  #:use-module (lead support)
+  #:autoload   (lead config) (%localstatedir)
+  #:autoload   (lead logger) (default-log-history-size
                                   open-log-file
                                   log-line
                                   rotate-and-reopen-log-file
                                   publication-hub)
-  #:autoload   (shepherd comm) (system-log-file
+  #:autoload   (lead comm) (system-log-file
                                 define-record-type-serializer)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)

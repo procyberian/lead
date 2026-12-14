@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test the logging capabilities of 'make-process-constructor'.
+# PSD Lead --- Test the logging capabilities of 'make-process-constructor'.
 # Copyright © 2022-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -111,12 +111,12 @@ cat > "$conf"<<EOF
 EOF
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
 wait_for_file "$service_pid"
 eventually "$herd status test-file-logging | grep running"
@@ -141,7 +141,7 @@ $herd status test-file-logging | \
 # Return the file descriptor corresponding to the given file.
 find_file_descriptor ()
 {
-    for fd in "/proc/$shepherd_pid/fd"/*
+    for fd in "/proc/$lead_pid/fd"/*
     do
 	if [ "$(readlink $fd)" = "$1" ]
 	then
@@ -210,7 +210,7 @@ $herd status
 $herd start talkative-builtin-logging
 
 # Stop the pipe on the first occurrence of the word "heartbeat", causing
-# shepherd to get EPIPE when it eventually tries to send more data.
+# lead to get EPIPE when it eventually tries to send more data.
 $herd follow talkative-builtin-logging | head -20 | grep heartbeat
 
 $herd status talkative-builtin-logging
@@ -243,7 +243,7 @@ grep "End of file while following talkative-file-logging." "$log"
 
 $herd eval root "(let loop () (format #t \"hi from ~a~%\" (getpid)) (sleep 0.2) (loop))" &
 herd_eval_pid=$!
-$herd follow root | head -10 | grep "hi from $shepherd_pid"
+$herd follow root | head -10 | grep "hi from $lead_pid"
 kill $herd_eval_pid
 
 $herd stop root

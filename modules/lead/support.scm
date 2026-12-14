@@ -1,4 +1,4 @@
-;; support.scm -- Various support facilities, used by herd and shepherd.
+;; support.scm -- Various support facilities, used by herd and lead.
 ;; Copyright (C) 2014 A.Sassmannshausen <alex.sassmannshausen@gmail.com>
 ;; Copyright (C) 2013-2014, 2016, 2018, 2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
@@ -6,24 +6,24 @@
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
 ;; Copyright (C) 2025 David Thompson <dave@spritely.institute>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd support)
-  #:use-module (shepherd config)
-  #:autoload   (shepherd colors) (color-output? color colorize-string)
+(define-module (lead support)
+  #:use-module (lead config)
+  #:autoload   (lead colors) (color-output? color colorize-string)
   #:use-module (fibers channels)
   #:use-module (fibers operations)
   #:use-module (fibers timers)
@@ -125,7 +125,7 @@
 ;;; Hooks.
 ;;;
 
-;; Below is a subset of Guile's hook interface that the Shepherd uses.  It is
+;; Below is a subset of Guile's hook interface that the Lead uses.  It is
 ;; necessary because as of Guile 3.0.11, hooks in Guile are implemented in C
 ;; and thus form a continuation barrier.
 
@@ -467,10 +467,10 @@ otherwise return @var{obj}."
 
 (define %gettext-domain
   ;; The gettext message domain.
-  "shepherd")
+  "lead")
 
 (define (initialize-cli)
-  "Perform the usual initialization for stand-alone Shepherd commands."
+  "Perform the usual initialization for stand-alone Lead commands."
   ;; By default don't annoy users with deprecation warnings.  In practice,
   ;; 'define-deprecated' in (ice-9 deprecated) arranges so that those warnings
   ;; are emitted at expansion-time only, but there are cases where they could
@@ -574,15 +574,16 @@ since that would amount to evaluating it eagerly."
 (define* (display-version #:optional (program-name (program-name)))
   (local-output "~a (~a) ~a" program-name package-name Version)
   ;; TRANSLATORS: '~a' is a placeholder for the copyright year.
-  (local-output (l10n "Copyright (C) ~a the Shepherd authors") 2026)
+  (local-output (l10n "Copyright (C) ~a the PSD Lead authors") 2026)
   (local-output (l10n "\
-License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
+License AGPLv3+: GNU AGPL version 3 or later <https://gnu.org/licenses/agpl.html>
+Upstream GNU Shepherd code: GNU GPL version 3 or later.
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.")))
 
 (define program-name
   ;; Name of the program currently executing.
-  (make-parameter "shepherd"))
+  (make-parameter "lead"))
 
 (define (message-printer color prefix)
   (lambda (message)
@@ -662,7 +663,7 @@ turned into user error messages."
 ;; Home directory of the user.
 (define user-homedir
   ;; Look for $HOME first, to allow users to override the defaults.  This is
-  ;; notably useful when shepherd is built in a Guix chroot.
+  ;; notably useful when lead is built in a Guix chroot.
   (or (getenv "HOME")
 
       ;; When bootstrapping and running as PID 1, /etc/{passwd,shadow} may be
@@ -671,29 +672,29 @@ turned into user error messages."
       "/"))
 
 (define %user-cache-dir
-  ;; Default cache directory if shepherd is run as a normal user.
+  ;; Default cache directory if lead is run as a normal user.
   (string-append (or (getenv "XDG_CACHE_HOME")
                      (string-append user-homedir "/.cache"))
-                 "/shepherd"))
+                 "/lead"))
 
 (define %user-config-dir
-  ;; Default config directory if shepherd is run as a normal user.
+  ;; Default config directory if lead is run as a normal user.
   (string-append (or (getenv "XDG_CONFIG_HOME")
                      (string-append user-homedir "/.config"))
-                 "/shepherd"))
+                 "/lead"))
 
 (define %user-state-dir
-  ;; Default state directory if shepherd is run as a normal user.
+  ;; Default state directory if lead is run as a normal user.
   (string-append (or (getenv "XDG_STATE_HOME")
                      (string-append user-homedir "/.local/state"))
-                 "/shepherd"))
+                 "/lead"))
 
 (define %user-log-dir
-  ;; Default log directory if shepherd is run as a normal user.
+  ;; Default log directory if lead is run as a normal user.
   %user-state-dir)
 
 (define %user-runtime-dir
-  ;; Default runtime directory if shepherd is run as a normal user.
+  ;; Default runtime directory if lead is run as a normal user.
   (string-append (or (getenv "XDG_RUNTIME_DIR")
                      (format #f "/run/user/~s" (getuid)))))
 
@@ -707,19 +708,19 @@ TARGET should be a string representing a filepath + name."
        (string-append
         ;; TRANSLATORS: Please keep double semicolons at the beginning of each
         ;; line: they introduce comments in the Scheme language.  Also, keep
-        ;; "shepherd" untranslated.  Thank you!  :-)
-        (l10n ";; init.scm -- default shepherd configuration file.\n")
+        ;; "lead" untranslated.  Thank you!  :-)
+        (l10n ";; init.scm -- default lead configuration file.\n")
         "\n"
         (l10n "\
-;; Services known to shepherd:
-;; Add new services (defined using 'service') to shepherd here by
+;; Services known to lead:
+;; Add new services (defined using 'service') to lead here by
 ;; providing them as a list to 'register-services'.\n")
         "(register-services (list))\n\n"
         (l10n "\
-;; Send shepherd into the background.\n")
+;; Send lead into the background.\n")
         "(perform-service-action root-service 'daemonize)\n\n"
         (l10n "\
-;; Services to start when shepherd starts:
+;; Services to start when lead starts:
 ;; Add the name of each service that should be started to the list
 ;; below passed to 'for-each'.\n")
         "(start-in-the-background '())\n")))))
@@ -728,13 +729,13 @@ TARGET should be a string representing a filepath + name."
 (define (user-default-log-file)
   "Return the file name of the user's default log file."
   (mkdir-p %user-log-dir #o700)
-  (string-append %user-log-dir "/shepherd.log"))
+  (string-append %user-log-dir "/lead.log"))
 
 (define (system-default-log-file)
   "Return the file name of the log file of PID 1."
   (let ((log-directory (in-vicinity %localstatedir "log")))
     (mkdir-p log-directory #o700)
-    (in-vicinity log-directory "shepherd.log")))
+    (in-vicinity log-directory "lead.log")))
 
 (define default-logfile-date-format
   ;; 'strftime' format string to prefix each entry in the log.
@@ -746,7 +747,7 @@ TARGET should be a string representing a filepath + name."
 global system configuration file when running as 'root'.  As a side effect,
 create a template configuration file if non exists."
   (if (zero? (getuid))
-      (string-append %sysconfdir "/shepherd.scm")
+      (string-append %sysconfdir "/lead.scm")
       (let ((config-file (string-append %user-config-dir "/init.scm")))
         (mkdir-p %user-config-dir #o700)
         (if (not (file-exists? config-file))
@@ -755,21 +756,21 @@ create a template configuration file if non exists."
 
 ;; Socket directory for the system's instance (PID 1).
 (define %system-socket-dir
-  (string-append %runstatedir "/shepherd"))
+  (string-append %runstatedir "/lead"))
 
 ;; The directory where the socket resides.
 (define default-socket-dir
   (if (zero? (getuid))
       %system-socket-dir
-      (string-append %user-runtime-dir "/shepherd")))
+      (string-append %user-runtime-dir "/lead")))
 
-;; Unix domain socket for receiving commands in shepherd.
+;; Unix domain socket for receiving commands in lead.
 (define default-socket-file
   (string-append default-socket-dir "/socket"))
 
 (define current-socket-file
-  ;; The current socket file listened to by 'shepherd'.
-  (make-parameter (or (getenv "SHEPHERD_SOCKET")
+  ;; The current socket file listened to by 'lead'.
+  (make-parameter (or (getenv "LEAD_SOCKET")
                       default-socket-file)))
 
 ;; Location of the socket of the system's instance (PID 1).
@@ -782,7 +783,7 @@ which has essential bindings pulled in."
   (let ((m (make-fresh-user-module)))
     ;; The typical configuration file wants to do '(service ...)', and
     ;; '(register-services ...)', so provide the relevant bindings by default.
-    (module-use! m (resolve-interface '(shepherd service)))
+    (module-use! m (resolve-interface '(lead service)))
     m))
 
 (define (primitive-load* file)

@@ -1,12 +1,12 @@
-# Spanish translation for shepherd 0.6.1-pre1
-# Copyright (C) 2018, 2019 the authors of Shepherd (msgids)
-# This file is distributed under the same license as the shepherd package.
+# Spanish translation for lead 0.6.1-pre1
+# Copyright (C) 2018, 2019 the authors of Lead (msgids)
+# This file is distributed under the same license as the lead package.
 # Francisco Javier Serrador <fserrador@gmail.com>, 2018.
 # Santiago Vila Doncel <sanvila@unex.es>, 2018.
 # Miguel Ángel Arruga Vivas <rosen644835@gmail.com> 2019
 msgid ""
 msgstr ""
-"Project-Id-Version: shepherd 0.6.1-pre1\n"
+"Project-Id-Version: lead 0.6.1-pre1\n"
 "Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
 "POT-Creation-Date: 2019-05-08 16:22+0200\n"
 "PO-Revision-Date: 2019-05-08 20:10+0200\n"
@@ -26,47 +26,47 @@ msgstr ""
 #. See
 #. <https://www.gnu.org/software/guile/manual/html_node/Formatted-Output.html>
 #. for more info.
-#: modules/shepherd/comm.scm:182
+#: modules/lead/comm.scm:182
 #, scheme-format
 msgid "service '~a' could not be found"
 msgstr "no se pudo encontrar el servicio '~a'"
 
-#: modules/shepherd/comm.scm:185
+#: modules/lead/comm.scm:185
 #, scheme-format
 msgid "service '~a' does not have an action '~a'"
 msgstr "el servicio '~a' no tiene una operación '~a'"
 
-#: modules/shepherd/comm.scm:189
+#: modules/lead/comm.scm:189
 #, scheme-format
 msgid "exception caught while executing '~a' on service '~a':"
 msgstr "excepción atrapada mientras se ejecutaba '~a' en el servicio '~a':"
 
-#: modules/shepherd/comm.scm:194
+#: modules/lead/comm.scm:194
 #, scheme-format
 msgid "something went wrong: ~s"
 msgstr "algo salió mal: ~s"
 
-#: modules/shepherd/scripts/herd.scm:75
+#: modules/lead/scripts/herd.scm:75
 msgid "Started:\n"
 msgstr "Iniciado:\n"
 
-#: modules/shepherd/scripts/herd.scm:77
+#: modules/lead/scripts/herd.scm:77
 msgid "Stopped:\n"
 msgstr "Detenido:\n"
 
 #. TRANSLATORS: Here "one-shot" refers to "one-shot services".  These are
 #. services that are immediately marked as stopped once their 'start'
 #. method has completed.
-#: modules/shepherd/scripts/herd.scm:83
+#: modules/lead/scripts/herd.scm:83
 msgid "One-shot:\n"
 msgstr "Ejecución única (one-shot):\n"
 
-#: modules/shepherd/scripts/herd.scm:96
+#: modules/lead/scripts/herd.scm:96
 #, scheme-format
 msgid "Status of ~a:~%"
 msgstr "Estado de ~a:~%"
 
-#: modules/shepherd/scripts/herd.scm:98
+#: modules/lead/scripts/herd.scm:98
 #, scheme-format
 msgid "  It is started.~%"
 msgstr "  Está iniciado.~%"
@@ -74,76 +74,76 @@ msgstr "  Está iniciado.~%"
 #. TRANSLATORS: The "~s" bit is most of the time a placeholder
 #. for the PID (an integer) of the running process, and
 #. occasionally for another Scheme object.
-#: modules/shepherd/scripts/herd.scm:103
+#: modules/lead/scripts/herd.scm:103
 #, scheme-format
 msgid "  Running value is ~s.~%"
 msgstr "  El valor que está funcionando es ~s.~%"
 
-#: modules/shepherd/scripts/herd.scm:105
+#: modules/lead/scripts/herd.scm:105
 #, scheme-format
 msgid "  It is stopped (one-shot).~%"
 msgstr "  Está detenido (ejecución única/one-shot).~%"
 
-#: modules/shepherd/scripts/herd.scm:107
+#: modules/lead/scripts/herd.scm:107
 #, scheme-format
 msgid "  It is stopped.~%"
 msgstr "  Está detenido:.~%"
 
-#: modules/shepherd/scripts/herd.scm:109
+#: modules/lead/scripts/herd.scm:109
 #, scheme-format
 msgid "  It is enabled.~%"
 msgstr "  Está activado.~%"
 
-#: modules/shepherd/scripts/herd.scm:110
+#: modules/lead/scripts/herd.scm:110
 #, scheme-format
 msgid "  It is disabled.~%"
 msgstr "  Está desactivado.~%"
 
-#: modules/shepherd/scripts/herd.scm:111
+#: modules/lead/scripts/herd.scm:111
 #, scheme-format
 msgid "  Provides ~a.~%"
 msgstr "  Proporciona ~a.~%"
 
-#: modules/shepherd/scripts/herd.scm:112
+#: modules/lead/scripts/herd.scm:112
 #, scheme-format
 msgid "  Requires ~a.~%"
 msgstr "  Requiere ~a.~%"
 
-#: modules/shepherd/scripts/herd.scm:113
+#: modules/lead/scripts/herd.scm:113
 #, scheme-format
 msgid "  Conflicts with ~a.~%"
 msgstr "  Tiene un conflicto con ~a.~%"
 
-#: modules/shepherd/scripts/herd.scm:115
+#: modules/lead/scripts/herd.scm:115
 #, scheme-format
 msgid "  Will be respawned.~%"
 msgstr "  Será reiniciado.~%"
 
-#: modules/shepherd/scripts/herd.scm:116
+#: modules/lead/scripts/herd.scm:116
 #, scheme-format
 msgid "  Will not be respawned.~%"
 msgstr "  No será reiniciado.~%"
 
-#: modules/shepherd/scripts/herd.scm:119
+#: modules/lead/scripts/herd.scm:119
 #, scheme-format
 msgid "  Last respawned on ~a.~%"
 msgstr "  Último reinicio en ~a.~%"
 
-#: modules/shepherd/scripts/herd.scm:169
+#: modules/lead/scripts/herd.scm:169
 #, scheme-format
 msgid "failed to start service ~a"
 msgstr "fallo al iniciar el servicio ~a"
 
-# Nota: shepherd es el nombre del "daemon" y por ese motivo no se traduce.
-#: modules/shepherd/scripts/herd.scm:188
-msgid "premature end-of-file while talking to shepherd"
-msgstr "fin de fichero prematuro mientras se hablaba con shepherd"
+# Nota: lead es el nombre del "daemon" y por ese motivo no se traduce.
+#: modules/lead/scripts/herd.scm:188
+msgid "premature end-of-file while talking to lead"
+msgstr "fin de fichero prematuro mientras se hablaba con lead"
 
-#: modules/shepherd/scripts/herd.scm:203
+#: modules/lead/scripts/herd.scm:203
 msgid "ACTION SERVICE [ARG...]"
 msgstr "OPERACIÓN SERVICIO [ARG...]"
 
-#: modules/shepherd/scripts/herd.scm:204
+#: modules/lead/scripts/herd.scm:204
 msgid ""
 "Apply ACTION (start, stop, status, etc.) on \\\n"
 "SERVICE with the ARGs."
@@ -151,207 +151,207 @@ msgstr ""
 "Aplica OPERACIÓN (start, stop, status, etc.) en \\\n"
 "SERVICIO con los ARGumentos."
 
-#: modules/shepherd/scripts/herd.scm:212 modules/shepherd.scm:100
-#: modules/shepherd.scm:132 modules/shepherd.scm:139 modules/shepherd.scm:146
-#: modules/shepherd.scm:153
+#: modules/lead/scripts/herd.scm:212 modules/lead.scm:100
+#: modules/lead.scm:132 modules/lead.scm:139 modules/lead.scm:146
+#: modules/lead.scm:153
 msgid "FILE"
 msgstr "FICHERO"
 
-#: modules/shepherd/scripts/herd.scm:213
+#: modules/lead/scripts/herd.scm:213
 msgid "send commands to FILE"
 msgstr "envía órdenes a FICHERO"
 
-#: modules/shepherd/scripts/herd.scm:226
+#: modules/lead/scripts/herd.scm:226
 #, scheme-format
 msgid "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"
 msgstr "Modo de empleo: herd OPERACIÓN [SERVICIO [OPCIONES...]]~%"
 
-#: modules/shepherd/support.scm:114
+#: modules/lead/support.scm:114
 #, scheme-format
 msgid "Assertion ~a failed."
 msgstr "Falló la aserción ~a."
 
 #. TRANSLATORS: '~a' is a placeholder for the copyright year.
-#: modules/shepherd/support.scm:242
+#: modules/lead/support.scm:242
 #, scheme-format
-msgid "Copyright (C) ~a the Shepherd authors"
-msgstr "Copyright (C) ~a las autoras de Shepherd"
+msgid "Copyright (C) ~a the Lead authors"
+msgstr "Copyright (C) ~a las autoras de Lead"
 
 # FUZZY
-#: modules/shepherd/support.scm:243
+#: modules/lead/support.scm:243
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n"
 "This is free software: you are free to change and redistribute it.\n"
 "There is NO WARRANTY, to the extent permitted by law."
 msgstr ""
-"Copyright © 2018 las autoras de Shepherd\n"
+"Copyright © 2018 las autoras de Lead\n"
 "Licencia GPLv3+: GPL de GNU versión 3 o posterior <http://gnu.org/licenses/gpl.html>\n"
 "Esto es software libre: usted es libre para cambiarlo y redistribuirlo.\n"
 "No se proporciona NINGUNA GARANTÍA, en la medida en que la ley lo permita."
 
-#: modules/shepherd/support.scm:404
+#: modules/lead/support.scm:404
 msgid "Socket directory setup is insecure."
 msgstr "La configuración del directorio del socket no es segura."
 
-#: modules/shepherd/service.scm:300
+#: modules/lead/service.scm:300
 #, scheme-format
 msgid "Enabled service ~a."
 msgstr "Servicio ~a habilitado."
 
-#: modules/shepherd/service.scm:305
+#: modules/lead/service.scm:305
 #, scheme-format
 msgid "Disabled service ~a."
 msgstr "Servicio ~a deshabilitado."
 
-#: modules/shepherd/service.scm:310
+#: modules/lead/service.scm:310
 #, scheme-format
 msgid "Service ~a is already running."
 msgstr "Servicio ~a ya se encuentra en ejecución."
 
-#: modules/shepherd/service.scm:314
+#: modules/lead/service.scm:314
 #, scheme-format
 msgid "Service ~a is currently disabled."
 msgstr "Servicio ~a está actualmente deshabilitado."
 
-#: modules/shepherd/service.scm:319
+#: modules/lead/service.scm:319
 #, scheme-format
 msgid "Service ~a conflicts with running services ~a."
 msgstr "Servicio ~a entra en conflicto con servicios en ejecución ~a."
 
-#: modules/shepherd/service.scm:331
+#: modules/lead/service.scm:331
 #, scheme-format
 msgid "Service ~a depends on ~a."
 msgstr "Servicio ~a depende de ~a."
 
-#: modules/shepherd/service.scm:353
+#: modules/lead/service.scm:353
 #, scheme-format
 msgid "Service ~a has been started."
 msgstr "El servicio ~a ha sido iniciado."
 
-#: modules/shepherd/service.scm:354
+#: modules/lead/service.scm:354
 #, scheme-format
 msgid "Service ~a could not be started."
 msgstr "No se pudo iniciar el servicio ~a."
 
-#: modules/shepherd/service.scm:395
+#: modules/lead/service.scm:395
 #, scheme-format
 msgid "Service ~a is not running."
 msgstr "Servicio ~a no está en ejecución."
 
-#: modules/shepherd/service.scm:401
+#: modules/lead/service.scm:401
 #, scheme-format
 msgid "Service ~a pending to be stopped."
 msgstr "Servicio ~a esta pendiente de su detención."
 
-#: modules/shepherd/service.scm:437
+#: modules/lead/service.scm:437
 #, scheme-format
 msgid "Service ~a could not be stopped."
 msgstr "No se pudo parar el servicio ~a."
 
-#: modules/shepherd/service.scm:439
+#: modules/lead/service.scm:439
 #, scheme-format
 msgid "Service ~a has been stopped."
 msgstr "Servicio ~a ha sido parado."
 
-#: modules/shepherd/service.scm:523
+#: modules/lead/service.scm:523
 msgid "Unknown keyword.  Try 'doc root help'."
 msgstr "Palabra clave desconocida. Pruebe 'doc root help'."
 
-#: modules/shepherd/service.scm:664
+#: modules/lead/service.scm:664
 #, scheme-format
 msgid "No service provides ~a."
 msgstr "Ningún servicio proporciona ~a."
 
-#: modules/shepherd/service.scm:1069
+#: modules/lead/service.scm:1069
 #, scheme-format
 msgid "warning: 'waitpid' ~a failed unexpectedly: ~a"
 msgstr "aviso: 'waitpid' ~a falló inesperadamente: ~a"
 
-#: modules/shepherd/service.scm:1110
+#: modules/lead/service.scm:1110
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "Volviendo a lanzar ~a."
 
-#: modules/shepherd/service.scm:1120
+#: modules/lead/service.scm:1120
 #, scheme-format
 msgid "Service ~a terminated."
 msgstr "Servicio ~a ha terminado."
 
-#: modules/shepherd/service.scm:1124
+#: modules/lead/service.scm:1124
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Servicio ~a ha sido deshabilitado."
 
-#: modules/shepherd/service.scm:1127
+#: modules/lead/service.scm:1127
 msgid "  (Respawning too fast.)"
 msgstr "  (Volviendo a lanzar demasiado rápido)."
 
-#: modules/shepherd/service.scm:1203
+#: modules/lead/service.scm:1203
 #, scheme-format
 msgid "Unloading all optional services: '~a'..."
 msgstr "Descargando todos los servicios opcionales: '~a'..."
 
-#: modules/shepherd/service.scm:1206 modules/shepherd/service.scm:1221
+#: modules/lead/service.scm:1206 modules/lead/service.scm:1221
 msgid "Done."
 msgstr "Hecho."
 
-#: modules/shepherd/service.scm:1215
+#: modules/lead/service.scm:1215
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Borrando servicio '~a'..."
 
-#: modules/shepherd/service.scm:1228
+#: modules/lead/service.scm:1228
 #, scheme-format
 msgid "Loading ~a."
 msgstr "Cargando ~a."
 
-#: modules/shepherd/service.scm:1277
+#: modules/lead/service.scm:1277
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "¡PID ~a (~a) ha muerto!"
 
-#: modules/shepherd/service.scm:1292
-msgid "Exiting shepherd..."
-msgstr "Saliendo de shepherd..."
+#: modules/lead/service.scm:1292
+msgid "Exiting lead..."
+msgstr "Saliendo de lead..."
 
-#: modules/shepherd/service.scm:1330
+#: modules/lead/service.scm:1330
 msgid "Halting..."
 msgstr "Parando el sistema..."
 
-#: modules/shepherd/service.scm:1339
+#: modules/lead/service.scm:1339
 msgid "Shutting down..."
 msgstr "Apagando..."
 
-#: modules/shepherd/service.scm:1352
+#: modules/lead/service.scm:1352
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Evaluando expresión de usuaria ~a."
 
-#: modules/shepherd/service.scm:1381
+#: modules/lead/service.scm:1381
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Ejecutandose como PID 1, por lo que no se pasa a daemon."
 
-#: modules/shepherd/service.scm:1412
+#: modules/lead/service.scm:1412
 msgid "You must be kidding."
 msgstr "Debe estar bromeando, ¿no?"
 
-#: modules/shepherd/args.scm:44
+#: modules/lead/args.scm:44
 msgid "undocumented option"
 msgstr "opción indocumentada"
 
-#: modules/shepherd/args.scm:136
+#: modules/lead/args.scm:136
 msgid "display version information and exit"
 msgstr "muestra información de la versión y sale"
 
-#: modules/shepherd/args.scm:142
+#: modules/lead/args.scm:142
 msgid "display short usage message and exit"
 msgstr "muestra un mensaje corto de uso y sale"
 
-#: modules/shepherd/args.scm:189
+#: modules/lead/args.scm:189
 msgid "display this help and exit"
 msgstr "muestra esta ayuda y sale"
 
-#: modules/shepherd/args.scm:193
+#: modules/lead/args.scm:193
 msgid " [OPTIONS...] "
 msgstr " [OPCIONES...] "
 
@@ -362,7 +362,7 @@ msgstr " [OPCIONES...] "
 #. ...\n" with the address for translation bugs
 #. (typically your translation team's web or email
 #. address).
-#: modules/shepherd/args.scm:207
+#: modules/lead/args.scm:207
 #, scheme-format
 msgid ""
 "\n"
@@ -381,70 +381,70 @@ msgstr ""
 "página inicial general de ~a:  <~a>\n"
 "Ayuda general sobre el uso de software GNU: <http://www.gnu.org/gethelp/>~%"
 
-#: modules/shepherd/args.scm:254
+#: modules/lead/args.scm:254
 #, scheme-format
 msgid "Option `--~a' is ambiguous."
 msgstr "La opción `--~a' es ambigua."
 
-#: modules/shepherd/args.scm:255
+#: modules/lead/args.scm:255
 #, scheme-format
 msgid "Unknown option: `--~a'."
 msgstr "Opción desconocida: `--~a'."
 
-#: modules/shepherd/args.scm:257
+#: modules/lead/args.scm:257
 msgid "Try `--help'."
 msgstr "Pruebe `--help'."
 
-#: modules/shepherd/args.scm:281
+#: modules/lead/args.scm:281
 #, scheme-format
 msgid "Unknown option: `-~a'."
 msgstr "Opción desconocida: `-~a'."
 
-#: modules/shepherd/args.scm:294
+#: modules/lead/args.scm:294
 #, scheme-format
 msgid "Argument required by `-~a'."
 msgstr "Parámetro necesario para `-~a'."
 
-#: modules/shepherd.scm:101
+#: modules/lead.scm:101
 msgid "use FILE to load and store state"
 msgstr "utiliza FICHERO para cargar y almacenar estado del almacenaje"
 
-#: modules/shepherd.scm:109
+#: modules/lead.scm:109
 msgid "synonym for --silent"
 msgstr "sinónimo para --silent"
 
-#: modules/shepherd.scm:116
+#: modules/lead.scm:116
 msgid "don't do output to stdout"
 msgstr "no da resultados en la salida estándar"
 
-#: modules/shepherd.scm:126
+#: modules/lead.scm:126
 msgid "don't ensure that the setup is secure"
 msgstr "no se asegura de que la configuración es segura"
 
-#: modules/shepherd.scm:133
+#: modules/lead.scm:133
 msgid "log actions in FILE"
 msgstr "registra operaciones en FICHERO"
 
-#: modules/shepherd.scm:140
+#: modules/lead.scm:140
 msgid "when ready, write PID to FILE or stdout"
 msgstr "cuando está preparado, escribe el PID en FICHERO o en la salida estándar"
 
-#: modules/shepherd.scm:147
+#: modules/lead.scm:147
 msgid "read configuration from FILE"
 msgstr "lee la configuración de FICHERO"
 
-#: modules/shepherd.scm:155
+#: modules/lead.scm:155
 msgid "get commands from socket FILE or from stdin (-)"
 msgstr "obtiene órdenes del «socket» FICHERO o de la entrada estándar (-)"
 
-#: modules/shepherd.scm:344
+#: modules/lead.scm:344
 msgid "Rebooting..."
 msgstr "Reiniciando..."
 
-#: modules/shepherd.scm:399
+#: modules/lead.scm:399
 msgid "Invalid command."
 msgstr "Orden no válida."
 
-#: modules/shepherd.scm:418
+#: modules/lead.scm:418
 msgid "invalid command line"
 msgstr "línea de órdenes no válida"

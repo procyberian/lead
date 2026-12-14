@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test shepherd behavior when config file errors out.
+# PSD Lead --- Test lead behavior when config file errors out.
 # Copyright © 2023-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -63,7 +63,7 @@ cat > "$conf" <<EOF
 EOF
 
 rm -f "$pid" "$stamp"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # The 'succeeding' service should be up and running.
 wait_for_file "$child_pid"
@@ -71,12 +71,12 @@ kill -0 "$(cat "$child_pid")"
 
 # Wait till it's ready.
 wait_for_file "$pid"
-shepherd_pid="$(cat $pid)"
+lead_pid="$(cat $pid)"
 
 # Then the 'failing' service should fail.
 wait_for_file "$stamp"
 
-# Despite the failure while loading $conf, shepherd must be up and running.
+# Despite the failure while loading $conf, lead must be up and running.
 $herd status failing | grep "stopped"
 $herd status succeeding | grep "running"
 
@@ -87,7 +87,7 @@ $herd start nonexistent-dependencies 2>&1 | \
 
 $herd stop root
 
-wait $shepherd_pid
+wait $lead_pid
 if kill -0 "$(cat "$child_pid")"; then false; else true; fi
 
 # Bogus configuration that throws when it's loaded.
@@ -96,17 +96,17 @@ this-is-an-unbound-variable
 EOF
 
 # A dry-run should catch the unbound variable error.
-shepherd -c "$conf" -n && false
+lead -c "$conf" -n && false
 
 rm -f "$pid" "$stamp" "$log"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 wait_for_file "$pid"
-shepherd_pid="$(cat $pid)"
+lead_pid="$(cat $pid)"
 eventually "grep \"While loading configuration.* this-is-an-unbound-variable\" \"$log\""
 
-# It should still be possible to communicate with shepherd.
+# It should still be possible to communicate with lead.
 $herd status
 $herd stop root
 
-wait $shepherd_pid
+wait $lead_pid

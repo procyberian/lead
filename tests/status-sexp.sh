@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test status sexps.
+# PSD Lead --- Test status sexps.
 # Copyright © 2016, 2023-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -54,54 +54,54 @@ cat > "$conf"<<EOF
 EOF
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
-kill -0 $shepherd_pid
+kill -0 $lead_pid
 test -S "$socket"
 
 # Code to fetch service status info.
 fetch_status="
   (let ((sock (open-connection \"$socket\")))
-    (write-command (shepherd-command 'status 'root) sock)
+    (write-command (lead-command 'status 'root) sock)
     (read sock))"
 
-# Get the full command line of the shepherd process.  When running under
+# Get the full command line of the lead process.  When running under
 # transparent emulation through Linux binfmt_misc and QEMU, argv[0] is
 # 'qemu-CPU' but the emulated process does not see that when reading its own
 # /proc/self/cmdline.  Thus, to avoid that discrepancy which would lead to a
 # test failure, strip it with the first 'sed' below.
-shepherd_command="
-  $(cat /proc/$shepherd_pid/cmdline \
+lead_command="
+  $(cat /proc/$lead_pid/cmdline \
     | xargs -0 \
     | sed -e's,^[[:graph:]]\+/qemu-[[:graph:]]\+ [[:graph:]]\+ ,,g' \
     | sed -e's/ /" "/g ; s/^/"/; s/$/"/')"
 
-# What 'environ' returns for the 'shepherd' process: the only thing that needs
+# What 'environ' returns for the 'lead' process: the only thing that needs
 # to be changed is the '_' environment variable when using Bash.  Set
-# 'GUILE_JIT_THRESHOLD' on AArch64 because that's what the 'shepherd' binary
+# 'GUILE_JIT_THRESHOLD' on AArch64 because that's what the 'lead' binary
 # currently does there.
 default_environment_variables="\
   $($GUILE -c '(unless (string-null? "'$BASH_VERSION'")
-                 (setenv "_" "'$(command -v shepherd)'"))
+                 (setenv "_" "'$(command -v lead)'"))
                (when (string-prefix? "aarch64" %host-type)
                  (setenv "GUILE_JIT_THRESHOLD" "-1"))
                (write (environ))')"
 
 root_service_sexp="
    (service (version 0)
-      (provides (root shepherd))
+      (provides (root lead))
       (requires ())
       (respawn? #f)
-      (docstring \"The root service is used to operate on shepherd itself.\")
+      (docstring \"The root service is used to operate on lead itself.\")
       (enabled? #t)
       (running (process (version 0)
-                        (id $shepherd_pid)
-                        (command ($shepherd_command))))
+                        (id $lead_pid)
+                        (command ($lead_command))))
       (conflicts ())
       (last-respawns ())
       (status-changes ((running . 0) (starting . 0)))
@@ -162,7 +162,7 @@ define_canonicalize="
 "
 
 "$GUILE" -c "
-(use-modules (shepherd comm) (srfi srfi-1) (ice-9 match))
+(use-modules (lead comm) (srfi srfi-1) (ice-9 match))
 
 $define_canonicalize
 
@@ -208,7 +208,7 @@ $define_canonicalize
 
 # The 'start' command should return the service sexp on success.
 "$GUILE" -c "
-(use-modules (shepherd comm) (srfi srfi-1) (ice-9 match))
+(use-modules (lead comm) (srfi srfi-1) (ice-9 match))
 
 $define_canonicalize
 
@@ -217,7 +217,7 @@ $define_canonicalize
   (let ((sock (open-connection \"$socket\")))
     ;; Send a command as version (0) so we don't have to deal
     ;; with (stream ...) messages.
-    (write-command (shepherd-command 'start name #:version '(0))
+    (write-command (lead-command 'start name #:version '(0))
                    sock)
     (read sock)))
 
@@ -245,10 +245,10 @@ $define_canonicalize
 
 # Make sure we get an 'error' sexp when querying a nonexistent service.
 "$GUILE" -c "
-(use-modules (shepherd comm) (ice-9 match))
+(use-modules (lead comm) (ice-9 match))
 
 (match (let ((sock (open-connection \"$socket\")))
-         (write-command (shepherd-command 'status 'does-not-exist) sock)
+         (write-command (lead-command 'status 'does-not-exist) sock)
          (read sock))
   (('reply _ ...
     ('error ('error _ 'service-not-found 'does-not-exist))
@@ -262,7 +262,7 @@ $define_canonicalize
 $herd unload root all
 
 "$GUILE" -c "
-(use-modules (shepherd comm) (ice-9 match))
+(use-modules (lead comm) (ice-9 match))
 
 $define_canonicalize
 
@@ -282,11 +282,11 @@ cat > "$client" <<EOF
 #!$GUILE --no-auto-compile
 !#
 ;; -*- coding: utf-8 -*-
-(use-modules (shepherd comm) (ice-9 match))
+(use-modules (lead comm) (ice-9 match))
 
 ;; Make sure commands are written and read as UTF-8.
 (let ((sock (open-connection "$socket")))
-  (write-command (shepherd-command '😓 'root) sock)
+  (write-command (lead-command '😓 'root) sock)
   (match (read sock)
     ((quasiquote (reply (version 0) (result #f)
                         (error (error (version 0) action-not-found 😓 root))

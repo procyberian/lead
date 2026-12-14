@@ -14,4 +14,4 @@
     (begin
       (setenv "GUILE_JIT_THRESHOLD" "-1")
       (apply execlp (car (command-line)) (command-line)))
-    (apply (@ (shepherd) main) (cdr (command-line))))
+    (apply (@ (lead) main) (cdr (command-line))))

@@ -1,89 +1,89 @@
-# Makefile.am -- How to build and install the Shepherd.
+# Makefile.am -- How to build and install the Lead.
 # Copyright © 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 # Copyright © 2013-2016, 2018-2020, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2018 Carlo Zancanaro <carlo@zancanaro.id.au>
 # Copyright © 2023 Oleg Pykhalov <go.wigust@gmail.com>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
 # The main programs.
-bin_SCRIPTS = shepherd herd
+bin_SCRIPTS = lead herd
 sbin_SCRIPTS = halt reboot
 templates =					\
-  shepherd.in herd.in halt.in reboot.in		\
-  modules/shepherd/config.scm.in		\
-  modules/shepherd/system.scm.in
+  lead.in herd.in halt.in reboot.in		\
+  modules/lead/config.scm.in		\
+  modules/lead/system.scm.in
 
 # Build this module first.
-BUILT_SOURCES = modules/shepherd/config.scm
+BUILT_SOURCES = modules/lead/config.scm
 
 # The source files.
 # XXX: we can't use 'nobase_' because of the modules/ subdirectory.
 dist_guilemodule_DATA =				\
-  modules/shepherd.scm
+  modules/lead.scm
 nodist_guileobject_DATA = $(dist_guilemodule_DATA:%.scm=%.go)
 
-shepherdsubdir = $(guilemoduledir)/shepherd
-servicesubdir = $(guilemoduledir)/shepherd/service
-dist_shepherdsub_DATA =				\
-  modules/shepherd/args.scm			\
-  modules/shepherd/colors.scm			\
-  modules/shepherd/endpoints.scm		\
-  modules/shepherd/logger.scm			\
-  modules/shepherd/process.scm			\
-  modules/shepherd/real-time.scm		\
-  modules/shepherd/selinux.scm			\
-  modules/shepherd/service.scm			\
-  modules/shepherd/settings.scm			\
-  modules/shepherd/support.scm			\
-  modules/shepherd/comm.scm
-nodist_shepherdsub_DATA =			\
-  modules/shepherd/config.scm			\
-  modules/shepherd/system.scm
+leadsubdir = $(guilemoduledir)/lead
+servicesubdir = $(guilemoduledir)/lead/service
+dist_leadsub_DATA =				\
+  modules/lead/args.scm			\
+  modules/lead/colors.scm			\
+  modules/lead/endpoints.scm		\
+  modules/lead/logger.scm			\
+  modules/lead/process.scm			\
+  modules/lead/real-time.scm		\
+  modules/lead/selinux.scm			\
+  modules/lead/service.scm			\
+  modules/lead/settings.scm			\
+  modules/lead/support.scm			\
+  modules/lead/comm.scm
+nodist_leadsub_DATA =			\
+  modules/lead/config.scm			\
+  modules/lead/system.scm
 dist_servicesub_DATA =				\
-  modules/shepherd/service/log-rotation.scm	\
-  modules/shepherd/service/monitoring.scm	\
-  modules/shepherd/service/repl.scm		\
-  modules/shepherd/service/system-log.scm	\
-  modules/shepherd/service/timer.scm		\
-  modules/shepherd/service/transient.scm
+  modules/lead/service/log-rotation.scm	\
+  modules/lead/service/monitoring.scm	\
+  modules/lead/service/repl.scm		\
+  modules/lead/service/system-log.scm	\
+  modules/lead/service/timer.scm		\
+  modules/lead/service/transient.scm
 
-shepherdgosubdir = $(guileobjectdir)/shepherd
-servicegosubdir = $(guileobjectdir)/shepherd/service
-nodist_shepherdgosub_DATA =			\
-  modules/shepherd/config.go			\
-  modules/shepherd/system.go			\
-  $(dist_shepherdsub_DATA:%.scm=%.go)
+leadgosubdir = $(guileobjectdir)/lead
+servicegosubdir = $(guileobjectdir)/lead/service
+nodist_leadgosub_DATA =			\
+  modules/lead/config.go			\
+  modules/lead/system.go			\
+  $(dist_leadsub_DATA:%.scm=%.go)
 nodist_servicegosub_DATA =			\
   $(dist_servicesub_DATA:%.scm=%.go)
 
-scriptsdir = $(shepherdsubdir)/scripts
+scriptsdir = $(leadsubdir)/scripts
 dist_scripts_DATA =				\
-  modules/shepherd/scripts/halt.scm		\
-  modules/shepherd/scripts/herd.scm		\
-  modules/shepherd/scripts/reboot.scm
+  modules/lead/scripts/halt.scm		\
+  modules/lead/scripts/herd.scm		\
+  modules/lead/scripts/reboot.scm
 
-scriptsgodir = $(shepherdgosubdir)/scripts
+scriptsgodir = $(leadgosubdir)/scripts
 nodist_scriptsgo_DATA =				\
   $(dist_scripts_DATA:%.scm=%.go)
 
 CLEANFILES =						\
-  $(nodist_guilemodule_DATA) $(nodist_shepherdsub_DATA)	\
+  $(nodist_guilemodule_DATA) $(nodist_leadsub_DATA)	\
   $(nodist_guileobject_DATA)				\
-  $(nodist_shepherdgosub_DATA)				\
+  $(nodist_leadgosub_DATA)				\
   $(nodist_servicegosub_DATA)				\
   $(nodist_scriptsgo_DATA)				\
   $(bin_SCRIPTS) $(sbin_SCRIPTS)
@@ -98,8 +98,13 @@ EXTRA_DIST =					\
   build-aux/test-driver.scm			\
   build-aux/xgettext.scm			\
   guix.scm					\
-  .guix/modules/shepherd-package.scm		\
-  .guix/manifest.scm
+  .guix/modules/lead-package.scm		\
+  .guix/manifest.scm				\
+  LICENSE_POLICY.md				\
+  LICENSE-AGPL-3.0.txt				\
+  NOTICE					\
+  docs/PSD-ARCHITECTURE.md			\
+  docs/PSD-ROADMAP.md
 
 if BUILD_CRASH_HANDLER
 
@@ -127,32 +132,32 @@ endif !BUILD_CRASH_HANDLER
 
 
 # Documentation.
-info_TEXINFOS = doc/shepherd.texi
-doc_shepherd_TEXINFOS = doc/fdl-1.3.texi
+info_TEXINFOS = doc/lead.texi
+doc_lead_TEXINFOS = doc/fdl-1.3.texi
 
 AM_V_HELP2MAN = $(AM_V_HELP2MAN_$(V))
 AM_V_HELP2MAN_ = $(AM_V_HELP2MAN_$(AM_DEFAULT_VERBOSITY))
 AM_V_HELP2MAN_0 = @echo "  HELP2MAN" $@;
 
-HELP2MANFLAGS = --source=GNU --info-page=$(PACKAGE_TARNAME)
+HELP2MANFLAGS = --source=PSD --info-page=$(PACKAGE_TARNAME)
 gen_man = $(AM_V_HELP2MAN)LANGUAGE= $(HELP2MAN) $(HELP2MANFLAGS)
 
-doc/shepherd.1: modules/shepherd.scm configure.ac
-	$(gen_man) --name="Service manager for the GNU system" \
+doc/lead.1: modules/lead.scm configure.ac
+	$(gen_man) --name="Service manager for the PSD system" \
 	--output="$@" "$(top_builddir)/`basename "$@" .1`"
 
-doc/herd.1: modules/shepherd/scripts/herd.scm configure.ac
-	$(gen_man) --name="Control the shepherd(1) service manager" \
+doc/herd.1: modules/lead/scripts/herd.scm configure.ac
+	$(gen_man) --name="Control the PSD Lead service manager" \
 	--output="$@" "$(top_builddir)/`basename "$@" .1`"
 
-doc/%.8: modules/shepherd/scripts/%.scm configure.ac
+doc/%.8: modules/lead/scripts/%.scm configure.ac
 	$(gen_man) --section=8 --output="$@"	\
 	--include=$(srcdir)/$@.h2m			\
 	  "$(top_builddir)/`basename "$@" .8`"
 
 EXTRA_DIST += doc/halt.8.h2m doc/reboot.8.h2m
 
-dist_man1_MANS = doc/shepherd.1 doc/herd.1
+dist_man1_MANS = doc/lead.1 doc/herd.1
 dist_man8_MANS = doc/halt.8 doc/reboot.8
 
 # Shell completion files.
@@ -169,11 +174,11 @@ EXTRA_DIST +=					\
   doc/examples/wolfgangj.scm
 
 # Create the socket directory (aka. 'default-socket-dir'.)  Make it
-# accessible only by its owner since otherwise 'shepherd' suggests using
+# accessible only by its owner since otherwise 'lead' suggests using
 # '--insecure'.  This is just a convenience, so allow it to fail.
 install-data-local:
-	-$(MKDIR_P) $(DESTDIR)$(localstatedir)/run/shepherd
-	-chmod 700 $(DESTDIR)$(localstatedir)/run/shepherd
+	-$(MKDIR_P) $(DESTDIR)$(localstatedir)/run/lead
+	-chmod 700 $(DESTDIR)$(localstatedir)/run/lead
 
 # Relocate the script---i.e., have them refer to the installed module
 # directory.
@@ -191,7 +196,7 @@ install-exec-hook: install-executable-symlinks install-crash-handler
 download-po-files:
 	for lang in `grep -v '^[[:blank:]]*#' < "$(top_srcdir)/po/LINGUAS"`; do	\
 	  if wget -nv -O "$(top_srcdir)/po/$$lang.po.tmp"			\
-	    "https://translationproject.org/latest/shepherd/$$lang.po" ;	\
+	    "https://translationproject.org/latest/lead/$$lang.po" ;	\
 	  then									\
 	    mv "$(top_srcdir)/po/$$lang.po"{.tmp,} ;				\
 	  else									\
@@ -241,7 +246,7 @@ maybe_executable =					\
 	$(SED) $(instantiate) < $< >$@ ;		\
 	$(maybe_executable)
 
-modules/shepherd/config.scm: modules/shepherd/config.scm.in Makefile
+modules/lead/config.scm: modules/lead/config.scm.in Makefile
 	$(MKDIR_P) "`dirname $@`"
 	$(SED) $(instantiate) < $< >$@
 
@@ -253,7 +258,7 @@ AM_V_GUILEC = $(AM_V_GUILEC_$(V))
 AM_V_GUILEC_ = $(AM_V_GUILEC_$(AM_DEFAULT_VERBOSITY))
 AM_V_GUILEC_0 = @echo "  GUILEC  " $@;
 
-# Make sure 'modules/shepherd/{config,system.scm}' are built first.
+# Make sure 'modules/lead/{config,system.scm}' are built first.
 # Unset 'GUILE_LOAD_COMPILED_PATH' so we can be sure that any .go file that we
 # load comes from the build directory.
 # XXX: Use the C locale for when Guile lacks
@@ -356,11 +361,11 @@ AM_SCM_LOG_DRIVER_FLAGS = --brief=no
 # files.  See
 # <http://lists.gnu.org/archive/html/guile-devel/2010-07/msg00125.html>
 # for details.
-shepherd_install_go_files = install-nodist_guileobjectDATA
-$(shepherd_install_go_files): install-dist_guilemoduleDATA
+lead_install_go_files = install-nodist_guileobjectDATA
+$(lead_install_go_files): install-dist_guilemoduleDATA
 
-shepherdsub_install_go_files = install-nodist_shepherdgosubDATA
-$(shepherdsub_install_go_files): install-dist_shepherdsubDATA install-nodist_shepherdsubDATA
+leadsub_install_go_files = install-nodist_leadgosubDATA
+$(leadsub_install_go_files): install-dist_leadsubDATA install-nodist_leadsubDATA
 
 scripts_install_go_files = install-nodist_scriptsgoDATA
 $(scripts_install_go_files): install-dist_scriptsDATA

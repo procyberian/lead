@@ -1,22 +1,22 @@
-# GNU Shepherd --- Ensure file descriptors are not leaked to children.
+# PSD Lead --- Ensure file descriptors are not leaked to children.
 # Copyright © 2022-2026 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -128,18 +128,18 @@ cat > "$conf" <<EOF
 EOF
 
 rm -f "$pid" "$fd_count"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
-kill -0 $shepherd_pid
+lead_pid="`cat $pid`"
+kill -0 $lead_pid
 
 # Open listening sockets, which should all be SOCK_CLOEXEC.
 $herd start inetd-ctor
 
-ls -l /proc/$shepherd_pid/fd
+ls -l /proc/$lead_pid/fd
 
 # Start 'system-ctor' and check how many open file descriptors it sees.
 $herd start system-ctor
@@ -149,7 +149,7 @@ wait_for_file "$fd_count"
 # The process running $exe must have seen the three standard file descriptors
 # plus an open descriptor on /proc/self/fd.  Note that $exe is executed by
 # 'system' so whether file descriptors are closed depends entirely on properly
-# mapping all of shepherd's internal-use file descriptors as O_CLOEXEC.
+# mapping all of lead's internal-use file descriptors as O_CLOEXEC.
 test $(cat "$fd_count") -eq 4
 
 # Same test, this time with a process started with 'make-process-constructor'

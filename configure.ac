@@ -3,11 +3,11 @@ dnl Process this file with autoconf to produce a configure script.
 AC_PREREQ(2.69)
 
 dnl Initialization
-AC_INIT([GNU Shepherd], [1.1.0rc1],
-  [https://codeberg.org/shepherd/shepherd/issues],
-  [shepherd], [https://shepherding.services])
+AC_INIT([PSD Lead], [1.1.0rc1],
+  [https://codeberg.org/PSD/lead/issues],
+  [lead], [https://codeberg.org/PSD/lead])
 
-AC_CONFIG_SRCDIR([modules/shepherd.scm])
+AC_CONFIG_SRCDIR([modules/lead.scm])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl We're fine with GNU make constructs, hence '-Wno-portability'.
@@ -68,7 +68,7 @@ GUILE_PKG([3.0])
 dnl Checks for programs.
 GUILE_PROGS
 
-dnl (shepherd comm) uses (ice-9 soft-ports), which appeared in 3.0.10.
+dnl (lead comm) uses (ice-9 soft-ports), which appeared in 3.0.10.
 PKG_CHECK_MODULES([GUILE], [guile-3.0 >= 3.0.10])
 
 guilemoduledir="${datarootdir}/guile/site/$GUILE_EFFECTIVE_VERSION"
@@ -87,7 +87,7 @@ if test "x$have_recent_fibers" != "xyes"; then
   AC_MSG_ERROR([Fibers appears to be too old; please install version 2.0 or later.])
 fi
 
-dnl Make sure Fibers does not create POSIX threads: since shepherd
+dnl Make sure Fibers does not create POSIX threads: since lead
 dnl forks, it must be single-threaded.
 AC_CACHE_CHECK([whether Fibers might create POSIX threads],
   [ac_cv_fibers_creates_pthreads],
@@ -149,7 +149,7 @@ case "$SELINUX_LIBRARY" in
 esac
 AC_SUBST([SELINUX_LIBRARY])
 
-dnl The 'shepherd' process calls Guile's 'pipe' procedure with an argument,
+dnl The 'lead' process calls Guile's 'pipe' procedure with an argument,
 dnl which under the hood translates to 'pipe2'.  Guile's 'pipe' fails with
 dnl ENOSYS when 'pipe2' is missing so check upfront whether it's supported.
 dnl Systems without 'pipe2' are not supported.
@@ -206,15 +206,15 @@ AC_SUBST([RB_POWER_OFF])
 AC_SUBST([RB_KEXEC])
 AC_MSG_RESULT([done])
 
-SHEPHERD_COMPUTE_C_CONSTANTS([<sys/prctl.h>], [PR_SET_CHILD_SUBREAPER])
+LEAD_COMPUTE_C_CONSTANTS([<sys/prctl.h>], [PR_SET_CHILD_SUBREAPER])
 
 dnl Check the size of 'signalfd_siginfo'.  If it's undefined, returns zero.
 AC_CHECK_SIZEOF([struct signalfd_siginfo], [], [#include <sys/signalfd.h>])
 AC_CHECK_SIZEOF([sigset_t], [], [#include <signal.h>])
 
-SHEPHERD_COMPUTE_C_CONSTANTS([<sys/signalfd.h>],
+LEAD_COMPUTE_C_CONSTANTS([<sys/signalfd.h>],
   [SFD_CLOEXEC, SFD_NONBLOCK])
-SHEPHERD_COMPUTE_C_CONSTANTS([<sys/signal.h>],
+LEAD_COMPUTE_C_CONSTANTS([<sys/signal.h>],
   [SIG_BLOCK, SIG_UNBLOCK, SIG_SETMASK])
 
 SIZEOF_STRUCT_SIGNALFD_SIGINFO="$ac_cv_sizeof_struct_signalfd_siginfo"
@@ -223,13 +223,13 @@ AC_SUBST([SIZEOF_STRUCT_SIGNALFD_SIGINFO])
 AC_SUBST([SIZEOF_SIGSET_T])
 
 
-SHEPHERD_COMPUTE_C_CONSTANTS([<time.h>],
+LEAD_COMPUTE_C_CONSTANTS([<time.h>],
   [CLOCK_REALTIME, CLOCK_MONOTONIC, CLOCK_BOOTTIME, CLOCK_REALTIME_ALARM, CLOCK_BOOTTIME_ALARM])
 
-SHEPHERD_COMPUTE_C_CONSTANTS([<sys/timerfd.h>],
+LEAD_COMPUTE_C_CONSTANTS([<sys/timerfd.h>],
   [TFD_NONBLOCK, TFD_CLOEXEC, TFD_TIMER_ABSTIME, TFD_TIMER_CANCEL_ON_SET])
 
-SHEPHERD_COMPUTE_C_CONSTANTS([<sys/inotify.h>],
+LEAD_COMPUTE_C_CONSTANTS([<sys/inotify.h>],
   [IN_NONBLOCK, IN_CLOEXEC, IN_DELETE_SELF, IN_ATTRIB])
 
 dnl The GNU libc declares 'close_range' and its constants in <unistd.h>, both
@@ -276,6 +276,6 @@ AM_MISSING_PROG([HELP2MAN], [help2man])
 
 dnl Finish.
 AC_CONFIG_FILES([Makefile po/Makefile.in
-                 modules/shepherd/system.scm])
+                 modules/lead/system.scm])
 
 AC_OUTPUT

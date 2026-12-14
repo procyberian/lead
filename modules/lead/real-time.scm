@@ -2,24 +2,24 @@
 ;; Copyright (C) 2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2026 Chad House <chadh@pobox.com>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd real-time)
-  #:use-module (shepherd system)
-  #:use-module ((shepherd support) #:select (local-output l10n))
+(define-module (lead real-time)
+  #:use-module (lead system)
+  #:use-module ((lead support) #:select (local-output l10n))
   #:use-module (fibers)
   #:use-module (fibers channels)
   #:use-module (fibers io-wakeup)
@@ -73,11 +73,11 @@ time was changed)."
 
 (define %default-timer-period
   ;; Default timer period in seconds.  Can be overridden by setting the
-  ;; 'SHEPHERD_TIMER_PERIOD' environment variable.
+  ;; 'LEAD_TIMER_PERIOD' environment variable.
   60)
 
 (define %timer-period
-  (match (getenv "SHEPHERD_TIMER_PERIOD")
+  (match (getenv "LEAD_TIMER_PERIOD")
     (#f %default-timer-period)
     (s (string->number s))))
 
@@ -189,7 +189,7 @@ time was changed)."
 
 (define get-message/real-time-timeout
   (if (and (timerfd-supported?)
-           (match (getenv "SHEPHERD_DISABLE_TIMERFD")
+           (match (getenv "LEAD_DISABLE_TIMERFD")
              ((or #f "0" "no")
               #t)
              (_

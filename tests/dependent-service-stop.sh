@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test that a service's stop procedure is called when dependent throws an error.
+# PSD Lead --- Test that a service's stop procedure is called when dependent throws an error.
 # Copyright © 2025 Rutherther <rutherther@ditigal.xyz>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -50,12 +50,12 @@ cat > "$conf"<<EOF
                   (throw 'an-error)))))
 EOF
 
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
 $herd start my-root
 $herd start buggy
@@ -72,5 +72,5 @@ grep "Service my-root is now stopped." "$log"
 
 $herd stop root
 
-# The shepherd process should be done now, or real soon.
-while kill -0 "$shepherd_pid"; do sleep 0.3; done
+# The lead process should be done now, or real soon.
+while kill -0 "$lead_pid"; do sleep 0.3; done

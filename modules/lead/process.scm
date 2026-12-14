@@ -1,26 +1,26 @@
 ;; process.scm -- Processes.
 ;; Copyright (C) 2013-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd process)
-  #:use-module ((shepherd comm)
+(define-module (lead process)
+  #:use-module ((lead comm)
                 #:select (define-record-type-serializer))
-  #:autoload   (shepherd support) (let-loop catch-system-error)
-  #:autoload   (shepherd system) (virtual-memory-page-size
+  #:autoload   (lead support) (let-loop catch-system-error)
+  #:autoload   (lead system) (virtual-memory-page-size
                                   scheduler-tick-frequency)
   #:use-module (srfi srfi-9)
   #:autoload   (rnrs io ports) (get-string-all)

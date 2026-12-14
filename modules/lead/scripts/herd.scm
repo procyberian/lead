@@ -1,39 +1,39 @@
-;; herd.scm -- The program to herd the Shepherd.
+;; herd.scm -- The program to herd the Lead.
 ;; Copyright (C) 2013-2014, 2016, 2018-2019, 2021-2026 Ludovic Courtès <ludo@gnu.org>
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd scripts herd)
-  #:use-module (shepherd config)
-  #:use-module (shepherd support)
-  #:use-module (shepherd args)
-  #:use-module (shepherd comm)
-  #:use-module (shepherd colors)
-  #:autoload   (shepherd process) (process-statistics
+(define-module (lead scripts herd)
+  #:use-module (lead config)
+  #:use-module (lead support)
+  #:use-module (lead args)
+  #:use-module (lead comm)
+  #:use-module (lead colors)
+  #:autoload   (lead process) (process-statistics
                                    process-statistics-virtual-memory-size
                                    process-statistics-resident-set-size)
-  #:autoload   (shepherd service timer) (sexp->command
+  #:autoload   (lead service timer) (sexp->command
                                          command?
                                          command-arguments
                                          command-user
                                          current-timezone-offset
                                          next-calendar-event
                                          sexp->calendar-event)
-  #:autoload   (shepherd settings) (setting
+  #:autoload   (lead settings) (setting
                                     setting?
                                     setting-type
                                     setting-name
@@ -154,7 +154,7 @@ failed (exited with a non-zero code)."
                value))))))
 
 (define (sexp->live-service sexp)
-  "Turn @var{sexp}, the wire representation of a service returned by shepherd,
+  "Turn @var{sexp}, the wire representation of a service returned by lead,
 into a @code{live-service} record."
   (match sexp
     (('service ('version 0 _ ...) properties ...)
@@ -516,7 +516,7 @@ timer action since ~a.~%"))
                (format #t (l10n "  It is running since ~a.~%")
                        (time->string time)))))
        (_
-        ;; Shepherd 0.9.x did not provide status change times.
+        ;; Lead 0.9.x did not provide status change times.
         (if (live-service-transient? service)
             (format #t (l10n "  It is started and transient.~%"))
             (format #t (l10n "  It is started.~%")))))
@@ -827,8 +827,8 @@ less):~%")))
             events))
 
   (when (null? sorted)
-    ;; The Shepherd 0.9.x and earlier did not log service status changes.
-    (report-error (l10n "event log is missing (shepherd is too old?)"))
+    ;; The Lead 0.9.x and earlier did not log service status changes.
+    (report-error (l10n "event log is missing (lead is too old?)"))
     (exit 1))
 
   (for-each (match-lambda
@@ -1053,7 +1053,7 @@ fontcolor = ~a, style = ~a];~%"
 (define root-service?
   ;; XXX: This procedure is written in a surprising way to work around a
   ;; compilation bug in Guile 3.0.5 to 3.0.7: <https://bugs.gnu.org/47172>.
-  (let ((names (list 'root 'shepherd)))
+  (let ((names (list 'root 'lead)))
     (lambda (service)
       (memq service names))))
 
@@ -1065,7 +1065,7 @@ if nothing could be read after @var{timeout} seconds."
     (_ (read port))))
 
 (define %acceptable-reply-delay
-  ;; Duration in seconds after which lack of a reply from shepherd triggers a
+  ;; Duration in seconds after which lack of a reply from lead triggers a
   ;; warning.
   15)
 
@@ -1087,7 +1087,7 @@ service but display a generic overview rather than information about
                       'status
                       action)))
      ;; Send the command.
-     (write-command (shepherd-command action* (or service 'root)
+     (write-command (lead-command action* (or service 'root)
                                       #:arguments args)
                     sock)
 
@@ -1118,18 +1118,18 @@ slow or unresponsive; hold on")
             (('detailed-status #f)
              (display-detailed-status
               (map sexp->live-service (first result))))
-            (('log (or 'root 'shepherd #f))
+            (('log (or 'root 'lead #f))
              (display-event-log
               (map sexp->live-service (first result))))
-            (('graph (or 'root 'shepherd #f))
+            (('graph (or 'root 'lead #f))
              (display-service-graph
               (map sexp->live-service (first result))))
-            (('help (or 'root 'shepherd #f))
+            (('help (or 'root 'lead #f))
              (match result
                ((help-text)
                 (display (translate help-text))
                 (newline))))
-            (('eval (or 'root 'shepherd))
+            (('eval (or 'root 'lead))
              (match result
                ((value)
                 (write value)
@@ -1139,7 +1139,7 @@ slow or unresponsive; hold on")
              ;; that one name could map to several services.
              (let* ((result (first result))
                     (service (match service
-                               ((or 'root 'shepherd)
+                               ((or 'root 'lead)
                                 ;; The 'status' action of 'root' returns the
                                 ;; entire list of services.  Extract 'root'.
                                 (any (lambda (sexp)
@@ -1199,7 +1199,7 @@ supported actions.")
          ;; sent to the client while it is waiting for a reply.
          (('stream ('version 0 1 _ ...)
                    (data str) _ ...)
-          ;; For compatibility with version 1.0 and earlier of the Shepherd,
+          ;; For compatibility with version 1.0 and earlier of the Lead,
           ;; the 'doc' action streams documentation.  However, what we care
           ;; about is the structured representation of that documentation,
           ;; which 'display-service-documentation' can then translate and
@@ -1209,12 +1209,12 @@ supported actions.")
           (loop))
 
          ((? eof-object?)
-          ;; When stopping shepherd, we may get an EOF in lieu of a real reply,
+          ;; When stopping lead, we may get an EOF in lieu of a real reply,
           ;; and that's fine.  In other cases, a premature EOF is an error.
           (unless (and (eq? action 'stop)
-                       (memq service '(root shepherd)))
+                       (memq service '(root lead)))
             (report-error (l10n "premature end-of-file while \
-talking to shepherd"))
+talking to lead"))
             (exit 1))))))))
 
 

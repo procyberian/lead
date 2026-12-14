@@ -1,22 +1,22 @@
-# GNU Shepherd --- Test logging behavior upon ENOSPC.
+# PSD Lead --- Test logging behavior upon ENOSPC.
 # Copyright © 2024-2025 Ludovic Courtès <ludo@gnu.org>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -67,7 +67,7 @@ run_short_on_disk_space ()
 run_short_on_disk_space df -h "$log_directory"
 
 run_short_on_disk_space \
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 main_pid=$!
 
 # Wait till it's ready.
@@ -87,7 +87,7 @@ done
 # Wait a bit more to make sure we hit the point of no return.
 sleep 2
 
-# At this point, shepherd must still be responsive; new messages should still
+# At this point, lead must still be responsive; new messages should still
 # be visible in the output of 'herd status'.
 $herd status test
 $herd stop test		   # to avoid filling the output of 'herd status root'

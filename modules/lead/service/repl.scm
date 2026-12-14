@@ -1,25 +1,25 @@
 ;; repl.scm -- Read-eval-print loop.
 ;; Copyright (C) 2023-2024, 2026 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd service repl)
-  #:use-module (shepherd service)
-  #:use-module (shepherd support)
-  #:use-module ((shepherd comm) #:select (open-server-socket))
+(define-module (lead service repl)
+  #:use-module (lead service)
+  #:use-module (lead support)
+  #:use-module ((lead comm) #:select (open-server-socket))
   #:use-module (fibers)
   #:use-module (fibers channels)
   #:use-module (fibers io-wakeup)
@@ -68,7 +68,7 @@ socket.  Use @var{id} to create the service name."
   #t)
 
 (define user-module
-  (let ((module (resolve-module '(shepherd-user) #f #f #:ensure #t)))
+  (let ((module (resolve-module '(lead-user) #f #f #:ensure #t)))
     (beautify-user-module! module)
     (module-set! module 'sleep (@ (fibers) sleep)) ;avoid that pitfall
     module))

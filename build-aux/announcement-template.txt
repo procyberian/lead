@@ -1,30 +1,24 @@
-Subject: GNU Shepherd @VERSION@ released
-To: guix-devel@gnu.org, guile-sources@gnu.org, guile-user@gnu.org, info-gnu@gnu.org
-Mail-Followup-To: guix-devel@gnu.org
+Subject: PSD Lead @VERSION@ released
 
 <#secure method=pgpmime mode=sign>
-We are glad to announce version @VERSION@ of the Shepherd, the next
-bug-fix release in the 1.0.x series.
+We are glad to announce version @VERSION@ of PSD Lead, an unofficial personal fork of
+GNU Shepherd.
 
-Check out the web site to learn more about the Shepherd 1.0.x series:
+Check out the repository to learn more:
 
-  https://shepherding.services/news/2024/12/the-shepherd-1.0.0-released/
+  https://codeberg.org/PSD/lead
 
 • About
 
-  The Shepherd is a service manager written in Guile that looks after
-  the herd of daemons running on the system.  It can be used as an
-  “init” system (PID 1) and also by unprivileged users to manage
-  per-user daemons—e.g., gpg-agent, tor, privoxy.  It supports several
-  daemon startup mechanisms, including inetd, systemd-style socket
-  activation, and timers.  The Shepherd is configured in Guile Scheme
-  and can be extended in the same language.  It builds on a simple
-  memory-safe and callback-free programming model.
+  PSD Lead is a service manager written in Guile that looks after the herd of daemons
+  running on the system.  It can be used as an init system (PID 1) and also by
+  unprivileged users to manage per-user daemons.  It supports inetd, systemd-style
+  socket activation, and timers, and it is configured in Guile Scheme.
 
-  The Shepherd is developed jointly with the Guix project; it is used as
-  the init system of Guix System and service manager of Guix Home.
+  PSD Lead is based on GNU Shepherd, which is developed jointly with the GNU Guix
+  project.  PSD Lead itself is not an official GNU package.
 
-  https://shepherding.services/
+  https://codeberg.org/PSD/lead
 
 • Download
 
@@ -34,9 +28,9 @@ Check out the web site to learn more about the Shepherd 1.0.x series:
 
 @NEWS@
 
-Please report bugs to <https://codeberg.org/shepherd/shepherd/issues>.
-Join guix-devel@gnu.org for discussions.
+Please report bugs to <https://codeberg.org/PSD/lead/issues>.
 
-Many thanks to everyone who reported bugs or contributed patches!
+Many thanks to everyone who reported bugs or contributed patches, upstream and in this
+fork.
 
-Ludovic, on behalf of the Shepherd herd.
+-- PSD

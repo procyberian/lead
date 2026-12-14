@@ -1,24 +1,24 @@
-# GNU Shepherd --- Test basic communication capabilities.
+# PSD Lead --- Test basic communication capabilities.
 # Copyright © 2013-2014, 2016-2019, 2022-2026 Ludovic Courtès <ludo@gnu.org>
 # Copyright © 2016 Mathieu Lirzin <mthl@gnu.org>
 # Copyright © 2014 Alex Sassmannshausen <alex.sassmannshausen@gmail.com>
 #
-# This file is part of the GNU Shepherd.
+# This file is part of the PSD Lead.
 #
-# The GNU Shepherd is free software; you can redistribute it and/or modify it
+# The PSD Lead is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3 of the License, or (at
 # your option) any later version.
 #
-# The GNU Shepherd is distributed in the hope that it will be useful, but
+# The PSD Lead is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+# along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-shepherd --version
+lead --version
 herd --version
 
 . lib.sh
@@ -76,28 +76,28 @@ cat > "$conf"<<EOF
 	 #:respawn? #f)))
 EOF
 
-shepherd -c "$conf" --dry-run
+lead -c "$conf" --dry-run
 
-shepherd -I -s /does/not/exist/sock -c "$conf" && false
+lead -I -s /does/not/exist/sock -c "$conf" && false
 
 rm -f "$pid"
-shepherd -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
+lead -I -s "$socket" -c "$conf" -l "$log" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
-kill -0 $shepherd_pid
+kill -0 $lead_pid
 test -S "$socket"
 
 # Attempt to reuse $socket should fail.
-shepherd -I -s "$socket" -c "$conf" && false
+lead -I -s "$socket" -c "$conf" && false
 
 pristine_status=`$herd status -n 0` # Prep for 'reload' test.
 echo $pristine_status | grep -E '(Start.*root|Stop.*test)'
 
-# This command should display shepherd's own PID.
+# This command should display lead's own PID.
 $herd status root | grep "PID: $(cat "$pid")"
 
 # The "Recent messages" bit should contain that phrase.
@@ -154,7 +154,7 @@ test `$herd hi test-2 | wc -l` -eq 3
 # An action that returns false must lead to a non-zero exit code.
 if $herd fail test-2; then false; else true; fi
 
-# This used to crash shepherd: <http://bugs.gnu.org/24684>.
+# This used to crash lead: <http://bugs.gnu.org/24684>.
 if $herd enable test-2 with extra arguments
 then false; else true; fi
 
@@ -267,12 +267,12 @@ $herd start test-run-from-nonexistent-directory
 eventually "$herd status test-run-from-nonexistent-directory | \
 	grep 'exited with code 127'"
 
-# Check that we're still talking to the same shepherd process: it used to be
+# Check that we're still talking to the same lead process: it used to be
 # that 'fork+exec-command' would leave the faulty child process behind it when
 # 'chdir' throws.
 for i in $(seq 1 10)
 do
-    test $($herd eval root '(getpid)' | grep '^[0-9]') -eq $shepherd_pid
+    test $($herd eval root '(getpid)' | grep '^[0-9]') -eq $lead_pid
 done
 $herd unload root test-run-from-nonexistent-directory
 
@@ -295,7 +295,7 @@ $herd eval root "(perform-service-action root-service 'unload \"test-loaded\")"
 if $herd status test-loaded
 then false; else true; fi
 
-# Load code that triggers a syntax error and make sure that shepherd survives.
+# Load code that triggers a syntax error and make sure that lead survives.
 cat > "$confdir/some-conf.scm" <<EOF
 (define x y z)
 EOF
@@ -343,11 +343,11 @@ grep "already running" "$log"
 
 $herd stop root
 
-# The shepherd process should be done now, or real soon.
-if kill -0 $shepherd_pid
+# The lead process should be done now, or real soon.
+if kill -0 $lead_pid
 then
     sleep 3
-    kill -0 $shepherd_pid && false
+    kill -0 $lead_pid && false
 fi
 
 test -f "$log"
@@ -361,16 +361,16 @@ export XDG_CONFIG_HOME=$confdir
 export XDG_DATA_HOME=$datadir
 # Reuse XDG_DATA_HOME as XDG_STATE_HOME for backwards compatibility.
 export XDG_STATE_HOME=$datadir
-mkdir -p $confdir/shepherd
-mkdir -p $datadir/shepherd
-mv $conf $confdir/shepherd/init.scm
+mkdir -p $confdir/lead
+mkdir -p $datadir/lead
+mv $conf $confdir/lead/init.scm
 rm -f "$pid" "$socket"
-shepherd -I -s "$socket" --pid="$pid" &
+lead -I -s "$socket" --pid="$pid" &
 
 # Wait till it's ready.
 wait_for_file "$pid"
 
-# Launch a service from $confdir/shepherd/init.scm.
+# Launch a service from $confdir/lead/init.scm.
 $herd start test
 test -f "$stamp"
 $herd status test | grep running
@@ -378,13 +378,13 @@ $herd status test | grep running
 $herd stop test
 test -f "$stamp" && false
 
-shepherd_pid="`cat $pid`"
+lead_pid="`cat $pid`"
 
 $herd stop root
-if kill -0 $shepherd_pid
+if kill -0 $lead_pid
 then
     sleep 3
-    kill -0 $shepherd_pid && false
+    kill -0 $lead_pid && false
 fi
 
 rm -rf "$confdir" "$datadir"

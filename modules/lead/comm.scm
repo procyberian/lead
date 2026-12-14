@@ -3,23 +3,23 @@
 ;; Copyright (C) 2002, 2003 Wolfgang Jährling <wolfgang@pro-linux.de>
 ;; Copyright (C) 2018 Danny Milosavljevic <dannym@scratchpost.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd comm)
-  #:use-module (shepherd support)
+(define-module (lead comm)
+  #:use-module (lead support)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:use-module (ice-9 match)
@@ -34,13 +34,13 @@
   #:export (open-connection
             open-server-socket
 
-            shepherd-command?
-            shepherd-command
-            shepherd-command-version
-            shepherd-command-directory
-            shepherd-command-action
-            shepherd-command-service
-            shepherd-command-arguments
+            lead-command?
+            lead-command
+            lead-command-version
+            lead-command-directory
+            lead-command-action
+            lead-command-service
+            lead-command-arguments
 
             command-reply
             command-reply?
@@ -61,22 +61,22 @@
             log-output-port
             system-log-file
             call-with-syslog-port
-            make-shepherd-output-port
+            make-lead-output-port
 
             %current-client-socket
             %current-logfile-date-format
             %current-service-output-port))
 
 
-;; Command for shepherd.
-(define-record-type <shepherd-command>
-  (%shepherd-command version action service args directory)
-  shepherd-command?
-  (version   shepherd-command-version)            ; list of integers
-  (action    shepherd-command-action)             ; symbol
-  (service   shepherd-command-service)            ; symbol
-  (args      shepherd-command-arguments)          ; list of strings
-  (directory shepherd-command-directory))         ; directory name
+;; Command for lead.
+(define-record-type <lead-command>
+  (%lead-command version action service args directory)
+  lead-command?
+  (version   lead-command-version)            ; list of integers
+  (action    lead-command-action)             ; symbol
+  (service   lead-command-service)            ; symbol
+  (args      lead-command-arguments)          ; list of strings
+  (directory lead-command-directory))         ; directory name
 
 (define %protocol-version
   ;; Current client protocol version.
@@ -86,12 +86,12 @@
   ;;  - (0 1) adds support for (stream ...) elements
   '(0 1))
 
-(define* (shepherd-command action service
+(define* (lead-command action service
                            #:key
                            (version %protocol-version)
                            (arguments '()) (directory (getcwd)))
   "Return a new command for ACTION on SERVICE."
-  (%shepherd-command version action service arguments directory))
+  (%lead-command version action service arguments directory))
 
 (define* (open-connection #:optional (file default-socket-file))
   "Open a connection to the daemon, using the Unix-domain socket at FILE, and
@@ -169,14 +169,14 @@ read in time."
                (lambda ()
                  (read* port))
                (const #f))
-        (('shepherd-command ('version version ...)
+        (('lead-command ('version version ...)
                             ('action action)
                             ('service service)
                             ('arguments (args ...))
                             ('directory directory))
          (match version
            ((0 _ ...)
-            (shepherd-command action service
+            (lead-command action service
                               #:version version
                               #:arguments args
                               #:directory directory))
@@ -191,9 +191,9 @@ read in time."
 (define (write-command command port)
   "Write COMMAND to PORT."
   (match command
-    (($ <shepherd-command> version
+    (($ <lead-command> version
         action service (arguments ...) directory)
-     (write `(shepherd-command (version ,@version) ;protocol version
+     (write `(lead-command (version ,@version) ;protocol version
                                (action ,action)
                                (service ,service)
                                (arguments ,arguments)
@@ -269,7 +269,7 @@ understand protocol (0 1)."
          (object->string obj))))
 
 (define (report-command-error error)
-  "Report ERROR, an sexp received by a shepherd client in reply to COMMAND, a
+  "Report ERROR, an sexp received by a lead client in reply to COMMAND, a
 command object."
   (match error
     (('error ('version 0 _ ...) 'service-not-found service)
@@ -384,7 +384,7 @@ mechanism."
 ;; We provide our own output mechanism, because we have certain
 ;; special needs; most importantly, we want to send output to herd
 ;; sometimes.
-(define* (make-shepherd-output-port
+(define* (make-lead-output-port
           #:optional (original-output-port (current-output-port)))
   (define max-backlog
     ;; Maximum size of the backlog of strings to log.  Anything beyond that is
@@ -394,7 +394,7 @@ mechanism."
 
   (define port
     (make-soft-port
-     #:id "shepherd-output-port"
+     #:id "lead-output-port"
      #:write-string
      (let ((buffer (ring-buffer max-backlog)))    ;buffer of unwritten strings
        (lambda (str)

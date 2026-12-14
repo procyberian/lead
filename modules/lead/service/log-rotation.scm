@@ -1,37 +1,37 @@
 ;; log-rotation.scm -- Rotating service log files.
 ;; Copyright (C) 2024-2026 Ludovic Courtès <ludo@gnu.org>
 ;;
-;; This file is part of the GNU Shepherd.
+;; This file is part of the PSD Lead.
 ;;
-;; The GNU Shepherd is free software; you can redistribute it and/or modify it
+;; The PSD Lead is free software; you can redistribute it and/or modify it
 ;; under the terms of the GNU General Public License as published by
 ;; the Free Software Foundation; either version 3 of the License, or (at
 ;; your option) any later version.
 ;;
-;; The GNU Shepherd is distributed in the hope that it will be useful, but
+;; The PSD Lead is distributed in the hope that it will be useful, but
 ;; WITHOUT ANY WARRANTY; without even the implied warranty of
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 ;; GNU General Public License for more details.
 ;;
 ;; You should have received a copy of the GNU General Public License
-;; along with the GNU Shepherd.  If not, see <https://www.gnu.org/licenses/>.
+;; along with the PSD Lead.  If not, see <https://www.gnu.org/licenses/>.
 
-(define-module (shepherd service log-rotation)
-  #:use-module (shepherd support)
-  #:use-module (shepherd logger)
-  #:autoload   (shepherd comm) (%current-client-socket)
-  #:autoload   (shepherd service timer) (calendar-event
+(define-module (lead service log-rotation)
+  #:use-module (lead support)
+  #:use-module (lead logger)
+  #:autoload   (lead comm) (%current-client-socket)
+  #:autoload   (lead service timer) (calendar-event
                                          calendar-event?
                                          make-timer-constructor
                                          make-timer-destructor
                                          timer-trigger-action)
-  #:autoload   (shepherd service) (service
+  #:autoload   (lead service) (service
                                    service-logger
                                    service-log-files
                                    service-canonical-name
                                    for-each-service
                                    action)
-  #:autoload   (shepherd system) (%gzip-program %zstd-program)
+  #:autoload   (lead system) (%gzip-program %zstd-program)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-26)
   #:use-module (srfi srfi-71)

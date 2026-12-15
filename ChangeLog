@@ -154,6 +154,27 @@ channel points at our repo. Bada-bing, bada-boom.
 	LICENSE_POLICY.md (da attribution record itself), plus da Guix API
 	identifiers in .guix/manifest.scm. Some things you just don't touch.
 
+2026-12-15  PSD  <https://codeberg.org/PSD/lead/issues>
+
+	Release and bookkeeping
+
+	* Commit d0d5f79 ("branding: drop Shepherd from user-facing text; log
+	experimental changes"): signed with GPG and signed off, lands da
+	branding cleanup and dis here ChangeLog. Good signature on key
+	...000E76AAF4D30D58. Committed straight to `experimental`, no
+	messin' around.
+	* Tag v20261214-lead: annotated and GPG-signed snapshot of
+	`experimental` at d0d5f79, tagger Mert Gör, created December 14,
+	2026. Pushed to da Codeberg remote (PSD -> codeberg.org/PSD/lead.git).
+	Da older v20261214 tag stays put where it was (9e1fdda), so `git
+	describe` reports v20261214-3-gd0d5f79. Leave da old tag alone -- dat's
+	history, and you don't rewrite history, pal.
+	* Codeberg release v20261214-lead: cut with fj (forgejo-cli 0.6.0)
+	against repo PSD/lead, pointin' at da v20261214-lead tag. Marked as a
+	prerelease, body covers da rename, da new docs, da licensing files, da
+	Guix packaging, and da branding cleanup. Check it with `fj -H
+	codeberg.org release list -r PSD/lead -p`. Bada-bing.
+
 -------------------------------------------------------------------------------
 
 Dat's da whole story. For da commit-by-commit play-by-play, `git log` is

@@ -114,7 +114,8 @@
             %user-cache-dir
             %user-runtime-dir
 
-            verify-dir)
+            verify-dir
+            current-socket-directory-secure?)
   #:replace (make-hook
              hook?
              add-hook!
@@ -723,7 +724,11 @@ TARGET should be a string representing a filepath + name."
 ;; Services to start when lead starts:
 ;; Add the name of each service that should be started to the list
 ;; below passed to 'for-each'.\n")
-        "(start-in-the-background '())\n")))))
+        "(start-in-the-background '())\n"))))
+  ;; Configuration files may contain credentials or service definitions that
+  ;; should not be readable by other users.
+  (chmod target #o600)
+  #t)
 
 ;; Logging.
 (define (user-default-log-file)
@@ -802,8 +807,35 @@ which has essential bindings pulled in."
           (exp
            (loop (primitive-eval exp))))))))
 
+(define (verify-config-file file)
+  "Raise an error if FILE is not safe to evaluate as a configuration file.
+
+A configuration file is considered safe when it is owned by the effective
+user and not writable by group or others.  This prevents a less privileged
+user from injecting code into a configuration file that @command{lead} is
+about to evaluate as @code{root}.
+
+Device files such as @file{/dev/null} are accepted as-is since they cannot
+carry attacker-controlled content; symbolic links are followed, so the
+checks apply to their target."
+  (let ((st (catch 'system-error
+              (lambda () (stat file))
+              (lambda args
+                (error "cannot access configuration file" file
+                       (strerror (system-error-errno args)))))))
+    ;; Only regular files can carry configuration code that persists on disk.
+    ;; Special files (notably /dev/null) are passed through unchanged.
+    (when (eq? 'regular (stat:type st))
+      (unless (= (stat:uid st) (geteuid))
+        (error "refusing to load configuration file not owned by the current user"
+               file))
+      (unless (zero? (logand (stat:perms st) #o022))
+        (error "refusing to load configuration file writable by group or others"
+               file)))))
+
 (define (load-in-user-module file)
   "Load FILE in a fresh user module that has essential bindings pulled in."
+  (verify-config-file file)
   (let ((user-module (make-user-module)))
     (save-module-excursion
      (lambda ()
@@ -819,6 +851,13 @@ which has essential bindings pulled in."
        ;; continuation barrier.  Use 'primitive-eval' to avoid that.
        (set-current-module user-module)
        (primitive-eval exp)))))
+
+(define current-socket-directory-secure?
+  ;; Whether socket directories must be owned by the current user and have
+  ;; mode 0700.  'lead.scm' sets this according to its --insecure option so
+  ;; that services creating additional sockets (such as the REPL) follow the
+  ;; same policy as the main control socket.
+  (make-parameter #t))
 
 (define* (verify-dir dir #:key (secure? #t))
   "Check if the directory DIR exists and create it if it is the default

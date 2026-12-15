@@ -62,7 +62,7 @@ $herd start test
 # Make sure the log file is created with the right permissions independently
 # of the value of #:file-creation-mask.
 wait_for_file "$service_log"
-test `stat -c %a "$service_log"` -eq 640
+test `stat -c %a "$service_log"` -eq 600
 
 # Make sure the service creates files with the right permissions as determined
 # by the value of #:file-creation-mask.

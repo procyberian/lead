@@ -144,6 +144,17 @@ is already listening on @var{file-name}."
            (begin
              (catch-system-error (delete-file file-name))
              (bind sock address)
+             ;; The parent directory may be world-traversable (think /tmp),
+             ;; so restrict access to the socket file itself: only its owner
+             ;; (and root) should be able to connect.
+             (catch 'system-error
+               (lambda ()
+                 (chmod file-name #o600))
+               (lambda args
+                 ;; On some kernels/ports socket files cannot be chmod'ed;
+                 ;; don't fail to start just for that.
+                 (unless (memv (system-error-errno args) (list ENOSYS EOPNOTSUPP))
+                   (apply throw args))))
              (listen sock 10)
              sock)))))
 

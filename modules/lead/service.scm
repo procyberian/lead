@@ -44,6 +44,7 @@
   #:autoload   (ice-9 textual-ports) (get-string-all put-string)
   #:use-module (ice-9 match)
   #:use-module (ice-9 format)
+  #:use-module (ice-9 regex)
   #:use-module (ice-9 vlist)
   #:autoload   (ice-9 pretty-print) (truncated-print)
   #:use-module (lead support)
@@ -64,6 +65,7 @@
                endpoint-socket-owner
                endpoint-socket-group
                endpoint-socket-directory-permissions
+               endpoint-socket-file-permissions
                endpoint-bind-attempts
                default-bind-attempts
 
@@ -1867,7 +1869,7 @@ is disabled."
            ;; Redirect stout and stderr to use LOG-FILE.
            (dup2 (if log-file
                      (open-fdes log-file (logior O_CREAT O_WRONLY O_APPEND)
-                                #o640)
+                                #o600)
                      (fileno log-port))
                  1)
            (dup2 1 2)
@@ -3155,15 +3157,37 @@ where prctl/PR_SET_CHILD_SUBREAPER is unsupported."
   ;; Hook invoked after the 'daemonize' action in the child process.
   (make-hook))
 
+(define %sensitive-environment-variable-rx
+  ;; Environment variable names that commonly carry credentials.  These are
+  ;; filtered out of the default service environment so that secrets present
+  ;; in Lead's own environment are not inherited by every service it spawns.
+  (make-regexp "(^|_)(TOKEN|SECRET|SECRETS|PASSWORD|PASSWD|API_KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIAL|CREDENTIALS)(_|=|$)"
+               regexp/icase))
+
+(define (environment-variable-name assignment)
+  "Return the name part of ASSIGNMENT, an \"NAME=value\" string."
+  (let ((index (string-index assignment #\=)))
+    (substring assignment 0 (or index (string-length assignment)))))
+
+(define (default-service-environment)
+  "Return the current environment variables, minus ones that look like they
+carry credentials and minus Lead's own socket variable.  Services that
+genuinely need a secret can still be given one explicitly via
+@code{#:environment-variables} or by changing this setting."
+  (filter (lambda (assignment)
+            (let ((name (environment-variable-name assignment)))
+              (and (not (string=? name "LEAD_SOCKET"))
+                   (not (regexp-exec %sensitive-environment-variable-rx
+                                     name)))))
+          (environ)))
+
 (define root-service-settings
   ;; List of settings of the root service.
   (with-delayed-translation
     (list (setting 'default-environment-variables
                    &string-list
 
-                   ;; Note: This call to 'environ' used to trigger a warning
-                   ;; with Guile 3.0.10.  If you see it, consider upgrading!
-                   (environ)
+                   (default-service-environment)
                    #:documentation (l10n "Default \
 environment variables for service processes."))
           (setting 'default-pid-file-timeout

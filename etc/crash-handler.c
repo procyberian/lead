@@ -23,6 +23,7 @@
 #include <sched.h>
 #include <sys/time.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <sys/syscall.h>   /* For SYS_xxx definitions */
@@ -52,6 +53,11 @@ handle_crash (int sig)
 
       const struct rlimit infinity = { RLIM_INFINITY, RLIM_INFINITY };
       setrlimit (RLIMIT_CORE, &infinity);
+
+      /* A core dump of PID 1 may contain sensitive data; make sure the
+	 resulting file is not readable by other users.  */
+      umask (077);
+
       chdir ("/");
 
       int pid = syscall (SYS_getpid);

@@ -1,0 +1,6 @@
+(register-services
+  (list (service
+          '(logger)
+          #:start (make-process-constructor '("/home/hwpplayer1/Public/dynacore.tr/PSD/lead/t-syslog-logger-137785.scm"))
+          #:stop (make-process-destructor)
+          #:respawn? #f)))

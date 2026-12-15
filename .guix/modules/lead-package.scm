@@ -42,19 +42,20 @@
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module ((guix build-system gnu) #:select (dist-package))
   #:use-module (guix modules)
-  #:use-module (gnu packages)
   #:use-module (gnu packages autotools)
   #:use-module (gnu packages compression)
   #:use-module (gnu packages gettext)
   #:use-module (gnu packages guile)
   #:use-module (gnu packages guile-xyz)
   #:use-module (gnu packages libevent)
+  #:use-module (gnu packages linux)
   #:use-module (gnu packages man)
   #:use-module (gnu packages pkg-config)
   #:use-module (gnu packages selinux)
-  #:use-module (gnu packages texinfo))
+  #:use-module (gnu packages texinfo)
+  #:use-module (gnu packages version-control))
 
-(define %lead-version "1.0.99")
+(define %lead-version "1.1.0rc1")
 
 (define source-checkout
   (let ((vcs-file? (or (git-predicate
@@ -64,12 +65,6 @@
     (local-file "../.." "lead-checkout"
                 #:recursive? #t
                 #:select? vcs-file?)))
-
-(define development-packages
-  ;; Packages needed when building from Git.
-  '("autoconf" "automake" "gettext-minimal" "texinfo" "help2man"
-    "git-minimal"                                 ;for 'make dist'
-    "util-linux"))                                ;for ENOSPC test
 
 (define-public guile-fibers-on-libevent
   ;; Fibers running on the libevent backend.
@@ -160,11 +155,13 @@
                      (unsetenv "LEAD_DISABLE_SIGNALFD")))))))
 
     (native-inputs
-     ;; Use 'specification->package' to get the latest version of those
-     ;; development tools.
-     (append (map specification->package development-packages)
-             (list pkg-config guile-3.0-latest
-                   guile-fibers)))            ;for cross-compilation
+     ;; Versions are pinned by .guix/channels.scm; avoid
+     ;; 'specification->package', which would silently pick up newer
+     ;; versions from whatever Guix revision happens to be installed.
+     (list autoconf automake gettext-minimal texinfo help2man
+           git-minimal util-linux pkg-config
+           guile-3.0-latest
+           guile-fibers))                     ;for cross-compilation
     (inputs (list guile-3.0-latest gzip zstd))
     (propagated-inputs (list guile-fibers))
     (synopsis "System service manager")

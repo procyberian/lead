@@ -390,6 +390,27 @@ full-text search on title/summary where available (SQLite FTS5, PostgreSQL `tsve
 | Supply chain | Tainted dependency or update | Lockfiles, SBOM, signed releases, reproducible builds |
 | Local disk theft | Mail/news/credentials at rest | Full-disk encryption, secrets in libsecret/age, optional DB encryption |
 
+### Hardening implemented in this fork
+
+- The control socket file is created with mode `0600`, and its directory must
+  be owned by the current user and mode `0700` unless `--insecure` is used.
+- Service endpoint socket files default to `0600`; services that must be
+  reachable by other users (for example the system log socket) request wider
+  permissions explicitly.  The REPL service follows the same secure-directory
+  policy as the main control socket.
+- Configuration files are only loaded when they are regular files owned by the
+  effective user and not writable by group or others.  Generated user
+  configuration files are created with mode `0600`.
+- The default service environment filters out `LEAD_SOCKET` and variable names
+  that look like they carry credentials.  Privileged services should still be
+  given an explicit environment.
+- Log files are created with mode `0600`, opened with `O_NOFOLLOW`, and only
+  when they are regular files owned by the current user.
+- The crash handler sets a restrictive umask before dumping core so that a
+  core file is not readable by other users.
+- CI runs ShellCheck, a Scheme reader syntax check, and a secret scan.  The
+  disclosure process lives in `SECURITY.md`.
+
 ### Non-negotiables
 
 - No `eval`, no shell interpolation, no remote code execution from content.

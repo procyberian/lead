@@ -116,6 +116,11 @@ crashes, stop @var{service}."
      #:documentation (l10n "Run a read-eval-print loop (REPL).")
      #:requirement '()
      #:start (lambda args
+               ;; A REPL gives arbitrary code execution, so make sure its
+               ;; socket directory is private unless the user explicitly
+               ;; opted out of secure socket setup.
+               (verify-dir (dirname socket-file)
+                           #:secure? (current-socket-directory-secure?))
                (catch-system-error (delete-file socket-file))
                (let ((socket (open-server-socket socket-file)))
                  (spawn-repl-service socket)

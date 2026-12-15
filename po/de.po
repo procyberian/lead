@@ -7,8 +7,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lead-1.0.9rc1\n"
-"Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
-"POT-Creation-Date: 2025-11-30 11:35:49 +0100\n"
+"Report-Msgid-Bugs-To: https://codeberg.org/PSD/lead/issues\n"
+"POT-Creation-Date: 2026-12-15 04:32:26 +0300\n"
 "PO-Revision-Date: 2025-12-01 00:09+0100\n"
 "Last-Translator: Florian Pelz <pelzflorian@pelzflorian.de>\n"
 "Language-Team: German <translation-team-de@lists.sourceforge.net>\n"
@@ -25,22 +25,29 @@ msgstr ""
 #. See
 #. <https://www.gnu.org/software/guile/manual/html_node/Formatted-Output.html>
 #. for more info.
-#: modules/lead/comm.scm:255
+#: modules/lead/comm.scm:293
 #, scheme-format
 msgid "service '~a' could not be found"
 msgstr "Dienst »~a« konnte nicht gefunden werden"
 
-#: modules/lead/comm.scm:258
+#: modules/lead/comm.scm:296
 #, scheme-format
 msgid "service '~a' does not have an action '~a'"
 msgstr "Dienst »~a« hat keine Aktion »~a«"
 
-#: modules/lead/comm.scm:262
+#: modules/lead/comm.scm:300
 #, scheme-format
 msgid "exception caught while executing '~a' on service '~a':"
 msgstr "Ausnahmefehler während der Ausführung von »~a« mit dem Dienst »~a«:"
 
-#: modules/lead/comm.scm:267
+#. TRANSLATORS: There's actually nothing to translate here.  This msgid
+#. exists solely because the error-reporting procedure requires it.
+#: modules/lead/comm.scm:306 modules/lead/support.scm:634
+#, scheme-format
+msgid "~a"
+msgstr "~a"
+
+#: modules/lead/comm.scm:309
 #, scheme-format
 msgid "something went wrong: ~s"
 msgstr "Etwas ist schiefgegangen: ~s"
@@ -49,87 +56,87 @@ msgstr "Etwas ist schiefgegangen: ~s"
 msgid "Halt or power off the system."
 msgstr "Das System anhalten oder ausschalten."
 
-#: modules/lead/scripts/herd.scm:180
+#: modules/lead/scripts/herd.scm:228
 msgid "Started:\n"
 msgstr "Gestartet:\n"
 
-#: modules/lead/scripts/herd.scm:182
+#: modules/lead/scripts/herd.scm:230
 msgid "Running timers:\n"
 msgstr "Laufende Timer:\n"
 
-#: modules/lead/scripts/herd.scm:184
+#: modules/lead/scripts/herd.scm:232
 msgid "Starting:\n"
 msgstr "Startet gerade:\n"
 
-#: modules/lead/scripts/herd.scm:187
+#: modules/lead/scripts/herd.scm:235
 msgid "Stopped:\n"
 msgstr "Gestoppt:\n"
 
-#: modules/lead/scripts/herd.scm:189
+#: modules/lead/scripts/herd.scm:237
 msgid "Stopping:\n"
 msgstr "Stoppt gerade:\n"
 
 #. TRANSLATORS: Here "one-shot" refers to "one-shot services".  These are
 #. services that are immediately marked as stopped once their 'start'
 #. method has completed.
-#: modules/lead/scripts/herd.scm:195
+#: modules/lead/scripts/herd.scm:243
 msgid "One-shot:\n"
 msgstr "Einmalig ausgeführt:\n"
 
-#: modules/lead/scripts/herd.scm:198
+#: modules/lead/scripts/herd.scm:246
 msgid "Failed to start:\n"
 msgstr "Fehlgeschlagen:\n"
 
-#: modules/lead/scripts/herd.scm:220
+#: modules/lead/scripts/herd.scm:268
 #, scheme-format
 msgid "in ~a day"
 msgid_plural "in ~a days"
 msgstr[0] "in ~a Tag"
 msgstr[1] "in ~a Tagen"
 
-#: modules/lead/scripts/herd.scm:225
+#: modules/lead/scripts/herd.scm:273
 #, scheme-format
 msgid "in ~a hour"
 msgid_plural "in ~a hours"
 msgstr[0] "in ~a Stunde"
 msgstr[1] "in ~a Stunden"
 
-#: modules/lead/scripts/herd.scm:230
+#: modules/lead/scripts/herd.scm:278
 #, scheme-format
 msgid "in ~a minute"
 msgid_plural "in ~a minutes"
 msgstr[0] "in ~a Minute"
 msgstr[1] "in ~a Minuten"
 
-#: modules/lead/scripts/herd.scm:233
+#: modules/lead/scripts/herd.scm:281
 #, scheme-format
 msgid "in ~a second"
 msgid_plural "in ~a seconds"
 msgstr[0] "in ~a Sekunde"
 msgstr[1] "in ~a Sekunden"
 
-#: modules/lead/scripts/herd.scm:236
+#: modules/lead/scripts/herd.scm:284
 #, scheme-format
 msgid "~a second ago"
 msgid_plural "~a seconds ago"
 msgstr[0] "vor ~a Sekunde"
 msgstr[1] "vor ~a Sekunden"
 
-#: modules/lead/scripts/herd.scm:241
+#: modules/lead/scripts/herd.scm:289
 #, scheme-format
 msgid "~a minute ago"
 msgid_plural "~a minutes ago"
 msgstr[0] "vor ~a Minute"
 msgstr[1] "vor ~a Minuten"
 
-#: modules/lead/scripts/herd.scm:246
+#: modules/lead/scripts/herd.scm:294
 #, scheme-format
 msgid "~a hour ago"
 msgid_plural "~a hours ago"
 msgstr[0] "vor ~a Stunde"
 msgstr[1] "vor ~a Stunden"
 
-#: modules/lead/scripts/herd.scm:251
+#: modules/lead/scripts/herd.scm:299
 #, scheme-format
 msgid "~a day ago"
 msgid_plural "~a days ago"
@@ -139,7 +146,7 @@ msgstr[1] "vor ~a Tagen"
 #. TRANSLATORS: The first placeholder is for a date string such as "April 22
 #. 19:07:46" and the parenthesized placeholder is for the corresponding
 #. relative date string like "2 hours ago".
-#: modules/lead/scripts/herd.scm:271
+#: modules/lead/scripts/herd.scm:319
 #, scheme-format
 msgid "~a (~a)"
 msgstr "~a (~a)"
@@ -147,120 +154,137 @@ msgstr "~a (~a)"
 #. TRANSLATORS: This string and the following ones denote a duration.
 #. It ends up being inserted in a sentence like "Process terminated
 #. after 10 seconds".  (Arguably not ideal.)
-#: modules/lead/scripts/herd.scm:280
+#: modules/lead/scripts/herd.scm:328
 msgid "~h second"
 msgid_plural "~h seconds"
 msgstr[0] "~h Sekunde"
 msgstr[1] "~h Sekunden"
 
-#: modules/lead/scripts/herd.scm:284
+#: modules/lead/scripts/herd.scm:332
 msgid "~h minute"
 msgid_plural "~h minutes"
 msgstr[0] "~h Minute"
 msgstr[1] "~h Minuten"
 
-#: modules/lead/scripts/herd.scm:288
+#: modules/lead/scripts/herd.scm:336
 msgid "~h hour"
 msgid_plural "~h hours"
 msgstr[0] "~h Stunde"
 msgstr[1] "~h Stunden"
 
-#: modules/lead/scripts/herd.scm:325
+#: modules/lead/scripts/herd.scm:395
 #, scheme-format
 msgid "Process exited successfully after ~a.~%"
 msgstr "Prozess erfolgreich beendet nach ~a.~%"
 
-#: modules/lead/scripts/herd.scm:327
+#: modules/lead/scripts/herd.scm:397
 #, scheme-format
 msgid "Process exited successfully.~%"
 msgstr "Prozess erfolgreich beendet.~%"
 
-#: modules/lead/scripts/herd.scm:334
+#: modules/lead/scripts/herd.scm:404
 #, scheme-format
 msgid "Process exited with code ~a after ~a.~%"
 msgstr "Prozess beendet mit Code ~a nach ~a.~%"
 
-#: modules/lead/scripts/herd.scm:337
+#: modules/lead/scripts/herd.scm:407
 #, scheme-format
 msgid "Process exited with code ~a.~%"
 msgstr "Prozess beendet mit Code ~a.~%"
 
-#: modules/lead/scripts/herd.scm:345
+#: modules/lead/scripts/herd.scm:415
 #, scheme-format
 msgid "Process terminated with signal ~a after ~a.~%"
 msgstr "Prozess erzwungen beendet durch Signal ~a nach ~a.~%"
 
-#: modules/lead/scripts/herd.scm:348
+#: modules/lead/scripts/herd.scm:418
 #, scheme-format
 msgid "Process terminated with signal ~a.~%"
 msgstr "Prozess erzwungen beendet durch Signal ~a.~%"
 
-#: modules/lead/scripts/herd.scm:356
+#: modules/lead/scripts/herd.scm:426
 #, scheme-format
 msgid "Process stopped with signal ~a after ~a.~%"
 msgstr "Prozess angehalten durch Signal ~a nach ~a.~%"
 
-#: modules/lead/scripts/herd.scm:359
+#: modules/lead/scripts/herd.scm:429
 #, scheme-format
 msgid "Process stopped with signal ~a.~%"
 msgstr "Prozess angehalten durch Signal ~a.~%"
 
-#: modules/lead/scripts/herd.scm:393
+#. TRANSLATORS: What follows is a list of type names.
+#: modules/lead/scripts/herd.scm:452
+msgid "boolean"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:453
+msgid "integer"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:454
+msgid "string"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:490
 #, scheme-format
 msgid "Status of ~a:~%"
 msgstr "Status von ~a:~%"
 
-#: modules/lead/scripts/herd.scm:401
+#: modules/lead/scripts/herd.scm:498
 #, scheme-format
 msgid "  Timed service.~%"
 msgstr "  Timer-Dienst.~%"
 
-#: modules/lead/scripts/herd.scm:406
+#: modules/lead/scripts/herd.scm:503
 #, scheme-format
 msgid "  Awaiting next timer alarm; service active since ~a.~%"
 msgstr "  Auf nächsten Timer-Alarm wird gewartet; Dienst aktiv seit ~a.~%"
 
-#: modules/lead/scripts/herd.scm:412
+#: modules/lead/scripts/herd.scm:509
 #, scheme-format
 msgid "  Executing timer action since ~a.~%"
 msgstr "  Timer-Aktion wird ausgeführt seit ~a.~%"
 
-#: modules/lead/scripts/herd.scm:416
+#: modules/lead/scripts/herd.scm:513
 #, scheme-format
 msgid "  It is transient, running since ~a.~%"
 msgstr "  Es ist vergänglich, läuft seit ~a.~%"
 
-#: modules/lead/scripts/herd.scm:419
+#: modules/lead/scripts/herd.scm:516
 #, scheme-format
 msgid "  It is running since ~a.~%"
 msgstr "  Es läuft seit ~a.~%"
 
-#: modules/lead/scripts/herd.scm:424
+#: modules/lead/scripts/herd.scm:521
 #, scheme-format
 msgid "  It is started and transient.~%"
 msgstr "  Es ist gestartet und vergänglich.~%"
 
-#: modules/lead/scripts/herd.scm:425
+#: modules/lead/scripts/herd.scm:522
 #, scheme-format
 msgid "  It is started.~%"
 msgstr "  Es ist gestartet.~%"
 
 #. TRANSLATORS: "PID" is short for "process identifier" (Unix jargon).
 #. The string here looks like "Main PID: 123".
-#: modules/lead/scripts/herd.scm:432
+#: modules/lead/scripts/herd.scm:529
 #, scheme-format
 msgid "  Main PID: ~a~%"
 msgstr "  Hauptsächliche PID: ~a~%"
 
-#: modules/lead/scripts/herd.scm:434 modules/lead/scripts/herd.scm:456
-#: modules/lead/scripts/herd.scm:477
+#: modules/lead/scripts/herd.scm:531 modules/lead/scripts/herd.scm:562
+#: modules/lead/scripts/herd.scm:583
 #, scheme-format
 msgid "  Command: ~a~%"
 msgstr "  Befehl: ~a~%"
 
+#: modules/lead/scripts/herd.scm:535
+msgid "  Memory: ~h MiB (resident: ~h MiB)~%"
+msgstr ""
+
 #. TRANSLATORS: "Inetd" refers to a type of service and should be kept
 #. as-is.
-#: modules/lead/scripts/herd.scm:444
+#: modules/lead/scripts/herd.scm:550
 #, scheme-format
 msgid "  Inetd-style service listening on ~a endpoint:~%"
 msgid_plural "  Inetd-style service listening on ~a endpoints:~%"
@@ -268,335 +292,372 @@ msgstr[0] "  Dienst im Inetd-Stil lauscht auf ~a Endpunkt:~%"
 msgstr[1] "  Dienst im Inetd-Stil lauscht auf ~a Endpunkten:~%"
 
 #. TRANSLATORS: "Systemd" should be kept untranslated.
-#: modules/lead/scripts/herd.scm:465
+#: modules/lead/scripts/herd.scm:571
 #, scheme-format
 msgid "  Systemd-style service listening on ~a endpoint:~%"
 msgid_plural "  Systemd-style service listening on ~a endpoints:~%"
 msgstr[0] "  Dienst im Systemd-Stil lauscht auf ~a Endpunkt:~%"
 msgstr[1] "  Dienst im Systemd-Stil lauscht auf ~a Endpunkten:~%"
 
-#: modules/lead/scripts/herd.scm:486
+#: modules/lead/scripts/herd.scm:592
 #, scheme-format
 msgid "  System log listening on ~a endpoint:~%"
 msgid_plural "  System log listening on ~a endpoints:~%"
 msgstr[0] "  Systemprotokoll lauscht auf ~a Endpunkt:~%"
 msgstr[1] "  Systemprotokoll lauscht auf ~a Endpunkten:~%"
 
-#: modules/lead/scripts/herd.scm:502
+#: modules/lead/scripts/herd.scm:608
 #, scheme-format
 msgid "  Periodically running as ~s: ~a~%"
 msgstr "  Läuft regelmäßig als ~s: ~a~%"
 
-#: modules/lead/scripts/herd.scm:505
+#: modules/lead/scripts/herd.scm:611
 #, scheme-format
 msgid "  Periodically running: ~a~%"
 msgstr "  Läuft regelmäßig: ~a~%"
 
-#: modules/lead/scripts/herd.scm:508
+#: modules/lead/scripts/herd.scm:614
 #, scheme-format
 msgid "  Child process:~{ ~a~}~%"
 msgid_plural "  Child processes:~{ ~a~}~%"
 msgstr[0] "  Kind-Prozess:~{ ~a~}~%"
 msgstr[1] "  Kind-Prozesse:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:515
+#: modules/lead/scripts/herd.scm:621
 #, scheme-format
 msgid "  Periodically running Scheme code.~%"
 msgstr "  Scheme-Code läuft regelmäßig.~%"
 
 #. TRANSLATORS: The "~s" bit is most of the time a placeholder for a
 #. Scheme value associated with the service.
-#: modules/lead/scripts/herd.scm:520
+#: modules/lead/scripts/herd.scm:626
 #, scheme-format
 msgid "  Running value is ~s.~%"
 msgstr "  Läuft mit Ausführungswert ~s.~%"
 
-#: modules/lead/scripts/herd.scm:524
+#: modules/lead/scripts/herd.scm:630
 #, scheme-format
 msgid "  It is stopped (one-shot).~%"
 msgstr "  Es ist gestoppt (einmalig ausgeführt).~%"
 
-#: modules/lead/scripts/herd.scm:527
+#: modules/lead/scripts/herd.scm:633
 #, scheme-format
 msgid "  It is stopped (failing).~%"
 msgstr "  Es ist gestoppt (schlägt fehl).~%"
 
-#: modules/lead/scripts/herd.scm:531
+#: modules/lead/scripts/herd.scm:637
 #, scheme-format
 msgid "  It is stopped since ~a.~%"
 msgstr "  Es ist gestoppt seit ~a.~%"
 
-#: modules/lead/scripts/herd.scm:535
+#: modules/lead/scripts/herd.scm:641
 #, scheme-format
 msgid "  It is stopped.~%"
 msgstr "  Es ist gestoppt.~%"
 
-#: modules/lead/scripts/herd.scm:544
+#: modules/lead/scripts/herd.scm:650
 #, scheme-format
 msgid "  It is starting.~%"
 msgstr "  Es startet gerade.~%"
 
-#: modules/lead/scripts/herd.scm:547
+#: modules/lead/scripts/herd.scm:653
 #, scheme-format
 msgid "  It is being stopped.~%"
 msgstr "  Es stoppt gerade.~%"
 
-#: modules/lead/scripts/herd.scm:549
+#: modules/lead/scripts/herd.scm:655
 #, scheme-format
 msgid "  Unknown status '~a'.~%"
 msgstr "  Unbekannter Status »~a«.~%"
 
-#: modules/lead/scripts/herd.scm:552
+#: modules/lead/scripts/herd.scm:658
 #, scheme-format
 msgid "  It is enabled.~%"
 msgstr "  Es ist aktiviert.~%"
 
-#: modules/lead/scripts/herd.scm:556
+#: modules/lead/scripts/herd.scm:662
 #, scheme-format
 msgid "  It is disabled.~%"
 msgstr "  Es ist deaktiviert.~%"
 
-#: modules/lead/scripts/herd.scm:557
+#: modules/lead/scripts/herd.scm:663
 #, scheme-format
 msgid "  Provides:~{ ~a~}~%"
 msgstr "  Stellt bereit:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:559
+#: modules/lead/scripts/herd.scm:665
 #, scheme-format
 msgid "  Requires:~{ ~a~}~%"
 msgstr "  Benötigt:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:562
+#: modules/lead/scripts/herd.scm:668
 #, scheme-format
 msgid "  Custom action:~{ ~a~}~%"
 msgid_plural "  Custom actions:~{ ~a~}~%"
 msgstr[0] "  Eigene Aktion:~{ ~a~}~%"
 msgstr[1] "  Eigene Aktionen:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:568
+#: modules/lead/scripts/herd.scm:674
 #, scheme-format
 msgid "  Replacement pending (restart to upgrade).~%"
 msgstr "  Ersetzung ausstehend (restart zum Aktualisieren).~%"
 
-#: modules/lead/scripts/herd.scm:572
+#: modules/lead/scripts/herd.scm:678
 #, scheme-format
 msgid "  Will be respawned.~%"
 msgstr "  Wird erneut gestartet.~%"
 
-#: modules/lead/scripts/herd.scm:573
+#: modules/lead/scripts/herd.scm:679
 #, scheme-format
 msgid "  Will not be respawned.~%"
 msgstr "  Wird nicht erneut gestartet.~%"
 
-#: modules/lead/scripts/herd.scm:576
+#: modules/lead/scripts/herd.scm:682
 #, scheme-format
 msgid "  Last respawned on ~a.~%"
 msgstr "  Letzter Neustart: ~a.~%"
 
-#: modules/lead/scripts/herd.scm:582
+#: modules/lead/scripts/herd.scm:688
 #, scheme-format
 msgid "  Latest exit:~%"
 msgid_plural "  Latest exits:~%"
 msgstr[0] "  Letzte Beendigung:~%"
 msgstr[1] "  Letzte Beendigungen:~%"
 
-#: modules/lead/scripts/herd.scm:596
+#: modules/lead/scripts/herd.scm:702
 #, scheme-format
 msgid "  Failed to start at ~a.~%"
 msgstr "  Fehlgeschlagen ~a.~%"
 
-#: modules/lead/scripts/herd.scm:602
+#: modules/lead/scripts/herd.scm:708
 #, scheme-format
 msgid "  Log file:~{ ~a~}~%"
 msgid_plural "  Log files:~{ ~a~}~%"
 msgstr[0] "  Protokolldatei:~{ ~a~}~%"
 msgstr[1] "  Protokolldateien:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:616
+#: modules/lead/scripts/herd.scm:716
+#, fuzzy, scheme-format
+msgid "  Settings:~%"
+msgstr "Startet gerade:\n"
+
+#: modules/lead/scripts/herd.scm:728
 #, scheme-format
 msgid "Recent runs:~%"
 msgstr "Kürzliche Ausführungen:~%"
 
-#: modules/lead/scripts/herd.scm:627
+#: modules/lead/scripts/herd.scm:739
 #, scheme-format
 msgid "Completed in ~a.~%"
 msgstr "Abgeschlossen in ~a.~%"
 
-#: modules/lead/scripts/herd.scm:631
+#: modules/lead/scripts/herd.scm:743
 #, scheme-format
 msgid "Exception thrown after ~a: ~a~%"
 msgstr "Ausnahme ausgelöst nach ~a: ~a~%"
 
-#: modules/lead/scripts/herd.scm:648
+#: modules/lead/scripts/herd.scm:760
 #, scheme-format
 msgid "Recent messages (use '-n' to view more or less):~%"
 msgstr "Kürzliche Meldungen (mit „-n“ werden mehr oder weniger gezeigt):~%"
 
-#: modules/lead/scripts/herd.scm:650
+#: modules/lead/scripts/herd.scm:762
 #, scheme-format
 msgid "Recent messages:~%"
 msgstr "Kürzliche Meldungen:~%"
 
-#: modules/lead/scripts/herd.scm:668
+#: modules/lead/scripts/herd.scm:780
 #, scheme-format
 msgid "No upcoming timer alarm: about to stop.~%"
 msgstr "Kein bevorstehender Timer-Alarm: Wird bald gestoppt.~%"
 
-#: modules/lead/scripts/herd.scm:672
+#: modules/lead/scripts/herd.scm:784
 #, scheme-format
 msgid "Upcoming timer alarm:~%"
 msgid_plural "Upcoming timer alarms:~%"
 msgstr[0] "Bevorstehender Timer-Alarm:~%"
 msgstr[1] "Bevorstehende Timer-Alarme:~%"
 
-#: modules/lead/scripts/herd.scm:719
+#: modules/lead/scripts/herd.scm:831
 msgid "event log is missing (lead is too old?)"
 msgstr "Es gibt kein Ereignisprotokoll (ist Lead zu alt?)"
 
-#: modules/lead/scripts/herd.scm:732
+#: modules/lead/scripts/herd.scm:844
 #, scheme-format
 msgid "service ~a is running~%"
 msgstr "Dienst ~a läuft~%"
 
-#: modules/lead/scripts/herd.scm:736
+#: modules/lead/scripts/herd.scm:848
 #, scheme-format
 msgid "service ~a is done (one-shot)~%"
 msgstr "Dienst ~a ist fertig (einmalig ausgeführt)~%"
 
-#: modules/lead/scripts/herd.scm:741
+#: modules/lead/scripts/herd.scm:853
 #, scheme-format
 msgid "service ~a is done (transient)~%"
 msgstr "Dienst ~a ist fertig (vergänglicher Dienst)~%"
 
-#: modules/lead/scripts/herd.scm:745
+#: modules/lead/scripts/herd.scm:857
 #, scheme-format
 msgid "service ~a is stopped~%"
 msgstr "Dienst ~a ist gestoppt~%"
 
-#: modules/lead/scripts/herd.scm:749
+#: modules/lead/scripts/herd.scm:861
 #, scheme-format
 msgid "service ~a failed to start~%"
 msgstr "Dienst ~a konnte nicht gestartet werden~%"
 
-#: modules/lead/scripts/herd.scm:752
+#: modules/lead/scripts/herd.scm:864
 #, scheme-format
 msgid "service ~a is being started~%"
 msgstr "Dienst ~a startet gerade~%"
 
-#: modules/lead/scripts/herd.scm:755
+#: modules/lead/scripts/herd.scm:867
 #, scheme-format
 msgid "service ~a is being stopped~%"
 msgstr "Dienst ~a stoppt gerade~%"
 
-#: modules/lead/scripts/herd.scm:758
+#: modules/lead/scripts/herd.scm:870
 #, scheme-format
 msgid "service ~a is entering state '~a'~%"
 msgstr "Dienst ~a wechselt in den Status »~a«~%"
 
-#: modules/lead/scripts/herd.scm:776
+#: modules/lead/scripts/herd.scm:893
+#, fuzzy, scheme-format
+msgid "action '~a' not found"
+msgstr "Dienst »~a« konnte nicht gefunden werden"
+
+#: modules/lead/scripts/herd.scm:913
+#, fuzzy, scheme-format
+msgid "Service '~a'~%"
+msgstr "Dienstgraph"
+
+#: modules/lead/scripts/herd.scm:916
+#, fuzzy, scheme-format
+msgid "Service '~a' (also known as:~{ '~a'~})~%"
+msgstr "Dienst ~a wechselt in den Status »~a«~%"
+
+#: modules/lead/scripts/herd.scm:936
+msgid "unsupported service documentation format"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:953
 #, scheme-format
 msgid "inconsistent graph: service '~a' not found~%"
 msgstr "Graph ist inkonsistent: Dienst »~a« nicht gefunden~%"
 
-#: modules/lead/scripts/herd.scm:811
+#: modules/lead/scripts/herd.scm:988
 msgid "Service Graph"
 msgstr "Dienstgraph"
 
-#: modules/lead/scripts/herd.scm:917
+#: modules/lead/scripts/herd.scm:1102
+#, fuzzy, scheme-format
+msgid "action '~a' on service '~a' is slow or unresponsive; hold on"
+msgstr "Aktion »~a« mit dem Dienst »~a« ist fehlgeschlagen: ~s"
+
+#: modules/lead/scripts/herd.scm:1162
 #, scheme-format
 msgid "failed to start service ~a"
 msgstr "Dienst ~a konnte nicht gestartet werden"
 
-#: modules/lead/scripts/herd.scm:934 modules/lead/scripts/herd.scm:938
+#: modules/lead/scripts/herd.scm:1182 modules/lead/scripts/herd.scm:1186
 #, scheme-format
 msgid "Did you mean 'herd ~a ~a'?"
 msgstr "Meinten Sie „herd ~a ~a“?"
 
-#: modules/lead/scripts/herd.scm:943
+#: modules/lead/scripts/herd.scm:1191
 #, scheme-format
 msgid "Run 'herd doc ~a list-actions' to list supported actions."
-msgstr "Führen Sie „herd doc ~a list-actions“ aus, um unterstützte Aktionen aufzulisten."
+msgstr ""
+"Führen Sie „herd doc ~a list-actions“ aus, um unterstützte Aktionen "
+"aufzulisten."
 
-#: modules/lead/scripts/herd.scm:954
+#: modules/lead/scripts/herd.scm:1216
 msgid "premature end-of-file while talking to lead"
 msgstr "vorzeitiges Dateiende bei der Kommunikation mit Lead"
 
-#: modules/lead/scripts/herd.scm:981
+#: modules/lead/scripts/herd.scm:1242
 msgid "ACTION SERVICE [ARG...]"
 msgstr "AKTION DIENST [ARGUMENT …]"
 
-#: modules/lead/scripts/herd.scm:982
+#: modules/lead/scripts/herd.scm:1243
 msgid "Apply ACTION (start, stop, status, etc.) on SERVICE with the ARGs."
-msgstr "AKTION (start, stop, status, usw.) auf den DIENST mit den ARGUMENTEN anwenden."
+msgstr ""
+"AKTION (start, stop, status, usw.) auf den DIENST mit den ARGUMENTEN "
+"anwenden."
 
-#: modules/lead/scripts/herd.scm:990 modules/lead/scripts/herd.scm:1023
-#: modules/lead.scm:488 modules/lead.scm:495 modules/lead.scm:502
-#: modules/lead.scm:509 modules/lead.scm:517
+#: modules/lead/scripts/herd.scm:1251 modules/lead/scripts/herd.scm:1291
+#: modules/lead.scm:538 modules/lead.scm:545 modules/lead.scm:552
+#: modules/lead.scm:566 modules/lead.scm:581 modules/lead.scm:598
 msgid "FILE"
 msgstr "DATEI"
 
-#: modules/lead/scripts/herd.scm:991
+#: modules/lead/scripts/herd.scm:1252
 msgid "send commands to FILE"
 msgstr "Befehle an DATEI senden"
 
-#: modules/lead/scripts/herd.scm:997
+#: modules/lead/scripts/herd.scm:1258
+msgid "perform ACTION on all the given services"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:1265
 msgid "NUMBER"
 msgstr "ZAHL"
 
-#: modules/lead/scripts/herd.scm:999
+#: modules/lead/scripts/herd.scm:1267
 msgid "display up to NUMBER service log lines"
 msgstr "bis zu ZAHL Protokollzeilen des Dienstes anzeigen"
 
-#: modules/lead/scripts/herd.scm:1005
+#: modules/lead/scripts/herd.scm:1273
 #, scheme-format
 msgid "~a: expected a positive integer"
 msgstr "~a: Geben Sie eine positive ganze Zahl an"
 
-#: modules/lead/scripts/herd.scm:1015
+#: modules/lead/scripts/herd.scm:1283
 msgid "NAME"
 msgstr "NAME"
 
-#: modules/lead/scripts/herd.scm:1017
+#: modules/lead/scripts/herd.scm:1285
 msgid "register new service under NAME"
 msgstr "neuen Dienst unter NAME registrieren"
 
-#: modules/lead/scripts/herd.scm:1025
+#: modules/lead/scripts/herd.scm:1293
 msgid "log service output to FILE"
 msgstr "Ausgabe des Dienstes in DATEI protokollieren"
 
-#: modules/lead/scripts/herd.scm:1034
+#: modules/lead/scripts/herd.scm:1302
 msgid "DIRECTORY"
 msgstr "VERZEICHNIS"
 
-#: modules/lead/scripts/herd.scm:1036
+#: modules/lead/scripts/herd.scm:1304
 msgid "run service from DIRECTORY (for transient services)"
 msgstr "Dienst aus VERZEICHNIS heraus ausführen (bei vergänglichen Diensten)"
 
-#: modules/lead/scripts/herd.scm:1043
+#: modules/lead/scripts/herd.scm:1311
 msgid "ENVIRONMENT"
 msgstr "UMGEBUNG"
 
-#: modules/lead/scripts/herd.scm:1045
+#: modules/lead/scripts/herd.scm:1313
 msgid "pass the environment variable specified by ENVIRONMENT"
 msgstr "die Umgebungsvariable UMGEBUNG übergeben"
 
-#: modules/lead/scripts/herd.scm:1053
+#: modules/lead/scripts/herd.scm:1321
 msgid "USER"
 msgstr "BENUTZER"
 
-#: modules/lead/scripts/herd.scm:1055
+#: modules/lead/scripts/herd.scm:1323
 msgid "run the given program as USER"
 msgstr "das angegebene Programm als BENUTZER ausführen"
 
-#: modules/lead/scripts/herd.scm:1061
+#: modules/lead/scripts/herd.scm:1329
 msgid "GROUP"
 msgstr "GRUPPE"
 
-#: modules/lead/scripts/herd.scm:1063
+#: modules/lead/scripts/herd.scm:1331
 msgid "run the given program as GROUP"
 msgstr "das angegebene Programm als GRUPPE ausführen"
 
-#: modules/lead/scripts/herd.scm:1098
+#: modules/lead/scripts/herd.scm:1375
 #, scheme-format
 msgid "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"
 msgstr "Aufruf: herd AKTION [DIENST [OPTIONEN …]]~%"
@@ -605,61 +666,66 @@ msgstr "Aufruf: herd AKTION [DIENST [OPTIONEN …]]~%"
 msgid "Reboot the system."
 msgstr "Das System neu starten."
 
-#: modules/lead/support.scm:167
+#: modules/lead/support.scm:213
 #, scheme-format
 msgid "~a: Assertion ~s failed in procedure '~a'."
 msgstr "~a: Assertion ~s nicht eingehalten in Prozedur „~a“."
 
-#: modules/lead/support.scm:169
+#: modules/lead/support.scm:215
 #, scheme-format
 msgid "~a: Assertion ~s failed."
 msgstr "~a: Assertion ~s nicht eingehalten."
 
-#: modules/lead/support.scm:385
+#: modules/lead/support.scm:522
 #, scheme-format
-msgid "In call to '~a', value ~S of argument '~a' has the wrong type (it should match '~a')."
-msgstr "Beim Aufruf von „~a“ hat der Wert ~S des Arguments „~a“ den falschen Typ (er muss „~a“ erfüllen)."
+msgid ""
+"In call to '~a', value ~S of argument '~a' has the wrong type (it should "
+"match '~a')."
+msgstr ""
+"Beim Aufruf von „~a“ hat der Wert ~S des Arguments „~a“ den falschen Typ (er "
+"muss „~a“ erfüllen)."
 
 #. TRANSLATORS: '~a' is a placeholder for the copyright year.
-#: modules/lead/support.scm:421
-#, scheme-format
-msgid "Copyright (C) ~a the Lead authors"
+#: modules/lead/support.scm:578
+#, fuzzy, scheme-format
+msgid "Copyright (C) ~a the PSD Lead authors"
 msgstr "Copyright (C) ~a die Lead-Autoren"
 
-#: modules/lead/support.scm:422
+#: modules/lead/support.scm:579
+#, fuzzy
 msgid ""
-"License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>\n"
+"License AGPLv3+: GNU AGPL version 3 or later <https://gnu.org/licenses/"
+"agpl.html>\n"
+"Upstream GNU dmd code: GNU GPL version 3 or later.\n"
 "This is free software: you are free to change and redistribute it.\n"
 "There is NO WARRANTY, to the extent permitted by law."
 msgstr ""
-"Lizenz GPLv3+: GNU GPL Version 3 oder neuer <https://gnu.org/licenses/gpl.html>\n"
+"Lizenz GPLv3+: GNU GPL Version 3 oder neuer <https://gnu.org/licenses/"
+"gpl.html>\n"
 "Dies ist freie Software: Sie können sie frei verändern und\n"
 "weiterverbreiten.\n"
 "Es gibt keinerlei GARANTIE, soweit gesetzlich zulässig."
 
-#: modules/lead/support.scm:446
+#: modules/lead/support.scm:604
 msgid "error"
 msgstr "Fehler"
 
-#: modules/lead/support.scm:450
+#: modules/lead/support.scm:608
+msgid "warning"
+msgstr ""
+
+#: modules/lead/support.scm:612
 msgid "hint"
 msgstr "Hinweis"
-
-#. TRANSLATORS: There's actually nothing to translate here.  This msgid
-#. exists solely because the error-reporting procedure requires it.
-#: modules/lead/support.scm:471
-#, scheme-format
-msgid "~a"
-msgstr "~a"
 
 #. TRANSLATORS: Please keep double semicolons at the beginning of each
 #. line: they introduce comments in the Scheme language.  Also, keep
 #. "lead" untranslated.  Thank you!  :-)
-#: modules/lead/support.scm:540
+#: modules/lead/support.scm:713
 msgid ";; init.scm -- default lead configuration file.\n"
 msgstr ";; init.scm -- Leads voreingestellte Konfigurationsdatei.\n"
 
-#: modules/lead/support.scm:542
+#: modules/lead/support.scm:715
 msgid ""
 ";; Services known to lead:\n"
 ";; Add new services (defined using 'service') to lead here by\n"
@@ -667,13 +733,14 @@ msgid ""
 msgstr ""
 ";; Welche Dienste Lead kennt:\n"
 ";; Fügen Sie hier Dienste für Lead hinzu (die Sie mit 'service' de-\n"
-";; finieren), indem Sie sie als eine Liste an 'register-services' übergeben.\n"
+";; finieren), indem Sie sie als eine Liste an 'register-services' "
+"übergeben.\n"
 
-#: modules/lead/support.scm:547
+#: modules/lead/support.scm:720
 msgid ";; Send lead into the background.\n"
 msgstr ";; Lead im Hintergrund laufen lassen.\n"
 
-#: modules/lead/support.scm:550
+#: modules/lead/support.scm:723
 msgid ""
 ";; Services to start when lead starts:\n"
 ";; Add the name of each service that should be started to the list\n"
@@ -683,196 +750,249 @@ msgstr ""
 ";; Schreiben Sie den Namen jedes zu startenden Dienstes in die Liste,\n"
 ";; die hier an 'for-each' übergeben wird.\n"
 
-#: modules/lead/support.scm:664
+#: modules/lead/support.scm:875
 #, scheme-format
 msgid "~a: socket directory has insecure permissions"
 msgstr "~a: Das Socket-Verzeichnis hat unsichere Berechtigungen"
 
-#: modules/lead/service.scm:302
+#: modules/lead/service.scm:299
 #, scheme-format
 msgid "Service ~a (PID ~a) exited with ~a."
 msgstr "Dienst ~a (PID ~a) beendet mit ~a."
 
-#: modules/lead/service.scm:307
+#: modules/lead/service.scm:304
 #, scheme-format
 msgid "Service ~a (PID ~a) terminated with signal ~a."
 msgstr "Dienst ~a (PID ~a) erzwungen beendet durch Signal ~a."
 
-#: modules/lead/service.scm:312
+#: modules/lead/service.scm:309
 #, scheme-format
 msgid "Service ~a (PID ~a) stopped with signal ~a."
 msgstr "Dienst ~a (PID ~a) angehalten durch Signal ~a."
 
-#: modules/lead/service.scm:397
+#: modules/lead/service.scm:408
 msgid "[No description]."
 msgstr "[Ohne Beschreibung]."
 
-#: modules/lead/service.scm:569
+#: modules/lead/service.scm:548
+#, fuzzy, scheme-format
+msgid "Service ~a would have been started (dry run)."
+msgstr "Dienst ~a wurde gestartet."
+
+#: modules/lead/service.scm:574
 #, scheme-format
 msgid "Waiting for ~a to stop..."
 msgstr "Warten, bis ~a stoppt …"
 
-#: modules/lead/service.scm:581
+#: modules/lead/service.scm:586
 #, scheme-format
 msgid "Service ~a started."
 msgstr "Dienst ~a hat gestartet."
 
-#: modules/lead/service.scm:583
+#: modules/lead/service.scm:588
 #, scheme-format
 msgid "Service ~a failed to start."
 msgstr "Dienst ~a konnte nicht starten."
 
-#: modules/lead/service.scm:588
+#: modules/lead/service.scm:593
 #, scheme-format
 msgid "Starting service ~a..."
 msgstr "Dienst ~a wird gestartet …"
 
-#: modules/lead/service.scm:609
+#: modules/lead/service.scm:615
 #, scheme-format
 msgid "Service ~a running with value ~s."
 msgstr "Dienst ~a hat den Ausführungswert ~s."
 
-#: modules/lead/service.scm:646
+#: modules/lead/service.scm:652
 #, scheme-format
 msgid "Running value of service ~a changed to ~s."
 msgstr "Der neue Ausführungswert von Dienst ~a ist ~s."
 
-#: modules/lead/service.scm:673
+#: modules/lead/service.scm:679
 #, scheme-format
 msgid "Waiting for ~a to start..."
 msgstr "Warten, bis ~a startet …"
 
-#: modules/lead/service.scm:689
+#: modules/lead/service.scm:695
 #, scheme-format
 msgid "Service ~a stopped."
 msgstr "Dienst ~a hat gestoppt."
 
-#: modules/lead/service.scm:692
+#: modules/lead/service.scm:698
 #, scheme-format
 msgid "Service ~a might have failed to stop."
 msgstr "Dienst ~a konnte vielleicht nicht stoppen."
 
-#: modules/lead/service.scm:696
+#: modules/lead/service.scm:702
 #, scheme-format
 msgid "Stopping service ~a..."
 msgstr "Dienst ~a wird gestoppt …"
 
-#: modules/lead/service.scm:703
+#: modules/lead/service.scm:709
 #, scheme-format
 msgid "Service ~a is now stopped."
 msgstr "Dienst ~a ist jetzt gestoppt."
 
-#: modules/lead/service.scm:765
+#: modules/lead/service.scm:771
 #, scheme-format
 msgid "Recording replacement for ~a."
 msgstr "Eine Ersetzung wird verzeichnet für ~a."
 
-#: modules/lead/service.scm:780
+#: modules/lead/service.scm:786
 #, scheme-format
 msgid "Registering new logger for ~a."
 msgstr "Eine weitere Protokollierung wird für ~a registriert."
 
-#: modules/lead/service.scm:801
+#: modules/lead/service.scm:824
 #, scheme-format
 msgid "Attempt to terminate controller of ~a in ~a state!"
 msgstr "Versuch, die Steuerung von ~a abzubrechen im Status ~a!"
 
-#: modules/lead/service.scm:987
+#: modules/lead/service.scm:1014
 #, scheme-format
 msgid "Exception caught while starting ~a: ~s"
 msgstr "Ausnahmefehler beim Starten von ~a: ~s"
 
-#: modules/lead/service.scm:1039
+#: modules/lead/service.scm:1066
 #, scheme-format
 msgid "Service ~a depends on ~a."
 msgstr "Dienst ~a hängt von ~a ab."
 
-#: modules/lead/service.scm:1056
+#: modules/lead/service.scm:1083
 #, scheme-format
 msgid "Service ~a is currently disabled."
 msgstr "Dienst ~a ist gegenwärtig deaktiviert."
 
-#: modules/lead/service.scm:1082
+#: modules/lead/service.scm:1109
 #, scheme-format
 msgid "Service ~a has been started."
 msgstr "Dienst ~a wurde gestartet."
 
-#: modules/lead/service.scm:1083
+#: modules/lead/service.scm:1110
 #, scheme-format
 msgid "Service ~a could not be started."
 msgstr "Dienst ~a konnte nicht gestartet werden."
 
-#: modules/lead/service.scm:1105
+#: modules/lead/service.scm:1132
 #, scheme-format
 msgid "Service ~a is not running."
 msgstr "Dienst ~a läuft nicht."
 
-#: modules/lead/service.scm:1147
+#: modules/lead/service.scm:1174
 #, scheme-format
 msgid "Transient service ~a unregistered."
 msgstr "Vergänglicher Dienst ~a nicht mehr registriert."
 
-#: modules/lead/service.scm:1183
+#: modules/lead/service.scm:1221
 #, scheme-format
 msgid "Enabled service ~a."
 msgstr "Dienst ~a wurde aktiviert."
 
-#: modules/lead/service.scm:1188
+#: modules/lead/service.scm:1226
 #, scheme-format
 msgid "Disabled service ~a."
 msgstr "Dienst ~a wurde deaktiviert."
 
-#: modules/lead/service.scm:1268
-msgid "Unknown keyword.  Try 'herd help'."
-msgstr "Unbekanntes Schlüsselwort.  Versuchen Sie »herd help«."
+#: modules/lead/service.scm:1306
+#, fuzzy, scheme-format
+msgid "Following service ~a..."
+msgstr "Dienst ~a wird gestoppt …"
 
-#: modules/lead/service.scm:1353
+#: modules/lead/service.scm:1311
+#, scheme-format
+msgid "End of file while following ~a."
+msgstr ""
+
+#: modules/lead/service.scm:1317
+#, scheme-format
+msgid "Follower of ~a unsubscribed."
+msgstr ""
+
+#: modules/lead/service.scm:1334
+#, scheme-format
+msgid "While following ~a: ~a; unsubscribing."
+msgstr ""
+
+#. TRANSLATORS: "Setting" is used as a noun here; the placeholder right
+#. before the word "setting" is the name of that setting.
+#: modules/lead/service.scm:1380
+#, scheme-format
+msgid "Changed '~a' setting of '~a' from ~s to ~s"
+msgstr ""
+
+#: modules/lead/service.scm:1409
+msgid "Change the value of a setting."
+msgstr ""
+
+#: modules/lead/service.scm:1420
+msgid "Get the value of a setting."
+msgstr ""
+
+#: modules/lead/service.scm:1431
+#, scheme-format
+msgid "Settings of '~a' reset to their default value."
+msgstr ""
+
+#: modules/lead/service.scm:1433
+msgid "Reset this service settings to their default value."
+msgstr ""
+
+#: modules/lead/service.scm:1468
+#, scheme-format
+msgid "unknown keyword '~a' of 'doc' action"
+msgstr ""
+
+#: modules/lead/service.scm:1572
 #, scheme-format
 msgid "Cannot unregister service~{ ~a,~} which is still running"
 msgid_plural "Cannot unregister services~{ ~a,~} which are still running"
 msgstr[0] "Der Dienst~{ ~a,~} bleibt registriert, weil er noch läuft"
 msgstr[1] "Die Dienste~{ ~a,~} bleiben registriert, weil sie noch laufen"
 
-#: modules/lead/service.scm:1382
+#: modules/lead/service.scm:1601
 #, scheme-format
 msgid "Essential task ~a exited unexpectedly."
 msgstr "Der essenzielle Vorgang ~a hat unerwartet geendet."
 
-#: modules/lead/service.scm:1386
+#: modules/lead/service.scm:1605
 #, scheme-format
 msgid "Uncaught exception in essential task ~a: ~s"
 msgstr "Unbehandelte Ausnahme im essenziellen Vorgang ~a: ~s"
 
-#: modules/lead/service.scm:1444
+#: modules/lead/service.scm:1652
 #, scheme-format
 msgid "Service '~a' is unknown and cannot be started."
 msgstr "Dienst „~a“ ist unbekannt und kann nicht gestartet werden."
 
-#: modules/lead/service.scm:1456
+#: modules/lead/service.scm:1664
 #, scheme-format
 msgid "Successfully started ~a service in the background."
 msgid_plural "Successfully started ~a services in the background."
 msgstr[0] "~a Dienst wurde erfolgreich im Hintergrund gestartet."
 msgstr[1] "~a Dienste wurden erfolgreich im Hintergrund gestartet."
 
-#: modules/lead/service.scm:1462
+#: modules/lead/service.scm:1670
 #, scheme-format
 msgid "The following service could not be started in the background:~{ ~a~}."
-msgid_plural "The following services could not be started in the background:~{ ~a~}."
-msgstr[0] "Folgender Dienst konnte nicht im Hintergrund gestartet werden:~{ ~a~}."
-msgstr[1] "Folgende Dienste konnten nicht im Hintergrund gestartet werden:~{ ~a~}."
+msgid_plural ""
+"The following services could not be started in the background:~{ ~a~}."
+msgstr[0] ""
+"Folgender Dienst konnte nicht im Hintergrund gestartet werden:~{ ~a~}."
+msgstr[1] ""
+"Folgende Dienste konnten nicht im Hintergrund gestartet werden:~{ ~a~}."
 
-#: modules/lead/service.scm:1717
+#: modules/lead/service.scm:1953
 #, scheme-format
 msgid "Failed to run~{ ~s~}: ~a"
 msgstr "~{~s ~}konnte nicht ausgeführt werden: ~a"
 
-#: modules/lead/service.scm:1895
+#: modules/lead/service.scm:2152
 #, scheme-format
 msgid "PID file '~a' did not show up; terminating process ~a."
 msgstr "PID-Datei »~a« ist nicht aufgetaucht; der Prozess ~a wird beendet."
 
-#: modules/lead/service.scm:2087
+#: modules/lead/service.scm:2372
 #, scheme-format
 msgid "~a connection still in use after ~a termination."
 msgid_plural "~a connections still in use after ~a termination."
@@ -883,93 +1003,111 @@ msgstr[1] "~a Verbindungen werden noch benutzt, nachdem ~a beendet wurde."
 #. "rejecting connection from 1.2.3.4" (an IP address) or
 #. "rejecting connection from local process" (when the
 #. client is connecting over a Unix-domain socket).
-#: modules/lead/service.scm:2136
+#: modules/lead/service.scm:2423
 #, scheme-format
-msgid "Maximum number of ~a clients reached; rejecting connection from ~:[~a~;~*local process~]."
-msgstr "Höchstzahl von ~a Clients wird bedient; Verbindung abgelehnt von ~:[~a~;~*lokalem Prozess~]."
+msgid ""
+"Maximum number of ~a clients reached; rejecting connection from "
+"~:[~a~;~*local process~]."
+msgstr ""
+"Höchstzahl von ~a Clients wird bedient; Verbindung abgelehnt von "
+"~:[~a~;~*lokalem Prozess~]."
 
 #. TRANSLATORS: See comment above.
-#: modules/lead/service.scm:2146
+#: modules/lead/service.scm:2433
 #, scheme-format
 msgid "Accepted connection on ~a from ~:[~a~;~*local process~]."
 msgstr "Verbindung auf ~a akzeptiert von ~:[~a~;~*lokalem Prozess~]."
 
-#: modules/lead/service.scm:2276
+#: modules/lead/service.scm:2576
 #, scheme-format
 msgid "Spawning systemd-style service ~a."
 msgstr "systemd-artiger Dienst ~a wird gestartet."
 
-#: modules/lead/service.scm:2530
+#: modules/lead/service.scm:2812
 #, scheme-format
 msgid "Awaiting PID ~a, which is already gone."
 msgstr "Auf PID ~a wird gewartet, aber sie existiert nicht mehr."
 
-#: modules/lead/service.scm:2696
-#, scheme-format
-msgid "Grace period of ~a seconds is over; sending ~a SIGKILL."
-msgstr "Schonfrist von ~a Sekunden ist abgelaufen; an ~a wird SIGKILL geschickt."
+#: modules/lead/service.scm:2970
+#, fuzzy, scheme-format
+msgid "Grace period of ~a seconds for process ~a is over; sending ~a SIGKILL."
+msgstr ""
+"Schonfrist von ~a Sekunden ist abgelaufen; an ~a wird SIGKILL geschickt."
 
-#: modules/lead/service.scm:2732
+#: modules/lead/service.scm:3007
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "~a wird erneut gestartet."
 
-#: modules/lead/service.scm:2741
+#: modules/lead/service.scm:3016
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Dienst ~a wurde deaktiviert."
 
-#: modules/lead/service.scm:2744
+#: modules/lead/service.scm:3019
 msgid "  (Respawning too fast.)"
 msgstr "  (Neustart war zu schnell.)"
 
-#: modules/lead/service.scm:2749
+#: modules/lead/service.scm:3024
 #, scheme-format
 msgid "Transient service ~a terminated, now unregistered."
 msgstr "Vergänglicher Dienst ~a beendet und nicht mehr registriert."
 
-#: modules/lead/service.scm:2814
+#: modules/lead/service.scm:3090
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Dienst »~a« wird entfernt …"
 
-#: modules/lead/service.scm:2820
+#: modules/lead/service.scm:3096
 msgid "Done."
 msgstr "Erledigt."
 
-#: modules/lead/service.scm:2823
+#: modules/lead/service.scm:3099
 #, scheme-format
 msgid "Loading ~a."
 msgstr "~a wird geladen."
 
-#: modules/lead/service.scm:2837
+#: modules/lead/service.scm:3113
 #, scheme-format
 msgid "Ignoring error while stopping ~a: ~s"
 msgstr "Fehler beim Anhalten von ~a wird ignoriert: ~s"
 
-#: modules/lead/service.scm:2844
+#: modules/lead/service.scm:3120
 #, scheme-format
 msgid "Ignoring unknown error while stopping ~a: ~s"
 msgstr "Unbekannter Fehler beim Anhalten von ~a wird ignoriert: ~s"
 
-#: modules/lead/service.scm:2867
+#: modules/lead/service.scm:3143
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "PID ~a (~a) ist tot!"
 
-#: modules/lead/service.scm:2888
+#: modules/lead/service.scm:3191
+msgid "Default environment variables for service processes."
+msgstr ""
+
+#: modules/lead/service.scm:3196
+msgid "Default timeout (seconds) when waiting for a PID file to appear."
+msgstr ""
+
+#: modules/lead/service.scm:3208
 msgid "The root service is used to operate on lead itself."
 msgstr "Mit Leads Wurzeldienst können Sie Aktionen an Lead selbst vornehmen."
 
-#: modules/lead/service.scm:2900
+#: modules/lead/service.scm:3220
 msgid "Exiting lead..."
 msgstr "Lead wird beendet …"
 
-#: modules/lead/service.scm:2913
+#: modules/lead/service.scm:3234
+msgid "Show the help message for the 'root' service."
+msgstr ""
+
+#: modules/lead/service.scm:3238
 msgid ""
 "This is the help message for the 'root' service of the Lead.  The 'root'\n"
 "service is used to control the Lead itself and it supports several\n"
-"actions.  For instance, running 'herd status root' shows information about the\n"
+"actions.  For instance, running 'herd status root' shows information about "
+"the\n"
 "Lead, and running 'herd status' returns a summary of each service.\n"
 "\n"
 "Try 'herd doc root list-actions' to see the list of available actions.\n"
@@ -983,126 +1121,220 @@ msgstr ""
 "Versuchen Sie „herd doc root list-actions“, um eine Liste der verfügbaren\n"
 "Aktionen zu sehen. Führen Sie „info lead“ aus für das Benutzerhandbuch."
 
-#: modules/lead/service.scm:2936
+#: modules/lead/service.scm:3248
+msgid ""
+"Return an s-expression showing information about all the services.\n"
+"Clients such as 'herd' can read it and format it in a human-readable way."
+msgstr ""
+
+#: modules/lead/service.scm:3256
+#, fuzzy
+msgid "Halt the system."
+msgstr "Das System neu starten."
+
+#: modules/lead/service.scm:3261
 msgid "Halting..."
 msgstr "Wird angehalten …"
 
-#: modules/lead/service.scm:2945
+#: modules/lead/service.scm:3265
+msgid "Halt the system and turn it off."
+msgstr ""
+
+#: modules/lead/service.scm:3270
 msgid "Shutting down..."
 msgstr "Herunterfahren …"
 
-#: modules/lead/service.scm:2953
+#: modules/lead/service.scm:3274
+#, fuzzy
+msgid "Reboot the system and run kexec."
+msgstr "Das System neu starten."
+
+#: modules/lead/service.scm:3278
 msgid "Rebooting with kexec is not supported; doing nothing."
 msgstr "Neustart mit kexec wird nicht unterstützt; nichts wird getan."
 
-#: modules/lead/service.scm:2957
+#: modules/lead/service.scm:3282
 msgid "No kexec image loaded; doing nothing."
 msgstr "Kein Abbild für kexec wurde geladen; nichts wird getan."
 
-#: modules/lead/service.scm:2962
+#: modules/lead/service.scm:3287
 msgid "Rebooting with kexec..."
 msgstr "Neustart mit kexec …"
 
-#: modules/lead/service.scm:2968
+#: modules/lead/service.scm:3293
 #, scheme-format
 msgid "Failed to reboot with kexec: ~a"
 msgstr "Neustart mit kexec konnte nicht durchgeführt werden: ~a"
 
-#: modules/lead/service.scm:2983
+#: modules/lead/service.scm:3299
+msgid ""
+"Load the Scheme code from FILE into lead.\n"
+"This is potentially dangerous.  You have been warned."
+msgstr ""
+
+#: modules/lead/service.scm:3304
+msgid ""
+"Evaluate the given Scheme expression into the lead.\n"
+"This is potentially dangerous, be careful."
+msgstr ""
+
+#: modules/lead/service.scm:3308
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Benutzerausdruck ~a wird ausgewertet."
 
-#: modules/lead/service.scm:3011
+#: modules/lead/service.scm:3316
+msgid ""
+"Unload the service identified by SERVICE-NAME or all services\n"
+"except for 'root' if SERVICE-NAME is 'all'.  Stop services before\n"
+"removing them if needed."
+msgstr ""
+
+#: modules/lead/service.scm:3322
+msgid ""
+"Unload all services, then load from FILE-NAME into lead.  This\n"
+"is potentially dangerous.  You have been warned."
+msgstr ""
+
+#: modules/lead/service.scm:3329
+msgid ""
+"Go into the background.  Be careful, this means that a new\n"
+"process will be created, so lead will not get SIGCHLD signals anymore\n"
+"if previously spawned children terminate.  Therefore, this action should\n"
+"usually only be used (if at all) *before* children get spawned for which\n"
+"we want to receive these signals."
+msgstr ""
+
+#: modules/lead/service.scm:3337
+msgid "The lead process would daemonize (dry run)."
+msgstr ""
+
+#: modules/lead/service.scm:3339
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Wird als PID 1 ausgeführt, daher nicht daemonisiert."
 
-#: modules/lead/service.scm:3018
+#: modules/lead/service.scm:3346
 msgid "Services already running, so not daemonizing."
 msgstr "Es laufen bereits Dienste, daher nicht daemonisiert."
 
-#: modules/lead/service.scm:3021
+#: modules/lead/service.scm:3349
 msgid "Daemonizing..."
 msgstr "Wird daemonisiert …"
 
-#: modules/lead/service.scm:3031
+#: modules/lead/service.scm:3359
 #, scheme-format
 msgid "Now running as process ~a."
 msgstr "Läuft jetzt als Prozess ~a."
 
-#: modules/lead/service.scm:3041
+#: modules/lead/service.scm:3371
+msgid "This does not work for the 'root' service."
+msgstr ""
+
+#: modules/lead/service.scm:3373
 msgid "You must be kidding."
 msgstr "Sie machen wohl Witze …"
 
-#: modules/lead/service/log-rotation.scm:133
+#: modules/lead/service/log-rotation.scm:140
 #, scheme-format
 msgid "Compression command~{ ~s~} failed with status ~a."
 msgstr "Komprimierungsbefehl ~{ ~s~} fehlgeschlagen mit Status ~a."
 
-#: modules/lead/service/log-rotation.scm:157
+#: modules/lead/service/log-rotation.scm:164
 #, scheme-format
 msgid "Log file '~a' is inaccessible; not rotating."
 msgstr "Zugriff unmöglich auf Protokolldatei „~a“; wird nicht rotiert."
 
-#: modules/lead/service/log-rotation.scm:163
+#: modules/lead/service/log-rotation.scm:170
 #, scheme-format
 msgid "Not rotating '~a', which is not a regular file."
 msgstr "„~a“ wurde nicht rotiert, weil es keine reguläre Datei ist."
 
-#: modules/lead/service/log-rotation.scm:174
+#: modules/lead/service/log-rotation.scm:181
 #, scheme-format
 msgid "Rotated '~a'."
 msgstr "„~a“ wurde rotiert."
 
-#: modules/lead/service/log-rotation.scm:177
+#: modules/lead/service/log-rotation.scm:184
 #, scheme-format
 msgid "Not rotating '~a', which is below the ~a B threshold."
-msgstr "„~a“ wurde nicht rotiert, weil es unter dem Schwellwert von ~a B liegt."
+msgstr ""
+"„~a“ wurde nicht rotiert, weil es unter dem Schwellwert von ~a B liegt."
 
-#: modules/lead/service/log-rotation.scm:274
+#: modules/lead/service/log-rotation.scm:283
 #, scheme-format
 msgid "Deleting old log file '~a'."
 msgstr "Alte Protokolldatei „~a“ wird gelöscht."
 
-#. TRANSLATORS: "External" here refers to "external
-#. log files".
-#: modules/lead/service/log-rotation.scm:304
+#. TRANSLATORS: "External" here refers to
+#. "external log files".
+#: modules/lead/service/log-rotation.scm:318
 #, scheme-format
 msgid "~a\t(external)~%"
 msgstr "~a\t(extern)~%"
 
-#: modules/lead/service/log-rotation.scm:307
+#: modules/lead/service/log-rotation.scm:321
 msgid "List the log files subject to rotation."
 msgstr "Führt auf, welche Protokolldateien rotiert werden."
 
-#: modules/lead/service/log-rotation.scm:314
+#: modules/lead/service/log-rotation.scm:339
 msgid "Periodically rotate the log files of services."
 msgstr "Protokolldateien von Diensten regelmäßig rotieren."
 
-#: modules/lead/service/monitoring.scm:30
+#: modules/lead/service/monitoring.scm:132
 #, scheme-format
 msgid "service names: ~a; heap: ~,2f MiB; file descriptors: ~a"
 msgstr "Dienstnamen: ~a; Heap: ~,2f MiB; Dateideskriptoren: ~a"
 
-#: modules/lead/service/monitoring.scm:51
+#: modules/lead/service/monitoring.scm:198
+#, fuzzy, scheme-format
+msgid "no statistics for service '~a'"
+msgstr "Dienst ~a konnte nicht gestartet werden"
+
+#: modules/lead/service/monitoring.scm:231
 msgid "Terminating lead monitoring."
 msgstr "Lead-Überwachung wird beendet."
 
-#: modules/lead/service/monitoring.scm:57
+#: modules/lead/service/monitoring.scm:238
+#, fuzzy
+msgid "Clearing service statistics."
+msgstr "Dienst ~a wird gestartet …"
+
+#: modules/lead/service/monitoring.scm:246
 #, scheme-format
 msgid "Monitoring logging period changed to ~a second."
 msgid_plural "Monitoring logging period changed to ~a seconds."
-msgstr[0] "Zeitabstände der Protokollierung der Überwachung auf ~a Sekunde geändert."
-msgstr[1] "Zeitabstände der Protokollierung der Überwachung auf ~a Sekunden geändert."
+msgstr[0] ""
+"Zeitabstände der Protokollierung der Überwachung auf ~a Sekunde geändert."
+msgstr[1] ""
+"Zeitabstände der Protokollierung der Überwachung auf ~a Sekunden geändert."
 
-#: modules/lead/service/monitoring.scm:79
-msgid "Periodically log lead resource usage information."
-msgstr "Informationen zur Ressourcennutzung von Lead regelmäßig protokollieren."
-
-#: modules/lead/service/monitoring.scm:99
+#: modules/lead/service/monitoring.scm:253
 #, scheme-format
 msgid "~a: invalid number; expected a positive integer~%"
 msgstr "~a: Ungültige Zahl; geben Sie eine positive ganze Zahl an~%"
+
+#: modules/lead/service/monitoring.scm:280
+msgid "Periodically log lead resource usage information."
+msgstr ""
+"Informationen zur Ressourcennutzung von Lead regelmäßig protokollieren."
+
+#: modules/lead/service/monitoring.scm:292
+#, fuzzy
+msgid "Logging period in seconds."
+msgstr ""
+"Zeitabstände der Protokollierung der Überwachung auf ~a Sekunde geändert."
+
+#: modules/lead/service/monitoring.scm:308
+msgid "Log monitoring info right away."
+msgstr ""
+
+#: modules/lead/service/monitoring.scm:316
+msgid "Dump statistics for the given service as comma-separated values (CSV)."
+msgstr ""
+
+#: modules/lead/service/monitoring.scm:322
+msgid "Clear previously-collected monitoring statistics."
+msgstr ""
 
 #. TRANSLATORS: "REPL" stands for "read-eval-print loop".
 #: modules/lead/service/repl.scm:57
@@ -1114,46 +1346,49 @@ msgstr "REPL-Verbindung akzeptiert."
 msgid "Uncaught REPL exception: ~s."
 msgstr "Unbehandelte REPL-Ausnahme: ~s."
 
-#: modules/lead/service/repl.scm:115
+#: modules/lead/service/repl.scm:116
 msgid "Run a read-eval-print loop (REPL)."
-msgstr "Eine Lese-Auswerten-Schreiben-Schleife (Read-eval-print loop, REPL) starten."
+msgstr ""
+"Eine Lese-Auswerten-Schreiben-Schleife (Read-eval-print loop, REPL) starten."
 
-#: modules/lead/service/system-log.scm:261
+#: modules/lead/service/system-log.scm:262
 #, scheme-format
 msgid "Closing system log input file ~s on end-of-file."
 msgstr "Eingabedatei ~s für das Systemprotokoll wird am Dateiende geschlossen."
 
-#: modules/lead/service/system-log.scm:275
+#: modules/lead/service/system-log.scm:276
 msgid "Terminating system log service."
 msgstr "Systemprotokolldienst wird beendet."
 
-#: modules/lead/service/system-log.scm:309
+#: modules/lead/service/system-log.scm:313
 msgid "Uncaught exception in message destination procedure: "
 msgstr "Unbehandelte Ausnahme in Prozedur zur Meldeortermittlung: "
 
-#: modules/lead/service/system-log.scm:325
+#: modules/lead/service/system-log.scm:330
 #, scheme-format
 msgid "Failed to open log file '~a': ~a"
 msgstr "Protokolldatei „~a“ konnte nicht geöffnet werden: ~a"
 
-#: modules/lead/service/system-log.scm:355
+#: modules/lead/service/system-log.scm:358
 #, scheme-format
 msgid "Ignoring request to rotate unknown system log file '~a'."
-msgstr "Anfrage, die unbekannte Systemprotokolldatei „~a“ zu rotieren, wird ignoriert."
+msgstr ""
+"Anfrage, die unbekannte Systemprotokolldatei „~a“ zu rotieren, wird "
+"ignoriert."
 
-#: modules/lead/service/system-log.scm:371
+#: modules/lead/service/system-log.scm:380
 #, scheme-format
 msgid "Closing ~a system log port."
 msgid_plural "Closing ~a system log ports."
 msgstr[0] "~a Systemprotokoll-Port wird geschlossen."
 msgstr[1] "~a Systemprotokoll-Ports werden geschlossen."
 
-#: modules/lead/service/system-log.scm:513
+#: modules/lead/service/system-log.scm:528
 #, scheme-format
 msgid "Dismissing kernel log '~a': ~a."
 msgstr "Kernel-Protokoll '~a' verworfen: ~a."
 
-#: modules/lead/service/system-log.scm:548
+#: modules/lead/service/system-log.scm:575
 msgid ""
 "Listen for syslogd-style messages from\n"
 "applications, by default on /dev/log, and log them to files."
@@ -1163,75 +1398,108 @@ msgstr ""
 
 #. TRANSLATORS: 'calendar-event' is the name of a
 #. procedure and it must be kept unchanged.
-#: modules/lead/service/timer.scm:133
+#: modules/lead/service/timer.scm:141
 #, scheme-format
 msgid "calendar-event: ~a: ~a: value out of range (~a-~a)"
 msgstr "calendar-event: ~a: ~a: Wert außerhalb des Bereichs (~a-~a)"
 
-#: modules/lead/service/timer.scm:143
+#: modules/lead/service/timer.scm:151
 #, scheme-format
 msgid "calendar-event: ~a: invalid day of week"
 msgstr "calendar-event: ~a: Ungültiger Wochentag"
 
-#: modules/lead/service/timer.scm:669
+#: modules/lead/service/timer.scm:765
+#, fuzzy, scheme-format
+msgid "Failed to load state of '~a' from '~a': ~a.~%"
+msgstr "Protokolldatei „~a“ konnte nicht geöffnet werden: ~a"
+
+#: modules/lead/service/timer.scm:789
+#, scheme-format
+msgid "Saved state of timer '~a' to '~a'."
+msgstr ""
+
+#: modules/lead/service/timer.scm:793
+#, fuzzy, scheme-format
+msgid "Failed to save state of timer '~a' to '~a': ~a."
+msgstr "Protokolldatei „~a“ konnte nicht geöffnet werden: ~a"
+
+#: modules/lead/service/timer.scm:836
 #, scheme-format
 msgid "Finished last occurrence of timer '~a'."
 msgstr "Letztes Vorkommen von Timer „~a“ ist fertig."
 
-#: modules/lead/service/timer.scm:693
+#: modules/lead/service/timer.scm:858
+#, scheme-format
+msgid "Timer '~a' missed previous event; catching up."
+msgstr ""
+
+#: modules/lead/service/timer.scm:871
 #, scheme-format
 msgid "Terminating timer '~a' with ~a process running."
 msgid_plural "Terminating timer '~a' with ~a processes running."
 msgstr[0] "Timer „~a“ mit ~a laufendem Prozess wird beendet."
 msgstr[1] "Timer „~a“ mit ~a laufenden Prozessen wird beendet."
 
-#: modules/lead/service/timer.scm:712
+#: modules/lead/service/timer.scm:896
 #, scheme-format
 msgid "Process ~a of timer '~a' terminated with status ~a after ~a second."
-msgid_plural "Process ~a of timer '~a' terminated with status ~a after ~a seconds."
+msgid_plural ""
+"Process ~a of timer '~a' terminated with status ~a after ~a seconds."
 msgstr[0] "Prozess ~a von Timer „~a“ mit Status ~a nach ~a Sekunde beendet."
 msgstr[1] "Prozess ~a von Timer „~a“ mit Status ~a nach ~a Sekunden beendet."
 
-#: modules/lead/service/timer.scm:760
+#: modules/lead/service/timer.scm:952
 #, scheme-format
-msgid "Terminating process ~a of timer '~a' after maximum duration of ~a second."
-msgid_plural "Terminating process ~a of timer '~a' after maximum duration of ~a seconds."
-msgstr[0] "Beenden erzwungen von Prozess ~a von Timer „~a“ nach Maximaldauer von ~a Sekunde."
-msgstr[1] "Beenden erzwungen von Prozess ~a von Timer „~a“ nach Maximaldauer von ~a Sekunden."
+msgid ""
+"Terminating process ~a of timer '~a' after maximum duration of ~a second."
+msgid_plural ""
+"Terminating process ~a of timer '~a' after maximum duration of ~a seconds."
+msgstr[0] ""
+"Beenden erzwungen von Prozess ~a von Timer „~a“ nach Maximaldauer von ~a "
+"Sekunde."
+msgstr[1] ""
+"Beenden erzwungen von Prozess ~a von Timer „~a“ nach Maximaldauer von ~a "
+"Sekunden."
 
-#: modules/lead/service/timer.scm:774
+#: modules/lead/service/timer.scm:967
 #, scheme-format
 msgid "Timer '~a' spawned process ~a."
 msgstr "Timer „~a“ hat Prozess ~a gestartet."
 
-#: modules/lead/service/timer.scm:788
+#: modules/lead/service/timer.scm:981
 #, scheme-format
 msgid "Exception caught while calling action of timer '~a': ~s"
 msgstr "Ausnahmefehler beim Aufruf der Aktion von Timer „~a“: ~s"
 
-#: modules/lead/service/timer.scm:806
+#: modules/lead/service/timer.scm:999
 #, scheme-format
-msgid "Waiting anew for timer '~a' (resuming from sleep state?)."
-msgstr "Auf Timer „~a“ wird noch einmal gewartet (ist das System aus dem Schlafzustand aufgewacht?)."
+msgid "Real-time clock jumped; waiting anew for timer '~a'."
+msgstr ""
 
-#: modules/lead/service/timer.scm:825
+#: modules/lead/service/timer.scm:1016
 #, scheme-format
 msgid "No matching event for timer '~a': ~s."
 msgstr "Kein passendes Ereignis für Timer „~a“: ~s."
 
-#: modules/lead/service/timer.scm:828
+#: modules/lead/service/timer.scm:1019
 msgid "This indicates that the calendar event is overly constrained."
 msgstr "Das bedeutet, dass das Kalenderereignis zu viele Beschränkungen hat."
 
-#: modules/lead/service/timer.scm:847
+#: modules/lead/service/timer.scm:1038
 msgid "Triggering timer."
 msgstr "Timer wird ausgelöst."
 
-#: modules/lead/service/timer.scm:852
+#: modules/lead/service/timer.scm:1043
 msgid "Attempted to trigger a timer that is not running; doing nothing."
-msgstr "Es wurde versucht, einen Timer auszulösen, der nicht läuft; nichts wird ausgelöst."
+msgstr ""
+"Es wurde versucht, einen Timer auszulösen, der nicht läuft; nichts wird "
+"ausgelöst."
 
-#: modules/lead/service/timer.scm:895
+#: modules/lead/service/timer.scm:1049
+msgid "Trigger the action associated with this timer."
+msgstr ""
+
+#: modules/lead/service/timer.scm:1087
 #, scheme-format
 msgid "~a: invalid calendar time specification"
 msgstr "~a: Ungültige Angabe der Kalenderzeit"
@@ -1240,31 +1508,32 @@ msgstr "~a: Ungültige Angabe der Kalenderzeit"
 #. translated.  It refers to the fact that the user ran 'herd
 #. schedule timer COMMAND' instead of 'herd schedule timer at 12:00
 #. COMMAND', say, where '12:00' is a possible value for TIME.
-#: modules/lead/service/timer.scm:913
+#: modules/lead/service/timer.scm:1105
 msgid "Timer spec lacks 'at TIME'."
 msgstr "Timer-Spezifikation enthält keinen Zeitpunkt 'at ZEITPUNKT'."
 
-#: modules/lead/service/timer.scm:915
+#: modules/lead/service/timer.scm:1107
 msgid "Timer spec lacks a command to run."
 msgstr "Timer-Spezifikation enthält keinen auszuführenden Befehl."
 
-#: modules/lead/service/timer.scm:970
+#: modules/lead/service/timer.scm:1164
 msgid ""
 "Run the given command at the specified time\n"
 "and terminate."
 msgstr "Den angegebenen Befehl zur festgelegten Zeit ausführen und beenden."
 
-#: modules/lead/service/timer.scm:990
+#: modules/lead/service/timer.scm:1184
 msgid ""
 "Schedule a program to run at a specific time.  For example,\n"
-"'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command that\n"
+"'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command "
+"that\n"
 "follows '--' to run at 10AM."
 msgstr ""
 "Ein Programm gemäß einem Zeitplan ausführen. Zum Beispiel lässt\n"
 "'herd schedule timer at 10:00 -- mpg123 alarm.mp3' den Befehl,\n"
 "der auf »--« folgt, um 10 Uhr morgens starten."
 
-#: modules/lead/service/timer.scm:999
+#: modules/lead/service/timer.scm:1194
 msgid "Spawn programs at specified times."
 msgstr "Programme zu festgelegten Zeiten starten."
 
@@ -1273,7 +1542,7 @@ msgstr "Programme zu festgelegten Zeiten starten."
 msgid "Spawning transient service for ~s."
 msgstr "Vergänglicher Dienst für ~s wird gestartet."
 
-#: modules/lead/service/transient.scm:89
+#: modules/lead/service/transient.scm:90
 msgid ""
 "Spawn the given program as a transient service, running in\n"
 "the background."
@@ -1281,9 +1550,14 @@ msgstr ""
 "Das angegebene Programm als vergänglichen Dienst starten.  Es läuft\n"
 "dann im Hintergrund."
 
-#: modules/lead/service/transient.scm:98
+#: modules/lead/service/transient.scm:100
 msgid "Spawn programs to run as services in the background."
 msgstr "Programme als Dienste im Hintergrund starten."
+
+#: modules/lead/settings.scm:207
+#, scheme-format
+msgid "~a: unknown service setting"
+msgstr ""
 
 #: modules/lead/args.scm:64
 msgid "undocumented option"
@@ -1333,7 +1607,8 @@ msgstr ""
 "kurzen Optionen.\n"
 "\n"
 "Melden Sie Fehler an: ~a .\n"
-"Melden Sie Übersetzungsfehler an: translation-team-de@lists.sourceforge.net.\n"
+"Melden Sie Übersetzungsfehler an: translation-team-"
+"de@lists.sourceforge.net.\n"
 "Allgemeine ~a-Webseite: <~a>\n"
 "Allgemeine Hilfe zu GNU-Software: <~a>~%"
 
@@ -1361,135 +1636,196 @@ msgstr "Unbekannte Option: »-~a«."
 msgid "Argument required by `-~a'."
 msgstr "Argument ist für »-~a« erforderlich."
 
-#: modules/lead.scm:64
+#: modules/lead.scm:70
 #, scheme-format
 msgid "lead instance already listening on '~a'"
 msgstr "Lead-Instanz lauscht bereits auf „~a“"
 
-#: modules/lead.scm:71
+#: modules/lead.scm:77
 #, scheme-format
 msgid "while opening socket '~a': ~a: ~a"
 msgstr "Beim Öffnen von Socket „~a“: ~a: ~a"
 
-#: modules/lead.scm:108
+#: modules/lead.scm:118
 #, scheme-format
 msgid "warning: already ~a threads running, disabling 'signalfd' support"
-msgstr "Warnung: Es sind schon ~a Threads am Laufen; „signalfd“-Unterstützung deaktiviert"
+msgstr ""
+"Warnung: Es sind schon ~a Threads am Laufen; „signalfd“-Unterstützung "
+"deaktiviert"
 
-#: modules/lead.scm:117
+#: modules/lead.scm:127
 msgid "System lacks support for 'signalfd'; using fallback mechanism."
-msgstr "Dem System fehlt Unterstützung für „signalfd“; ein Ersatzmechanismus wird benutzt."
+msgstr ""
+"Dem System fehlt Unterstützung für „signalfd“; ein Ersatzmechanismus wird "
+"benutzt."
 
-#: modules/lead.scm:122
+#: modules/lead.scm:132
 msgid "Support for 'signalfd' is disabled."
 msgstr "„signalfd“-Unterstützung ist deaktiviert."
 
-#: modules/lead.scm:158
+#: modules/lead.scm:169
 #, scheme-format
 msgid "~s: exception thrown while loading configuration file~%"
 msgstr "~s: Ausnahme ausgelöst beim Laden der Konfigurationsdatei~%"
 
-#: modules/lead.scm:164
+#: modules/lead.scm:175
 #, scheme-format
 msgid "While loading configuration file '~a': ~s"
 msgstr "Beim Laden der Konfigurationsdatei „~a“: ~s"
 
-#: modules/lead.scm:173
+#: modules/lead.scm:184
 #, scheme-format
 msgid "action '~a' on service '~a' failed: ~s"
 msgstr "Aktion »~a« mit dem Dienst »~a« ist fehlgeschlagen: ~s"
 
-#: modules/lead.scm:186
+#: modules/lead.scm:197
 #, scheme-format
 msgid "Error while loading configuration file '~a': ~a"
 msgstr "Fehler beim Laden der Konfigurationsdatei „~a“: ~a"
 
-#: modules/lead.scm:190
+#: modules/lead.scm:201
 #, scheme-format
 msgid "Uncaught exception while loading configuration file '~a': ~s"
 msgstr "Unbehandelte Ausnahme beim Laden der Konfigurationsdatei „~a“: ~s"
 
-#: modules/lead.scm:195
+#: modules/lead.scm:206
 #, scheme-format
 msgid "Configuration successfully loaded from '~a'."
 msgstr "Konfiguration wurde erfolgreich aus „~a“ geladen."
 
-#: modules/lead.scm:281
+#: modules/lead.scm:293
 #, scheme-format
 msgid "Socket '~a' deleted; spawning new server."
 msgstr "Socket „~a“ wurde gelöscht; neuer Server wird gestartet."
 
-#: modules/lead.scm:292
+#: modules/lead.scm:304
 #, scheme-format
 msgid "Failed to bind '~a': ~a."
 msgstr "Binden von „~a“ fehlgeschlagen: ~a."
 
-#: modules/lead.scm:296
+#: modules/lead.scm:308
 #, scheme-format
 msgid "Socket '~a' deleted; stopping."
 msgstr "Socket „~a“ wurde gelöscht; wird gestoppt."
 
-#: modules/lead.scm:314
+#: modules/lead.scm:326
 msgid "Restarting signal handler."
 msgstr "Signal-Handler wird neu gestartet."
 
-#: modules/lead.scm:462
+#: modules/lead.scm:428
+msgid "--selinux is only valid when running as PID 1"
+msgstr ""
+
+#: modules/lead.scm:433
+msgid "SELinux requested but libselinux is unavailable"
+msgstr ""
+
+#: modules/lead.scm:449
+msgid "cannot determine SELinux context for PID 1"
+msgstr ""
+
+#: modules/lead.scm:512
 msgid "This is a service manager for Unix and GNU."
 msgstr "Hiermit verwalten Sie Dienste für Unix und GNU."
 
-#: modules/lead.scm:467
+#: modules/lead.scm:517
 msgid "synonym for --silent"
 msgstr "gleichbedeutend mit --silent"
 
-#: modules/lead.scm:473
+#: modules/lead.scm:523
 msgid "don't do output to stdout"
 msgstr "schreibt nicht in die Standardausgabe"
 
-#: modules/lead.scm:482
+#: modules/lead.scm:532
 msgid "don't ensure that the setup is secure"
 msgstr "überprüft nicht, ob die Einrichtung sicher ist"
 
-#: modules/lead.scm:489
+#: modules/lead.scm:539
 msgid "log actions in FILE"
 msgstr "protokolliert Aktionen in DATEI"
 
-#: modules/lead.scm:496
+#: modules/lead.scm:546
 msgid "when ready, write PID to FILE or stdout"
 msgstr "schreibt PID, wenn fertig, in DATEI oder Standardausgabe"
 
-#: modules/lead.scm:503
+#: modules/lead.scm:553
 msgid "read configuration from FILE"
 msgstr "Konfiguration aus DATEI lesen"
 
-#: modules/lead.scm:511
+#: modules/lead.scm:559
+#, fuzzy
+msgid "perform a dry run: load the configuration file and exit"
+msgstr "Fehler beim Laden der Konfigurationsdatei „~a“: ~a"
+
+#: modules/lead.scm:568
 msgid "get commands from socket FILE"
 msgstr "erhält Befehle aus der Socket-DATEI"
 
-#: modules/lead.scm:519
+#: modules/lead.scm:575
+msgid "initialize SELinux when running as PID 1"
+msgstr ""
+
+#: modules/lead.scm:583
+msgid "dynamically load libselinux from FILE"
+msgstr ""
+
+#: modules/lead.scm:589
+msgid "CONTEXT"
+msgstr ""
+
+#: modules/lead.scm:591
+msgid "use SELinux CONTEXT for PID 1 after policy load"
+msgstr ""
+
+#: modules/lead.scm:600
 msgid "log to the system log (syslog) at FILE or /dev/log"
 msgstr "schreibt ins Systemprotokoll (syslog) unter DATEI oder /dev/log"
 
-#: modules/lead.scm:531
+#: modules/lead.scm:624
+#, scheme-format
+msgid "failed to initialize SELinux: ~a"
+msgstr ""
+
+#: modules/lead.scm:640
 #, scheme-format
 msgid "cannot access directory of socket '~a': ~a"
 msgstr "Auf Verzeichnis von Socket „~a“ kann nicht zugegriffen werden: ~a"
 
-#: modules/lead.scm:660
+#: modules/lead.scm:772
 msgid "Rebooting..."
 msgstr "Neustart …"
 
-#: modules/lead.scm:663
+#: modules/lead.scm:775
 msgid "Exiting."
 msgstr "Wird beendet."
 
-#: modules/lead.scm:733
+#: modules/lead.scm:891
 #, scheme-format
 msgid "Service ~a is already running."
 msgstr "Dienst ~a läuft bereits."
 
-#: modules/lead.scm:755
+#: modules/lead.scm:905
+#, fuzzy, scheme-format
+msgid "service '~a' is stopped and cannot be followed"
+msgstr "Dienst „~a“ ist unbekannt und kann nicht gestartet werden."
+
+#: modules/lead.scm:909
+#, fuzzy, scheme-format
+msgid "service '~a' has no logger to follow"
+msgstr "Dienst »~a« konnte nicht gefunden werden"
+
+#: modules/lead.scm:923
 msgid "Invalid command."
 msgstr "Ungültiger Befehl."
+
+#~ msgid "Unknown keyword.  Try 'herd help'."
+#~ msgstr "Unbekanntes Schlüsselwort.  Versuchen Sie »herd help«."
+
+#, scheme-format
+#~ msgid "Waiting anew for timer '~a' (resuming from sleep state?)."
+#~ msgstr ""
+#~ "Auf Timer „~a“ wird noch einmal gewartet (ist das System aus dem "
+#~ "Schlafzustand aufgewacht?)."
 
 #~ msgid "invalid command line"
 #~ msgstr "ungültige Befehlszeile"

@@ -476,10 +476,15 @@ default destination to log it to."
                                      (system-log-ports system-log)))))
 
 (define (file->endpoint file)
-  "Return a endpoint for Unix-domain socket @var{file}."
+  "Return an endpoint for Unix-domain socket @var{file}."
   (endpoint (make-socket-address AF_UNIX file)
             #:name "Unix-domain system log endpoint"
-            #:style SOCK_DGRAM))
+            #:style SOCK_DGRAM
+            ;; Local applications, including unprivileged ones, must be able
+            ;; to send messages to the system log, so widen permissions here
+            ;; explicitly instead of relying on the secure defaults.
+            #:socket-directory-permissions #o755
+            #:socket-file-permissions #o666))
 
 (define* (system-log-service #:optional
                              (sources

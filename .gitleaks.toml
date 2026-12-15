@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# gitleaks configuration: keep the default rules, but do not scan historical
+# records or license/translation texts that legitimately mention credentials.
+
+title = "PSD Lead"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Text that is not expected to contain live secrets"
+paths = [
+  '''LICENSE-AGPL-3\.0\.txt''',
+  '''NEWS''',
+  '''ChangeLog''',
+  '''ChangeLog-2003''',
+  '''po/''',
+  '''docs/''',
+]

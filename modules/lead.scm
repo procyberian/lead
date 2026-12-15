@@ -607,6 +607,10 @@ configuration file and exit")
     ;; Set a reasonable umask upfront.
     (umask #o022)
 
+    ;; Make additional socket-creating services (such as the REPL) enforce
+    ;; the same socket-directory policy as the main control socket.
+    (current-socket-directory-secure? secure)
+
     ;; Select the library before '(lead selinux)' is autoloaded so its
     ;; foreign procedure bindings are resolved from the requested file.
     (when selinux-library-file

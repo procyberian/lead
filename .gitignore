@@ -76,3 +76,13 @@ Makefile.in
 /doc/lead.vrs
 /ABOUT-NLS
 /etc/crash-handler.so
+
+# Secrets and local credentials: never commit these.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*.secret

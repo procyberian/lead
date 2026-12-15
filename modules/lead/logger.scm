@@ -118,14 +118,34 @@ exceptions.  Return @var{now}."
      (newline output))
     now))
 
-(define* (open-log-file file #:optional (mode #o640))
+(define (check-log-file file)
+  "Raise an error if FILE is a symbolic link, a directory, or a regular file
+not owned by the effective user.  This prevents opening attacker-controlled
+symlinks or files as a privileged logger.  Character and block devices (for
+example @file{/dev/null} or @file{/proc/kmsg}) are accepted."
+  (catch 'system-error
+    (lambda ()
+      (let ((st (lstat file)))
+        (when (memq (stat:type st) '(symlink directory))
+          (error "refusing to open log file" file))
+        (when (eq? 'regular (stat:type st))
+          (unless (= (stat:uid st) (geteuid))
+            (error "refusing to open log file not owned by the current user"
+                   file)))))
+    (lambda args
+      (unless (= ENOENT (system-error-errno args))
+        (apply throw args)))))
+
+(define* (open-log-file file #:optional (mode #o600))
   "Open @var{file} as a log file, close-on-exec, in append mode, with UTF-8
 encoding, etc.  Create the parent directory of @var{file} if it does not
-already exist."
+already exist.  Refuse to follow symbolic links or to open a file that is
+not owned by the current user."
+  (check-log-file file)
   (catch 'system-error
     (lambda ()
       (let* ((fd     (open-fdes file (logior O_CREAT O_WRONLY O_APPEND
-                                             O_CLOEXEC O_NOCTTY)
+                                             O_CLOEXEC O_NOCTTY O_NOFOLLOW)
                                 mode))
              (output (fdopen fd "al")))
         (set-port-encoding! output "UTF-8")
@@ -139,7 +159,7 @@ already exist."
           (apply throw args)))))
 
 (define* (rotate-and-reopen-log-file output file rotated-file
-                                     #:optional (mode #o640))
+                                     #:optional (mode #o600))
   "Rotate @var{file}, currently or previously opened as port @var{output}, to
 @var{rotated-file}; close @var{output} and reopen @var{file} with @var{mode}
 and return the resulting output port.  If rotation or reopening fails, return

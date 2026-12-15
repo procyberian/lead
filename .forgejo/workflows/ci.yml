@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Static checks that run on every push and pull request.
+#
+# A full `make check` needs Guile >= 3.0.10, Fibers >= 2.0.0, and a C
+# toolchain.  Run it on a Guix-capable runner with:
+#
+#   guix build -f guix.scm
+#
+# or locally with `autoreconf -vfi && ./configure && make check`.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck guile-3.0
+
+      - name: ShellCheck
+        # The test scripts are sourced by the test driver and have no
+        # shebang, hence SC2148.  Keep the gate at error severity so that
+        # pre-existing style findings do not block unrelated changes.
+        run: shellcheck -x --severity=error -e SC2148 tests/*.sh tests/services/*.sh
+
+      - name: Scheme reader syntax
+        run: |
+          set -eu
+          status=0
+          for file in $(find modules -name '*.scm' -o -name '*.scm.in'); do
+            if ! guile -c '(with-input-from-file (cadr (command-line))
+                             (lambda ()
+                               (let loop ()
+                                 (let ((form (read)))
+                                   (unless (eof-object? form)
+                                     (loop))))))' "$file"; then
+              echo "syntax error: $file"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Secret scan
+        run: |
+          set -eu
+          version=8.18.2
+          curl -sSLo /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz"
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --no-git --source . --redact --verbose \
+            --config .gitleaks.toml

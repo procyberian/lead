@@ -42,6 +42,7 @@ info -f lead.info
 
 - `docs/PSD-ARCHITECTURE.md` — system architecture and interfaces
 - `docs/PSD-ROADMAP.md` — phases, milestones, and the 100-package plan
+- `docs/RELEASE.md` — reproducible builds, SBOM, checksums, and signing
 - `doc/lead.texi` — the Texinfo manual
 - `LICENSE_POLICY.md` — licensing rules, including AGPL-3.0-or-later for new code
 
@@ -65,6 +66,26 @@ Read `LICENSE_POLICY.md` before redistributing. The short version:
 GNU dmd was initially written by Wolfgang Jährling in 2003 and has been developed
 by many contributors since. This fork would not exist without their work. See `AUTHORS`,
 `NOTICE`, and the Git history for the full story.
+
+## Security
+
+Security reports go through the process in `SECURITY.md`.  In short: use the
+private Codeberg advisory or email `mert.gor@dynacore.tr`, and do not open a
+public issue for a vulnerability.
+
+Before deploying, verify signed tags and commits:
+
+```sh
+git verify-tag v20261214-lead
+git verify-commit HEAD
+```
+
+The control socket is restricted to its owner, service sockets default to mode
+`0600`, and `lead` refuses to load configuration files that are writable by
+group or others.  See `SECURITY.md` for the full operator hardening checklist.
+
+Release artifacts are reproducible and verifiable.  See `docs/RELEASE.md` for
+`make dist`, SBOM generation, checksums, and signing.
 
 ## Reporting bugs
 

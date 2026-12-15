@@ -121,7 +121,7 @@ $herd status test-systemd-unix | grep "$service_socket"
 $herd status test-systemd-unix | grep "Command: $GUILE.*begin.*LISTEN_PID"
 
 test "$(file_permissions "$service_socket_dir")" = "700"
-test "$(file_permissions "$service_socket")" = "666"
+test "$(file_permissions "$service_socket")" = "600"
 
 for i in $(seq 1 3)
 do

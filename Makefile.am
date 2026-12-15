@@ -95,8 +95,15 @@ EXTRA_DIST =					\
   etc/crash-handler.c				\
   build-aux/announcement-text.scm		\
   build-aux/announcement-template.txt		\
+  build-aux/make-sbom.sh			\
+  build-aux/release-artifacts.sh		\
   build-aux/test-driver.scm			\
   build-aux/xgettext.scm			\
+  SECURITY.md					\
+  .pre-commit-config.yaml			\
+  .gitleaks.toml				\
+  .forgejo/workflows/ci.yml			\
+  .guix/channels.scm				\
   guix.scm					\
   .guix/modules/lead-package.scm		\
   .guix/manifest.scm				\
@@ -104,7 +111,8 @@ EXTRA_DIST =					\
   LICENSE-AGPL-3.0.txt				\
   NOTICE					\
   docs/PSD-ARCHITECTURE.md			\
-  docs/PSD-ROADMAP.md
+  docs/PSD-ROADMAP.md				\
+  docs/RELEASE.md
 
 if BUILD_CRASH_HANDLER
 
@@ -118,7 +126,9 @@ install-crash-handler:
 
 etc/crash-handler.so: etc/crash-handler.c
 	$(AM_V_GEN)$(MKDIR_P) etc;			\
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -Wall -shared -fPIC -o "$@" "$^"
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS)		\
+	  -Wall -fstack-protector-strong -D_FORTIFY_SOURCE=2	\
+	  -Wl,-z,relro -Wl,-z,now -shared -fPIC -o "$@" "$^"
 
 CLEANFILES += etc/crash-handler.so
 
@@ -304,6 +314,7 @@ TESTS =						\
   tests/transient.sh				\
   tests/inetd.sh				\
   tests/systemd.sh				\
+  tests/security.sh				\
   tests/signals.sh				\
   tests/system-star.sh				\
   tests/close-on-exec.sh			\
@@ -332,6 +343,7 @@ TEST_EXTENSIONS = .sh .scm
 EXTRA_DIST += tests/lib.sh $(TESTS)
 
 AM_TESTS_ENVIRONMENT =				\
+  umask 022;					\
   unset XDG_CONFIG_HOME; unset LANGUAGE;	\
   LC_ALL=C LC_MESSAGES=C			\
   PATH="$(abs_top_builddir):$(abs_top_srcdir)/tests:$$PATH"	\
@@ -391,3 +403,10 @@ override am__tar = $${TAR-tar}			\
 SUBDIRS = po
 
 ACLOCAL_AMFLAGS = -I m4
+
+# Release artifacts: deterministic tarball (see the tar/gzip overrides
+# above), SBOM, checksums, and optional detached signatures.
+release-artifacts: dist
+	$(top_srcdir)/build-aux/release-artifacts.sh "$(PACKAGE_VERSION)"
+
+.PHONY: release-artifacts

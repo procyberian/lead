@@ -30,6 +30,7 @@
             endpoint-socket-owner
             endpoint-socket-group
             endpoint-socket-directory-permissions
+            endpoint-socket-file-permissions
             endpoint-bind-attempts
             list-of-endpoints?
             endpoint->sexp
@@ -48,7 +49,7 @@
 ;; Endpoint of a systemd-style or inetd-style service.
 (define-record-type <endpoint>
   (make-endpoint name address style backlog owner group permissions
-                 bind-attempts)
+                 file-permissions bind-attempts)
   endpoint?
   (name        endpoint-name)                          ;string
   (address     endpoint-address)                       ;socket address
@@ -57,6 +58,7 @@
   (owner       endpoint-socket-owner)                  ;integer
   (group       endpoint-socket-group)                  ;integer
   (permissions endpoint-socket-directory-permissions)  ;integer
+  (file-permissions endpoint-socket-file-permissions)  ;integer
   (bind-attempts endpoint-bind-attempts))              ;integer
 
 (define list-of-endpoints? (list-predicate endpoint?))
@@ -70,6 +72,7 @@
              (owner ,(endpoint-socket-owner endpoint))
              (group ,(endpoint-socket-group endpoint))
              (permissions ,(endpoint-socket-directory-permissions endpoint))
+             (file-permissions ,(endpoint-socket-file-permissions endpoint))
              (bind-attempts ,(endpoint-bind-attempts endpoint))))
 
 (define default-bind-attempts
@@ -81,6 +84,7 @@
                    (backlog 128)
                    (socket-owner (getuid)) (socket-group (getgid))
                    (socket-directory-permissions #o755)
+                   (socket-file-permissions #o600)
                    (bind-attempts (default-bind-attempts)))
   "Return a new endpoint called @var{name} of @var{address}, an address as
 return by @code{make-socket-address}, with the given @var{style} and
@@ -93,13 +97,18 @@ IPv6, you need two endpoints.
 When @var{address} is of type @code{AF_UNIX}, @var{socket-owner} and
 @var{socket-group} are strings or integers that specify its ownership and that
 of its parent directory; @var{socket-directory-permissions} specifies the
-permissions for its parent directory.
+permissions for its parent directory and @var{socket-file-permissions} the
+permissions for the socket file itself.  The latter defaults to @code{#o600}
+so that only the owner can connect; services meant to be reachable by other
+users (for example a system log socket) must explicitly request wider
+permissions.
 
 Upon @samp{EADDRINUSE} (``Address already in use''), up to @var{bind-attempts}
 attempts will be made to @code{bind} on @var{address}, one every second."
   (make-endpoint name address style backlog
                  socket-owner socket-group
                  socket-directory-permissions
+                 socket-file-permissions
                  bind-attempts))
 
 (define* (bind/retry-if-in-use sock address
@@ -126,7 +135,7 @@ retrying to bind it in one second.")
   "Return a listening socket for ENDPOINT."
   (match endpoint
     (($ <endpoint> name address style backlog
-                   owner group permissions bind-attempts)
+                   owner group permissions file-permissions bind-attempts)
      ;; Make listening sockets SOCK_CLOEXEC: inetd-style services don't pass
      ;; them to the child process, and systemd-style do pass them but call
      ;; 'dup2' right before 'exec', thereby clearing this property.
@@ -161,7 +170,7 @@ retrying to bind it in one second.")
 
        (when (= AF_UNIX (sockaddr:fam address))
          (chown (sockaddr:path address) owner group)
-         (chmod (sockaddr:path address) #o666))
+         (chmod (sockaddr:path address) file-permissions))
 
        sock))))
 

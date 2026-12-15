@@ -5,8 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: lead 1.0.8rc1\n"
-"Report-Msgid-Bugs-To: guix-devel@gnu.org\n"
-"POT-Creation-Date: 2025-10-19 09:53:01 +0200\n"
+"Report-Msgid-Bugs-To: https://codeberg.org/PSD/lead/issues\n"
+"POT-Creation-Date: 2026-12-15 04:32:26 +0300\n"
 "PO-Revision-Date: 2025-11-01 07:22+0100\n"
 "Last-Translator: Мирослав Николић <miroslavnikolic@rocketmail.com>\n"
 "Language-Team: Serbian <(nothing)>\n"
@@ -14,7 +14,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Bugs: Report translation errors to the Language-Team address.\n"
 "X-Generator: Poedit 3.6\n"
 
@@ -24,22 +25,29 @@ msgstr ""
 #. See
 #. <https://www.gnu.org/software/guile/manual/html_node/Formatted-Output.html>
 #. for more info.
-#: modules/lead/comm.scm:255
+#: modules/lead/comm.scm:293
 #, scheme-format
 msgid "service '~a' could not be found"
 msgstr "не могу да нађем услугу „~a“"
 
-#: modules/lead/comm.scm:258
+#: modules/lead/comm.scm:296
 #, scheme-format
 msgid "service '~a' does not have an action '~a'"
 msgstr "услуга „~a“ нема радњу „~a“"
 
-#: modules/lead/comm.scm:262
+#: modules/lead/comm.scm:300
 #, scheme-format
 msgid "exception caught while executing '~a' on service '~a':"
 msgstr "ухватих изузетак приликом извршавања „~a“ на услузи „~a“:"
 
-#: modules/lead/comm.scm:267
+#. TRANSLATORS: There's actually nothing to translate here.  This msgid
+#. exists solely because the error-reporting procedure requires it.
+#: modules/lead/comm.scm:306 modules/lead/support.scm:634
+#, scheme-format
+msgid "~a"
+msgstr "~a"
+
+#: modules/lead/comm.scm:309
 #, scheme-format
 msgid "something went wrong: ~s"
 msgstr "нешто је пошло наопако: ~s"
@@ -48,38 +56,38 @@ msgstr "нешто је пошло наопако: ~s"
 msgid "Halt or power off the system."
 msgstr "Зауставља или гаси систем."
 
-#: modules/lead/scripts/herd.scm:180
+#: modules/lead/scripts/herd.scm:228
 msgid "Started:\n"
 msgstr "Покренут:\n"
 
-#: modules/lead/scripts/herd.scm:182
+#: modules/lead/scripts/herd.scm:230
 msgid "Running timers:\n"
 msgstr "Покренути одбројавачи:\n"
 
-#: modules/lead/scripts/herd.scm:184
+#: modules/lead/scripts/herd.scm:232
 msgid "Starting:\n"
 msgstr "Покрећем:\n"
 
-#: modules/lead/scripts/herd.scm:187
+#: modules/lead/scripts/herd.scm:235
 msgid "Stopped:\n"
 msgstr "Заустављен:\n"
 
-#: modules/lead/scripts/herd.scm:189
+#: modules/lead/scripts/herd.scm:237
 msgid "Stopping:\n"
 msgstr "Заустављам:\n"
 
 #. TRANSLATORS: Here "one-shot" refers to "one-shot services".  These are
 #. services that are immediately marked as stopped once their 'start'
 #. method has completed.
-#: modules/lead/scripts/herd.scm:195
+#: modules/lead/scripts/herd.scm:243
 msgid "One-shot:\n"
 msgstr "Једног додира:\n"
 
-#: modules/lead/scripts/herd.scm:198
+#: modules/lead/scripts/herd.scm:246
 msgid "Failed to start:\n"
 msgstr "Нисам успео да покренем:\n"
 
-#: modules/lead/scripts/herd.scm:220
+#: modules/lead/scripts/herd.scm:268
 #, scheme-format
 msgid "in ~a day"
 msgid_plural "in ~a days"
@@ -87,7 +95,7 @@ msgstr[0] "за ~a дан"
 msgstr[1] "за ~a дана"
 msgstr[2] "за ~a дана"
 
-#: modules/lead/scripts/herd.scm:225
+#: modules/lead/scripts/herd.scm:273
 #, scheme-format
 msgid "in ~a hour"
 msgid_plural "in ~a hours"
@@ -95,7 +103,7 @@ msgstr[0] "за ~a сата"
 msgstr[1] "за ~a сата"
 msgstr[2] "за ~a сати"
 
-#: modules/lead/scripts/herd.scm:230
+#: modules/lead/scripts/herd.scm:278
 #, scheme-format
 msgid "in ~a minute"
 msgid_plural "in ~a minutes"
@@ -103,7 +111,7 @@ msgstr[0] "за ~a минута"
 msgstr[1] "за ~a минута"
 msgstr[2] "за ~a минута"
 
-#: modules/lead/scripts/herd.scm:233
+#: modules/lead/scripts/herd.scm:281
 #, scheme-format
 msgid "in ~a second"
 msgid_plural "in ~a seconds"
@@ -111,7 +119,7 @@ msgstr[0] "за ~a секунд"
 msgstr[1] "за ~a секунде"
 msgstr[2] "за ~a секунди"
 
-#: modules/lead/scripts/herd.scm:236
+#: modules/lead/scripts/herd.scm:284
 #, scheme-format
 msgid "~a second ago"
 msgid_plural "~a seconds ago"
@@ -119,7 +127,7 @@ msgstr[0] "пре ~a секунде"
 msgstr[1] "пре ~a секунде"
 msgstr[2] "пре ~a секунди"
 
-#: modules/lead/scripts/herd.scm:241
+#: modules/lead/scripts/herd.scm:289
 #, scheme-format
 msgid "~a minute ago"
 msgid_plural "~a minutes ago"
@@ -127,7 +135,7 @@ msgstr[0] "пре ~a минута"
 msgstr[1] "пре ~a минута"
 msgstr[2] "пре ~a минута"
 
-#: modules/lead/scripts/herd.scm:246
+#: modules/lead/scripts/herd.scm:294
 #, scheme-format
 msgid "~a hour ago"
 msgid_plural "~a hours ago"
@@ -135,7 +143,7 @@ msgstr[0] "пре ~a сата"
 msgstr[1] "пре ~a сата"
 msgstr[2] "пре ~a сати"
 
-#: modules/lead/scripts/herd.scm:251
+#: modules/lead/scripts/herd.scm:299
 #, scheme-format
 msgid "~a day ago"
 msgid_plural "~a days ago"
@@ -146,7 +154,7 @@ msgstr[2] "пре ~a дана"
 #. TRANSLATORS: The first placeholder is for a date string such as "April 22
 #. 19:07:46" and the parenthesized placeholder is for the corresponding
 #. relative date string like "2 hours ago".
-#: modules/lead/scripts/herd.scm:271
+#: modules/lead/scripts/herd.scm:319
 #, scheme-format
 msgid "~a (~a)"
 msgstr "~a (~a)"
@@ -154,123 +162,140 @@ msgstr "~a (~a)"
 #. TRANSLATORS: This string and the following ones denote a duration.
 #. It ends up being inserted in a sentence like "Process terminated
 #. after 10 seconds".  (Arguably not ideal.)
-#: modules/lead/scripts/herd.scm:280
+#: modules/lead/scripts/herd.scm:328
 msgid "~h second"
 msgid_plural "~h seconds"
 msgstr[0] "~h секунде"
 msgstr[1] "~h секунде"
 msgstr[2] "~h секунди"
 
-#: modules/lead/scripts/herd.scm:284
+#: modules/lead/scripts/herd.scm:332
 msgid "~h minute"
 msgid_plural "~h minutes"
 msgstr[0] "~h минут"
 msgstr[1] "~h минута"
 msgstr[2] "~h минута"
 
-#: modules/lead/scripts/herd.scm:288
+#: modules/lead/scripts/herd.scm:336
 msgid "~h hour"
 msgid_plural "~h hours"
 msgstr[0] "~h сат"
 msgstr[1] "~h сата"
 msgstr[2] "~h сати"
 
-#: modules/lead/scripts/herd.scm:325
+#: modules/lead/scripts/herd.scm:395
 #, scheme-format
 msgid "Process exited successfully after ~a.~%"
 msgstr "Процес је успешно изашао након ~a.~%"
 
-#: modules/lead/scripts/herd.scm:327
+#: modules/lead/scripts/herd.scm:397
 #, scheme-format
 msgid "Process exited successfully.~%"
 msgstr "Процес је успешно изашао.~%"
 
-#: modules/lead/scripts/herd.scm:334
+#: modules/lead/scripts/herd.scm:404
 #, scheme-format
 msgid "Process exited with code ~a after ~a.~%"
 msgstr "Процес је изашао са шифром „~a“ након ~a.~%"
 
-#: modules/lead/scripts/herd.scm:337
+#: modules/lead/scripts/herd.scm:407
 #, scheme-format
 msgid "Process exited with code ~a.~%"
 msgstr "Поцес је изашао са шифром „~a“.~%"
 
-#: modules/lead/scripts/herd.scm:345
+#: modules/lead/scripts/herd.scm:415
 #, scheme-format
 msgid "Process terminated with signal ~a after ~a.~%"
 msgstr "Процес је окончан сигналом „~a“ након ~a.~%"
 
-#: modules/lead/scripts/herd.scm:348
+#: modules/lead/scripts/herd.scm:418
 #, scheme-format
 msgid "Process terminated with signal ~a.~%"
 msgstr "Процес је окончан сигналом „~a“.~%"
 
-#: modules/lead/scripts/herd.scm:356
+#: modules/lead/scripts/herd.scm:426
 #, scheme-format
 msgid "Process stopped with signal ~a after ~a.~%"
 msgstr "Процес се зауставио са сигналом „~a“ након ~a.~%"
 
-#: modules/lead/scripts/herd.scm:359
+#: modules/lead/scripts/herd.scm:429
 #, scheme-format
 msgid "Process stopped with signal ~a.~%"
 msgstr "Процес је стао са сигналом „~a“.~%"
 
-#: modules/lead/scripts/herd.scm:393
+#. TRANSLATORS: What follows is a list of type names.
+#: modules/lead/scripts/herd.scm:452
+msgid "boolean"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:453
+msgid "integer"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:454
+msgid "string"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:490
 #, scheme-format
 msgid "Status of ~a:~%"
 msgstr "Стање за „~a“:~%"
 
-#: modules/lead/scripts/herd.scm:401
+#: modules/lead/scripts/herd.scm:498
 #, scheme-format
 msgid "  Timed service.~%"
 msgstr "  Истекла услуга.~%"
 
-#: modules/lead/scripts/herd.scm:406
+#: modules/lead/scripts/herd.scm:503
 #, scheme-format
 msgid "  Awaiting next timer alarm; service active since ~a.~%"
 msgstr "  Очекујем следећи аларм одбројавача; услуга је активна од ~a.~%"
 
-#: modules/lead/scripts/herd.scm:412
+#: modules/lead/scripts/herd.scm:509
 #, scheme-format
 msgid "  Executing timer action since ~a.~%"
 msgstr "  Радња извршавања одбројавача још од ~a.~%"
 
-#: modules/lead/scripts/herd.scm:416
+#: modules/lead/scripts/herd.scm:513
 #, scheme-format
 msgid "  It is transient, running since ~a.~%"
 msgstr " Прелазан је, ради још од ~a.~%"
 
-#: modules/lead/scripts/herd.scm:419
+#: modules/lead/scripts/herd.scm:516
 #, scheme-format
 msgid "  It is running since ~a.~%"
 msgstr "  Ради још од ~a.~%"
 
-#: modules/lead/scripts/herd.scm:424
+#: modules/lead/scripts/herd.scm:521
 #, scheme-format
 msgid "  It is started and transient.~%"
 msgstr "  Покренут је и прелазан.~%"
 
-#: modules/lead/scripts/herd.scm:425
+#: modules/lead/scripts/herd.scm:522
 #, scheme-format
 msgid "  It is started.~%"
 msgstr "  Покренут је.~%"
 
 #. TRANSLATORS: "PID" is short for "process identifier" (Unix jargon).
 #. The string here looks like "Main PID: 123".
-#: modules/lead/scripts/herd.scm:432
+#: modules/lead/scripts/herd.scm:529
 #, scheme-format
 msgid "  Main PID: ~a~%"
 msgstr "  Главни ПИД: ~a~%"
 
-#: modules/lead/scripts/herd.scm:434 modules/lead/scripts/herd.scm:456
-#: modules/lead/scripts/herd.scm:477
+#: modules/lead/scripts/herd.scm:531 modules/lead/scripts/herd.scm:562
+#: modules/lead/scripts/herd.scm:583
 #, scheme-format
 msgid "  Command: ~a~%"
 msgstr "  Наредба: ~a~%"
 
+#: modules/lead/scripts/herd.scm:535
+msgid "  Memory: ~h MiB (resident: ~h MiB)~%"
+msgstr ""
+
 #. TRANSLATORS: "Inetd" refers to a type of service and should be kept
 #. as-is.
-#: modules/lead/scripts/herd.scm:444
+#: modules/lead/scripts/herd.scm:550
 #, scheme-format
 msgid "  Inetd-style service listening on ~a endpoint:~%"
 msgid_plural "  Inetd-style service listening on ~a endpoints:~%"
@@ -279,7 +304,7 @@ msgstr[1] "  Услуга „Inetd“-стила ослушкује на „~a�
 msgstr[2] "  Услуга „Inetd“-стила ослушкује на „~a“ крајњим тачкама:~%"
 
 #. TRANSLATORS: "Systemd" should be kept untranslated.
-#: modules/lead/scripts/herd.scm:465
+#: modules/lead/scripts/herd.scm:571
 #, scheme-format
 msgid "  Systemd-style service listening on ~a endpoint:~%"
 msgid_plural "  Systemd-style service listening on ~a endpoints:~%"
@@ -287,7 +312,7 @@ msgstr[0] "  Услуга „systemd“-стила ослушкује на „~a
 msgstr[1] "  Услуга „systemd“-стила ослушкује на „~a“ крајње тачке:~%"
 msgstr[2] "  Услуга „systemd“-стила ослушкује на „~a“ крајњим тачкама:~%"
 
-#: modules/lead/scripts/herd.scm:486
+#: modules/lead/scripts/herd.scm:592
 #, scheme-format
 msgid "  System log listening on ~a endpoint:~%"
 msgid_plural "  System log listening on ~a endpoints:~%"
@@ -295,17 +320,17 @@ msgstr[0] "  Системски дневник ослушкује на ~a кра
 msgstr[1] "  Системски дневник ослушкује на ~a крајње тачке:~%"
 msgstr[2] "  Системски дневник ослушкује на ~a крајњих тачака:~%"
 
-#: modules/lead/scripts/herd.scm:502
+#: modules/lead/scripts/herd.scm:608
 #, scheme-format
 msgid "  Periodically running as ~s: ~a~%"
 msgstr "  Повремено ради као „~s“: ~a~%"
 
-#: modules/lead/scripts/herd.scm:505
+#: modules/lead/scripts/herd.scm:611
 #, scheme-format
 msgid "  Periodically running: ~a~%"
 msgstr "  Повремено покреће: ~a~%"
 
-#: modules/lead/scripts/herd.scm:508
+#: modules/lead/scripts/herd.scm:614
 #, scheme-format
 msgid "  Child process:~{ ~a~}~%"
 msgid_plural "  Child processes:~{ ~a~}~%"
@@ -313,74 +338,74 @@ msgstr[0] "  Проистекли процес:~{ ~a~}~%"
 msgstr[1] "  Проистекли процеси:~{ ~a~}~%"
 msgstr[2] "  Проистекли процеси:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:515
+#: modules/lead/scripts/herd.scm:621
 #, scheme-format
 msgid "  Periodically running Scheme code.~%"
 msgstr "  Повремено покреће код Шеме.~%"
 
 #. TRANSLATORS: The "~s" bit is most of the time a placeholder for a
 #. Scheme value associated with the service.
-#: modules/lead/scripts/herd.scm:520
+#: modules/lead/scripts/herd.scm:626
 #, scheme-format
 msgid "  Running value is ~s.~%"
 msgstr "  Вредност покретања је ~s.~%"
 
-#: modules/lead/scripts/herd.scm:524
+#: modules/lead/scripts/herd.scm:630
 #, scheme-format
 msgid "  It is stopped (one-shot).~%"
 msgstr "  Заустављен је (једно-додирни).~%"
 
-#: modules/lead/scripts/herd.scm:527
+#: modules/lead/scripts/herd.scm:633
 #, scheme-format
 msgid "  It is stopped (failing).~%"
 msgstr "  Заустављен је (неуспех).~%"
 
-#: modules/lead/scripts/herd.scm:531
+#: modules/lead/scripts/herd.scm:637
 #, scheme-format
 msgid "  It is stopped since ~a.~%"
 msgstr "  Заустављен је још од ~a.~%"
 
-#: modules/lead/scripts/herd.scm:535
+#: modules/lead/scripts/herd.scm:641
 #, scheme-format
 msgid "  It is stopped.~%"
 msgstr "  Заустављен је.~%"
 
-#: modules/lead/scripts/herd.scm:544
+#: modules/lead/scripts/herd.scm:650
 #, scheme-format
 msgid "  It is starting.~%"
 msgstr "  Покреће се.~%"
 
-#: modules/lead/scripts/herd.scm:547
+#: modules/lead/scripts/herd.scm:653
 #, scheme-format
 msgid "  It is being stopped.~%"
 msgstr "  Заустављен је.~%"
 
-#: modules/lead/scripts/herd.scm:549
+#: modules/lead/scripts/herd.scm:655
 #, scheme-format
 msgid "  Unknown status '~a'.~%"
 msgstr "  Непознато стање „~a“.~%"
 
-#: modules/lead/scripts/herd.scm:552
+#: modules/lead/scripts/herd.scm:658
 #, scheme-format
 msgid "  It is enabled.~%"
 msgstr "  Омогућен је.~%"
 
-#: modules/lead/scripts/herd.scm:556
+#: modules/lead/scripts/herd.scm:662
 #, scheme-format
 msgid "  It is disabled.~%"
 msgstr "  Онемогућен је.~%"
 
-#: modules/lead/scripts/herd.scm:557
+#: modules/lead/scripts/herd.scm:663
 #, scheme-format
 msgid "  Provides:~{ ~a~}~%"
 msgstr "  Обезбеђује:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:559
+#: modules/lead/scripts/herd.scm:665
 #, scheme-format
 msgid "  Requires:~{ ~a~}~%"
 msgstr "  Захтева:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:562
+#: modules/lead/scripts/herd.scm:668
 #, scheme-format
 msgid "  Custom action:~{ ~a~}~%"
 msgid_plural "  Custom actions:~{ ~a~}~%"
@@ -388,27 +413,27 @@ msgstr[0] "  Проивољна радња:~{ ~a~}~%"
 msgstr[1] "  Произвољне радње:~{ ~a~}~%"
 msgstr[2] "  Произвољне радње:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:568
+#: modules/lead/scripts/herd.scm:674
 #, scheme-format
 msgid "  Replacement pending (restart to upgrade).~%"
 msgstr "  Замена је на чекању (поново покрените да надоградите).~%"
 
-#: modules/lead/scripts/herd.scm:572
+#: modules/lead/scripts/herd.scm:678
 #, scheme-format
 msgid "  Will be respawned.~%"
 msgstr "  Биће поново изрођен.~%"
 
-#: modules/lead/scripts/herd.scm:573
+#: modules/lead/scripts/herd.scm:679
 #, scheme-format
 msgid "  Will not be respawned.~%"
 msgstr "  Неће бити поново изрођен.~%"
 
-#: modules/lead/scripts/herd.scm:576
+#: modules/lead/scripts/herd.scm:682
 #, scheme-format
 msgid "  Last respawned on ~a.~%"
 msgstr "  Последњи поново изрођен на „~a“.~%"
 
-#: modules/lead/scripts/herd.scm:582
+#: modules/lead/scripts/herd.scm:688
 #, scheme-format
 msgid "  Latest exit:~%"
 msgid_plural "  Latest exits:~%"
@@ -416,12 +441,12 @@ msgstr[0] "  Последњи излаз:~%"
 msgstr[1] "  Последњи излази:~%"
 msgstr[2] "  Последњих излаза:~%"
 
-#: modules/lead/scripts/herd.scm:596
+#: modules/lead/scripts/herd.scm:702
 #, scheme-format
 msgid "  Failed to start at ~a.~%"
 msgstr "  Нисам успео да почнем у ~a.~%"
 
-#: modules/lead/scripts/herd.scm:602
+#: modules/lead/scripts/herd.scm:708
 #, scheme-format
 msgid "  Log file:~{ ~a~}~%"
 msgid_plural "  Log files:~{ ~a~}~%"
@@ -429,37 +454,42 @@ msgstr[0] "  Датотека дневника:~{ ~a~}~%"
 msgstr[1] "  Датотеке дневника:~{ ~a~}~%"
 msgstr[2] "  Датотека дневника:~{ ~a~}~%"
 
-#: modules/lead/scripts/herd.scm:616
+#: modules/lead/scripts/herd.scm:716
+#, fuzzy, scheme-format
+msgid "  Settings:~%"
+msgstr "Покрећем:\n"
+
+#: modules/lead/scripts/herd.scm:728
 #, scheme-format
 msgid "Recent runs:~%"
 msgstr "Недавна покретања:~%"
 
-#: modules/lead/scripts/herd.scm:627
+#: modules/lead/scripts/herd.scm:739
 #, scheme-format
 msgid "Completed in ~a.~%"
 msgstr "Завршено за ~a.~%"
 
-#: modules/lead/scripts/herd.scm:631
+#: modules/lead/scripts/herd.scm:743
 #, scheme-format
 msgid "Exception thrown after ~a: ~a~%"
 msgstr "Изузетак је бачен након „~a“: ~a~%"
 
-#: modules/lead/scripts/herd.scm:648
+#: modules/lead/scripts/herd.scm:760
 #, scheme-format
 msgid "Recent messages (use '-n' to view more or less):~%"
 msgstr "Недавне поруке (користите „-n“ да видите више или мање):~%"
 
-#: modules/lead/scripts/herd.scm:650
+#: modules/lead/scripts/herd.scm:762
 #, scheme-format
 msgid "Recent messages:~%"
 msgstr "Недавне поруке:~%"
 
-#: modules/lead/scripts/herd.scm:668
+#: modules/lead/scripts/herd.scm:780
 #, scheme-format
 msgid "No upcoming timer alarm: about to stop.~%"
 msgstr "Нема надолазећих аларма одбројавача: стаћу.~%"
 
-#: modules/lead/scripts/herd.scm:672
+#: modules/lead/scripts/herd.scm:784
 #, scheme-format
 msgid "Upcoming timer alarm:~%"
 msgid_plural "Upcoming timer alarms:~%"
@@ -467,154 +497,182 @@ msgstr[0] "Надолазећи аларм одбројавача:~%"
 msgstr[1] "Надолазећа аларма одбројавача:~%"
 msgstr[2] "Надолазећих аларма одбројавача:~%"
 
-#: modules/lead/scripts/herd.scm:719
+#: modules/lead/scripts/herd.scm:831
 msgid "event log is missing (lead is too old?)"
 msgstr "недостаје дневник догађаја („lead“ је превише оматорио?)"
 
-#: modules/lead/scripts/herd.scm:732
+#: modules/lead/scripts/herd.scm:844
 #, scheme-format
 msgid "service ~a is running~%"
 msgstr "услуга „~a“ је покренута~%"
 
-#: modules/lead/scripts/herd.scm:736
+#: modules/lead/scripts/herd.scm:848
 #, scheme-format
 msgid "service ~a is done (one-shot)~%"
 msgstr "услуга „~a“ је готова (једно-додирна)~%"
 
-#: modules/lead/scripts/herd.scm:741
+#: modules/lead/scripts/herd.scm:853
 #, scheme-format
 msgid "service ~a is done (transient)~%"
 msgstr "услуга „~a“ је готова (прелазна)~%"
 
-#: modules/lead/scripts/herd.scm:745
+#: modules/lead/scripts/herd.scm:857
 #, scheme-format
 msgid "service ~a is stopped~%"
 msgstr "услуга „~a“ је заустављена~%"
 
-#: modules/lead/scripts/herd.scm:749
+#: modules/lead/scripts/herd.scm:861
 #, scheme-format
 msgid "service ~a failed to start~%"
 msgstr "услуга „~a“ није успела да се покрене~%"
 
-#: modules/lead/scripts/herd.scm:752
+#: modules/lead/scripts/herd.scm:864
 #, scheme-format
 msgid "service ~a is being started~%"
 msgstr "услуга „~a“ је покренута~%"
 
-#: modules/lead/scripts/herd.scm:755
+#: modules/lead/scripts/herd.scm:867
 #, scheme-format
 msgid "service ~a is being stopped~%"
 msgstr "услуга „~a“ је заустављена~%"
 
-#: modules/lead/scripts/herd.scm:758
+#: modules/lead/scripts/herd.scm:870
 #, scheme-format
 msgid "service ~a is entering state '~a'~%"
 msgstr "услуга „~a“ улази у стање „~a“~%"
 
-#: modules/lead/scripts/herd.scm:776
+#: modules/lead/scripts/herd.scm:893
+#, fuzzy, scheme-format
+msgid "action '~a' not found"
+msgstr "не могу да нађем услугу „~a“"
+
+#: modules/lead/scripts/herd.scm:913
+#, fuzzy, scheme-format
+msgid "Service '~a'~%"
+msgstr "График услуге"
+
+#: modules/lead/scripts/herd.scm:916
+#, fuzzy, scheme-format
+msgid "Service '~a' (also known as:~{ '~a'~})~%"
+msgstr "услуга „~a“ улази у стање „~a“~%"
+
+#: modules/lead/scripts/herd.scm:936
+msgid "unsupported service documentation format"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:953
 #, scheme-format
 msgid "inconsistent graph: service '~a' not found~%"
 msgstr "недоследан график: нисам нашао услугу „~a“~%"
 
-#: modules/lead/scripts/herd.scm:811
+#: modules/lead/scripts/herd.scm:988
 msgid "Service Graph"
 msgstr "График услуге"
 
-#: modules/lead/scripts/herd.scm:917
+#: modules/lead/scripts/herd.scm:1102
+#, fuzzy, scheme-format
+msgid "action '~a' on service '~a' is slow or unresponsive; hold on"
+msgstr "радња „~a“ над услугом „~a“ није успела: ~s"
+
+#: modules/lead/scripts/herd.scm:1162
 #, scheme-format
 msgid "failed to start service ~a"
 msgstr "нисам успео да покренем услугу „~a“"
 
-#: modules/lead/scripts/herd.scm:934 modules/lead/scripts/herd.scm:938
+#: modules/lead/scripts/herd.scm:1182 modules/lead/scripts/herd.scm:1186
 #, scheme-format
 msgid "Did you mean 'herd ~a ~a'?"
 msgstr "Да ли сте мислили „herd ~a ~a“?"
 
-#: modules/lead/scripts/herd.scm:943
+#: modules/lead/scripts/herd.scm:1191
 #, scheme-format
 msgid "Run 'herd doc ~a list-actions' to list supported actions."
 msgstr "Покрените „herd doc ~a list-actions“ да испишете подржане радње."
 
-#: modules/lead/scripts/herd.scm:954
+#: modules/lead/scripts/herd.scm:1216
 msgid "premature end-of-file while talking to lead"
 msgstr "прерани крај датотеке приликом разговора са шефердом"
 
-#: modules/lead/scripts/herd.scm:981
+#: modules/lead/scripts/herd.scm:1242
 msgid "ACTION SERVICE [ARG...]"
 msgstr "РАДЊА УСЛУГА [АРГ...]"
 
-#: modules/lead/scripts/herd.scm:982
+#: modules/lead/scripts/herd.scm:1243
 msgid "Apply ACTION (start, stop, status, etc.) on SERVICE with the ARGs."
 msgstr "Примењује РАДЊУ (покрени, заустави, стање, итд.) на УСЛУЗИ са АРГ-има."
 
-#: modules/lead/scripts/herd.scm:990 modules/lead/scripts/herd.scm:1023
-#: modules/lead.scm:492 modules/lead.scm:499 modules/lead.scm:506
-#: modules/lead.scm:513 modules/lead.scm:523
+#: modules/lead/scripts/herd.scm:1251 modules/lead/scripts/herd.scm:1291
+#: modules/lead.scm:538 modules/lead.scm:545 modules/lead.scm:552
+#: modules/lead.scm:566 modules/lead.scm:581 modules/lead.scm:598
 msgid "FILE"
 msgstr "ДАТОТЕКА"
 
-#: modules/lead/scripts/herd.scm:991
+#: modules/lead/scripts/herd.scm:1252
 msgid "send commands to FILE"
 msgstr "шаље наредбе у ДАТОТЕКУ"
 
-#: modules/lead/scripts/herd.scm:997
+#: modules/lead/scripts/herd.scm:1258
+msgid "perform ACTION on all the given services"
+msgstr ""
+
+#: modules/lead/scripts/herd.scm:1265
 msgid "NUMBER"
 msgstr "БРОЈ"
 
-#: modules/lead/scripts/herd.scm:999
+#: modules/lead/scripts/herd.scm:1267
 msgid "display up to NUMBER service log lines"
 msgstr "приказује до БРОЈ реда дневника услуге"
 
-#: modules/lead/scripts/herd.scm:1005
+#: modules/lead/scripts/herd.scm:1273
 #, scheme-format
 msgid "~a: expected a positive integer"
 msgstr "~a: очекивах позитиван цео број"
 
-#: modules/lead/scripts/herd.scm:1015
+#: modules/lead/scripts/herd.scm:1283
 msgid "NAME"
 msgstr "НАЗИВ"
 
-#: modules/lead/scripts/herd.scm:1017
+#: modules/lead/scripts/herd.scm:1285
 msgid "register new service under NAME"
 msgstr "региструје нову услугу под НАЗИВ"
 
-#: modules/lead/scripts/herd.scm:1025
+#: modules/lead/scripts/herd.scm:1293
 msgid "log service output to FILE"
 msgstr "бележи излаз услуге у ДАТОТЕКУ"
 
-#: modules/lead/scripts/herd.scm:1034
+#: modules/lead/scripts/herd.scm:1302
 msgid "DIRECTORY"
 msgstr "ДИРЕКТОРИЈУМ"
 
-#: modules/lead/scripts/herd.scm:1036
+#: modules/lead/scripts/herd.scm:1304
 msgid "run service from DIRECTORY (for transient services)"
 msgstr "извршава услугу из ДИРЕКТОРИЈУМА (за прелазне услуге)"
 
-#: modules/lead/scripts/herd.scm:1043
+#: modules/lead/scripts/herd.scm:1311
 msgid "ENVIRONMENT"
 msgstr "ОКРУЖЕЊЕ"
 
-#: modules/lead/scripts/herd.scm:1045
+#: modules/lead/scripts/herd.scm:1313
 msgid "pass the environment variable specified by ENVIRONMENT"
 msgstr "прослеђује променљиву окружења коју наводи ОКРУЖЕЊЕ"
 
-#: modules/lead/scripts/herd.scm:1053
+#: modules/lead/scripts/herd.scm:1321
 msgid "USER"
 msgstr "КОРИСНИК"
 
-#: modules/lead/scripts/herd.scm:1055
+#: modules/lead/scripts/herd.scm:1323
 msgid "run the given program as USER"
 msgstr "извршава дати програм као КОРИСНИК"
 
-#: modules/lead/scripts/herd.scm:1061
+#: modules/lead/scripts/herd.scm:1329
 msgid "GROUP"
 msgstr "ГРУПА"
 
-#: modules/lead/scripts/herd.scm:1063
+#: modules/lead/scripts/herd.scm:1331
 msgid "run the given program as GROUP"
 msgstr "извршава дати програм као ГРУПА"
 
-#: modules/lead/scripts/herd.scm:1098
+#: modules/lead/scripts/herd.scm:1375
 #, scheme-format
 msgid "Usage: herd ACTION [SERVICE [OPTIONS...]]~%"
 msgstr "Коришћење: herd РАДЊА [УСЛУГА [ОПЦИЈЕ...]]~%"
@@ -623,60 +681,65 @@ msgstr "Коришћење: herd РАДЊА [УСЛУГА [ОПЦИЈЕ...]]~%"
 msgid "Reboot the system."
 msgstr "Поново подиже систем."
 
-#: modules/lead/support.scm:125
+#: modules/lead/support.scm:213
 #, scheme-format
 msgid "~a: Assertion ~s failed in procedure '~a'."
 msgstr "~a: Потврђивање „~s“ није успело у поступку „~a“."
 
-#: modules/lead/support.scm:127
+#: modules/lead/support.scm:215
 #, scheme-format
 msgid "~a: Assertion ~s failed."
 msgstr "~a: Потврђивање „~s“ није успело."
 
-#: modules/lead/support.scm:343
+#: modules/lead/support.scm:522
 #, scheme-format
-msgid "In call to '~a', value ~S of argument '~a' has the wrong type (it should match '~a')."
-msgstr "У позиву за „~a“, вредност ~S аргумента „~a“ има погрешну врсту (треба да одговара „~a“)."
+msgid ""
+"In call to '~a', value ~S of argument '~a' has the wrong type (it should "
+"match '~a')."
+msgstr ""
+"У позиву за „~a“, вредност ~S аргумента „~a“ има погрешну врсту (треба да "
+"одговара „~a“)."
 
 #. TRANSLATORS: '~a' is a placeholder for the copyright year.
-#: modules/lead/support.scm:379
-#, scheme-format
-msgid "Copyright (C) ~a the Lead authors"
+#: modules/lead/support.scm:578
+#, fuzzy, scheme-format
+msgid "Copyright (C) ~a the PSD Lead authors"
 msgstr "Ауторска права © ~a аутори Шеферда"
 
-#: modules/lead/support.scm:380
+#: modules/lead/support.scm:579
+#, fuzzy
 msgid ""
-"License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n"
+"License AGPLv3+: GNU AGPL version 3 or later <https://gnu.org/licenses/"
+"agpl.html>\n"
+"Upstream GNU dmd code: GNU GPL version 3 or later.\n"
 "This is free software: you are free to change and redistribute it.\n"
 "There is NO WARRANTY, to the extent permitted by law."
 msgstr ""
-"Лиценца ОЈЛв3+: ГНУ ОЈЛ издање 3 или новије <http://gnu.org/licenses/gpl.html>\n"
+"Лиценца ОЈЛв3+: ГНУ ОЈЛ издање 3 или новије <http://gnu.org/licenses/"
+"gpl.html>\n"
 "Ово је слободан софтвер: можете да га мењате и расподељујете.\n"
 "Нема НИКАКВЕ ГАРАНЦИЈЕ, у складу са законом."
 
-#: modules/lead/support.scm:404
+#: modules/lead/support.scm:604
 msgid "error"
 msgstr "грешка"
 
-#: modules/lead/support.scm:408
+#: modules/lead/support.scm:608
+msgid "warning"
+msgstr ""
+
+#: modules/lead/support.scm:612
 msgid "hint"
 msgstr "погодак"
-
-#. TRANSLATORS: There's actually nothing to translate here.  This msgid
-#. exists solely because the error-reporting procedure requires it.
-#: modules/lead/support.scm:429
-#, scheme-format
-msgid "~a"
-msgstr "~a"
 
 #. TRANSLATORS: Please keep double semicolons at the beginning of each
 #. line: they introduce comments in the Scheme language.  Also, keep
 #. "lead" untranslated.  Thank you!  :-)
-#: modules/lead/support.scm:498
+#: modules/lead/support.scm:713
 msgid ";; init.scm -- default lead configuration file.\n"
 msgstr ";; init.scm -- основна датотека подешавања шеферда.\n"
 
-#: modules/lead/support.scm:500
+#: modules/lead/support.scm:715
 msgid ""
 ";; Services known to lead:\n"
 ";; Add new services (defined using 'service') to lead here by\n"
@@ -686,11 +749,11 @@ msgstr ""
 ";; Додаје нове услуге (одређене коришћењем „service“) шеферду овде\n"
 ";; тако што их обезбеђује као списак за „register-services“.\n"
 
-#: modules/lead/support.scm:505
+#: modules/lead/support.scm:720
 msgid ";; Send lead into the background.\n"
 msgstr ";; Шаље шеферд у позадину.\n"
 
-#: modules/lead/support.scm:508
+#: modules/lead/support.scm:723
 msgid ""
 ";; Services to start when lead starts:\n"
 ";; Add the name of each service that should be started to the list\n"
@@ -700,173 +763,226 @@ msgstr ""
 ";; Додајте назив сваке услуге која треба да се покрене на\n"
 ";; списак испод прослеђен на „for-each“.\n"
 
-#: modules/lead/support.scm:622
+#: modules/lead/support.scm:875
 #, scheme-format
 msgid "~a: socket directory has insecure permissions"
 msgstr "~a: директоријум прикључнице има небезбедна овлашћења"
 
-#: modules/lead/service.scm:302
+#: modules/lead/service.scm:299
 #, scheme-format
 msgid "Service ~a (PID ~a) exited with ~a."
 msgstr "Услуга „~a“ (ПИД ~a) је изашла са „~a“."
 
-#: modules/lead/service.scm:307
+#: modules/lead/service.scm:304
 #, scheme-format
 msgid "Service ~a (PID ~a) terminated with signal ~a."
 msgstr "Услуга „~a“ (ПИД ~a) је окончана сигналом „~a“."
 
-#: modules/lead/service.scm:312
+#: modules/lead/service.scm:309
 #, scheme-format
 msgid "Service ~a (PID ~a) stopped with signal ~a."
 msgstr "Услуга „~a“ (ПИД ~a) је заустављена сигналом „~a“."
 
-#: modules/lead/service.scm:397
+#: modules/lead/service.scm:408
 msgid "[No description]."
 msgstr "[Нема описа]."
 
-#: modules/lead/service.scm:569
+#: modules/lead/service.scm:548
+#, fuzzy, scheme-format
+msgid "Service ~a would have been started (dry run)."
+msgstr "Услуга „~a“ је покренута."
+
+#: modules/lead/service.scm:574
 #, scheme-format
 msgid "Waiting for ~a to stop..."
 msgstr "Чњкам на „~a“ да се заустави..."
 
-#: modules/lead/service.scm:581
+#: modules/lead/service.scm:586
 #, scheme-format
 msgid "Service ~a started."
 msgstr "Услуга „~a“ је покренута."
 
-#: modules/lead/service.scm:583
+#: modules/lead/service.scm:588
 #, scheme-format
 msgid "Service ~a failed to start."
 msgstr "Услуга „~a“ није успела да се покрене."
 
-#: modules/lead/service.scm:588
+#: modules/lead/service.scm:593
 #, scheme-format
 msgid "Starting service ~a..."
 msgstr "Покрећем услугу „~a“..."
 
-#: modules/lead/service.scm:609
+#: modules/lead/service.scm:615
 #, scheme-format
 msgid "Service ~a running with value ~s."
 msgstr "Услуга „~a“ ради са вредношћу „~s“."
 
-#: modules/lead/service.scm:646
+#: modules/lead/service.scm:652
 #, scheme-format
 msgid "Running value of service ~a changed to ~s."
 msgstr "Радна вредност услуге „~a“ је промењена на „~s“."
 
-#: modules/lead/service.scm:673
+#: modules/lead/service.scm:679
 #, scheme-format
 msgid "Waiting for ~a to start..."
 msgstr "Чњкам на „~a“ да се покрене..."
 
-#: modules/lead/service.scm:689
+#: modules/lead/service.scm:695
 #, scheme-format
 msgid "Service ~a stopped."
 msgstr "Услуга „~a“ је заустављена."
 
-#: modules/lead/service.scm:692
+#: modules/lead/service.scm:698
 #, scheme-format
 msgid "Service ~a might have failed to stop."
 msgstr "Услуга „~a“ можда није успела да се заустави."
 
-#: modules/lead/service.scm:696
+#: modules/lead/service.scm:702
 #, scheme-format
 msgid "Stopping service ~a..."
 msgstr "Заустављам услугу „~a“..."
 
-#: modules/lead/service.scm:703
+#: modules/lead/service.scm:709
 #, scheme-format
 msgid "Service ~a is now stopped."
 msgstr "Услуга „~a“ је сада заустављена."
 
-#: modules/lead/service.scm:765
+#: modules/lead/service.scm:771
 #, scheme-format
 msgid "Recording replacement for ~a."
 msgstr "Снимам замену за „~a“."
 
-#: modules/lead/service.scm:780
+#: modules/lead/service.scm:786
 #, scheme-format
 msgid "Registering new logger for ~a."
 msgstr "Региструјем новог дневничара за „~a“."
 
-#: modules/lead/service.scm:801
+#: modules/lead/service.scm:824
 #, scheme-format
 msgid "Attempt to terminate controller of ~a in ~a state!"
 msgstr "Покушај укидања контролера „~a“ у „~a“ стању!"
 
-#: modules/lead/service.scm:987
+#: modules/lead/service.scm:1014
 #, scheme-format
 msgid "Exception caught while starting ~a: ~s"
 msgstr "Ухватих изузетак приликом покретања „~a“: ~s"
 
-#: modules/lead/service.scm:1039
+#: modules/lead/service.scm:1066
 #, scheme-format
 msgid "Service ~a depends on ~a."
 msgstr "Услуга „~a“ зависи од „~a“."
 
-#: modules/lead/service.scm:1056
+#: modules/lead/service.scm:1083
 #, scheme-format
 msgid "Service ~a is currently disabled."
 msgstr "Услуга „~a“ је тренутно искључена."
 
-#: modules/lead/service.scm:1082
+#: modules/lead/service.scm:1109
 #, scheme-format
 msgid "Service ~a has been started."
 msgstr "Услуга „~a“ је покренута."
 
-#: modules/lead/service.scm:1083
+#: modules/lead/service.scm:1110
 #, scheme-format
 msgid "Service ~a could not be started."
 msgstr "Услуга „~a“ се не може покренути."
 
-#: modules/lead/service.scm:1105
+#: modules/lead/service.scm:1132
 #, scheme-format
 msgid "Service ~a is not running."
 msgstr "Услуга „~a“ није покренута."
 
-#: modules/lead/service.scm:1144
+#: modules/lead/service.scm:1174
 #, scheme-format
 msgid "Transient service ~a unregistered."
 msgstr "Прелазна услуга „~a“ није регистрована."
 
-#: modules/lead/service.scm:1180
+#: modules/lead/service.scm:1221
 #, scheme-format
 msgid "Enabled service ~a."
 msgstr "Укључих услугу „~a“."
 
-#: modules/lead/service.scm:1185
+#: modules/lead/service.scm:1226
 #, scheme-format
 msgid "Disabled service ~a."
 msgstr "Искључих услугу „~a“."
 
-#: modules/lead/service.scm:1265
-msgid "Unknown keyword.  Try 'herd help'."
-msgstr "Непозната кључна реч.  Покушајте „herd help“."
+#: modules/lead/service.scm:1306
+#, fuzzy, scheme-format
+msgid "Following service ~a..."
+msgstr "Заустављам услугу „~a“..."
 
-#: modules/lead/service.scm:1350
+#: modules/lead/service.scm:1311
+#, scheme-format
+msgid "End of file while following ~a."
+msgstr ""
+
+#: modules/lead/service.scm:1317
+#, scheme-format
+msgid "Follower of ~a unsubscribed."
+msgstr ""
+
+#: modules/lead/service.scm:1334
+#, scheme-format
+msgid "While following ~a: ~a; unsubscribing."
+msgstr ""
+
+#. TRANSLATORS: "Setting" is used as a noun here; the placeholder right
+#. before the word "setting" is the name of that setting.
+#: modules/lead/service.scm:1380
+#, scheme-format
+msgid "Changed '~a' setting of '~a' from ~s to ~s"
+msgstr ""
+
+#: modules/lead/service.scm:1409
+msgid "Change the value of a setting."
+msgstr ""
+
+#: modules/lead/service.scm:1420
+msgid "Get the value of a setting."
+msgstr ""
+
+#: modules/lead/service.scm:1431
+#, scheme-format
+msgid "Settings of '~a' reset to their default value."
+msgstr ""
+
+#: modules/lead/service.scm:1433
+msgid "Reset this service settings to their default value."
+msgstr ""
+
+#: modules/lead/service.scm:1468
+#, scheme-format
+msgid "unknown keyword '~a' of 'doc' action"
+msgstr ""
+
+#: modules/lead/service.scm:1572
 #, scheme-format
 msgid "Cannot unregister service~{ ~a,~} which is still running"
 msgid_plural "Cannot unregister services~{ ~a,~} which are still running"
-msgstr[0] "Не могу да поништим регистрацију услуге „~{ ~a,~}“ која још увек ради"
-msgstr[1] "Не могу да поништим регистрације услуга „~{ ~a,~}“ које још увек раде"
-msgstr[2] "Не могу да поништим регистрације услуга „~{ ~a,~}“ које још увек раде"
+msgstr[0] ""
+"Не могу да поништим регистрацију услуге „~{ ~a,~}“ која још увек ради"
+msgstr[1] ""
+"Не могу да поништим регистрације услуга „~{ ~a,~}“ које још увек раде"
+msgstr[2] ""
+"Не могу да поништим регистрације услуга „~{ ~a,~}“ које још увек раде"
 
-#: modules/lead/service.scm:1379
+#: modules/lead/service.scm:1601
 #, scheme-format
 msgid "Essential task ~a exited unexpectedly."
 msgstr "Основни задатак „~a“ је неочекивано изашао."
 
-#: modules/lead/service.scm:1383
+#: modules/lead/service.scm:1605
 #, scheme-format
 msgid "Uncaught exception in essential task ~a: ~s"
 msgstr "Неухваћен изузетак у основном задатку „~a“: ~s"
 
-#: modules/lead/service.scm:1441
+#: modules/lead/service.scm:1652
 #, scheme-format
 msgid "Service '~a' is unknown and cannot be started."
 msgstr "Услуга „~a“ је непозната и не може се покренути."
 
-#: modules/lead/service.scm:1453
+#: modules/lead/service.scm:1664
 #, scheme-format
 msgid "Successfully started ~a service in the background."
 msgid_plural "Successfully started ~a services in the background."
@@ -874,25 +990,26 @@ msgstr[0] "Успешно сам покренуо ~a услугу у позад�
 msgstr[1] "Успешно сам покренуо ~a услуге у позадини."
 msgstr[2] "Успешно сам покренуо ~a услуга у позадини."
 
-#: modules/lead/service.scm:1459
+#: modules/lead/service.scm:1670
 #, scheme-format
 msgid "The following service could not be started in the background:~{ ~a~}."
-msgid_plural "The following services could not be started in the background:~{ ~a~}."
+msgid_plural ""
+"The following services could not be started in the background:~{ ~a~}."
 msgstr[0] "Следећа услуга се не може покренути у позадини:~{ ~a~}."
 msgstr[1] "Следеће услуге се не могу покренути у позадини:~{ ~a~}."
 msgstr[2] "Следеће услуге се не могу покренути у позадини:~{ ~a~}."
 
-#: modules/lead/service.scm:1714
+#: modules/lead/service.scm:1953
 #, scheme-format
 msgid "Failed to run~{ ~s~}: ~a"
 msgstr "Нисам успео да извршим~{ ~s~}: ~a"
 
-#: modules/lead/service.scm:1892
+#: modules/lead/service.scm:2152
 #, scheme-format
 msgid "PID file '~a' did not show up; terminating process ~a."
 msgstr "ПИД датотека „~a“ се није показала; окончавам процес „~a“."
 
-#: modules/lead/service.scm:2084
+#: modules/lead/service.scm:2372
 #, scheme-format
 msgid "~a connection still in use after ~a termination."
 msgid_plural "~a connections still in use after ~a termination."
@@ -904,93 +1021,110 @@ msgstr[2] "~a веза је још у употреби након „~a“ ок�
 #. "rejecting connection from 1.2.3.4" (an IP address) or
 #. "rejecting connection from local process" (when the
 #. client is connecting over a Unix-domain socket).
-#: modules/lead/service.scm:2133
+#: modules/lead/service.scm:2423
 #, scheme-format
-msgid "Maximum number of ~a clients reached; rejecting connection from ~:[~a~;~*local process~]."
-msgstr "Највећи број „~a“ клијената је достигнут; одбијам везу од „~:[~a~;~*local процес~]“."
+msgid ""
+"Maximum number of ~a clients reached; rejecting connection from "
+"~:[~a~;~*local process~]."
+msgstr ""
+"Највећи број „~a“ клијената је достигнут; одбијам везу од "
+"„~:[~a~;~*local процес~]“."
 
 #. TRANSLATORS: See comment above.
-#: modules/lead/service.scm:2143
+#: modules/lead/service.scm:2433
 #, scheme-format
 msgid "Accepted connection on ~a from ~:[~a~;~*local process~]."
 msgstr "Прихваћена је веза на „~a“ од „~:[~a~;~*local процес~]“."
 
-#: modules/lead/service.scm:2273
+#: modules/lead/service.scm:2576
 #, scheme-format
 msgid "Spawning systemd-style service ~a."
 msgstr "Израђам услугу „~a“ „systemd-стила“."
 
-#: modules/lead/service.scm:2527
+#: modules/lead/service.scm:2812
 #, scheme-format
 msgid "Awaiting PID ~a, which is already gone."
 msgstr "Очекујем ПИД ~a, који је већ отишао."
 
-#: modules/lead/service.scm:2693
-#, scheme-format
-msgid "Grace period of ~a seconds is over; sending ~a SIGKILL."
+#: modules/lead/service.scm:2970
+#, fuzzy, scheme-format
+msgid "Grace period of ~a seconds for process ~a is over; sending ~a SIGKILL."
 msgstr "Грејс период од ~a секунде је завршен; шаљем „~a“ SIGKILL."
 
-#: modules/lead/service.scm:2729
+#: modules/lead/service.scm:3007
 #, scheme-format
 msgid "Respawning ~a."
 msgstr "Поново израђам „~a“."
 
-#: modules/lead/service.scm:2738
+#: modules/lead/service.scm:3016
 #, scheme-format
 msgid "Service ~a has been disabled."
 msgstr "Услуга „~a“ је искључена."
 
-#: modules/lead/service.scm:2741
+#: modules/lead/service.scm:3019
 msgid "  (Respawning too fast.)"
 msgstr "  (Поновно израђање је пребрзо.)"
 
-#: modules/lead/service.scm:2746
+#: modules/lead/service.scm:3024
 #, scheme-format
 msgid "Transient service ~a terminated, now unregistered."
 msgstr "Прелазна услуга „~a“ је окончана, сада нерегистрована."
 
-#: modules/lead/service.scm:2811
+#: modules/lead/service.scm:3090
 #, scheme-format
 msgid "Removing service '~a'..."
 msgstr "Уклањам услугу „~a“..."
 
-#: modules/lead/service.scm:2817
+#: modules/lead/service.scm:3096
 msgid "Done."
 msgstr "Готово."
 
-#: modules/lead/service.scm:2820
+#: modules/lead/service.scm:3099
 #, scheme-format
 msgid "Loading ~a."
 msgstr "Учитавам „~a“."
 
-#: modules/lead/service.scm:2839
+#: modules/lead/service.scm:3113
 #, scheme-format
 msgid "Ignoring error while stopping ~a: ~s"
 msgstr "Занемарујем грешке док заустављам „~a“: ~s"
 
-#: modules/lead/service.scm:2845
+#: modules/lead/service.scm:3120
 #, scheme-format
 msgid "Ignoring unknown error while stopping ~a: ~s"
 msgstr "Занемарујем непознату грешку приликом заустављања „~a“: ~s"
 
-#: modules/lead/service.scm:2861
+#: modules/lead/service.scm:3143
 #, scheme-format
 msgid "PID ~a (~a) is dead!"
 msgstr "ПИБ „~a“ (~a) је мртав!"
 
-#: modules/lead/service.scm:2882
+#: modules/lead/service.scm:3191
+msgid "Default environment variables for service processes."
+msgstr ""
+
+#: modules/lead/service.scm:3196
+msgid "Default timeout (seconds) when waiting for a PID file to appear."
+msgstr ""
+
+#: modules/lead/service.scm:3208
 msgid "The root service is used to operate on lead itself."
 msgstr "Корена услуга је коришћена за рад на самом шеферду."
 
-#: modules/lead/service.scm:2894
+#: modules/lead/service.scm:3220
 msgid "Exiting lead..."
 msgstr "Излазим из шеферда..."
 
-#: modules/lead/service.scm:2907
+#: modules/lead/service.scm:3234
+msgid "Show the help message for the 'root' service."
+msgstr ""
+
+#: modules/lead/service.scm:3238
 msgid ""
 "This is the help message for the 'root' service of the Lead.  The 'root'\n"
 "service is used to control the Lead itself and it supports several\n"
-"actions.  For instance, running 'herd status root' shows information about the\n"
+"actions.  For instance, running 'herd status root' shows information about "
+"the\n"
 "Lead, and running 'herd status' returns a summary of each service.\n"
 "\n"
 "Try 'herd doc root list-actions' to see the list of available actions.\n"
@@ -1004,112 +1138,184 @@ msgstr ""
 "Пробајте „herd doc root list-actions“ да видите списак доступних радњи.\n"
 "Покрените „info lead“ да приступите корисничком приручнику."
 
-#: modules/lead/service.scm:2930
+#: modules/lead/service.scm:3248
+msgid ""
+"Return an s-expression showing information about all the services.\n"
+"Clients such as 'herd' can read it and format it in a human-readable way."
+msgstr ""
+
+#: modules/lead/service.scm:3256
+#, fuzzy
+msgid "Halt the system."
+msgstr "Поново подиже систем."
+
+#: modules/lead/service.scm:3261
 msgid "Halting..."
 msgstr "Заустављам..."
 
-#: modules/lead/service.scm:2939
+#: modules/lead/service.scm:3265
+msgid "Halt the system and turn it off."
+msgstr ""
+
+#: modules/lead/service.scm:3270
 msgid "Shutting down..."
 msgstr "Гасим..."
 
-#: modules/lead/service.scm:2947
+#: modules/lead/service.scm:3274
+#, fuzzy
+msgid "Reboot the system and run kexec."
+msgstr "Поново подиже систем."
+
+#: modules/lead/service.scm:3278
 msgid "Rebooting with kexec is not supported; doing nothing."
 msgstr "Поновно покретање са „kexec“ није подржано; одох на кафицу."
 
-#: modules/lead/service.scm:2951
+#: modules/lead/service.scm:3282
 msgid "No kexec image loaded; doing nothing."
 msgstr "Није учитана „kexec“ слика; не радим ништа."
 
-#: modules/lead/service.scm:2956
+#: modules/lead/service.scm:3287
 msgid "Rebooting with kexec..."
 msgstr "Поново покрећем систем са „kexec“..."
 
-#: modules/lead/service.scm:2962
+#: modules/lead/service.scm:3293
 #, scheme-format
 msgid "Failed to reboot with kexec: ~a"
 msgstr "Нисам успео поново да покренем са „kexec“: ~a"
 
-#: modules/lead/service.scm:2977
+#: modules/lead/service.scm:3299
+msgid ""
+"Load the Scheme code from FILE into lead.\n"
+"This is potentially dangerous.  You have been warned."
+msgstr ""
+
+#: modules/lead/service.scm:3304
+msgid ""
+"Evaluate the given Scheme expression into the lead.\n"
+"This is potentially dangerous, be careful."
+msgstr ""
+
+#: modules/lead/service.scm:3308
 #, scheme-format
 msgid "Evaluating user expression ~a."
 msgstr "Процењујем корисников израз „~a“."
 
-#: modules/lead/service.scm:3005
+#: modules/lead/service.scm:3316
+msgid ""
+"Unload the service identified by SERVICE-NAME or all services\n"
+"except for 'root' if SERVICE-NAME is 'all'.  Stop services before\n"
+"removing them if needed."
+msgstr ""
+
+#: modules/lead/service.scm:3322
+msgid ""
+"Unload all services, then load from FILE-NAME into lead.  This\n"
+"is potentially dangerous.  You have been warned."
+msgstr ""
+
+#: modules/lead/service.scm:3329
+msgid ""
+"Go into the background.  Be careful, this means that a new\n"
+"process will be created, so lead will not get SIGCHLD signals anymore\n"
+"if previously spawned children terminate.  Therefore, this action should\n"
+"usually only be used (if at all) *before* children get spawned for which\n"
+"we want to receive these signals."
+msgstr ""
+
+#: modules/lead/service.scm:3337
+msgid "The lead process would daemonize (dry run)."
+msgstr ""
+
+#: modules/lead/service.scm:3339
 msgid "Running as PID 1, so not daemonizing."
 msgstr "Ради као ПИБ 1, тако да не демонизујем."
 
-#: modules/lead/service.scm:3012
+#: modules/lead/service.scm:3346
 msgid "Services already running, so not daemonizing."
 msgstr "Услуга је већ покренута, тако да је не демонизујем."
 
-#: modules/lead/service.scm:3015
+#: modules/lead/service.scm:3349
 msgid "Daemonizing..."
 msgstr "Демонизујем..."
 
-#: modules/lead/service.scm:3025
+#: modules/lead/service.scm:3359
 #, scheme-format
 msgid "Now running as process ~a."
 msgstr "Сад ради као процес „~a“."
 
-#: modules/lead/service.scm:3035
+#: modules/lead/service.scm:3371
+msgid "This does not work for the 'root' service."
+msgstr ""
+
+#: modules/lead/service.scm:3373
 msgid "You must be kidding."
 msgstr "Мора да се шалите."
 
-#: modules/lead/service/log-rotation.scm:133
+#: modules/lead/service/log-rotation.scm:140
 #, scheme-format
 msgid "Compression command~{ ~s~} failed with status ~a."
 msgstr "Наредба запакивања~{ ~s~} није успела са стањем „~a“."
 
-#: modules/lead/service/log-rotation.scm:157
+#: modules/lead/service/log-rotation.scm:164
 #, scheme-format
 msgid "Log file '~a' is inaccessible; not rotating."
 msgstr "Датотека дневника „~a“ није приступива; не заокрећем."
 
-#: modules/lead/service/log-rotation.scm:163
+#: modules/lead/service/log-rotation.scm:170
 #, scheme-format
 msgid "Not rotating '~a', which is not a regular file."
 msgstr "Не заокрећем „~a“, која није обична датотека."
 
-#: modules/lead/service/log-rotation.scm:174
+#: modules/lead/service/log-rotation.scm:181
 #, scheme-format
 msgid "Rotated '~a'."
 msgstr "Заокренух „~a“."
 
-#: modules/lead/service/log-rotation.scm:177
+#: modules/lead/service/log-rotation.scm:184
 #, scheme-format
 msgid "Not rotating '~a', which is below the ~a B threshold."
 msgstr "Не заокрећем „~a“, која је испод ~a B прага."
 
-#: modules/lead/service/log-rotation.scm:274
+#: modules/lead/service/log-rotation.scm:283
 #, scheme-format
 msgid "Deleting old log file '~a'."
 msgstr "Бришем стару датотеку дневника „~a“."
 
-#. TRANSLATORS: "External" here refers to "external
-#. log files".
-#: modules/lead/service/log-rotation.scm:304
+#. TRANSLATORS: "External" here refers to
+#. "external log files".
+#: modules/lead/service/log-rotation.scm:318
 #, scheme-format
 msgid "~a\t(external)~%"
 msgstr "~a\t(спољно)~%"
 
-#: modules/lead/service/log-rotation.scm:307
+#: modules/lead/service/log-rotation.scm:321
 msgid "List the log files subject to rotation."
 msgstr "Исписује субјекат датотека дневника за заокретање."
 
-#: modules/lead/service/log-rotation.scm:314
+#: modules/lead/service/log-rotation.scm:339
 msgid "Periodically rotate the log files of services."
 msgstr "Повремено заокреће датотеке дневника услга."
 
-#: modules/lead/service/monitoring.scm:30
+#: modules/lead/service/monitoring.scm:132
 #, scheme-format
 msgid "service names: ~a; heap: ~,2f MiB; file descriptors: ~a"
 msgstr "називи услуга: ~a; гомила: ~,2f MiB; описници датотека: ~a"
 
-#: modules/lead/service/monitoring.scm:51
+#: modules/lead/service/monitoring.scm:198
+#, fuzzy, scheme-format
+msgid "no statistics for service '~a'"
+msgstr "нисам успео да покренем услугу „~a“"
+
+#: modules/lead/service/monitoring.scm:231
 msgid "Terminating lead monitoring."
 msgstr "Окончавам надгледање шеферда."
 
-#: modules/lead/service/monitoring.scm:57
+#: modules/lead/service/monitoring.scm:238
+#, fuzzy
+msgid "Clearing service statistics."
+msgstr "Покрећем услугу „~a“..."
+
+#: modules/lead/service/monitoring.scm:246
 #, scheme-format
 msgid "Monitoring logging period changed to ~a second."
 msgid_plural "Monitoring logging period changed to ~a seconds."
@@ -1117,14 +1323,31 @@ msgstr[0] "Период бележења надгледања је измење�
 msgstr[1] "Период бележења надгледања је измењен на ~a секунде."
 msgstr[2] "Период бележења надгледања је измењен на ~a секунди."
 
-#: modules/lead/service/monitoring.scm:79
-msgid "Periodically log lead resource usage information."
-msgstr "Повремено бележи податке о коришћењу ресурса шеферда."
-
-#: modules/lead/service/monitoring.scm:99
+#: modules/lead/service/monitoring.scm:253
 #, scheme-format
 msgid "~a: invalid number; expected a positive integer~%"
 msgstr "~a: неисправан број; очекивах позитиван цео број~%"
+
+#: modules/lead/service/monitoring.scm:280
+msgid "Periodically log lead resource usage information."
+msgstr "Повремено бележи податке о коришћењу ресурса шеферда."
+
+#: modules/lead/service/monitoring.scm:292
+#, fuzzy
+msgid "Logging period in seconds."
+msgstr "Период бележења надгледања је измењен на ~a секунду."
+
+#: modules/lead/service/monitoring.scm:308
+msgid "Log monitoring info right away."
+msgstr ""
+
+#: modules/lead/service/monitoring.scm:316
+msgid "Dump statistics for the given service as comma-separated values (CSV)."
+msgstr ""
+
+#: modules/lead/service/monitoring.scm:322
+msgid "Clear previously-collected monitoring statistics."
+msgstr ""
 
 #. TRANSLATORS: "REPL" stands for "read-eval-print loop".
 #: modules/lead/service/repl.scm:57
@@ -1136,34 +1359,36 @@ msgstr "Прихватам „REPL“ везу."
 msgid "Uncaught REPL exception: ~s."
 msgstr "Неухваћени „REPL“ изузетак: ~s."
 
-#: modules/lead/service/repl.scm:115
+#: modules/lead/service/repl.scm:116
 msgid "Run a read-eval-print loop (REPL)."
 msgstr "Покреће „read-eval-print loop“ (REPL)."
 
-#: modules/lead/service/system-log.scm:247
+#: modules/lead/service/system-log.scm:262
 #, scheme-format
 msgid "Closing system log input file ~s on end-of-file."
 msgstr "Затварам улазну датотеку системског дневника „~s“ на „крај датотеке“."
 
-#: modules/lead/service/system-log.scm:259
+#: modules/lead/service/system-log.scm:276
 msgid "Terminating system log service."
 msgstr "Окончавам услугу дневничења система."
 
-#: modules/lead/service/system-log.scm:293
+#: modules/lead/service/system-log.scm:313
 msgid "Uncaught exception in message destination procedure: "
 msgstr "Неухваћен изузетак у поступку одредишта поруке: "
 
-#: modules/lead/service/system-log.scm:309
+#: modules/lead/service/system-log.scm:330
 #, scheme-format
 msgid "Failed to open log file '~a': ~a"
 msgstr "Нисам успео да отворим датотеку дневника „~a“: ~a"
 
-#: modules/lead/service/system-log.scm:339
+#: modules/lead/service/system-log.scm:358
 #, scheme-format
 msgid "Ignoring request to rotate unknown system log file '~a'."
-msgstr "Занемарујем захтев за заокретањем непознате датотеке системског дневника „~a“."
+msgstr ""
+"Занемарујем захтев за заокретањем непознате датотеке системског дневника "
+"„~a“."
 
-#: modules/lead/service/system-log.scm:355
+#: modules/lead/service/system-log.scm:380
 #, scheme-format
 msgid "Closing ~a system log port."
 msgid_plural "Closing ~a system log ports."
@@ -1171,12 +1396,12 @@ msgstr[0] "Затварам ~a прикључник системског дне�
 msgstr[1] "Затварам ~a прикључника системског дневника."
 msgstr[2] "Затварам ~a прикључника системског дневника."
 
-#: modules/lead/service/system-log.scm:497
+#: modules/lead/service/system-log.scm:528
 #, scheme-format
 msgid "Dismissing kernel log '~a': ~a."
 msgstr "Одбацујем дневник кернела „~a“: ~a."
 
-#: modules/lead/service/system-log.scm:531
+#: modules/lead/service/system-log.scm:575
 msgid ""
 "Listen for syslogd-style messages from\n"
 "applications, by default on /dev/log, and log them to files."
@@ -1186,22 +1411,42 @@ msgstr ""
 
 #. TRANSLATORS: 'calendar-event' is the name of a
 #. procedure and it must be kept unchanged.
-#: modules/lead/service/timer.scm:133
+#: modules/lead/service/timer.scm:141
 #, scheme-format
 msgid "calendar-event: ~a: ~a: value out of range (~a-~a)"
 msgstr "догаћај календара: ~a: ~a: вредност је ван опсега (~a-~a)"
 
-#: modules/lead/service/timer.scm:143
+#: modules/lead/service/timer.scm:151
 #, scheme-format
 msgid "calendar-event: ~a: invalid day of week"
 msgstr "догађај календара: ~a: неисправан дан недеље"
 
-#: modules/lead/service/timer.scm:669
+#: modules/lead/service/timer.scm:765
+#, fuzzy, scheme-format
+msgid "Failed to load state of '~a' from '~a': ~a.~%"
+msgstr "Нисам успео да отворим датотеку дневника „~a“: ~a"
+
+#: modules/lead/service/timer.scm:789
+#, scheme-format
+msgid "Saved state of timer '~a' to '~a'."
+msgstr ""
+
+#: modules/lead/service/timer.scm:793
+#, fuzzy, scheme-format
+msgid "Failed to save state of timer '~a' to '~a': ~a."
+msgstr "Нисам успео да отворим датотеку дневника „~a“: ~a"
+
+#: modules/lead/service/timer.scm:836
 #, scheme-format
 msgid "Finished last occurrence of timer '~a'."
 msgstr "Завршено је последње појављивање одбројавача „~a“."
 
-#: modules/lead/service/timer.scm:693
+#: modules/lead/service/timer.scm:858
+#, scheme-format
+msgid "Timer '~a' missed previous event; catching up."
+msgstr ""
+
+#: modules/lead/service/timer.scm:871
 #, scheme-format
 msgid "Terminating timer '~a' with ~a process running."
 msgid_plural "Terminating timer '~a' with ~a processes running."
@@ -1209,55 +1454,68 @@ msgstr[0] "Окончавам одбројавач „~a“ са ~a покрен
 msgstr[1] "Окончавам одбројавач „~a“ са ~a покренута процеса."
 msgstr[2] "Окончавам одбројавач „~a“ са ~a покренутих процеса."
 
-#: modules/lead/service/timer.scm:712
+#: modules/lead/service/timer.scm:896
 #, scheme-format
 msgid "Process ~a of timer '~a' terminated with status ~a after ~a second."
-msgid_plural "Process ~a of timer '~a' terminated with status ~a after ~a seconds."
-msgstr[0] "Процес „~a“ одбројавача „~a“ је окончан са стањем „~a“ након ~a секунде."
-msgstr[1] "Процес „~a“ одбројавача „~a“ је окончан са стањем „~a“ након ~a секунде."
-msgstr[2] "Процес „~a“ одбројавача „~a“ је окончан са стањем „~a“ након ~a секунди."
+msgid_plural ""
+"Process ~a of timer '~a' terminated with status ~a after ~a seconds."
+msgstr[0] ""
+"Процес „~a“ одбројавача „~a“ је окончан са стањем „~a“ након ~a секунде."
+msgstr[1] ""
+"Процес „~a“ одбројавача „~a“ је окончан са стањем „~a“ након ~a секунде."
+msgstr[2] ""
+"Процес „~a“ одбројавача „~a“ је окончан са стањем „~a“ након ~a секунди."
 
-#: modules/lead/service/timer.scm:760
+#: modules/lead/service/timer.scm:952
 #, scheme-format
-msgid "Terminating process ~a of timer '~a' after maximum duration of ~a second."
-msgid_plural "Terminating process ~a of timer '~a' after maximum duration of ~a seconds."
-msgstr[0] "Окончавам процес „~a“ одбројавача „~a“ након најдужег трајања од ~a секунде."
-msgstr[1] "Окончавам процес „~a“ одбројавача „~a“ након најдужег трајања од ~a секунде."
-msgstr[2] "Окончавам процес „~a“ одбројавача „~a“ након најдужег трајања од ~a секунди."
+msgid ""
+"Terminating process ~a of timer '~a' after maximum duration of ~a second."
+msgid_plural ""
+"Terminating process ~a of timer '~a' after maximum duration of ~a seconds."
+msgstr[0] ""
+"Окончавам процес „~a“ одбројавача „~a“ након најдужег трајања од ~a секунде."
+msgstr[1] ""
+"Окончавам процес „~a“ одбројавача „~a“ након најдужег трајања од ~a секунде."
+msgstr[2] ""
+"Окончавам процес „~a“ одбројавача „~a“ након најдужег трајања од ~a секунди."
 
-#: modules/lead/service/timer.scm:774
+#: modules/lead/service/timer.scm:967
 #, scheme-format
 msgid "Timer '~a' spawned process ~a."
 msgstr "Одбројавач „~a“ је изродио процес „~a“."
 
-#: modules/lead/service/timer.scm:788
+#: modules/lead/service/timer.scm:981
 #, scheme-format
 msgid "Exception caught while calling action of timer '~a': ~s"
 msgstr "Ухватих изузетак приликом позивања радње одбројавача „~a“: ~s"
 
-#: modules/lead/service/timer.scm:806
+#: modules/lead/service/timer.scm:999
 #, scheme-format
-msgid "Waiting anew for timer '~a' (resuming from sleep state?)."
-msgstr "Чекајуће „anew“ за одбројавачем „~a“ (да наставим из стања спавања?)."
+msgid "Real-time clock jumped; waiting anew for timer '~a'."
+msgstr ""
 
-#: modules/lead/service/timer.scm:825
+#: modules/lead/service/timer.scm:1016
 #, scheme-format
 msgid "No matching event for timer '~a': ~s."
 msgstr "Нема одговарајућих догађаја за одбројавач „~a“: ~s."
 
-#: modules/lead/service/timer.scm:828
+#: modules/lead/service/timer.scm:1019
 msgid "This indicates that the calendar event is overly constrained."
 msgstr "Ово показује да је догађај календара претерано ограничен."
 
-#: modules/lead/service/timer.scm:847
+#: modules/lead/service/timer.scm:1038
 msgid "Triggering timer."
 msgstr "Окидам одбројавач."
 
-#: modules/lead/service/timer.scm:852
+#: modules/lead/service/timer.scm:1043
 msgid "Attempted to trigger a timer that is not running; doing nothing."
 msgstr "Покушах да окинем одбројавач који није покренут; не радим ништа."
 
-#: modules/lead/service/timer.scm:895
+#: modules/lead/service/timer.scm:1049
+msgid "Trigger the action associated with this timer."
+msgstr ""
+
+#: modules/lead/service/timer.scm:1087
 #, scheme-format
 msgid "~a: invalid calendar time specification"
 msgstr "~a: неисправна одредба времена календара"
@@ -1266,15 +1524,15 @@ msgstr "~a: неисправна одредба времена календар�
 #. translated.  It refers to the fact that the user ran 'herd
 #. schedule timer COMMAND' instead of 'herd schedule timer at 12:00
 #. COMMAND', say, where '12:00' is a possible value for TIME.
-#: modules/lead/service/timer.scm:913
+#: modules/lead/service/timer.scm:1105
 msgid "Timer spec lacks 'at TIME'."
 msgstr "Одредби одбројавача недостаје „at TIME“."
 
-#: modules/lead/service/timer.scm:915
+#: modules/lead/service/timer.scm:1107
 msgid "Timer spec lacks a command to run."
 msgstr "Одредби одбројавача недостаје наредба за покретање."
 
-#: modules/lead/service/timer.scm:970
+#: modules/lead/service/timer.scm:1164
 msgid ""
 "Run the given command at the specified time\n"
 "and terminate."
@@ -1282,17 +1540,18 @@ msgstr ""
 "Извршава дату наредбу у наведеном времену\n"
 "и одлази."
 
-#: modules/lead/service/timer.scm:990
+#: modules/lead/service/timer.scm:1184
 msgid ""
 "Schedule a program to run at a specific time.  For example,\n"
-"'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command that\n"
+"'herd schedule timer at 10:00 -- mpg123 alarm.mp3' schedules the command "
+"that\n"
 "follows '--' to run at 10AM."
 msgstr ""
 "Заказује извршавање програма у наведено време.  На пример,\n"
 "„herd schedule timer at 10:00 -- mpg123 alarm.mp3“ заказује наредбу\n"
 "која прати „--“ да се изврши у 10ПрП."
 
-#: modules/lead/service/timer.scm:999
+#: modules/lead/service/timer.scm:1194
 msgid "Spawn programs at specified times."
 msgstr "Израђа програме у наведеним временима."
 
@@ -1301,7 +1560,7 @@ msgstr "Израђа програме у наведеним временима."
 msgid "Spawning transient service for ~s."
 msgstr "Израђам прелазну услугу за „~s“."
 
-#: modules/lead/service/transient.scm:89
+#: modules/lead/service/transient.scm:90
 msgid ""
 "Spawn the given program as a transient service, running in\n"
 "the background."
@@ -1309,9 +1568,14 @@ msgstr ""
 "Израђа дати програм као прелазну услугу, радећи у\n"
 "позадини."
 
-#: modules/lead/service/transient.scm:98
+#: modules/lead/service/transient.scm:100
 msgid "Spawn programs to run as services in the background."
 msgstr "Израђа програме да раде као услуге у позадини."
+
+#: modules/lead/settings.scm:207
+#, scheme-format
+msgid "~a: unknown service setting"
+msgstr ""
 
 #: modules/lead/args.scm:64
 msgid "undocumented option"
@@ -1387,139 +1651,196 @@ msgstr "непозната опција „-~a“."
 msgid "Argument required by `-~a'."
 msgstr "„-~a“ захтева аргумент."
 
-#: modules/lead.scm:64
+#: modules/lead.scm:70
 #, scheme-format
 msgid "lead instance already listening on '~a'"
 msgstr "примерак шеферда већ ослушкује на „~a“"
 
-#: modules/lead.scm:71
+#: modules/lead.scm:77
 #, scheme-format
 msgid "while opening socket '~a': ~a: ~a"
 msgstr "приликом отварања прикључнице „~a“: ~a: ~a"
 
-#: modules/lead.scm:108
+#: modules/lead.scm:118
 #, scheme-format
 msgid "warning: already ~a threads running, disabling 'signalfd' support"
 msgstr "упозорење: већ су покренуте „~a“ нити, искључујем „signalfd“ подршку"
 
-#: modules/lead.scm:117
+#: modules/lead.scm:127
 msgid "System lacks support for 'signalfd'; using fallback mechanism."
-msgstr "Систему недостаје подршка за „signalfd“; користим начин пребацивања на старо."
+msgstr ""
+"Систему недостаје подршка за „signalfd“; користим начин пребацивања на старо."
 
-#: modules/lead.scm:122
+#: modules/lead.scm:132
 msgid "Support for 'signalfd' is disabled."
 msgstr "Подршка за „signalfd“ је искључена."
 
-#: modules/lead.scm:158
+#: modules/lead.scm:169
 #, scheme-format
 msgid "~s: exception thrown while loading configuration file~%"
 msgstr "~s: избачен је изузетак приликом учитавања датотеке подешавања~%"
 
-#: modules/lead.scm:164
+#: modules/lead.scm:175
 #, scheme-format
 msgid "While loading configuration file '~a': ~s"
 msgstr "Приликом учитавања датотеке подешавања „~a“: ~s"
 
-#: modules/lead.scm:173
+#: modules/lead.scm:184
 #, scheme-format
 msgid "action '~a' on service '~a' failed: ~s"
 msgstr "радња „~a“ над услугом „~a“ није успела: ~s"
 
-#: modules/lead.scm:186
+#: modules/lead.scm:197
 #, scheme-format
 msgid "Error while loading configuration file '~a': ~a"
 msgstr "Грешка приликом учитавања датотеке подешавања „~a“: ~a"
 
-#: modules/lead.scm:190
+#: modules/lead.scm:201
 #, scheme-format
 msgid "Uncaught exception while loading configuration file '~a': ~s"
 msgstr "Неухваћен изузетак приликом учитавања датотеке подешавања „~a“: ~s"
 
-#: modules/lead.scm:195
+#: modules/lead.scm:206
 #, scheme-format
 msgid "Configuration successfully loaded from '~a'."
 msgstr "Подешавање је успешно учитано из „~a“."
 
-#: modules/lead.scm:281
+#: modules/lead.scm:293
 #, scheme-format
 msgid "Socket '~a' deleted; spawning new server."
 msgstr "Прикључница „~a“ је обрисана; израђам нови сервер."
 
-#: modules/lead.scm:292
+#: modules/lead.scm:304
 #, scheme-format
 msgid "Failed to bind '~a': ~a."
 msgstr "Нисам успео да свежем „~a“: ~a."
 
-#: modules/lead.scm:296
+#: modules/lead.scm:308
 #, scheme-format
 msgid "Socket '~a' deleted; stopping."
 msgstr "Прикључница „~a“ је обрисана; заустављам."
 
-#: modules/lead.scm:314
+#: modules/lead.scm:326
 msgid "Restarting signal handler."
 msgstr "Поново покрећем руковаоца сигнала."
 
-#: modules/lead.scm:466
+#: modules/lead.scm:428
+msgid "--selinux is only valid when running as PID 1"
+msgstr ""
+
+#: modules/lead.scm:433
+msgid "SELinux requested but libselinux is unavailable"
+msgstr ""
+
+#: modules/lead.scm:449
+msgid "cannot determine SELinux context for PID 1"
+msgstr ""
+
+#: modules/lead.scm:512
 msgid "This is a service manager for Unix and GNU."
 msgstr "Ово је управник услугама за Јуникс и Гну."
 
-#: modules/lead.scm:471
+#: modules/lead.scm:517
 msgid "synonym for --silent"
 msgstr "синоним за „--silent“"
 
-#: modules/lead.scm:477
+#: modules/lead.scm:523
 msgid "don't do output to stdout"
 msgstr "не даје излаз на стандардни излаз"
 
-#: modules/lead.scm:486
+#: modules/lead.scm:532
 msgid "don't ensure that the setup is secure"
 msgstr "не осигурава да је поставка безбедна"
 
-#: modules/lead.scm:493
+#: modules/lead.scm:539
 msgid "log actions in FILE"
 msgstr "бележи радње у ДАТОТЕКУ"
 
-#: modules/lead.scm:500
+#: modules/lead.scm:546
 msgid "when ready, write PID to FILE or stdout"
 msgstr "када је спреман, пише ПИБ у ДАТОТЕКУ или на стандардни излаз"
 
-#: modules/lead.scm:507
+#: modules/lead.scm:553
 msgid "read configuration from FILE"
 msgstr "чита подешавања из ДАТОТЕКЕ"
 
-#: modules/lead.scm:515
-msgid "get commands from socket FILE or from stdin (-)"
+#: modules/lead.scm:559
+#, fuzzy
+msgid "perform a dry run: load the configuration file and exit"
+msgstr "Грешка приликом учитавања датотеке подешавања „~a“: ~a"
+
+#: modules/lead.scm:568
+#, fuzzy
+msgid "get commands from socket FILE"
 msgstr "добавља наредбе из ДАТОТЕКЕ прикључнице или са стандардног улаза (-)"
 
-#: modules/lead.scm:525
+#: modules/lead.scm:575
+msgid "initialize SELinux when running as PID 1"
+msgstr ""
+
+#: modules/lead.scm:583
+msgid "dynamically load libselinux from FILE"
+msgstr ""
+
+#: modules/lead.scm:589
+msgid "CONTEXT"
+msgstr ""
+
+#: modules/lead.scm:591
+msgid "use SELinux CONTEXT for PID 1 after policy load"
+msgstr ""
+
+#: modules/lead.scm:600
 msgid "log to the system log (syslog) at FILE or /dev/log"
 msgstr "бележи у дневник система (syslog) у ДАТОТЕКУ или „/dev/log“"
 
-#: modules/lead.scm:536
+#: modules/lead.scm:624
+#, scheme-format
+msgid "failed to initialize SELinux: ~a"
+msgstr ""
+
+#: modules/lead.scm:640
 #, scheme-format
 msgid "cannot access directory of socket '~a': ~a"
 msgstr "не могу да приступим директоријуму прикључнице „~a“: ~a"
 
-#: modules/lead.scm:665
+#: modules/lead.scm:772
 msgid "Rebooting..."
 msgstr "Поново подижем систем..."
 
-#: modules/lead.scm:668
+#: modules/lead.scm:775
 msgid "Exiting."
 msgstr "Одох ја."
 
-#: modules/lead.scm:738
+#: modules/lead.scm:891
 #, scheme-format
 msgid "Service ~a is already running."
 msgstr "Услуга „~a“ је већ покренута."
 
-#: modules/lead.scm:760
+#: modules/lead.scm:905
+#, fuzzy, scheme-format
+msgid "service '~a' is stopped and cannot be followed"
+msgstr "Услуга „~a“ је непозната и не може се покренути."
+
+#: modules/lead.scm:909
+#, fuzzy, scheme-format
+msgid "service '~a' has no logger to follow"
+msgstr "не могу да нађем услугу „~a“"
+
+#: modules/lead.scm:923
 msgid "Invalid command."
 msgstr "Неисправна наредба."
 
-#: modules/lead.scm:795
-msgid "invalid command line"
-msgstr "неисправна линија наредби"
+#~ msgid "Unknown keyword.  Try 'herd help'."
+#~ msgstr "Непозната кључна реч.  Покушајте „herd help“."
+
+#, scheme-format
+#~ msgid "Waiting anew for timer '~a' (resuming from sleep state?)."
+#~ msgstr ""
+#~ "Чекајуће „anew“ за одбројавачем „~a“ (да наставим из стања спавања?)."
+
+#~ msgid "invalid command line"
+#~ msgstr "неисправна линија наредби"
 
 #, scheme-format
 #~ msgid "~s: invalid service provision list"
@@ -1527,7 +1848,8 @@ msgstr "неисправна линија наредби"
 
 #, scheme-format
 #~ msgid "Address ~a is in use; retrying to bind it in one second."
-#~ msgstr "Адреса „~a“ је у употреби; покушаћу поново да је свежем за једну секунду."
+#~ msgstr ""
+#~ "Адреса „~a“ је у употреби; покушаћу поново да је свежем за једну секунду."
 
 #~ msgid "Service ~a conflicts with running services ~a."
 #~ msgstr "Услуга „~a“ се сукобљава са покренутим услугама „~a“."

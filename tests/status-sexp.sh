@@ -90,7 +90,17 @@ default_environment_variables="\
                  (setenv "_" "'$(command -v lead)'"))
                (when (string-prefix? "aarch64" %host-type)
                  (setenv "GUILE_JIT_THRESHOLD" "-1"))
-               (write (environ))')"
+               (use-modules (ice-9 regex))
+               (define rx
+                 (make-regexp "(_|^)(TOKEN|SECRET|SECRETS|PASSWORD|PASSWD|API_KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIAL|CREDENTIALS)(_|=|$)"
+                              regexp/icase))
+               (define (variable-name assignment)
+                 (car (string-split assignment #\=)))
+               (write (filter (lambda (assignment)
+                                (let ((name (variable-name assignment)))
+                                  (and (not (string=? name "LEAD_SOCKET"))
+                                       (not (regexp-exec rx name)))))
+                              (environ)))')"
 
 root_service_sexp="
    (service (version 0)

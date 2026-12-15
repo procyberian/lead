@@ -1,0 +1,40 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: lead-1.1.0rc1
+DocumentNamespace: https://codeberg.org/PSD/lead/spdx/1.1.0rc1-d6a7d8158e28
+Creator: Tool: lead-make-sbom
+Created: 2026-12-15T01:32:26Z
+
+PackageName: lead
+SPDXID: SPDXRef-Package-lead
+PackageVersion: 1.1.0rc1
+PackageDownloadLocation: https://codeberg.org/PSD/lead
+FilesAnalyzed: true
+PackageLicenseConcluded: AGPL-3.0-or-later AND GPL-3.0-or-later
+PackageLicenseDeclared: AGPL-3.0-or-later AND GPL-3.0-or-later
+PackageCopyrightText: NOASSERTION
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-lead
+
+PackageName: guile
+SPDXID: SPDXRef-Package-guile
+PackageVersion: 3.0.11
+PackageDownloadLocation: https://www.gnu.org/software/guile/
+FilesAnalyzed: false
+PackageLicenseConcluded: LGPL-3.0-or-later
+PackageLicenseDeclared: LGPL-3.0-or-later
+PackageCopyrightText: NOASSERTION
+
+PackageName: guile-fibers
+SPDXID: SPDXRef-Package-guile-fibers
+PackageVersion: 2.0.0
+PackageDownloadLocation: https://codeberg.org/guile/fibers
+FilesAnalyzed: false
+PackageLicenseConcluded: LGPL-3.0-or-later
+PackageLicenseDeclared: LGPL-3.0-or-later
+PackageCopyrightText: NOASSERTION
+
+Relationship: SPDXRef-Package-lead DEPENDS_ON SPDXRef-Package-guile
+Relationship: SPDXRef-Package-lead DEPENDS_ON SPDXRef-Package-guile-fibers
+
